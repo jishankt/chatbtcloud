@@ -71,6 +71,298 @@ document.addEventListener('DOMContentLoaded', () => {
   const statusPill = document.getElementById('ollamaStatusPill');
   const statusText = document.getElementById('ollamaStatusText');
 
+  // =========================================================================
+  // ADVANCED VOICE CONTROLLER (Speech-to-Text & Text-to-Speech Flow)
+  // =========================================================================
+  const VoiceController = {
+    recognition: null,
+    isListening: false,
+    autoPlay: localStorage.getItem('kepler_voice_replay_enabled') === 'true',
+    currentUtterance: null,
+    activeBtn: null,
+    activeBubble: null,
+    interimTranscript: '',
+    finalTranscript: '',
+
+    init() {
+      const voiceInputBtn = document.getElementById('voiceInputBtn');
+      const voiceStopBtn = document.getElementById('voiceStopBtn');
+      const voiceModeToggleBtn = document.getElementById('voiceModeToggleBtn');
+      const voiceStatusBar = document.getElementById('voiceStatusBar');
+
+      // Update header toggle button state
+      if (voiceModeToggleBtn) {
+        if (this.autoPlay) {
+          voiceModeToggleBtn.classList.add('active');
+          voiceModeToggleBtn.title = 'Auto Voice Replay is ON (Click to turn off)';
+        } else {
+          voiceModeToggleBtn.classList.remove('active');
+          voiceModeToggleBtn.title = 'Auto Voice Replay is OFF (Click to turn on)';
+        }
+
+        voiceModeToggleBtn.addEventListener('click', () => {
+          this.autoPlay = !this.autoPlay;
+          localStorage.setItem('kepler_voice_replay_enabled', String(this.autoPlay));
+          if (this.autoPlay) {
+            voiceModeToggleBtn.classList.add('active');
+            voiceModeToggleBtn.title = 'Auto Voice Replay is ON (Click to turn off)';
+          } else {
+            voiceModeToggleBtn.classList.remove('active');
+            voiceModeToggleBtn.title = 'Auto Voice Replay is OFF (Click to turn on)';
+            this.stopSpeech();
+          }
+        });
+      }
+
+      // Check SpeechRecognition support
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRecognition) {
+        try {
+          this.recognition = new SpeechRecognition();
+          this.recognition.continuous = true;
+          this.recognition.interimResults = true;
+          this.recognition.lang = 'en-US';
+
+          this.recognition.onstart = () => {
+            this.isListening = true;
+            this.finalTranscript = '';
+            this.interimTranscript = '';
+            if (voiceInputBtn) voiceInputBtn.classList.add('recording');
+            if (voiceStatusBar) voiceStatusBar.style.display = 'flex';
+            const statusText = document.getElementById('voiceStatusText');
+            if (statusText) statusText.textContent = 'Listening... speak now';
+            // Stop any currently playing audio so it doesn't feed back into mic
+            this.stopSpeech();
+          };
+
+          this.recognition.onresult = (event) => {
+            let interim = '';
+            for (let i = event.resultIndex; i < event.results.length; ++i) {
+              const res = event.results[i];
+              if (res.isFinal) {
+                this.finalTranscript += res[0].transcript + ' ';
+              } else {
+                interim += res[0].transcript;
+              }
+            }
+            this.interimTranscript = interim;
+
+            const fullText = (this.finalTranscript + interim).trim();
+            if (messageInput) {
+              messageInput.value = fullText;
+            }
+            const statusText = document.getElementById('voiceStatusText');
+            if (statusText) {
+              statusText.textContent = fullText ? `“${fullText.slice(-40)}”` : 'Listening... speak now';
+            }
+          };
+
+          this.recognition.onerror = (event) => {
+            console.warn('SpeechRecognition error:', event.error);
+            if (event.error === 'not-allowed') {
+              alert('Microphone access was blocked. Please allow microphone permissions in your browser to use voice input.');
+            }
+            this.stopListening();
+          };
+
+          this.recognition.onend = () => {
+            if (this.isListening) {
+              this.stopListening();
+            }
+          };
+        } catch (e) {
+          console.warn('SpeechRecognition initialization error:', e);
+          this.recognition = null;
+        }
+      }
+
+      // Voice Input Button Click
+      if (voiceInputBtn) {
+        voiceInputBtn.addEventListener('click', () => {
+          if (!this.recognition) {
+            alert('Voice input is not supported in this browser. Please use Chrome, Edge, Safari, or an updated mobile browser.');
+            return;
+          }
+          if (this.isListening) {
+            this.stopListening();
+          } else {
+            this.startListening();
+          }
+        });
+      }
+
+      // Voice Stop Button Click
+      if (voiceStopBtn) {
+        voiceStopBtn.addEventListener('click', () => {
+          this.stopListening();
+        });
+      }
+
+      // Preload SpeechSynthesis voices
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = () => {
+          window.speechSynthesis.getVoices();
+        };
+      }
+    },
+
+    startListening() {
+      if (!this.recognition) return;
+      try {
+        this.recognition.start();
+      } catch (err) {
+        console.warn('Could not start recognition:', err);
+      }
+    },
+
+    stopListening() {
+      this.isListening = false;
+      const voiceInputBtn = document.getElementById('voiceInputBtn');
+      const voiceStatusBar = document.getElementById('voiceStatusBar');
+      if (voiceInputBtn) voiceInputBtn.classList.remove('recording');
+      if (voiceStatusBar) voiceStatusBar.style.display = 'none';
+
+      if (this.recognition) {
+        try {
+          this.recognition.stop();
+        } catch (err) {
+          // ignore
+        }
+      }
+
+      if (messageInput && messageInput.value.trim().length > 0) {
+        messageInput.focus();
+      }
+    },
+
+    isAutoPlay() {
+      return this.autoPlay;
+    },
+
+    cleanTextForSpeech(raw) {
+      if (!raw) return '';
+      let clean = raw
+        // Remove markdown table blocks
+        .replace(/\|[^\n]+\|/g, ' ')
+        // Remove markdown links [text](url) -> text
+        .replace(/\[([^\]]+)\]\([^\)]+\)/g, '$1')
+        // Remove raw URLs
+        .replace(/https?:\/\/[^\s]+/g, ' ')
+        // Remove options pills [Options: ...]
+        .replace(/\[(?:Options:\s*)?[^\]]+\]/g, ' ')
+        // Remove bold / italic / headers / bullet marks
+        .replace(/[\*\#\_\~]/g, '')
+        .replace(/^[\s•\-\>]+/gm, ' ')
+        // Expand currency
+        .replace(/\bAED\s*([0-9,]+(?:\.[0-9]{2})?)/gi, '$1 Dirhams')
+        .replace(/([0-9,]+(?:\.[0-9]{2})?)\s*AED/gi, '$1 Dirhams')
+        // Expand technical units
+        .replace(/(\d+(?:\.\d+)?)\s*m[²2]\/hr/gi, '$1 square meters per hour')
+        .replace(/\bDPI\b/gi, 'D P I')
+        .replace(/\bMFP\b/gi, 'multifunction printer')
+        .replace(/\bA2\+/gi, 'A 2 plus')
+        .replace(/\bA3\+/gi, 'A 3 plus')
+        .replace(/\bSC-P/gi, 'S C P ')
+        .replace(/\bSC-T/gi, 'S C T ')
+        .replace(/\bWF-C/gi, 'WorkForce C ')
+        .replace(/\bAM-C/gi, 'A M C ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      return clean;
+    },
+
+    getPreferredVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const preferred = voices.find(v => 
+        (v.lang.startsWith('en') && (v.name.includes('Natural') || v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('Karen') || v.name.includes('Daniel') || v.name.includes('Jenny')))
+      ) || voices.find(v => v.lang === 'en-US' || v.lang === 'en-GB') || voices.find(v => v.lang.startsWith('en'));
+      return preferred || voices[0] || null;
+    },
+
+    toggleSpeech(text, btnEl, bubbleEl) {
+      if (this.activeBtn === btnEl && window.speechSynthesis && window.speechSynthesis.speaking) {
+        this.stopSpeech();
+      } else {
+        this.playSpeech(text, btnEl, bubbleEl);
+      }
+    },
+
+    playSpeech(text, btnEl, bubbleEl) {
+      if (!('speechSynthesis' in window)) {
+        alert('Text-to-Speech is not supported in this browser.');
+        return;
+      }
+
+      this.stopSpeech();
+
+      const cleanText = this.cleanTextForSpeech(text);
+      if (!cleanText) return;
+
+      const utter = new SpeechSynthesisUtterance(cleanText);
+      const voice = this.getPreferredVoice();
+      if (voice) utter.voice = voice;
+      utter.rate = 1.0;
+      utter.pitch = 1.0;
+
+      this.currentUtterance = utter;
+      this.activeBtn = btnEl;
+      this.activeBubble = bubbleEl;
+
+      if (btnEl) {
+        btnEl.classList.add('playing');
+        btnEl.innerHTML = `
+          <span class="voice-replay-waves">
+            <span class="rw-bar"></span><span class="rw-bar"></span><span class="rw-bar"></span>
+          </span>
+          <span>Pause</span>
+        `;
+      }
+      if (bubbleEl) {
+        bubbleEl.classList.add('speaking-active');
+      }
+
+      utter.onend = () => {
+        this.resetVoiceUI();
+      };
+      utter.onerror = (e) => {
+        console.warn('SpeechSynthesis error:', e);
+        this.resetVoiceUI();
+      };
+
+      window.speechSynthesis.speak(utter);
+    },
+
+    stopSpeech() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      this.resetVoiceUI();
+    },
+
+    resetVoiceUI() {
+      if (this.activeBtn) {
+        this.activeBtn.classList.remove('playing');
+        this.activeBtn.innerHTML = `
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <span>Listen</span>
+        `;
+      }
+      if (this.activeBubble) {
+        this.activeBubble.classList.remove('speaking-active');
+      }
+      this.currentUtterance = null;
+      this.activeBtn = null;
+      this.activeBubble = null;
+    }
+  };
+
+
+
   // Multi-Agent Configuration
   const DEFAULT_AGENT = {
     id: 'receptionist',
@@ -123,6 +415,7 @@ document.addEventListener('DOMContentLoaded', () => {
   checkHealth();
   checkCustomerAuth();
   updateActiveAgentUI(DEFAULT_AGENT);
+  VoiceController.init();
   renderInitialGreeting();
   startClientLivePolling();
 
@@ -209,6 +502,39 @@ document.addEventListener('DOMContentLoaded', () => {
   let activeAbortController = null;
   const MULTI_INPUT_DEBOUNCE_MS = 1200; // Bundle multiple inputs within 1.2s into a single turn
 
+  // Progressive typing status updates
+  let typingProgressTimer = null;
+  function startTypingProgressUpdates() {
+    if (typingProgressTimer) clearInterval(typingProgressTimer);
+    let elapsed = 0;
+    typingProgressTimer = setInterval(() => {
+      elapsed += 1;
+      const statusEl = document.getElementById('typingStatusText');
+      if (statusEl) {
+        if (elapsed >= 3 && elapsed < 8) {
+          statusEl.style.display = 'block';
+          statusEl.textContent = 'Consulting technical catalogue...';
+          scrollToBottom();
+        } else if (elapsed >= 8 && elapsed < 18) {
+          statusEl.style.display = 'block';
+          statusEl.textContent = 'Cross-referencing detailed specifications...';
+          scrollToBottom();
+        } else if (elapsed >= 18) {
+          statusEl.style.display = 'block';
+          statusEl.textContent = 'Compiling comprehensive technical response...';
+          scrollToBottom();
+        }
+      }
+    }, 1000);
+  }
+
+  function stopTypingProgressUpdates() {
+    if (typingProgressTimer) {
+      clearInterval(typingProgressTimer);
+      typingProgressTimer = null;
+    }
+  }
+
   // Ensure typing indicator exists and stays at the bottom of the conversation
   function ensureTypingIndicator() {
     let el = document.getElementById('typingIndicator');
@@ -218,10 +544,12 @@ document.addEventListener('DOMContentLoaded', () => {
       messagesContainer.appendChild(el);
       scrollToBottom();
     }
+    startTypingProgressUpdates();
     return el;
   }
 
   function removeTypingIndicator() {
+    stopTypingProgressUpdates();
     const el = document.getElementById('typingIndicator');
     if (el) el.remove();
   }
@@ -304,17 +632,17 @@ document.addEventListener('DOMContentLoaded', () => {
     renderInitialGreeting();
   });
 
-  // Render initial greeting matching clean BotPenguin reference
+  // Render initial greeting (clean, warm TARA-style single greeting + quick chips)
   function renderInitialGreeting() {
     updateActiveAgentUI(DEFAULT_AGENT);
-    const company = (companyNameInput && companyNameInput.value ? companyNameInput.value.trim() : '') || 'Kepler Tech';
-    const welcomeMsg = `Hi! Welcome to ${company}, I'll be assisting you here today.`;
-    appendMessage('bot', welcomeMsg, '', [], null, null, [], [], [], DEFAULT_AGENT);
-
-    setTimeout(() => {
-      const followUp = "Do you want a scanner, printer, or consumables?";
-      appendMessage('bot', followUp, 'qualification:category_prompt', [], null, null, [], [], [], DEFAULT_AGENT);
-    }, 250);
+    const welcomeMsg = `Hello! I'm your Kepler Tech Assistant — how can I help you today?`;
+    const starterChips = [
+      "Printers & Plotters",
+      "Document Scanners",
+      "Inks & Consumables",
+      "Get a Quote"
+    ];
+    appendMessage('bot', welcomeMsg, 'greeting:welcome', [], null, null, starterChips, [], [], DEFAULT_AGENT);
   }
 
   // Non-blocking Enqueue: Immediately shows user message, keeps input box open, and queues for single bot answer
@@ -455,6 +783,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const activeAgent = data.active_agent || DEFAULT_AGENT;
         updateActiveAgentUI(activeAgent);
         const sourceLabel = data.source === 'ollama' ? 'Ollama' : (data.source === 'rag_comparison_engine' ? 'RAG Comparison Engine' : (data.source === 'guardrail_rule' ? 'Commercial Guardrail' : (data.source === 'human_agent_queue' ? 'Live Sales Desk' : 'Rule Engine')));
+        const isLlm = Boolean(data.is_llm_generated);
         appendMessage(
           'bot',
           data.reply,
@@ -466,7 +795,8 @@ document.addEventListener('DOMContentLoaded', () => {
           data.product_cards || [],
           data.consumable_cards || [],
           activeAgent,
-          data.comparison_data || null
+          data.comparison_data || null,
+          isLlm
         );
         if (data.customer && data.customer.logged_in) {
           setLoggedInCustomer(data.customer);
@@ -540,7 +870,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Append a message bubble to the container
-  function appendMessage(sender, text, meta = '', chips = [], nlpData = null, groundingData = null, ragSources = [], productCards = [], consumableCards = [], activeAgent = null, comparisonData = null) {
+  function appendMessage(sender, text, meta = '', chips = [], nlpData = null, groundingData = null, ragSources = [], productCards = [], consumableCards = [], activeAgent = null, comparisonData = null, isLlm = false) {
     const row = document.createElement('div');
     row.className = `message-row ${sender}`;
 
@@ -898,13 +1228,51 @@ document.addEventListener('DOMContentLoaded', () => {
       metaEl.appendChild(groundBadge);
     }
 
-    // Quick reply suggestion chip buttons removed per user requirement
+    // Voice Replay Button for Bot Messages (always visible below bubble)
+    if (sender === 'bot' && text && text.trim().length > 0) {
+      const voiceBar = document.createElement('div');
+      voiceBar.className = 'message-voice-bar';
+      const voiceBtn = document.createElement('button');
+      voiceBtn.type = 'button';
+      voiceBtn.className = 'voice-replay-btn';
+      voiceBtn.title = 'Listen to answer';
+      voiceBtn.innerHTML = `
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <span>Listen</span>
+      `;
+      voiceBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        VoiceController.toggleSpeech(text, voiceBtn, bubble);
+      });
+      voiceBar.appendChild(voiceBtn);
+
+      // --- Small Engine Indicator Badge (LLM vs Other) on bottom side ---
+      const engineBadge = document.createElement('span');
+      engineBadge.className = isLlm ? 'engine-source-pill llm' : 'engine-source-pill other';
+      engineBadge.textContent = isLlm ? 'LLM' : 'Other';
+      engineBadge.title = isLlm ? 'Generated by Local Ollama LLM (Grounded)' : 'Generated by Deterministic Catalog Engine';
+      voiceBar.appendChild(engineBadge);
+
+      contentWrapper.appendChild(voiceBar);
+    }
+
+    contentWrapper.appendChild(metaEl);
 
     row.appendChild(avatar);
     row.appendChild(contentWrapper);
 
     messagesContainer.appendChild(row);
     scrollToBottom();
+
+    // Auto-Voice Replay if enabled
+    if (sender === 'bot' && text && VoiceController.isAutoPlay()) {
+      const vBtn = row.querySelector('.voice-replay-btn');
+      VoiceController.playSpeech(text, vBtn, bubble);
+    }
   }
 
   // Show typing animation
@@ -920,9 +1288,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const bubble = document.createElement('div');
     bubble.className = 'message-bubble typing-bubble';
     bubble.innerHTML = `
-      <div class="typing-dot"></div>
-      <div class="typing-dot"></div>
-      <div class="typing-dot"></div>
+      <div class="typing-status-text" id="typingStatusText" style="font-size: 0.82rem; color: #64748b; margin-bottom: 6px; font-style: italic; display: none;"></div>
+      <div class="typing-dots-wrapper" style="display: flex; gap: 4px; align-items: center;">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      </div>
     `;
 
     row.appendChild(avatar);
@@ -1368,6 +1739,5 @@ document.addEventListener('DOMContentLoaded', () => {
       return v.toString(16);
     });
   }
+
 });
-
-

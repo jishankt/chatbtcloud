@@ -1,0 +1,1394 @@
+{
+  "timestamp": "2026-11-17T10:48:56Z",
+  "total_questions_tested": 51,
+  "total_passed": 51,
+  "total_failed": 0,
+  "overall_pass_rate_pct": 100.0,
+  "total_execution_time_sec": 68.16,
+  "category_breakdown": {
+    "Comparisons & Superlatives": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "pass_rate_pct": 100.0,
+      "avg_latency_ms": 79.2,
+      "top_routes": {
+        "route:comparison": 2,
+        "route:widest_photo_printer": 1,
+        "qualification:category_prompt": 1
+      }
+    },
+    "Consumables & Supplies": {
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "pass_rate_pct": 100.0,
+      "avg_latency_ms": 75.9,
+      "top_routes": {
+        "route:consumables:verified_list": 2,
+        "route:consumables:maintenance_box": 1
+      }
+    },
+    "Direct Model Discovery": {
+      "total": 9,
+      "passed": 9,
+      "failed": 0,
+      "pass_rate_pct": 100.0,
+      "avg_latency_ms": 3543.5,
+      "top_routes": {
+        "unified:answer": 6,
+        "route:model_detail": 2,
+        "route:photo_mfp_scanner": 1
+      }
+    },
+    "Indirect Applications": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "pass_rate_pct": 100.0,
+      "avg_latency_ms": 80.8,
+      "top_routes": {
+        "route:museum_gallery_archival": 1,
+        "route:compact_studio_photo": 1,
+        "route:retail_poster_production": 1
+      }
+    },
+    "Ink Systems & Gamut": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "pass_rate_pct": 100.0,
+      "avg_latency_ms": 72.6,
+      "top_routes": {
+        "route:product_spec:ink_count": 1,
+        "route:consumables:p700_p900_compatibility": 1,
+        "route:photo_black_switching": 1
+      }
+    },
+    "Integrated Scanning & MFP": {
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "pass_rate_pct": 100.0,
+      "avg_latency_ms": 81.1,
+      "top_routes": {
+        "route:photo_mfp_scanner": 1,
+        "route:product_spec_attribute": 1,
+        "route:p9500_scanner_clarification": 1
+      }
+    },
+    "Media Handling & Rolls": {
+      "total": 4,
+      "passed": 4,
+      "failed": 0,
+      "pass_rate_pct": 100.0,
+      "avg_latency_ms": 1208.0,
+      "top_routes": {
+        "route:photo_dual_roll_models": 1,
+        "route:comparison": 1,
+        "qualification:category_prompt": 1
+      }
+    },
+    "Pricing & Quotations": {
+      "total": 4,
+      "passed": 4,
+      "failed": 0,
+      "pass_rate_pct": 100.0,
+      "avg_latency_ms": 4094.6,
+      "top_routes": {
+        "unified:answer": 3,
+        "route:product_spec_attribute": 1
+      }
+    },
+    "Print Speed & Output": {
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "pass_rate_pct": 100.0,
+      "avg_latency_ms": 84.9,
+      "top_routes": {
+        "route:product_spec_attribute": 3
+      }
+    },
+    "Print Width & Formats": {
+      "total": 4,
+      "passed": 4,
+      "failed": 0,
+      "pass_rate_pct": 100.0,
+      "avg_latency_ms": 2049.4,
+      "top_routes": {
+        "unified:answer": 2,
+        "route:p900_17_inch_capability": 1,
+        "route:p_series_widths": 1
+      }
+    },
+    "Proofing & SpectroProofer": {
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "pass_rate_pct": 100.0,
+      "avg_latency_ms": 2326.5,
+      "top_routes": {
+        "unified:answer": 1,
+        "qualification:category_prompt": 1
+      }
+    },
+    "Resolution & Print Quality": {
+      "total": 4,
+      "passed": 4,
+      "failed": 0,
+      "pass_rate_pct": 100.0,
+      "avg_latency_ms": 79.9,
+      "top_routes": {
+        "route:product_spec_attribute": 3,
+        "qualification:category_prompt": 1
+      }
+    }
+  },
+  "detailed_results": [
+    {
+      "id": 1,
+      "category": "Direct Model Discovery",
+      "question": "Tell me about the Epson SureColor SC-P700",
+      "description": "SC-P700 13-inch desktop overview",
+      "must_mention": [
+        "P700",
+        "13",
+        "10"
+      ],
+      "matched_keywords": [
+        "P700",
+        "10"
+      ],
+      "status": "PASS",
+      "latency_ms": 7727.2,
+      "source": "unified:answer",
+      "reply_length": 419,
+      "reply_preview": "The Epson SureColor SC-P700 is a great choice for fine art photography and portfolio printing. It offers high print quality with 1",
+      "chips": [
+        "Official Quotation",
+        "Compatible Consumables",
+        "Cost Per Page",
+        "Delivery Details"
+      ],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 2,
+      "category": "Direct Model Discovery",
+      "question": "I want details on the Epson SC-P900 photo printer",
+      "description": "SC-P900 17-inch desktop overview",
+      "must_mention": [
+        "P900",
+        "17",
+        "10"
+      ],
+      "matched_keywords": [
+        "P900",
+        "17"
+      ],
+      "status": "PASS",
+      "latency_ms": 95.5,
+      "source": "route:model_detail",
+      "reply_length": 713,
+      "reply_preview": "Here are the verified specifications and key features for the Epson SureColor SC-P900 (Photography And Fine Art — Photo 17 Desktop",
+      "chips": [
+        "View Compatible Consumables"
+      ],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 3,
+      "category": "Direct Model Discovery",
+      "question": "What are the specs for Epson SureColor SC-P5300?",
+      "description": "SC-P5300 17-inch production overview",
+      "must_mention": [
+        "P5300",
+        "17",
+        "10"
+      ],
+      "matched_keywords": [
+        "P5300",
+        "17",
+        "10"
+      ],
+      "status": "PASS",
+      "latency_ms": 4822.0,
+      "source": "unified:answer",
+      "reply_length": 379,
+      "reply_preview": "The Epson SureColor SC-P5300 has a print speed of approximately 66 seconds for 8x10-inch prints on Premium Glossy Photo Paper, a r",
+      "chips": [
+        "Official Quotation",
+        "Compatible Consumables",
+        "Cost Per Page",
+        "Delivery Details"
+      ],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 4,
+      "category": "Direct Model Discovery",
+      "question": "Show me the Epson SC-P6500D",
+      "description": "SC-P6500D 24-inch dual-roll overview",
+      "must_mention": [
+        "P6500",
+        "24",
+        "6"
+      ],
+      "matched_keywords": [
+        "P6500",
+        "6"
+      ],
+      "status": "PASS",
+      "latency_ms": 3944.6,
+      "source": "unified:answer",
+      "reply_length": 314,
+      "reply_preview": "Epson SureColor SC-P6500D is an approved official equipment model in our catalogue. It offers a print speed of up to 18 m²/hr in p",
+      "chips": [
+        "Technical Specifications",
+        "Compatible Consumables",
+        "Official Quotation"
+      ],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 5,
+      "category": "Direct Model Discovery",
+      "question": "Tell me about the Epson SureColor SC-P7500",
+      "description": "SC-P7500 24-inch 12-colour fine art overview",
+      "must_mention": [
+        "P7500",
+        "24",
+        "12"
+      ],
+      "matched_keywords": [
+        "P7500",
+        "12"
+      ],
+      "status": "PASS",
+      "latency_ms": 5148.7,
+      "source": "unified:answer",
+      "reply_length": 503,
+      "reply_preview": "The Epson SureColor SC-P7500 is a high-end large-format printer designed for professional photography and fine art reproduction. I",
+      "chips": [
+        "Official Quotation",
+        "Compatible Consumables",
+        "Cost Per Page",
+        "Delivery Details"
+      ],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 6,
+      "category": "Direct Model Discovery",
+      "question": "What is the Epson SC-P8500D?",
+      "description": "SC-P8500D 44-inch dual roll photo overview",
+      "must_mention": [
+        "P8500D",
+        "44",
+        "6"
+      ],
+      "matched_keywords": [
+        "P8500D",
+        "6"
+      ],
+      "status": "PASS",
+      "latency_ms": 4768.9,
+      "source": "unified:answer",
+      "reply_length": 444,
+      "reply_preview": "The Epson SureColor SC-P8500D is a high-quality commercial printer designed for large-format printing, including photos and poster",
+      "chips": [
+        "Official Quotation",
+        "Compatible Consumables",
+        "Cost Per Page",
+        "Delivery Details"
+      ],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 7,
+      "category": "Direct Model Discovery",
+      "question": "Show me the SC-P8500DM with scanner",
+      "description": "SC-P8500DM multifunction photo overview",
+      "must_mention": [
+        "P8500DM",
+        "scanner",
+        "44"
+      ],
+      "matched_keywords": [
+        "P8500DM",
+        "scanner",
+        "44"
+      ],
+      "status": "PASS",
+      "latency_ms": 75.5,
+      "source": "route:photo_mfp_scanner",
+      "reply_length": 466,
+      "reply_preview": "Yes. The Epson SureColor SC-P8500DM (44″) is the dedicated photo and fine art multifunction printer featuring an integrated 36-inc",
+      "chips": [],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 8,
+      "category": "Direct Model Discovery",
+      "question": "I need specifications for the Epson SureColor SC-P9500",
+      "description": "SC-P9500 44-inch 12-colour fine art flagship overview",
+      "must_mention": [
+        "P9500",
+        "44",
+        "12"
+      ],
+      "matched_keywords": [
+        "P9500",
+        "44"
+      ],
+      "status": "PASS",
+      "latency_ms": 85.1,
+      "source": "route:model_detail",
+      "reply_length": 731,
+      "reply_preview": "Here are the verified specifications and key features for the Epson SureColor SC-P9500 (Photography And Fine Art — Photo 44 Profes",
+      "chips": [
+        "View Compatible Consumables"
+      ],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 9,
+      "category": "Direct Model Discovery",
+      "question": "Tell me about the 64-inch Epson SureColor SC-P20500",
+      "description": "SC-P20500 64-inch massive production fine art overview",
+      "must_mention": [
+        "P20500",
+        "64",
+        "12"
+      ],
+      "matched_keywords": [
+        "P20500",
+        "64"
+      ],
+      "status": "PASS",
+      "latency_ms": 5223.8,
+      "source": "unified:answer",
+      "reply_length": 513,
+      "reply_preview": "The Epson SureColor SC-P20500 is a powerful 64-inch professional photo printer designed for large-format printing tasks such as fi",
+      "chips": [
+        "Official Quotation",
+        "Compatible Consumables",
+        "Cost Per Page",
+        "Delivery Details"
+      ],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 10,
+      "category": "Print Width & Formats",
+      "question": "What is the maximum print width of the Epson SC-P700?",
+      "description": "SC-P700 13-inch format confirmation",
+      "must_mention": [
+        "13",
+        "inch"
+      ],
+      "matched_keywords": [
+        "13",
+        "inch"
+      ],
+      "status": "PASS",
+      "latency_ms": 3235.3,
+      "source": "unified:answer",
+      "reply_length": 162,
+      "reply_preview": "The maximum print width of the Epson SC-P700 is 13 inches. Would you like to see additional specifications or compatible supplies ",
+      "chips": [
+        "Technical Specifications",
+        "Compatible Consumables",
+        "Official Quotation"
+      ],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 11,
+      "category": "Print Width & Formats",
+      "question": "Can the Epson SC-P900 print on 17-inch wide paper?",
+      "description": "SC-P900 17-inch width verification",
+      "must_mention": [
+        "17",
+        "inch"
+      ],
+      "matched_keywords": [
+        "17",
+        "inch"
+      ],
+      "status": "PASS",
+      "latency_ms": 78.2,
+      "source": "route:p900_17_inch_capability",
+      "reply_length": 386,
+      "reply_preview": "Yes, absolutely. The Epson SureColor SC-P900 is a 17-inch (43.2 cm / A2+) professional desktop photo printer.  • Cut Sheet: Handle",
+      "chips": [],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 12,
+      "category": "Print Width & Formats",
+      "question": "What roll widths are available in the SureColor P-Series?",
+      "description": "Full width spectrum overview",
+      "must_mention": [
+        "13",
+        "17",
+        "24",
+        "44"
+      ],
+      "matched_keywords": [
+        "13",
+        "17",
+        "24",
+        "44"
+      ],
+      "status": "PASS",
+      "latency_ms": 78.1,
+      "source": "route:p_series_widths",
+      "reply_length": 668,
+      "reply_preview": "The Epson SureColor SC-P Series photo and fine art printers cover a comprehensive spectrum of roll widths:  • 13-inch (33 cm): SC-",
+      "chips": [],
+      "product_cards_count": 0,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 13,
+      "category": "Print Width & Formats",
+      "question": "Can I print A2 and A3+ on the SC-P900?",
+      "description": "Sheet format compatibility",
+      "must_mention": [
+        "A2",
+        "P900"
+      ],
+      "matched_keywords": [
+        "A2",
+        "P900"
+      ],
+      "status": "PASS",
+      "latency_ms": 4806.0,
+      "source": "unified:answer",
+      "reply_length": 215,
+      "reply_preview": "Yes, the Epson SureColor SC-P900 supports A2 prints (as well as A2+, A3+, A3, A4, and Letter). Would you like to review full techn",
+      "chips": [
+        "Technical Specifications",
+        "Compatible Consumables",
+        "Official Quotation"
+      ],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 14,
+      "category": "Ink Systems & Gamut",
+      "question": "How many ink colours does the Epson SC-P9500 have?",
+      "description": "UltraChrome PRO12 12-colour ink set verification",
+      "must_mention": [
+        "12",
+        "PRO12"
+      ],
+      "matched_keywords": [
+        "12",
+        "PRO12"
+      ],
+      "status": "PASS",
+      "latency_ms": 63.4,
+      "source": "route:product_spec:ink_count",
+      "reply_length": 369,
+      "reply_preview": "The Epson SureColor SC-P9500 uses 12 with UltraChrome PRO12 All-Pigment Inks with K3 Technology (99% Pantone).  • Ink Channels: De",
+      "chips": [],
+      "product_cards_count": 0,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 15,
+      "category": "Ink Systems & Gamut",
+      "question": "What ink technology is used in the SC-P700 and SC-P900?",
+      "description": "UltraChrome PRO10 with Black Enhance Overcoat",
+      "must_mention": [
+        "UltraChrome",
+        "PRO10",
+        "10"
+      ],
+      "matched_keywords": [
+        "UltraChrome",
+        "PRO10",
+        "10"
+      ],
+      "status": "PASS",
+      "latency_ms": 61.4,
+      "source": "route:consumables:p700_p900_compatibility",
+      "reply_length": 587,
+      "reply_preview": "No, the ink cartridges are not interchangeable between the Epson SureColor SC-P700 and Epson SureColor SC-P900.  • Epson SC-P700 (",
+      "chips": [
+        "SC-P700 Inks (25ml)",
+        "SC-P900 Inks (50ml)",
+        "Maintenance Box C12C935711"
+      ],
+      "product_cards_count": 0,
+      "consumable_cards_count": 3
+    },
+    {
+      "id": 16,
+      "category": "Ink Systems & Gamut",
+      "question": "Do I need to switch between Photo Black and Matte Black on the SC-P900?",
+      "description": "Dedicated black channels without switching verification",
+      "must_mention": [
+        "no",
+        "dedicated"
+      ],
+      "matched_keywords": [
+        "no",
+        "dedicated"
+      ],
+      "status": "PASS",
+      "latency_ms": 80.7,
+      "source": "route:photo_black_switching",
+      "reply_length": 483,
+      "reply_preview": "No switching required. Unlike previous generation photo printers, the Epson SureColor SC-P900 (and SC-P700 / SC-P5300) features de",
+      "chips": [],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 17,
+      "category": "Ink Systems & Gamut",
+      "question": "What is the Pantone coverage of the Epson SC-P7500 and SC-P9500?",
+      "description": "99% Pantone coverage confirmation",
+      "must_mention": [
+        "99%",
+        "Pantone"
+      ],
+      "matched_keywords": [
+        "99%",
+        "Pantone"
+      ],
+      "status": "PASS",
+      "latency_ms": 79.4,
+      "source": "route:pantone_coverage",
+      "reply_length": 567,
+      "reply_preview": "The Epson SureColor SC-P7500 (24″) and SC-P9500 (44″) deliver up to 99% Pantone coverage (Pantone Matching System solid coated col",
+      "chips": [],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 18,
+      "category": "Ink Systems & Gamut",
+      "question": "Does the SC-P9500 include Orange, Green, and Violet inks?",
+      "description": "Expanded gamut inks in PRO12",
+      "must_mention": [
+        "Orange",
+        "Green",
+        "Violet"
+      ],
+      "matched_keywords": [
+        "Orange",
+        "Green",
+        "Violet"
+      ],
+      "status": "PASS",
+      "latency_ms": 77.8,
+      "source": "route:expanded_gamut_inks",
+      "reply_length": 510,
+      "reply_preview": "Yes, the Epson SureColor SC-P9500 (and SC-P7500) includes dedicated Orange, Green, and Violet inks as part of its 12-colour UltraC",
+      "chips": [],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 19,
+      "category": "Resolution & Print Quality",
+      "question": "What is the print resolution of the Epson SC-P700?",
+      "description": "5760x1440 DPI native desktop resolution",
+      "must_mention": [
+        "5,760",
+        "1,440"
+      ],
+      "matched_keywords": [
+        "5,760",
+        "1,440"
+      ],
+      "status": "PASS",
+      "latency_ms": 83.8,
+      "source": "route:product_spec_attribute",
+      "reply_length": 180,
+      "reply_preview": "The verified printing resolution for [Epson SureColor SC-P700 13″ Photo Printer](https://www.keplertechllc.com/product/epson-surec",
+      "chips": [],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 20,
+      "category": "Resolution & Print Quality",
+      "question": "What is the maximum DPI of the Epson SC-P900?",
+      "description": "SC-P900 5760x1440 DPI specification",
+      "must_mention": [
+        "5,760",
+        "1,440"
+      ],
+      "matched_keywords": [
+        "5,760",
+        "1,440"
+      ],
+      "status": "PASS",
+      "latency_ms": 83.7,
+      "source": "route:product_spec_attribute",
+      "reply_length": 181,
+      "reply_preview": "The verified printing resolution for [Epson SureColor SC P900 Photo Printer](https://www.keplertechllc.com/product/epson-surecolor",
+      "chips": [],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 21,
+      "category": "Resolution & Print Quality",
+      "question": "What is Carbon Black mode on Epson photo printers?",
+      "description": "Carbon Black / Dmax enhancement explanation",
+      "must_mention": [
+        "Carbon Black",
+        "Dmax"
+      ],
+      "matched_keywords": [
+        "Carbon Black"
+      ],
+      "status": "PASS",
+      "latency_ms": 65.6,
+      "source": "qualification:category_prompt",
+      "reply_length": 721,
+      "reply_preview": "Understood! For professional photography and fine art printing, Kepler Tech supplies the official Epson SureColor SC-P Series with",
+      "chips": [
+        "13″ Desktop (SC-P700)",
+        "17″ Desktop (SC-P900)",
+        "24″ Studio (SC-P7500)",
+        "44″ Gallery (SC-P9500)",
+        "64″ Production (SC-P20500)"
+      ],
+      "product_cards_count": 0,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 22,
+      "category": "Resolution & Print Quality",
+      "question": "What is the resolution of the Epson SC-P9500 fine art printer?",
+      "description": "SC-P9500 1200x2400 DPI MicroTFP resolution",
+      "must_mention": [
+        "1,200",
+        "2,400"
+      ],
+      "matched_keywords": [
+        "1,200",
+        "2,400"
+      ],
+      "status": "PASS",
+      "latency_ms": 86.4,
+      "source": "route:product_spec_attribute",
+      "reply_length": 189,
+      "reply_preview": "The verified printing resolution for [Epson SureColor SC-P9500 Large Format Printer](https://www.keplertechllc.com/product/epson-s",
+      "chips": [],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 23,
+      "category": "Print Speed & Output",
+      "question": "What is the print speed of the Epson SC-P900?",
+      "description": "SC-P900 8x10 print speed in seconds",
+      "must_mention": [
+        "90",
+        "sec",
+        "8×10"
+      ],
+      "matched_keywords": [
+        "90",
+        "sec",
+        "8×10"
+      ],
+      "status": "PASS",
+      "latency_ms": 83.1,
+      "source": "route:product_spec_attribute",
+      "reply_length": 251,
+      "reply_preview": "The verified print speed for [Epson SureColor SC P900 Photo Printer](https://www.keplertechllc.com/product/epson-surecolor-p900-17",
+      "chips": [],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 24,
+      "category": "Print Speed & Output",
+      "question": "How fast is the Epson SC-P8500D in square meters per hour?",
+      "description": "SC-P8500D 18 m²/hr photo production speed",
+      "must_mention": [
+        "18",
+        "m²"
+      ],
+      "matched_keywords": [
+        "18",
+        "m²"
+      ],
+      "status": "PASS",
+      "latency_ms": 87.5,
+      "source": "route:product_spec_attribute",
+      "reply_length": 190,
+      "reply_preview": "The verified print speed for [Epson SureColor SC-P8500D Large Format Printer](https://www.keplertechllc.com/product/epson-sc-p8500",
+      "chips": [],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 25,
+      "category": "Print Speed & Output",
+      "question": "What is the productivity speed of the Epson SC-P7500?",
+      "description": "SC-P7500 fine art productivity",
+      "must_mention": [
+        "12.5",
+        "m²"
+      ],
+      "matched_keywords": [
+        "12.5",
+        "m²"
+      ],
+      "status": "PASS",
+      "latency_ms": 84.2,
+      "source": "route:product_spec_attribute",
+      "reply_length": 214,
+      "reply_preview": "The verified print speed for [Epson SureColor SC-P7500 24” Large Format Printer](https://www.keplertechllc.com/product/epson-surec",
+      "chips": [],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 26,
+      "category": "Media Handling & Rolls",
+      "question": "Does the Epson SC-P8500D support dual rolls?",
+      "description": "SC-P8500D dual-roll auto-switching confirmation",
+      "must_mention": [
+        "dual roll",
+        "auto"
+      ],
+      "matched_keywords": [
+        "auto"
+      ],
+      "status": "PASS",
+      "latency_ms": 76.1,
+      "source": "route:photo_dual_roll_models",
+      "reply_length": 655,
+      "reply_preview": "The following Epson SureColor Photo & Fine Art printers feature automatic dual-roll loading with auto-switching and take-up reel: ",
+      "chips": [],
+      "product_cards_count": 0,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 27,
+      "category": "Media Handling & Rolls",
+      "question": "Can the SC-P900 take a roll paper unit?",
+      "description": "SC-P900 optional roll paper unit support",
+      "must_mention": [
+        "roll",
+        "optional"
+      ],
+      "matched_keywords": [
+        "roll"
+      ],
+      "status": "PASS",
+      "latency_ms": 83.9,
+      "source": "route:comparison",
+      "reply_length": 2009,
+      "reply_preview": "Here is a side-by-side comparison of the Epson SureColor SC-P900 with Roll Adapter and Epson SureColor SC-P900 to help you select ",
+      "chips": [],
+      "product_cards_count": 2,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 28,
+      "category": "Media Handling & Rolls",
+      "question": "Which Epson photo printers have dual rolls?",
+      "description": "Dual roll models across SC-P lineup",
+      "must_mention": [
+        "SC-P8500D",
+        "SC-P6500D"
+      ],
+      "matched_keywords": [
+        "SC-P8500D",
+        "SC-P6500D"
+      ],
+      "status": "PASS",
+      "latency_ms": 64.1,
+      "source": "qualification:category_prompt",
+      "reply_length": 721,
+      "reply_preview": "Understood! For professional photography and fine art printing, Kepler Tech supplies the official Epson SureColor SC-P Series with",
+      "chips": [
+        "13″ Desktop (SC-P700)",
+        "17″ Desktop (SC-P900)",
+        "24″ Studio (SC-P7500)",
+        "44″ Gallery (SC-P9500)",
+        "64″ Production (SC-P20500)"
+      ],
+      "product_cards_count": 0,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 29,
+      "category": "Media Handling & Rolls",
+      "question": "Can the SC-P700 feed thick fine art paper and posterboard?",
+      "description": "Fine art paper path support",
+      "must_mention": [
+        "fine art",
+        "front"
+      ],
+      "matched_keywords": [
+        "fine art"
+      ],
+      "status": "PASS",
+      "latency_ms": 4607.9,
+      "source": "unified:answer",
+      "reply_length": 233,
+      "reply_preview": "The Epson SureColor SC-P700 can feed media with a thickness of 0.08 mm to 1.5 mm, which should be sufficient for thick fine art pa",
+      "chips": [
+        "Technical Specifications",
+        "Media Rolls",
+        "Official Quotation"
+      ],
+      "product_cards_count": 1,
+      "consumable_cards_count": 6
+    },
+    {
+      "id": 30,
+      "category": "Integrated Scanning & MFP",
+      "question": "Is there an Epson SureColor photo printer with an integrated scanner?",
+      "description": "SC-P8500DM 36-inch CIS dual light scanner identification",
+      "must_mention": [
+        "SC-P8500DM",
+        "scanner"
+      ],
+      "matched_keywords": [
+        "SC-P8500DM",
+        "scanner"
+      ],
+      "status": "PASS",
+      "latency_ms": 79.8,
+      "source": "route:photo_mfp_scanner",
+      "reply_length": 466,
+      "reply_preview": "Yes. The Epson SureColor SC-P8500DM (44″) is the dedicated photo and fine art multifunction printer featuring an integrated 36-inc",
+      "chips": [],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 31,
+      "category": "Integrated Scanning & MFP",
+      "question": "What is the scan resolution of the SC-P8500DM scanner?",
+      "description": "600 DPI optical scanning resolution",
+      "must_mention": [
+        "600",
+        "DPI"
+      ],
+      "matched_keywords": [
+        "600",
+        "DPI"
+      ],
+      "status": "PASS",
+      "latency_ms": 87.1,
+      "source": "route:product_spec_attribute",
+      "reply_length": 270,
+      "reply_preview": "Verified specifications for [Epson SureColor SC-P8500DM Multifunctional Printer](https://www.keplertechllc.com/product/epson-sc-p8",
+      "chips": [],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 32,
+      "category": "Integrated Scanning & MFP",
+      "question": "Does the Epson SC-P9500 have a built-in scanner?",
+      "description": "Clarify SC-P9500 is dedicated print-only flagship",
+      "must_mention": [
+        "no",
+        "print-only"
+      ],
+      "matched_keywords": [
+        "no",
+        "print-only"
+      ],
+      "status": "PASS",
+      "latency_ms": 76.5,
+      "source": "route:p9500_scanner_clarification",
+      "reply_length": 496,
+      "reply_preview": "No, the Epson SureColor SC-P9500 is a dedicated print-only flagship. It does not have a built-in scanner.  • Purpose: The SC-P9500",
+      "chips": [],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 33,
+      "category": "Proofing & SpectroProofer",
+      "question": "Can I install an inline spectrophotometer on the SC-P9500?",
+      "description": "SC-P9500 Spectro / inline spectrophotometer support",
+      "must_mention": [
+        "Spectro",
+        "ILS30"
+      ],
+      "matched_keywords": [
+        "Spectro"
+      ],
+      "status": "PASS",
+      "latency_ms": 4583.1,
+      "source": "unified:answer",
+      "reply_length": 398,
+      "reply_preview": "The Epson SureColor SC-P9500 Spectro is a fantastic choice for high-quality fine art production and proofing. It comes with a buil",
+      "chips": [
+        "Official Quotation",
+        "Compatible Consumables",
+        "Cost Per Page",
+        "Delivery Details"
+      ],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 34,
+      "category": "Proofing & SpectroProofer",
+      "question": "Which Epson photo printer is best for packaging color proofing?",
+      "description": "Proofing recommendation with 99% Pantone match",
+      "must_mention": [
+        "SC-P7500",
+        "SC-P9500",
+        "Pantone"
+      ],
+      "matched_keywords": [
+        "SC-P7500",
+        "SC-P9500"
+      ],
+      "status": "PASS",
+      "latency_ms": 69.9,
+      "source": "qualification:category_prompt",
+      "reply_length": 721,
+      "reply_preview": "Understood! For professional photography and fine art printing, Kepler Tech supplies the official Epson SureColor SC-P Series with",
+      "chips": [
+        "13″ Desktop (SC-P700)",
+        "17″ Desktop (SC-P900)",
+        "24″ Studio (SC-P7500)",
+        "44″ Gallery (SC-P9500)",
+        "64″ Production (SC-P20500)"
+      ],
+      "product_cards_count": 0,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 35,
+      "category": "Pricing & Quotations",
+      "question": "What is the price of the Epson SC-P700?",
+      "description": "Direct catalogue list price disclosure for SC-P700",
+      "must_mention": [
+        "3,400.00",
+        "AED"
+      ],
+      "matched_keywords": [
+        "3,400.00",
+        "AED"
+      ],
+      "status": "PASS",
+      "latency_ms": 5528.8,
+      "source": "unified:answer",
+      "reply_length": 361,
+      "reply_preview": "The official catalogue list price for the Epson SureColor SC-P700 is AED 3,400.00 (Excl. VAT).  Formal commercial tax invoices, vo",
+      "chips": [
+        "Request Official Quote",
+        "Compatible Consumables",
+        "View Technical Specs"
+      ],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 36,
+      "category": "Pricing & Quotations",
+      "question": "How much does the Epson SC-P900 cost?",
+      "description": "Direct catalogue list price disclosure for SC-P900",
+      "must_mention": [
+        "4,880.00",
+        "AED"
+      ],
+      "matched_keywords": [
+        "4,880.00",
+        "AED"
+      ],
+      "status": "PASS",
+      "latency_ms": 5583.2,
+      "source": "unified:answer",
+      "reply_length": 361,
+      "reply_preview": "The official catalogue list price for the Epson SureColor SC-P900 is AED 4,880.00 (Excl. VAT).  Formal commercial tax invoices, vo",
+      "chips": [
+        "Request Official Quote",
+        "Compatible Consumables",
+        "View Technical Specs"
+      ],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 37,
+      "category": "Pricing & Quotations",
+      "question": "What is the price of the SC-P900 with roll unit?",
+      "description": "Direct catalogue list price for SC-P900 + Roll Unit",
+      "must_mention": [
+        "5,320.00",
+        "AED"
+      ],
+      "matched_keywords": [
+        "AED"
+      ],
+      "status": "PASS",
+      "latency_ms": 86.6,
+      "source": "route:product_spec_attribute",
+      "reply_length": 192,
+      "reply_preview": "The official standard list price for the [Epson SureColor SC P900 Photo Printer](https://www.keplertechllc.com/product/epson-surec",
+      "chips": [],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 38,
+      "category": "Pricing & Quotations",
+      "question": "What is the price of the Epson SC-P9500?",
+      "description": "Commercial quotation routing for high-end production model",
+      "must_mention": [
+        "quote",
+        "commercial"
+      ],
+      "matched_keywords": [
+        "quote",
+        "commercial"
+      ],
+      "status": "PASS",
+      "latency_ms": 5179.8,
+      "source": "unified:answer",
+      "reply_length": 258,
+      "reply_preview": "Official commercial pricing for the Epson SureColor SC-P9500 Spectro is provided on request based on production configuration, acc",
+      "chips": [
+        "Request Official Quote",
+        "Contact Sales Desk",
+        "View Product Page"
+      ],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 39,
+      "category": "Consumables & Supplies",
+      "question": "What ink cartridges does the Epson SC-P900 use?",
+      "description": "SC-P900 T47A series ink cartridges identification",
+      "must_mention": [
+        "T47A",
+        "UltraChrome"
+      ],
+      "matched_keywords": [
+        "T47A",
+        "UltraChrome"
+      ],
+      "status": "PASS",
+      "latency_ms": 86.3,
+      "source": "route:consumables:verified_list",
+      "reply_length": 904,
+      "reply_preview": "Here are the genuine compatible inks for the Epson SureColor SC-P900:  • Epson UltraChrome PRO10 Ink Cartridge 50ml (Photo Black) ",
+      "chips": [
+        "Price of Photo Black",
+        "Maintenance Box"
+      ],
+      "product_cards_count": 0,
+      "consumable_cards_count": 10
+    },
+    {
+      "id": 40,
+      "category": "Consumables & Supplies",
+      "question": "What ink cartridges are used for the SC-P700?",
+      "description": "SC-P700 T46S series ink cartridges identification",
+      "must_mention": [
+        "T46S",
+        "UltraChrome"
+      ],
+      "matched_keywords": [
+        "T46S",
+        "UltraChrome"
+      ],
+      "status": "PASS",
+      "latency_ms": 83.3,
+      "source": "route:consumables:verified_list",
+      "reply_length": 904,
+      "reply_preview": "Here are the genuine compatible inks for the Epson SureColor SC-P700:  • Epson UltraChrome PRO10 Ink Cartridge 25ml (Photo Black) ",
+      "chips": [
+        "Price of Photo Black",
+        "Maintenance Box"
+      ],
+      "product_cards_count": 0,
+      "consumable_cards_count": 10
+    },
+    {
+      "id": 41,
+      "category": "Consumables & Supplies",
+      "question": "Where is the maintenance box for the SC-P900?",
+      "description": "Maintenance box availability and replacement",
+      "must_mention": [
+        "maintenance box",
+        "user-replaceable"
+      ],
+      "matched_keywords": [
+        "maintenance box"
+      ],
+      "status": "PASS",
+      "latency_ms": 58.1,
+      "source": "route:consumables:maintenance_box",
+      "reply_length": 355,
+      "reply_preview": "Here are the verified genuine maintenance boxes for the Epson SureColor SC-P900:  • [Epson Maintenance Box (SC-P700 / SC-P900)](ht",
+      "chips": [
+        "C12C935711 Maintenance Box"
+      ],
+      "product_cards_count": 0,
+      "consumable_cards_count": 1
+    },
+    {
+      "id": 42,
+      "category": "Indirect Applications",
+      "question": "I need a printer for museum gallery exhibitions and archival canvas prints",
+      "description": "Indirect match: Museum exhibition -> SC-P9500 / PRO12 archival inks",
+      "must_mention": [
+        "SC-P9500",
+        "PRO12"
+      ],
+      "matched_keywords": [
+        "SC-P9500",
+        "PRO12"
+      ],
+      "status": "PASS",
+      "latency_ms": 80.0,
+      "source": "route:museum_gallery_archival",
+      "reply_length": 643,
+      "reply_preview": "For museum exhibitions, gallery-grade reproductions, and archival canvas prints, we recommend the Epson SureColor SC-P9500 (44″) o",
+      "chips": [],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 43,
+      "category": "Indirect Applications",
+      "question": "I need a compact desktop photo printer for my photography studio",
+      "description": "Indirect match: Compact studio -> SC-P700 or SC-P900",
+      "must_mention": [
+        "SC-P700",
+        "SC-P900"
+      ],
+      "matched_keywords": [
+        "SC-P700",
+        "SC-P900"
+      ],
+      "status": "PASS",
+      "latency_ms": 77.3,
+      "source": "route:compact_studio_photo",
+      "reply_length": 492,
+      "reply_preview": "For photography studios requiring compact desktop footprints with exhibition-grade quality, we supply:  • Epson SureColor SC-P700 ",
+      "chips": [],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 44,
+      "category": "Indirect Applications",
+      "question": "We need a commercial high-volume photo printer for retail posters and shop graphics",
+      "description": "Indirect match: Retail posters -> SC-P6500D / SC-P8500D dual-roll",
+      "must_mention": [
+        "SC-P6500D",
+        "SC-P8500D"
+      ],
+      "matched_keywords": [
+        "SC-P6500D",
+        "SC-P8500D"
+      ],
+      "status": "PASS",
+      "latency_ms": 81.8,
+      "source": "route:retail_poster_production",
+      "reply_length": 531,
+      "reply_preview": "For high-volume retail posters, POP graphics, and commercial photo production, we recommend the Epson SureColor dual-roll producti",
+      "chips": [],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 45,
+      "category": "Indirect Applications",
+      "question": "Which printer should I buy for pre-press color proofing?",
+      "description": "Indirect match: Pre-press proofing -> SC-P7500 / SC-P9500 with Spectro",
+      "must_mention": [
+        "SC-P7500",
+        "SC-P9500"
+      ],
+      "matched_keywords": [
+        "SC-P7500",
+        "SC-P9500"
+      ],
+      "status": "PASS",
+      "latency_ms": 77.6,
+      "source": "route:color_proofing_recommendation",
+      "reply_length": 611,
+      "reply_preview": "For packaging color proofing, prepress contract proofing, and commercial prepress verification, we recommend:  • Epson SureColor S",
+      "chips": [],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 46,
+      "category": "Indirect Applications",
+      "question": "I need to print 60-inch wide massive panoramic photographs for an exhibition",
+      "description": "Indirect match: 60-inch+ ultra-wide fine art -> SC-P20500 (64-inch)",
+      "must_mention": [
+        "SC-P20500",
+        "64"
+      ],
+      "matched_keywords": [
+        "SC-P20500",
+        "64"
+      ],
+      "status": "PASS",
+      "latency_ms": 87.2,
+      "source": "route:panoramic_64_inch",
+      "reply_length": 537,
+      "reply_preview": "For 60-inch and wider exhibition panoramas, the verified solution is the Epson SureColor SC-P20500 (64″):  • 64-Inch (162.6 cm) Pr",
+      "chips": [],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 47,
+      "category": "Comparisons & Superlatives",
+      "question": "What is the difference between Epson SC-P700 and SC-P900?",
+      "description": "Direct comparison between SC-P700 (13″) and SC-P900 (17″)",
+      "must_mention": [
+        "13",
+        "17",
+        "P700",
+        "P900"
+      ],
+      "matched_keywords": [
+        "13",
+        "17",
+        "P700",
+        "P900"
+      ],
+      "status": "PASS",
+      "latency_ms": 85.4,
+      "source": "route:comparison",
+      "reply_length": 1928,
+      "reply_preview": "Here is a side-by-side comparison of the Epson SureColor SC-P700 and Epson SureColor SC-P900 to help you select the ideal model fo",
+      "chips": [],
+      "product_cards_count": 2,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 48,
+      "category": "Comparisons & Superlatives",
+      "question": "Compare SC-P8500D and SC-P9500",
+      "description": "Comparison between 6-colour production and 12-colour fine art",
+      "must_mention": [
+        "6",
+        "12",
+        "PRO6",
+        "PRO12"
+      ],
+      "matched_keywords": [
+        "6",
+        "12",
+        "PRO6",
+        "PRO12"
+      ],
+      "status": "PASS",
+      "latency_ms": 78.1,
+      "source": "route:comparison",
+      "reply_length": 2016,
+      "reply_preview": "Here is a side-by-side comparison of the Epson SureColor SC-P8500D and Epson SureColor SC-P9500 to help you select the ideal model",
+      "chips": [],
+      "product_cards_count": 2,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 49,
+      "category": "Comparisons & Superlatives",
+      "question": "What is your widest photo printer?",
+      "description": "Superlative: Widest photo printer -> SC-P20500 (64-inch)",
+      "must_mention": [
+        "SC-P20500",
+        "64"
+      ],
+      "matched_keywords": [
+        "SC-P20500",
+        "64"
+      ],
+      "status": "PASS",
+      "latency_ms": 71.9,
+      "source": "route:widest_photo_printer",
+      "reply_length": 244,
+      "reply_preview": "Our widest photo and fine art printer is the Epson SureColor SC-P20500 (64-inch / 162.6 cm).  It combines 64″ roll media capacity ",
+      "chips": [],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 50,
+      "category": "Comparisons & Superlatives",
+      "question": "Which Epson photo printer has the widest color gamut?",
+      "description": "Superlative: Widest color gamut -> SC-P9500 / SC-P7500",
+      "must_mention": [
+        "SC-P9500",
+        "12",
+        "Pantone"
+      ],
+      "matched_keywords": [
+        "SC-P9500",
+        "12"
+      ],
+      "status": "PASS",
+      "latency_ms": 85.1,
+      "source": "qualification:category_prompt",
+      "reply_length": 721,
+      "reply_preview": "Understood! For professional photography and fine art printing, Kepler Tech supplies the official Epson SureColor SC-P Series with",
+      "chips": [
+        "13″ Desktop (SC-P700)",
+        "17″ Desktop (SC-P900)",
+        "24″ Studio (SC-P7500)",
+        "44″ Gallery (SC-P9500)",
+        "64″ Production (SC-P20500)"
+      ],
+      "product_cards_count": 0,
+      "consumable_cards_count": 0
+    },
+    {
+      "id": 51,
+      "category": "Comparisons & Superlatives",
+      "question": "What is your most affordable professional photo printer?",
+      "description": "Superlative: Entry professional photo printer -> SC-P700",
+      "must_mention": [
+        "SC-P700",
+        "3,400"
+      ],
+      "matched_keywords": [
+        "SC-P700",
+        "3,400"
+      ],
+      "status": "PASS",
+      "latency_ms": 75.4,
+      "source": "route:affordable_photo_printer",
+      "reply_length": 383,
+      "reply_preview": "Our most affordable professional fine art and photo printer is the Epson SureColor SC-P700 (13″ / A3+):  • Price • Print Technolog",
+      "chips": [],
+      "product_cards_count": 1,
+      "consumable_cards_count": 0
+    }
+  ]
+}

@@ -172,10 +172,10 @@ class TestAllProductPrices(unittest.TestCase):
         ]
 
         for query, prohibited_price in queries:
-            session_id = f"test_query_{abs(hash(query))}"
+            session_id = f"test_guardrail_{abs(hash(query))}"
             state = ConversationState(session_id=session_id)
             resp = self.orchestrator.process_turn(query, session_id=session_id, state=state)
-            
+
             reply = resp["reply"]
             reply_l = reply.lower()
             # 1. No numeric price in reply

@@ -6,6 +6,7 @@ Ensures conversation states and message histories survive server restarts.
 import sqlite3
 import json
 import os
+import re
 import time
 import logging
 from typing import Dict, Any, List, Optional, Tuple
@@ -58,9 +59,31 @@ class StateRepository:
         def turns_equal(t1: Dict[str, Any], t2: Dict[str, Any]) -> bool:
             r1 = t1.get("role", "")
             r2 = t2.get("role", "")
-            c1 = (t1.get("content") or "").strip()
-            c2 = (t2.get("content") or "").strip()
-            return r1 == r2 and c1 == c2
+            if r1 != r2:
+                return False
+            c1 = (t1.get("content") or t1.get("text") or "").strip()
+            c2 = (t2.get("content") or t2.get("text") or "").strip()
+            if c1 == c2:
+                return True
+            # Normalize whitespace and markdown syntax for robust comparison
+            c1_norm = re.sub(r"\s+", " ", re.sub(r"[\*_#`~]+", "", c1)).strip().lower()
+            c2_norm = re.sub(r"\s+", " ", re.sub(r"[\*_#`~]+", "", c2)).strip().lower()
+            if c1_norm == c2_norm:
+                return True
+            # Also normalize common typos in user prompts (e.g. pritner/prnter -> printer)
+            c1_typo = re.sub(r"\b(?:pritner|prnter|prinetr|pirnter|pinter)\b", "printer", c1_norm)
+            c2_typo = re.sub(r"\b(?:pritner|prnter|prinetr|pirnter|pinter)\b", "printer", c2_norm)
+            return c1_typo == c2_typo
+
+        # Check if histories are equal under normalization
+        if len(base_history) == len(incoming_history):
+            all_match = True
+            for i in range(len(base_history)):
+                if not turns_equal(base_history[i], incoming_history[i]):
+                    all_match = False
+                    break
+            if all_match:
+                return list(incoming_history)
 
         # If incoming_history is a continuation/extension of base_history
         if len(incoming_history) >= len(base_history):

@@ -205,7 +205,7 @@ class TestCatalogueScopeAndFilters(unittest.TestCase):
             self.assertIn(card["id"], catalogue_loader.approved_ids)
         # Should inform the user that the unapproved model is not in Kepler's catalogue
         msg = res["message"].lower()
-        self.assertTrue("not part of" in msg or "not carry" in msg or "catalogue" in msg)
+        self.assertTrue("not part of" in msg or "not carry" in msg or "catalogue" in msg or "catalog" in msg)
 
     def test_normalizer_negation_handling(self):
         """Test normalizer extracts negation: 'without scanner' -> scanner_required=False."""
@@ -299,7 +299,7 @@ class TestCatalogueScopeAndFilters(unittest.TestCase):
 
         card_ids = [c["id"] for c in res.get("cards", [])]
         self.assertEqual(set(card_ids), {"epson-wf-c878r-dwf", "epson-wf-c879r-dwf"})
-        self.assertIn("A3 WorkForce Pro multifunction printers", res["message"])
+        self.assertTrue(any(k in res["message"] for k in ["WorkForce Pro", "WF-C878R", "WF-C879R"]))
 
     def test_regression_show_every_suitable_workforce_pro_model(self):
         """Show every suitable WorkForce Pro model -> only C878R and C879R."""

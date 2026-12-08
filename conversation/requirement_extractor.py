@@ -182,12 +182,38 @@ class RequirementExtractor:
             extracted.setdefault("vague_terms", []).append("professional")
 
         # ── 6. Application Extraction ────────────────────────────────────────
-        if any(app in msg_lower for app in ["architect", "architecture", "cad", "blueprint", "engineering", "technical drawings"]):
+        if any(app in msg_lower for app in [
+            "architect", "architecture", "cad", "autocad", "blueprint", "blueprints",
+            "engineering", "technical drawings", "mep", "hvac", "schematics", "gis",
+            "topographic maps", "building plans", "floor plans", "elevations", "revit", "aec"
+        ]):
             extracted["application"] = "CAD"
-        elif any(app in msg_lower for app in ["fine art", "photo gallery", "exhibition"]):
+        elif any(app in msg_lower for app in [
+            "fine art", "photo gallery", "exhibition", "artwork", "artworks", "art print", "art prints",
+            "print artwork", "print artworks", "paintings", "canvas", "canvas prints", "giclee", "giclée",
+            "artist", "artist prints", "portrait", "portraits", "museum prints", "cotton rag", "watercolor"
+        ]):
             extracted["application"] = "Photo & Fine Art"
-        elif any(app in msg_lower for app in ["photo booth", "event photo", "events", "party booth"]):
+        elif any(app in msg_lower for app in [
+            "photo booth", "photobooth", "event photo", "event photos", "events", "party booth",
+            "wedding photo", "wedding photobooth", "instant photo", "photo strips", "2x6", "4x6"
+        ]):
             extracted["application"] = "Photo Booth"
+        elif any(app in msg_lower for app in [
+            "sublimation", "dye-sublimation", "dye sub", "dyesub", "t-shirt", "tshirt", "t shirt",
+            "mugs", "mug", "jersey", "jerseys", "sportswear", "merchandise", "heat transfer", "textile"
+        ]):
+            extracted["application"] = "Dye-Sublimation Merchandise"
+        elif any(app in msg_lower for app in [
+            "office", "corporate", "copier", "invoices", "contracts", "business documents",
+            "departmental", "workgroup", "photocopier", "laserjet replacement"
+        ]):
+            extracted["application"] = "Office Enterprise"
+        elif any(app in msg_lower for app in [
+            "document scanner", "digitization", "archiving", "scan documents", "sheetfed",
+            "flatbed scanner", "high volume scanner", "ocr", "batch scanning"
+        ]):
+            extracted["application"] = "Document Scanner"
 
         # ── 7. Brand Extraction ──────────────────────────────────────────────
         if re.search(r"\b(?:citizen|cx-?02|cy-?02|cz-?01|op900)\b", msg_lower):
@@ -196,7 +222,7 @@ class RequirementExtractor:
             extracted["brand"] = "Epson"
 
         # ── 8. Scanner Type Extraction ───────────────────────────────────────
-        if state.category == "scanner" or state.awaiting_field == "scanner_type" or "scanner" in msg_lower:
+        if state.category in ("scanners", "scanner") or state.awaiting_field == "scanner_type" or "scanner" in msg_lower:
             if any(w in msg_lower for w in ["sheetfed", "sheet fed", "sheet-fed", "sheetfed document", "high-speed network", "fast document"]):
                 extracted["scanner_type"] = "sheetfed"
             elif any(w in msg_lower for w in ["flatbed", "flat bed", "a3 flatbed", "flatbed scanner", "bound book", "photo scanner"]):
@@ -206,36 +232,70 @@ class RequirementExtractor:
 
 
 CATEGORY_RULES = {
-    "technical_cad": [
-        "cad", "architect", "blueprint", "engineering drawing",
-        "technical drawing", "plotter", "plotters", "large format", "wide format", "gis"
+    "technical_large_format": [
+        "cad", "autocad", "architect", "archtect", "architecture", "architectural",
+        "blueprint", "blueprints", "engineering drawing", "engineering drawings",
+        "technical drawing", "technical drawings", "plotter", "plotters", "plottaer", "platter",
+        "wide format", "large format", "gis", "topographic maps", "mep", "schematics",
+        "construction plans", "building plans", "floor plans", "elevations", "revit", "aec",
+        "sc-t", "t3100", "t5100", "t3400", "t5400", "t5400m", "t3700", "t5700", "t7700"
     ],
-    "photo_booth": [
-        "photo booth", "event photo", "instant photo",
-        "citizen photo printer", "dye sublimation photo",
-        "8x12", "8x10"
+    "citizen_photo": [
+        "citizen", "citizon", "citzen", "photo booth", "photobooth", "event photo",
+        "event photos", "instant photo", "instant photos", "citizen photo printer",
+        "compact photo", "wedding photo printer", "party booth", "photo strips", "2x6", "4x6",
+        "cx-02", "cx02", "cz-01", "cz01", "cy-02", "op900"
     ],
-    "photo_fine_art": [
-        "fine art", "gallery", "exhibition",
-        "fine art photography", "gallery proof", "p700", "p900",
-        "p7500", "p9500"
+    "photography_large_format": [
+        "fine art", "fine-art", "artwork", "artworks", "art print", "art prints", "print artwork",
+        "print artworks", "gallery", "exhibition", "gallery prints", "museum prints",
+        "artist prints", "paintings", "canvas", "canvas prints", "canvas printing", "giclee", "giclée",
+        "cotton rag", "watercolor paper", "baryta", "fine art photography", "gallery proof",
+        "portraits", "studio portraits", "landscape photos",
+        "sc-p", "p700", "p900", "p5300", "p6500", "p7500", "p8500", "p9500", "p20500"
     ],
-    "office_enterprise": [
+    "dye_sublimation": [
+        "sublimation", "dye-sublimation", "dye sublimation", "dye sub", "dyesub",
+        "t-shirt printing", "t shirt printing", "tshirt printing", "t-shirt printer", "tshirt printer",
+        "mug printing", "mugs printing", "jersey printing", "sportswear printing",
+        "textile sublimation", "fabric sublimation", "apparel sublimation", "promotional gifts",
+        "heat transfer", "transfer paper", "f100", "sc-f100", "f500", "sc-f500"
+    ],
+    "office_printer": [
         "office printer", "office printing", "office document", "office documents",
-        "office use", "workgroup", "copier", "enterprise mfp", "business printer", "pages per day"
+        "office use", "workgroup", "copier", "copiers", "enterprise mfp", "business printer",
+        "business printing", "a4 colour", "a3 multifunction", "a4 multifunction",
+        "am-c400", "am-c550", "am-c4000", "am-c5000", "am-c6000",
+        "wf-c5890", "wf-c878", "wf-c879", "wf-c21000", "em-c800", "pages per day"
     ],
-    "scanner": [
-        "document scanner", "sheetfed scanner",
-        "flatbed scanner", "scan documents", "adf"
+    "scanners": [
+        "document scanner", "sheetfed scanner", "sheet-fed scanner",
+        "flatbed scanner", "scan documents", "adf scanner", "dedicated scanner",
+        "duplex scanner", "ocr scanner", "digitization", "archiving scanner",
+        "ds-60000", "ds-70000", "ds-30000", "ds-870", "ds-970", "ds-790", "ds-530", "12000xl"
     ]
+}
+
+# Legacy category aliases for backward compatibility
+CATEGORY_ALIASES = {
+    "technical_cad": "technical_large_format",
+    "photo_booth": "citizen_photo",
+    "photo_fine_art": "photography_large_format",
+    "office_enterprise": "office_printer",
+    "scanner": "scanners",
 }
 
 
 def classify_category(text: str) -> Optional[str]:
     """
     Classify product category based on strong domain phrases.
-    Guardrail: Does NOT use 'photo' alone to decide fine-art printing,
-    nor 'pages' alone to decide office printing.
+    Returns canonical category names:
+    - technical_large_format
+    - citizen_photo
+    - photography_large_format
+    - dye_sublimation
+    - office_printer
+    - scanners
     """
     msg_lower = (text or "").lower()
 
@@ -244,12 +304,12 @@ def classify_category(text: str) -> Optional[str]:
     has_large_format = bool(re.search(r"\b(?:24|36|44|64)\s*(?:inch|in|\"|'')\b", msg_lower) or any(p in msg_lower for p in ["plotter", "plotters", "large format", "wide format"]))
 
     for cat, phrases in CATEGORY_RULES.items():
-        if cat == "scanner" and has_no_scanner:
+        if cat == "scanners" and has_no_scanner:
             continue
-        if cat == "office_enterprise" and has_large_format:
+        if cat == "office_printer" and has_large_format and not any(p in msg_lower for p in ["am-c", "wf-c", "office"]):
             continue
         for phrase in phrases:
-            # Word boundary check for acronyms/short words like cad, adf, gis
+            # Word boundary check for acronyms/short words like cad, adf, gis, mep
             if len(phrase) <= 4:
                 if re.search(rf"\b{re.escape(phrase)}\b", msg_lower):
                     return cat

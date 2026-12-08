@@ -244,7 +244,8 @@ def resolve_subcategory(category: str, requirements: Dict[str, Any]) -> Optional
         if (
             "business" in intent or "document" in intent or "office" in intent
             or "sheetfed" in intent or "digitization" in intent
-            or any(k in app for k in ["business", "document", "office", "invoice", "receipt", "contract", "sheetfed"])
+            or "network" in intent or "touchscreen" in intent or "department" in intent
+            or any(k in app for k in ["business", "document", "office", "invoice", "receipt", "contract", "sheetfed", "network", "touchscreen"])
             or any(m in model_req for m in ["900wn", "800wn", "580w", "500w", "970", "870", "790wn", "770", "730n", "530", "410", "7500", "6500"])
         ):
             return "business_scanners"

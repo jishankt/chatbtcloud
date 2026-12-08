@@ -197,7 +197,31 @@ class CatalogueFilter:
                 elif ps_str in ("a4", "desktop", "cut_sheet") and category == "dye_sublimation":
                     req_width = 8.5
 
-            if category in ("technical_large_format", "photography_large_format", "photo_fine_art", "dye_sublimation"):
+            # Universal Exclusions & Negations Gate
+            excl_prods = requirements.get("excluded_products") or requirements.get("excluded_product_ids") or []
+            if p.get("id") in excl_prods:
+                is_match = False
+                reasons.append(f"product {p.get('id')} explicitly excluded")
+
+            excl_widths = requirements.get("excluded_widths") or []
+            if p.get("max_width_inches") in excl_widths:
+                is_match = False
+                reasons.append(f"width {p.get('max_width_inches')} explicitly excluded")
+
+            # Universal Relational Numeric Constraints Gate
+            num_constraints = requirements.get("numeric_constraints") or []
+            for nc in num_constraints:
+                attr = getattr(nc, "attribute", None)
+                if attr == "print_width" and p.get("max_width_inches") is not None:
+                    if not nc.evaluate(p.get("max_width_inches")):
+                        is_match = False
+                        reasons.append(f"width {p.get('max_width_inches')} violates {nc.operator} {nc.value}")
+                elif attr == "print_speed" and p.get("print_speed_ppm") is not None:
+                    if not nc.evaluate(p.get("print_speed_ppm")):
+                        is_match = False
+                        reasons.append(f"speed {p.get('print_speed_ppm')} violates {nc.operator} {nc.value}")
+
+            if category in ("technical_large_format", "photography_large_format", "photography_and_fine_art", "photo_printer", "photo_fine_art", "dye_sublimation"):
                 if req_width is not None and p.get("max_width_inches") is not None:
                     if p["max_width_inches"] != float(req_width):
                         is_match = False

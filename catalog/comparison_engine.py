@@ -22,6 +22,7 @@ import logging
 from typing import Any, Dict, List, Optional, Tuple
 
 from catalog.catalogue_loader import catalogue_loader
+from catalog.repository import catalog_repository
 
 logger = logging.getLogger("catalog:comparison_engine")
 
@@ -74,6 +75,7 @@ CATEGORY_CRITERIA: Dict[str, List[Tuple[str, str]]] = {
         ("colour_mode",           "Colour Mode"),
     ],
     "citizen_photo": [
+        ("weight",                  "Weight"),
         ("max_width_inches",        "Maximum Print Width"),
         ("supported_print_sizes",   "Supported Photo Sizes"),
         ("paper_size",              "Media Width"),
@@ -241,12 +243,29 @@ def _resolve_field(product: Dict[str, Any], key: str) -> str:
         v = p.get("dpi") or p.get("dots_per_inch")
         return html.escape(str(v)) if v else NOT_VERIFIED
 
-    if key in ("colour_specification", "color_specification", "ink_specification"):
-        v = p.get("colour_specification") or p.get("color_specification")
+    if key in ("colour_specification", "color_specification", "ink_specification", "ink_technology"):
+        v = p.get("colour_specification") or p.get("color_specification") or p.get("ink_technology")
+        if not v and "verified" in p and hasattr(p["verified"], "ink_technology"):
+            v = p["verified"].ink_technology
         return html.escape(str(v)) if v else NOT_VERIFIED
 
     if key in ("total_colours", "total_colors"):
         v = p.get("total_colours") or p.get("total_colors")
+        if not v:
+            ink = str(p.get("ink_technology") or p.get("colour_specification") or "")
+            if not ink and "verified" in p and hasattr(p["verified"], "ink_technology"):
+                ink = str(p["verified"].ink_technology or "")
+            ink_low = ink.lower()
+            if "pro6" in ink_low or "6-color" in ink_low or "6-colour" in ink_low:
+                v = "6 Colours (UltraChrome PRO6)"
+            elif "pro12" in ink_low or "12-color" in ink_low or "12-colour" in ink_low:
+                v = "12 Colours (UltraChrome PRO12, 99% Pantone)"
+            elif "pro10" in ink_low or "10-color" in ink_low or "10-colour" in ink_low:
+                v = "10 Colours (UltraChrome PRO10)"
+            elif "xd3" in ink_low:
+                v = "6 Colours (UltraChrome XD3 with Red)"
+            elif "4-color" in ink_low or "cmyk" in ink_low:
+                v = "4 Colours (CMYK)"
         return html.escape(str(v)) if v else NOT_VERIFIED
 
     if key in ("cartridge_sizes", "cartridge_size", "catrich_sizees", "cartridge_capacities"):
@@ -255,6 +274,14 @@ def _resolve_field(product: Dict[str, Any], key: str) -> str:
 
     if key in ("consumable_volume", "consumable_yield", "page_yield", "consumabe_volume"):
         v = p.get("consumable_volume") or p.get("consumabe_volume") or p.get("page_yield")
+        return html.escape(str(v)) if v else NOT_VERIFIED
+
+    if key in ("weight", "net_weight", "package_weight"):
+        v = p.get("weight") or p.get("net_weight")
+        if not v and "verified" in p and hasattr(p["verified"], "weight"):
+            v = p["verified"].weight
+        if not v:
+            v = (p.get("verified_specs") or {}).get("weight")
         return html.escape(str(v)) if v else NOT_VERIFIED
 
     if key in ("memory", "internal_memory", "ram"):
@@ -386,16 +413,51 @@ def _resolve_field(product: Dict[str, Any], key: str) -> str:
         apps = p.get("applications") or []
         return _safe(apps)
 
+    if key in ("scan_speed", "scanspeed"):
+        v = None
+        repo_p = catalog_repository.get_by_id(p.get("id", ""))
+        if repo_p and repo_p.verified and repo_p.verified.speed:
+            v = repo_p.verified.speed
+        if not v:
+            v = p.get("scan_speed") or p.get("speed")
+        return html.escape(str(v)) if v else NOT_VERIFIED
+
     if key == "adf_capacity":
         val = p.get("adf_capacity")
+        if not val:
+            st = p.get("specifications_table") or p.get("specifications") or {}
+            val = st.get("ADF Capacity") or st.get("Document Feeder") or st.get("ADF")
+        if not val and p.get("yield_capacity"):
+            yc = str(p.get("yield_capacity", ""))
+            if "Document Feeder:" in yc:
+                val = yc.split("Document Feeder:")[1].strip()
+        if not val:
+            repo_p = catalog_repository.get_by_id(p.get("id", ""))
+            if repo_p:
+                st = repo_p.specifications_table or {}
+                val = st.get("ADF Capacity") or st.get("Document Feeder")
+                repo_yield = getattr(repo_p, "yield_capacity", None) or st.get("Yield Capacity")
+                if not val and repo_yield and "Document Feeder:" in str(repo_yield):
+                    val = str(repo_yield).split("Document Feeder:")[1].strip()
         if val:
             return html.escape(str(val))
-        if p.get("main_category") == "scanners":
+        if p.get("main_category") == "scanners" or p.get("category") == "scanner":
             return html.escape("Flatbed Only (No ADF)")
         return NOT_VERIFIED
 
     if key == "daily_duty_cycle":
-        val = p.get("daily_duty_cycle")
+        val = p.get("daily_duty_cycle") or p.get("duty_cycle")
+        if not val and p.get("yield_capacity"):
+            yc = str(p.get("yield_capacity", ""))
+            if "Daily Duty Cycle:" in yc:
+                val = yc.split(";")[0].replace("Daily Duty Cycle:", "").strip()
+        if not val:
+            repo_p = catalog_repository.get_by_id(p.get("id", ""))
+            if repo_p:
+                st = repo_p.specifications_table or {}
+                repo_yield = getattr(repo_p, "yield_capacity", None) or st.get("Yield Capacity")
+                if repo_yield and "Daily Duty Cycle:" in str(repo_yield):
+                    val = str(repo_yield).split(";")[0].replace("Daily Duty Cycle:", "").strip()
         if val:
             return html.escape(str(val))
         if p.get("subcategory") == "photo_scanners" or "expression" in p.get("id", ""):
@@ -430,12 +492,28 @@ def build_comparison(
     for p in products:
         pid = p.get("id", "")
         if pid not in approved_ids:
-            # Try matching by display_name or substring in catalogue
+            # Try matching by repository, canonical resolver, display_name or substring in catalogue
             resolved = None
-            for ap in catalogue_loader.get_all():
-                if pid.lower() in ap["id"].lower() or pid.lower() in ap.get("display_name", "").lower() or ap["id"].lower() in pid.lower() or ap.get("display_name", "").lower() in pid.lower():
-                    resolved = ap
-                    break
+            repo_prod = catalog_repository.get_by_id(pid)
+            if repo_prod:
+                target_name = (repo_prod.display_name or repo_prod.name or "").lower()
+                for ap in catalogue_loader.get_all():
+                    if ap["id"] == pid or (target_name and (ap.get("name", "").lower() == target_name or ap.get("display_name", "").lower() == target_name)):
+                        resolved = ap
+                        break
+            if not resolved:
+                p_disp = (p.get("display_name") or p.get("name") or "").lower()
+                for ap in catalogue_loader.get_all():
+                    ap_id = ap["id"].lower()
+                    ap_disp = ap.get("display_name", "").lower()
+                    ap_name = ap.get("name", "").lower()
+                    if (
+                        pid.lower() in ap_id
+                        or ap_id in pid.lower()
+                        or (p_disp and (p_disp in ap_disp or ap_disp in p_disp or p_disp in ap_name or ap_name in p_disp))
+                    ):
+                        resolved = ap
+                        break
             if resolved:
                 p["id"] = resolved["id"]
                 p["display_name"] = resolved.get("display_name", resolved["id"])
@@ -447,10 +525,18 @@ def build_comparison(
                     f"Product '{pid}' is not in the approved catalogue."
                 )
 
+    for p in products:
+        if not p.get("main_category") and (p.get("category") == "scanner" or p.get("catalogue") == "scanners"):
+            p["main_category"] = "scanners"
+
     subcategories  = [p.get("subcategory") for p in products]
     main_cats      = [p.get("main_category") for p in products]
 
-    if len(set(subcategories)) == 1:
+    is_scanner_cmp = any(p.get("main_category") == "scanners" or p.get("category") == "scanner" or p.get("catalogue") == "scanners" for p in products)
+
+    if is_scanner_cmp:
+        comparison_type = "same_category"
+    elif len(set(subcategories)) == 1:
         comparison_type = "same_subcategory"
     elif len(set(main_cats)) == 1:
         comparison_type = "same_category"

@@ -1,0 +1,219 @@
+{
+  "suite": "Professional Scanner Portfolio Audit",
+  "total_tests": 15,
+  "passed": 13,
+  "failed": 2,
+  "pass_rate": "86.7%",
+  "results": [
+    {
+      "id": "SCAN-01",
+      "category": "Heavy-Duty Production A3",
+      "model": "Epson WorkForce DS-32000",
+      "query": "Does the Epson DS-32000 support A3 documents and what is its scanning speed?",
+      "status": "PASS",
+      "source": "route:product_spec_attribute",
+      "cards": [
+        "b11b255401bb"
+      ],
+      "reasons": [],
+      "reply": "The Epson WorkForce WF DS-32000 Large-Format Document Scanner supports A3 documents and has a scanning speed of up to 90 ppm / 180 ipm."
+    },
+    {
+      "id": "SCAN-02",
+      "category": "Network Touchscreen Workgroup",
+      "model": "Epson WorkForce DS-900WN",
+      "query": "What is the scanning speed and daily duty cycle of the Epson DS-900WN?",
+      "status": "PASS",
+      "source": "route:product_spec_attribute",
+      "cards": [
+        "epson-ds-900wn"
+      ],
+      "reasons": [],
+      "reply": "The Epson WorkForce DS-900WN High-Speed Network Document Scanner has a scanning speed of up to 70 ppm / 140 ipm and a daily duty cycle of up to 11,000 pages."
+    },
+    {
+      "id": "SCAN-03",
+      "category": "Flatbed + ADF Hybrid",
+      "model": "Epson WorkForce DS-1630",
+      "query": "Can the Epson DS-1630 scan passports and bound books?",
+      "status": "PASS",
+      "source": "unified:answer",
+      "cards": [
+        "epson-workforce-ds-1630"
+      ],
+      "reasons": [],
+      "reply": "The Epson WorkForce WF DS-1630 Flatbed Color Document Scanner is a dedicated professional Flatbed Scanner with Automatic Document Feeder (ADF) that can scan passports and bound books. It has a resolution of 1,200 × 1,200 DPI and supports A4 format documents.\n\nWould you like to review full technical specifications or request an official quotation for the Epson WorkForce WF DS-1630 Flatbed Color Document Scanner?"
+    },
+    {
+      "id": "SCAN-04",
+      "category": "Superlative - Fastest Scanner",
+      "model": "Epson WorkForce DS-32000",
+      "query": "What is the fastest document scanner in your lineup and how fast does it scan?",
+      "status": "PASS",
+      "source": "tool:answer_product_attribute",
+      "cards": [
+        "b11b255401bb",
+        "b11b251401bb",
+        "epson-ds-900wn"
+      ],
+      "reasons": [],
+      "reply": "The Epson WorkForce DS-32000 is the fastest document scanner in our lineup, scanning at 90 pages per minute (180 ipm duplex) with a heavy-duty 40,000 pages/day duty cycle and 120-sheet ADF."
+    },
+    {
+      "id": "SCAN-05",
+      "category": "Graphic Arts & Film Archival",
+      "model": "Epson Expression 12000XL Pro",
+      "query": "Tell me about the Epson Expression 12000XL Pro scanner for graphic arts and film.",
+      "status": "PASS",
+      "source": "unified:answer",
+      "cards": [
+        "epson-expression-12000xl-pro"
+      ],
+      "reasons": [],
+      "reply": "The Epson Expression 12000XL Pro. Photo Scanner is a dedicated professional High-Resolution A3 Graphic & Photo Scanner with Transparency Unit, capable of scanning at speeds up to 12 seconds per page for both monochrome and color images.\n\nWould you like an official quotation or to review compatible supplies for the Epson Expression 12000XL Pro. Photo Scanner?"
+    },
+    {
+      "id": "SCAN-06",
+      "category": "High-Density Archival Specs",
+      "model": "Epson Expression 12000XL Pro",
+      "query": "What is the optical resolution and optical density of the Expression 12000XL Pro?",
+      "status": "PASS",
+      "source": "route:product_spec_attribute",
+      "cards": [
+        "epson-expression-12000xl-pro"
+      ],
+      "reasons": [],
+      "reply": "The Epson Expression 12000XL Pro. Photo Scanner provides a maximum print resolution of 2,400 x 4,800 DPI and an optical density of 3.8 Dmax for capturing deep shadow details and dynamic tonal gradations from film and transparencies."
+    },
+    {
+      "id": "SCAN-07",
+      "category": "PC-Free Network Touchscreen",
+      "model": "Epson WorkForce DS-790WN",
+      "query": "Can the DS-790WN scan directly to network folders or email without a computer?",
+      "status": "PASS",
+      "source": "unified:answer",
+      "cards": [
+        "epson-workforce-ds-790wn"
+      ],
+      "reasons": [],
+      "reply": "The Epson WorkForce WF DS-790WN Wireless Color Document Scanner is a dedicated professional Sheetfed Scanner (Network & Wi-Fi Touchscreen) with scanning speeds up to 45 ppm / 90 ipm. It can scan directly to network folders or email without needing a computer.\n\nWould you like to review full technical specifications or request an official quotation for the Epson WorkForce WF DS-790WN Wireless Color Document Scanner?"
+    },
+    {
+      "id": "SCAN-08",
+      "category": "Scanner Comparison",
+      "model": "DS-530II vs DS-770II",
+      "query": "What is the difference between the DS-530II and DS-770II sheetfed scanners?",
+      "status": "FAIL",
+      "source": "route:comparison",
+      "cards": [
+        "epson-workforce-ds-770ii",
+        "epson-workforce-ds-530ii"
+      ],
+      "reasons": [
+        "Missing mandatory keyword: 'ds-530'",
+        "Missing at least one of keyword group: ['35 ppm', '35']"
+      ],
+      "reply": "The Epson Workforce WF DS-770 II Color Duplex Document Scanner is a dedicated professional Sheetfed Scanner (High Capacity Single-Pass) with scanning speeds up to 45 ppm / 90 ipm."
+    },
+    {
+      "id": "SCAN-09",
+      "category": "Touchscreen Departmental Recommendation",
+      "model": "Epson WorkForce DS-900WN / DS-800WN",
+      "query": "I need a fast network scanner with a touchscreen for our department. What do you recommend?",
+      "status": "PASS",
+      "source": "unified:answer",
+      "cards": [
+        "epson-workforce-ds-900wn",
+        "epson-workforce-ds-800wn",
+        "epson-workforce-es-580w"
+      ],
+      "reasons": [],
+      "reply": "The Epson WorkForce DS-900WN High-Speed Network Document Scanner is a dedicated professional Sheetfed Scanner (High-Speed Network) with scanning speeds up to 70 ppm / 140 ipm. It's perfect for your department's needs, offering fast and efficient document management.\n\nWould you like me to reserve this for you?"
+    },
+    {
+      "id": "SCAN-10",
+      "category": "Ultra-Portable Mobile",
+      "model": "Epson WorkForce DS-70 / DS-80W / DS-360W",
+      "query": "I need an ultra-portable scanner for traveling. What lightweight mobile scanner do you have?",
+      "status": "PASS",
+      "source": "unified:answer",
+      "cards": [
+        "epson-workforce-ds-360w",
+        "epson-workforce-ds-310",
+        "epson-workforce-ds-80w"
+      ],
+      "reasons": [],
+      "reply": "The Epson WorkForce WF DS-360W Wi-Fi Portable Scanner is a dedicated professional Portable Wi-Fi Scanner with Battery & 20-page ADF, perfect for your needs. It offers scanning speeds up to 25 ppm / 50 ipm.\n\nThis scanner weighs 1.3 kg (net weight) and has dimensions of 288 × 89 × 67 mm (W × D × H), making it lightweight and easy to carry around for your travels. It's ideal for mobile professionals, fieldwork, and compact scanning requirements.\n\nWould you like me to send you the official quotation?"
+    },
+    {
+      "id": "SCAN-11",
+      "category": "Departmental High-Speed Sheetfed",
+      "model": "Epson WorkForce DS-970",
+      "query": "What is the speed and ADF capacity of the Epson WorkForce DS-970?",
+      "status": "PASS",
+      "source": "route:product_spec_attribute",
+      "cards": [
+        "b11b251401bb"
+      ],
+      "reasons": [],
+      "reply": "The Epson WorkForce DS-970 has a scanning speed of 85 ppm / 170 ipm and an ADF capacity of 100-sheet heavy-duty."
+    },
+    {
+      "id": "SCAN-12",
+      "category": "Superlative - Lightest Scanner",
+      "model": "Epson WorkForce DS-70",
+      "query": "What is the lightest and most portable scanner in your lineup?",
+      "status": "PASS",
+      "source": "tool:answer_product_attribute",
+      "cards": [
+        "b11b252402",
+        "epson-workforce-ds-80w",
+        "epson-workforce-ds-310",
+        "epson-workforce-ds-360w"
+      ],
+      "reasons": [],
+      "reply": "The Epson WorkForce DS-70 is the lightest and most portable scanner in our lineup, weighing just 270 grams. If you need an ultra-light single-sheet wand scanner, this is your best choice!"
+    },
+    {
+      "id": "SCAN-13",
+      "category": "Large-Format A3 Flatbed",
+      "model": "Epson WorkForce DS-60000",
+      "query": "Tell me about the Epson WorkForce DS-60000 A3 flatbed scanner.",
+      "status": "PASS",
+      "source": "unified:answer",
+      "cards": [
+        "epson-workforce-ds-60000"
+      ],
+      "reasons": [],
+      "reply": "The Epson WorkForce WF DS-60000 Color Document Scanner is a dedicated professional Flatbed Scanner, Sheetfed Scanner (A3 Departmental) with scanning speeds up to 40 ppm / 80 ipm. It supports A3 prints and other formats like A4, A5, B4, B5, Letter, Legal, and Ledger.\n\nWould you like to review full technical specifications or request an official quotation for the Epson WorkForce WF DS-60000 Color Document Scanner?"
+    },
+    {
+      "id": "SCAN-14",
+      "category": "Entry Workgroup Desktop",
+      "model": "Epson WorkForce DS-530II",
+      "query": "What is the daily duty cycle and scanning speed of the Epson WorkForce DS-530II?",
+      "status": "PASS",
+      "source": "route:product_spec_attribute",
+      "cards": [
+        "epson-workforce-ds-530ii"
+      ],
+      "reasons": [],
+      "reply": "The Epson WorkForce DS-530II has a daily duty cycle of up to 4,000 pages/day and a scanning speed of 35 ppm / 70 ipm."
+    },
+    {
+      "id": "SCAN-15",
+      "category": "Wireless Touchscreen Desktop",
+      "model": "Epson WorkForce ES-580W",
+      "query": "Does the Epson WorkForce ES-580W have a touchscreen and wireless connectivity?",
+      "status": "FAIL",
+      "source": "unified:answer",
+      "cards": [
+        "epson-workforce-es-580w"
+      ],
+      "reasons": [
+        "Missing mandatory keyword: 'touchscreen'"
+      ],
+      "reply": "The Epson WorkForce ES-580W does support Wi-Fi and Wi-Fi Direct wireless connectivity. Would you like to review its full technical specifications or request an official quotation?"
+    }
+  ]
+}

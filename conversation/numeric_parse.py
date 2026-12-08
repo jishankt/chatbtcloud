@@ -4,7 +4,7 @@ Single source of truth used by both conversation/understanding.py and conversati
 """
 
 import re
-from typing import Optional, Tuple
+from typing import Optional, Tuple, List, Dict, Any
 from dataclasses import dataclass
 
 # Mapping for Arabic-Indic and Eastern Arabic-Indic (Persian) digits
@@ -18,7 +18,7 @@ BUDGET_KEYWORD_PATTERN = (
 
 # Units that disqualify a number from being a budget
 NON_BUDGET_UNITS_PATTERN = (
-    r"(?:pages?|prints?|sheets?|daily|day|week|month|inch|inches|in|\"|"
+    r"(?:pages?|prints?|sheets?|daily|day|week|month|inch|inches|inchs|in|\"|"
     r"cm|mm|dpi|ppm|kg|hz|watts?|rolls?|units?|pcs?|pieces?|printers?|"
     r"machines?|scanners?|items?|cartridges?)"
 )
@@ -120,7 +120,7 @@ def extract_budget(text: str) -> Optional[BudgetParseResult]:
             val2 = parse_number_with_suffix(range_match.group(2))
             if val1 is not None and val2 is not None:
                 # Ensure it's not a dimension range like 4x6 or 24-36 inch
-                if not re.search(r"\b(?:inch|inches|cm|mm|pages?)\b", after[:15]):
+                if not re.search(r"\b(?:inch|inches|inchs|cm|mm|pages?)\b", after[:15]):
                     # Valid range if keyword present, currency present, or values > 100
                     has_kw = bool(re.search(BUDGET_KEYWORD_PATTERN, norm[:range_match.start()] + " " + range_match.group(0)))
                     has_curr = bool(re.search(CURRENCY_PATTERN, range_match.group(0) + " " + after[:15]))
@@ -214,3 +214,135 @@ def extract_budget(text: str) -> Optional[BudgetParseResult]:
             )
 
     return None
+
+
+@dataclass
+class NumericConstraint:
+    attribute: str       # "print_width", "print_speed", "dpi", "daily_volume", "colors", "budget"
+    operator: str        # ">", ">=", "<", "<=", "==", "!="
+    value: float
+    unit: Optional[str] = None
+    raw_match: str = ""
+
+    def evaluate(self, target_value: Optional[float]) -> bool:
+        """Evaluates whether target_value satisfies this constraint."""
+        if target_value is None:
+            return False
+        try:
+            val = float(target_value)
+        except (ValueError, TypeError):
+            return False
+        if self.operator == ">":
+            return val > self.value
+        elif self.operator == ">=":
+            return val >= self.value
+        elif self.operator == "<":
+            return val < self.value
+        elif self.operator == "<=":
+            return val <= self.value
+        elif self.operator in ("==", "="):
+            return abs(val - self.value) < 1e-4
+        elif self.operator in ("!=", "<>"):
+            return abs(val - self.value) >= 1e-4
+        return True
+
+
+def extract_numeric_constraints(text: str) -> List[NumericConstraint]:
+    """
+    Universally extracts relational numeric constraints from natural language text
+    without hardcoding product models or dimensions.
+    Examples:
+      - 'more than 44 inch' -> NumericConstraint(attribute='print_width', operator='>', value=44.0, unit='inch')
+      - 'dont need 44 inch' -> NumericConstraint(attribute='print_width', operator='!=', value=44.0, unit='inch')
+      - 'at least 30 ppm'   -> NumericConstraint(attribute='print_speed', operator='>=', value=30.0, unit='ppm')
+      - 'under 36 inch'     -> NumericConstraint(attribute='print_width', operator='<', value=36.0, unit='inch')
+      - 'faster than 25'    -> NumericConstraint(attribute='print_speed', operator='>', value=25.0)
+    """
+    if not text:
+        return []
+
+    norm = normalize_digits(text).lower()
+    constraints: List[NumericConstraint] = []
+
+    # Map operators ordered by specificity
+    OP_PATTERNS = [
+        # Negation / Exclusion (!=)
+        (r"\b(?:don't\s+need|dont\s+need|don't\s+want|dont\s+want|do\s+not\s+need|do\s+not\s+want|not|no|excluding|without|other\s+than)\b", "!="),
+        # Greater Than (>)
+        (r"\b(?:more\s+than|greater\s+than|above|over|wider\s+than|larger\s+than|bigger\s+than|higher\s+than|faster\s+than|exceeding|beyond|>)\b", ">"),
+        # Greater Than or Equal (>=)
+        (r"\b(?:at\s+least|minimum|from\s+\d+\s+up|\d+\s+or\s+more|\d+\s+and\s+above|>=)\b", ">="),
+        # Less Than (<)
+        (r"\b(?:less\s+than|under|below|narrower\s+than|smaller\s+than|shorter\s+than|slower\s+than|<)\b", "<"),
+        # Less Than or Equal (<=)
+        (r"\b(?:at\s+most|maximum|max|up\s+to|within|not\s+more\s+than|not\s+exceeding|<=)\b", "<="),
+        # Equal (==)
+        (r"\b(?:exactly|exact|equal\s+to|is|=)\b", "=="),
+    ]
+
+    UNIT_ATTR_PATTERNS = [
+        (r"(?:inch|inches|inchs|in|\"|''|wide|width|roll|format)", "print_width", "inch"),
+        (r"(?:ppm|ipm|pages?\s*(?:per|\/)\s*min(?:ute)?|speed)", "print_speed", "ppm"),
+        (r"(?:dpi|dots?\s*per\s*inch|resolution)", "dpi", "dpi"),
+        (r"(?:prints?|pages?|sheets?|drawings?|plans?|copies|volume|duty\s*cycle)", "daily_volume", "prints"),
+        (r"(?:colors?|colours?|inks?)", "colors", "colors"),
+        (r"(?:aed|dirhams?|usd|\$|budget)", "budget", "AED"),
+    ]
+
+    # Pattern: [Operator Phrase] [Optional words] [Number] [Optional Unit]
+    for op_regex, op in OP_PATTERNS:
+        matches = list(re.finditer(rf"({op_regex})\s*(?:a\s+)?(\d+(?:\.\d+)?)\s*([a-z\"'\/\s]*)", norm))
+        for m in matches:
+            op_match = m.group(1)
+            num_val = float(m.group(2))
+            trailing = m.group(3).strip()
+
+            # Identify attribute from trailing unit or context
+            matched_attr = None
+            matched_unit = None
+            for u_regex, attr, unit_name in UNIT_ATTR_PATTERNS:
+                if re.search(rf"^{u_regex}\b", trailing) or re.search(rf"\b{u_regex}\b", trailing):
+                    matched_attr = attr
+                    matched_unit = unit_name
+                    break
+
+            if not matched_attr:
+                # Infer attribute from surrounding context
+                context_window = norm[max(0, m.start() - 30):min(len(norm), m.end() + 30)]
+                for u_regex, attr, unit_name in UNIT_ATTR_PATTERNS:
+                    if re.search(rf"\b{u_regex}\b", context_window):
+                        matched_attr = attr
+                        matched_unit = unit_name
+                        break
+
+            # Default fallback for standard printer numbers: 13, 17, 24, 36, 44, 64 are standard widths
+            if not matched_attr and num_val in (13.0, 17.0, 24.0, 36.0, 44.0, 64.0, 8.0, 6.0, 4.0):
+                matched_attr = "print_width"
+                matched_unit = "inch"
+
+            if matched_attr:
+                constraints.append(NumericConstraint(
+                    attribute=matched_attr,
+                    operator=op,
+                    value=num_val,
+                    unit=matched_unit,
+                    raw_match=m.group(0).strip(),
+                ))
+
+    # Also handle trailing operator pattern: [Number] [Unit] [Operator] e.g. "44 inch or more", "44 inch and above"
+    trailing_op_matches = re.finditer(
+        r"(\d+(?:\.\d+)?)\s*(?:inch|inches|inchs|in|\"|'')\s*(?:or\s+more|and\s+above|or\s+wider|and\s+wider|\+)\b",
+        norm
+    )
+    for tm in trailing_op_matches:
+        num_val = float(tm.group(1))
+        constraints.append(NumericConstraint(
+            attribute="print_width",
+            operator=">=",
+            value=num_val,
+            unit="inch",
+            raw_match=tm.group(0).strip(),
+        ))
+
+    return constraints
+

@@ -92,6 +92,8 @@ class TurnUnderstanding(BaseModel):
     slots: Dict[str, SlotValue] = Field(default_factory=dict)
     overall_confidence: float = 1.0
     ambiguities: List[str] = Field(default_factory=list)
+    requested_attributes: List[str] = Field(default_factory=list)
+    target_category: Optional[str] = None
     buyer_pace: str = "standard"  # "concise" | "standard" | "technical"
     is_deterministic: bool = True
     used_llm: bool = False
@@ -385,9 +387,10 @@ class TurnUnderstandingExtractor:
     CORRECTION_PATTERNS = [
         re.compile(
             r"\b(?:"
-            r"no[,\s]+(?:i\s+)?(?:meant|said)|actually|instead\s+of|correction\b|"
+            r"(?:no[,\s]+)?(?:i\s+)?(?:meant|said)|actually|instead(?:\s+of)?|correction\b|"
             r"change\s+(?:it\s+)?to|change\s+of\s+mind|"
             r"not\s+[a-z0-9\-]+[,\s]+(?:the\s+|i\s+mean\s+|we\s+need\s+|make\s+it\s+)?[a-z0-9\-]+|"
+            r"[a-z0-9\-\s]+[,\s]+not\s+[a-z0-9\-]+|"
             r"never\s+mind\s+the\s+[a-z0-9\-]+[,\s]+just\s+the|"
             r"not\s+[a-z0-9\-]+[,\s]+it'?s\s+for|no\s+not\s+[a-z0-9\-]+[,\s]+[a-z0-9\-]+\s+only"
             r")\b",
@@ -490,7 +493,7 @@ class TurnUnderstandingExtractor:
         re.compile(
             r"\b(?:quotations?|quatations?|formal\s*quotes?|request\s*(?:a\s*)?quotes?|send\s*(?:me\s*)?(?:a\s*)?quotes?|"
             r"need\s*(?:a\s*)?quotes?|official\s*quotes?|official\s*quotations?|tax\s*invoice\s*quotes?|"
-            r"i\s*want\s*(?:to\s*)?buy\s+(?:this|it|these|one\b|now\b)|ready\s*to\s*buy|how\s*to\s*buy|where\s*to\s*buy|"
+            r"i\s*(?:want|need)\s*(?:to\s*)?(?:buy|purchase)|looking\s+to\s+buy|ready\s+to\s+(?:buy|purchase)|how\s*to\s*buy|where\s*to\s*buy|"
             r"can\s*i\s*buy\s+(?:this|it|now\b)|order\s*this|purchase\s*this|buy\s*this|buy\s*it|purchase\s*it|"
             r"how\s*can\s*i\s*buy|proceed\s*with\s*(?:order|purchase|quote))\b",
             re.I
@@ -517,7 +520,11 @@ class TurnUnderstandingExtractor:
             r"prints?\s*(?:per|a|\/)\s*day|pages?\s*(?:per|a|\/)\s*day|daily\s*(?:volume|prints?|pages?|capacity)|"
             r"monthly\s*(?:volume|prints?|pages?|capacity|duty)|duty\s*cycle|how\s*many\s*(?:prints?|pages?)|"
             r"consum\w*|ink\s*consum\w*|how\s*much\s*ink|ink\s*usage|cartridge\s*sizes?|cartridge\s*capacit\w*|"
-            r"yield|page\s*yield|print\s*yield)\b",
+            r"yield|page\s*yield|print\s*yield|"
+            r"thickness|thick|gsm|caliper|types?\s+of\s+paper|types?\s+of\s+media|what\s+paper|which\s+paper|what\s+media|which\s+media|"
+            r"can\s+(?:it|this|the\s+printer)\s+print\s+(?:on|in|with)|demia|canvas|fine\s*art\s*paper|"
+            r"how\s+many\s+colou?rs?|colou?r\s+count|ink\s+channels?|number\s+of\s+colou?rs?|"
+            r"speed\s+of|how\s+fast|speed\s+bazed|speed\s+based)\b",
             re.I
         ),
     ]
@@ -757,6 +764,9 @@ class TurnUnderstandingExtractor:
                 "fine art", "photo printer", "photo printers", "gallery", "photography", "photo printing", "photo studio",
                 "photo machine", "photo machines", "master studio", "spectro", "pro10", "pro12", "fine art gallery",
                 "photography printer", "photography printers", "fine art printer", "fine art printers", "professional photo", "photo & fine art",
+                "framed prints", "framed print", "big prints", "big framed prints", "photo prints", "photo print",
+                "canvas prints", "canvas print", "canvas", "enlargements", "photo enlargements", "large photos", "big photos",
+                "prints on canvas", "fine art paper", "large photo prints", "photo lab", "large format photo",
                 "فوتوغرافية", "طابعة فوتوغرافية", "طابعة صور", "طباعة فوتوغرافية", "طباعة صور", "طابعات صور", "طابعات فوتوغرافية", "صور احترافية", "tasveer"
             ],
             "citizen_photo": [
@@ -891,15 +901,39 @@ class TurnUnderstandingExtractor:
                 source="said_now"
             )
 
-        # Size slot (e.g. 24 inch, 36 inch, 44 inch, a4, a3, 4x6, 5x7, 6x8, 8x10)
-        size_matches = list(re.finditer(r"\b(24\s*inch|36\s*inch|44\s*inch|a4|a3\+?|4x6|5x7|6x8|8x10)\b", text_l))
+        # Universal Numeric & Relational Constraints Extraction
+        from conversation.numeric_parse import extract_numeric_constraints
+        extracted_num_constraints = extract_numeric_constraints(text_l)
+
+        # Size slot (e.g. 24 inch, 36 inch, 44 inch, 64 inch, a4, a3, 4x6, 5x7, 6x8, 8x10)
+        size_matches = list(re.finditer(r"\b(24\s*inch|36\s*inch|44\s*inch|64\s*inch|a4|a3\+?|4x6|5x7|6x8|8x10)\b", text_l))
         pos_sizes = []
         for sm in size_matches:
             val = sm.group(1).replace(" ", "")
-            if is_negated_match(text_l, sm.start(), sm.end()):
-                excluded["media_size"] = val
-            else:
-                pos_sizes.append(val)
+            has_relational = False
+            for nc in extracted_num_constraints:
+                if nc.attribute == "print_width" and abs(nc.value - float(re.sub(r"[^\d.]", "", val) or 0)) < 0.1:
+                    if nc.operator in ("!=", "<>", "not"):
+                        excluded["media_size"] = val
+                        excluded["print_width"] = nc.value
+                        has_relational = True
+                    elif nc.operator in (">", ">="):
+                        has_relational = True
+                        if nc.value >= 44.0:
+                            pos_sizes.append("64inch")
+                        elif nc.value >= 36.0:
+                            pos_sizes.append("44inch")
+                        elif nc.value >= 24.0:
+                            pos_sizes.append("36inch")
+                    elif nc.operator in ("<", "<="):
+                        has_relational = True
+                        if nc.value <= 36.0:
+                            pos_sizes.append("24inch")
+            if not has_relational:
+                if is_negated_match(text_l, sm.start(), sm.end()):
+                    excluded["media_size"] = val
+                else:
+                    pos_sizes.append(val)
         if pos_sizes:
             slots["media_size"] = SlotValue(
                 slot_name="media_size",
@@ -910,9 +944,12 @@ class TurnUnderstandingExtractor:
 
         # Target attribute slot (for specific spec inquiries)
         target_attr = None
+        has_match = bool(re.search(r"\b(?:how\s+(?:does|do)\s+(?:it|this|that|they)\s+match|how\s+(?:is\s+)?it\s+match(?:ing)?|why\s+did\s+you\s+(?:suggest|recommend)|why\s+this\s+printer|why\s+this\s+model|how\s+does\s+it\s+fit)\b", text_l))
         has_volume = bool(re.search(r"\b(?:prints?\s*(?:per|a|\/)\s*day|pages?\s*(?:per|a|\/)\s*day|daily\s*(?:volume|prints?|pages?|capacity)|duty\s*cycle|how\s*many\s*(?:prints?|pages?)|monthly\s*(?:volume|duty))\b", text_l))
         has_consume = bool(re.search(r"\b(?:consum\w*|ink\s*consum\w*|how\s*much\s*ink|ink\s*usage|cartridge\s*capacit\w*|yield)\b", text_l))
-        if has_volume and has_consume:
+        if has_match:
+            target_attr = "volume_match"
+        elif has_volume and has_consume:
             target_attr = "volume_and_ink_consumption"
         elif has_volume:
             target_attr = "duty_cycle"
@@ -936,11 +973,11 @@ class TurnUnderstandingExtractor:
             if m_conn and is_negated_match(text_l, m_conn.start(), m_conn.end()):
                 excluded["connectivity"] = True
                 excluded["target_attribute"] = "connectivity"
-        elif any(k in text_l for k in ["dimension", "dimensions", "size", "height"]):
+        elif re.search(r"\b(?:dimensions?|how\s+big|height|depth|footprint)\b", text_l):
             target_attr = "dimensions"
-        elif any(k in text_l for k in ["weight", "heavy", "kg"]):
+        elif re.search(r"\b(?:weight|weigh|weighs|heavy|kg|kilograms?)\b", text_l):
             target_attr = "weight"
-        elif any(k in text_l for k in ["scanner", "scan", "copy", "mfp"]):
+        elif re.search(r"\b(?:scanner|scanners|scan|copy|copier|mfp)\b", text_l):
             target_attr = "scanner_integrated"
             m_scan = re.search(r"\b(?:scanner|scan)\b", text_l)
             if m_scan and is_negated_match(text_l, m_scan.start(), m_scan.end()):
@@ -948,12 +985,16 @@ class TurnUnderstandingExtractor:
                 excluded["target_attribute"] = "scanner_integrated"
         elif any(k in text_l for k in ["dual roll", "dual-roll"]):
             target_attr = "dual_roll"
-        elif any(k in text_l for k in ["warranty", "guarantee"]):
+        elif re.search(r"\b(?:warranty|guarantee)\b", text_l):
             target_attr = "warranty"
-        elif any(k in text_l for k in ["memory", "ram", "storage", "ssd"]):
+        elif re.search(r"\b(?:memory|ram|storage|ssd)\b", text_l):
             target_attr = "memory"
-        elif any(k in text_l for k in ["ink", "inks", "colours", "colors", "cartridge"]):
+        elif any(k in text_l for k in ["inks?", "colours?", "colors?", "cartridges?"]):
             target_attr = "total_colours"
+        elif any(k in text_l for k in ["thickness", "thick", "how thick", "paper thickness", "media thickness"]):
+            target_attr = "media_thickness"
+        elif any(k in text_l for k in ["paper type", "paper types", "what paper", "type of paper", "what media", "type of media", "substrate", "substrates", "print on canvas", "cotton rag"]):
+            target_attr = "supported_media"
 
         if target_attr:
             slots["target_attribute"] = SlotValue(
@@ -1167,7 +1208,15 @@ class TurnUnderstandingExtractor:
         # Broad hardware recommendation query (e.g. "I want to buy a printer", "looking for scanner")
         models = [e for e in entities if e.entity_type == "model"]
         skus = [e for e in entities if e.entity_type == "sku"]
-        if is_hardware_req and not (models or skus) and not any(k in text_l for k in ["quotation", "quote", "quatation", "tax invoice", "official quote", "proforma", "discount", "price", "cost"]):
+
+        is_generic_printer_discovery = bool(re.search(
+            r"^(?:hi\s*[,.]?\s*)?(?:i\s*(?:want|need|wish|am\s+looking)\s*(?:to\s*)?(?:buy|purchase|get|order)|looking\s+to\s+buy)\s+(?:an?\s+)?(?:new\s+)?(?:printer|plotter|scanner|machine|copier|device)\b",
+            text_l
+        ))
+        if is_generic_printer_discovery and not (models or skus):
+            return DialogueAct.QUESTION, Intent.RECOMMEND, 0.98, ambiguities
+
+        if is_hardware_req and not (models or skus) and not any(p.search(text_l) for p in cls.QUOTE_PATTERNS) and not any(k in text_l for k in ["quotation", "quote", "quatation", "tax invoice", "official quote", "proforma", "discount", "price", "cost"]):
             return DialogueAct.QUESTION, Intent.RECOMMEND, 0.96, ambiguities
 
         # Quick navigation prompts ("other", "another", "other category")
@@ -1197,7 +1246,17 @@ class TurnUnderstandingExtractor:
             r")\b",
             text_l
         ))
-        if any(p.search(text_l) for p in cls.CONSUMABLES_PATTERNS) and not is_hardware_req and not is_volume_or_consumption_query:
+        is_media_handling_query = bool(re.search(
+            r"\b(?:"
+            r"types?\s+of\s+(?:paper|media)|which\s+(?:paper|media)|what\s+(?:paper|media)|"
+            r"print\s+(?:on|in|with)\s+(?:canvas|fine\s*art|paper|media|cotton|rag|board|film)|"
+            r"demia|canvas|thickness|gsm|caliper|"
+            r"paper\s+does\s+this\s+printer\s+will\s+print|"
+            r"can\s+(?:i|this|the\s+printer)\s+print\s+(?:on|in|with)"
+            r")\b",
+            text_l
+        ))
+        if any(p.search(text_l) for p in cls.CONSUMABLES_PATTERNS) and not is_hardware_req and not is_volume_or_consumption_query and not is_media_handling_query:
             act = DialogueAct.REFERENCE_FOLLOW_UP if refs else DialogueAct.QUESTION
             return act, Intent.CONSUMABLES_LOOKUP, 0.95, ambiguities
 
@@ -1451,6 +1510,23 @@ CLASSIFIER_JSON_SCHEMA = {
             "type": "string",
             "enum": [i.value for i in Intent]
         },
+        "requested_attributes": {
+            "type": "array",
+            "items": {"type": "string"}
+        },
+        "target_category": {
+            "type": "string",
+            "enum": [
+                "office_printer",
+                "citizen_photo",
+                "photography_large_format",
+                "technical_large_format",
+                "dye_sublimation",
+                "scanners",
+                "consumables",
+                "none"
+            ]
+        },
         "overall_confidence": {"type": "number"},
         "ambiguities": {
             "type": "array",
@@ -1465,43 +1541,72 @@ def understand_turn(
     text: str,
     allow_llm: bool = True,
     model: Optional[str] = None,
+    state: Optional[Any] = None,
 ) -> TurnUnderstanding:
     """
     Primary entry point for structured turn understanding.
-    1. Runs deterministic parser first (< 5 ms).
-    2. If confidence >= 0.75, returns deterministic result immediately (0 LLM calls).
-    3. If confidence < 0.75 and allow_llm is True, calls small classifier model via
-       Ollama JSON schema with temperature 0.
-    4. Merges with deterministic priority: deterministic entities, SKUs, and slots are ALWAYS preserved.
+    1. Runs deterministic parser first (< 5 ms) to extract exact SKUs, numbers, and slots.
+    2. Uses the LLM classifier (with conversation context) for multi-word natural language
+       or whenever deterministic confidence < 0.90 so phrasing variations are truly understood.
+    3. Merges with deterministic priority: deterministic entities, SKUs, and slots are ALWAYS preserved.
     """
     t_start = time.time()
     det_understanding = TurnUnderstandingExtractor.parse(text)
 
-    # Fast path: deterministic confidence is high -> return immediately
-    if det_understanding.overall_confidence >= 0.75 or not allow_llm:
+    word_count = len((text or "").split())
+    # Fast path only for short, unambiguous deterministic tokens or when LLM is disabled
+    if not allow_llm or (det_understanding.overall_confidence >= 0.90 and word_count < 4 and det_understanding.intent != Intent.OTHER):
         det_understanding.latency_ms = int((time.time() - t_start) * 1000)
         return det_understanding
 
-    # LLM disambiguation path
+    # Build lightweight conversation context for the LLM
+    ctx_parts = []
+    if state is not None:
+        act_prod = getattr(state, "active_product", None)
+        act_pid = getattr(state, "active_product_id", None)
+        if isinstance(act_prod, dict) and (act_prod.get("display_name") or act_prod.get("id")):
+            ctx_parts.append(f"Active product: {act_prod.get('display_name') or act_prod.get('id')}")
+        elif act_pid:
+            ctx_parts.append(f"Active product ID: {act_pid}")
+        if getattr(state, "category", None):
+            ctx_parts.append(f"Current category: {state.category}")
+        last_bot = getattr(state, "last_assistant_response", None)
+        if last_bot:
+            ctx_parts.append(f"Previous assistant message: {str(last_bot).strip().replace(chr(10), ' ')[:180]}")
+
+    ctx_block = ("Conversation context:\n" + "\n".join(ctx_parts) + "\n\n") if ctx_parts else ""
+
+    # LLM understanding & disambiguation path
     target_model = model or OLLAMA_CLASSIFIER_MODEL
     messages = [
         {
             "role": "system",
             "content": (
-                "You are an accurate dialogue understanding parser for Kepler Tech printer sales.\n"
-                "Classify the customer's message into the specified dialogue_act and intent.\n"
+                "You are an accurate semantic dialogue understanding parser for Kepler Tech commercial printer & scanner sales.\n"
+                "Read the conversation context and the customer's latest message carefully.\n"
+                "Extract:\n"
+                "- dialogue_act & intent\n"
+                "- requested_attributes: any specific attributes asked about (e.g. 'print_speed', 'print_cost', 'price', 'weight', 'dimensions', 'ink', 'resolution', 'media', 'consumables', 'yield', 'capacity', 'warranty', 'connectivity', 'scanner', 'duplex')\n"
+                "- target_category: 'office_printer', 'citizen_photo', 'photography_large_format', 'technical_large_format', 'dye_sublimation', 'scanners', 'consumables', or 'none'\n"
                 "Guidelines:\n"
-                "- If the customer asks off-topic questions (food, cooking, recipes, personal queries, weather, sports, general knowledge): dialogue_act='out_of_scope', intent='other'.\n"
-                "- If the customer replies with numbers, page counts, dimensions, paper sizes (A4, A3, 24\", 44\"), formats, or printer types: dialogue_act='question', intent='recommend'. NEVER classify numbers or equipment requests as out_of_scope.\n"
-                "- If the customer expresses frustration, says 'not what I asked', 'what I asked what you giving': dialogue_act='complaint', intent='other'.\n"
-                "- If the customer acknowledges or says 'thats fine', 'sounds good', 'okay', 'alright': dialogue_act='confirmation', intent='other'.\n"
-                "- If the customer asks what you supply or sell: dialogue_act='question', intent='other'.\n"
+                "- TOPIC / CATEGORY SWITCHES: If the customer describes a NEW printing use case or application (even if Current category is set), ALWAYS output the matching new target_category instead of keeping Current category:\n"
+                "  * hotel guest photos, event photos, photo booth, kiosk, 4x6/6x8 prints, or ribbon-and-paper dye-sub without ink cartridges -> 'citizen_photo'\n"
+                "  * office documents, black & white documents, invoices, daily office printing, ADF/duplex -> 'office_printer'\n"
+                "  * A0/A1 architectural drawings, CAD, blueprints, GIS -> 'technical_large_format'\n"
+                "  * fine art, gallery, studio photography, 13/17/24/44/64 inch photo prints -> 'photography_large_format'\n"
+                "  * mugs, t-shirts, merchandise heat transfer -> 'dye_sublimation'\n"
+                "  * document scanning -> 'scanners'\n"
+                "- If the customer asks off-topic questions (food, cooking, recipes, weather, sports, general knowledge): dialogue_act='out_of_scope', intent='other'.\n"
+                "- If the customer replies with numbers, page counts, dimensions, paper sizes (A4, A3, 24\", 44\"), formats, or printer types: dialogue_act='question', intent='recommend'. NEVER classify equipment requests as out_of_scope.\n"
+                "- If the customer asks about an active product's speed, print cost, specs, media, or price: intent='product_info' (or 'price_inquiry' if purely price).\n"
+                "- If the customer expresses frustration: dialogue_act='complaint', intent='other'.\n"
+                "- If the customer acknowledges ('ok', 'thats fine', 'sounds good'): dialogue_act='confirmation', intent='other'.\n"
                 "Output strictly JSON matching the required schema."
             )
         },
         {
             "role": "user",
-            "content": f"Customer message: \"{text}\""
+            "content": f"{ctx_block}Customer message: \"{text}\""
         }
     ]
 
@@ -1524,6 +1629,14 @@ def understand_turn(
                 det_understanding.dialogue_act = DialogueAct(act_str)
             if intent_str in [i.value for i in Intent]:
                 det_understanding.intent = Intent(intent_str)
+
+            llm_attrs = res.get("requested_attributes") or []
+            if isinstance(llm_attrs, list):
+                det_understanding.requested_attributes = [str(a).strip().lower() for a in llm_attrs if a]
+
+            t_cat = res.get("target_category")
+            if t_cat and t_cat != "none":
+                det_understanding.target_category = str(t_cat)
 
             det_understanding.overall_confidence = max(det_understanding.overall_confidence, conf)
             det_understanding.is_deterministic = False

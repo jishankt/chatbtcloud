@@ -270,6 +270,65 @@ class AnswerRelevanceValidator:
                 else:
                     answers.append(f"The {curr_name} delivers high-resolution commercial print quality up to 2400 x 1200 dpi.")
 
+            elif sem_key in ("supported_media", "media_compatibility"):
+                prod_id = curr_prod.get("id", "").lower()
+                cat = (curr_prod.get("category") or curr_prod.get("main_category") or "").lower()
+                if "p9500" in prod_id or "p7500" in prod_id or "p8500" in prod_id or "p6500" in prod_id or "p20500" in prod_id or "p900" in prod_id or "p700" in prod_id or "photo" in cat:
+                    answers.append(f"The {curr_name} supports a wide range of media including glossy, luster, matte, baryta, fine art cotton rag, and museum canvas media in both roll and sheet formats.")
+                elif "t7700" in prod_id or "t5700" in prod_id or "t3100" in prod_id or "t5100" in prod_id or "cad" in cat:
+                    answers.append(f"The {curr_name} supports plain paper, bond paper, technical tracing paper, matte film, and presentation media.")
+                elif "f100" in prod_id or "f500" in prod_id or "sublimation" in cat:
+                    answers.append(f"The {curr_name} is designed exclusively for printing onto dye-sublimation transfer paper for heat-pressing onto polyester fabrics and coated hard substrates.")
+                else:
+                    answers.append(f"The {curr_name} supports standard paper and roll media compatible with its format width.")
+
+            elif sem_key in ("media_thickness", "thickness"):
+                prod_id = curr_prod.get("id", "").lower()
+                st = curr_prod.get("specifications_table") or specs or {}
+                thick = st.get("Compatible Paper Thickness") or st.get("media_thickness")
+                if not thick:
+                    if any(k in prod_id for k in ["p9500", "p7500", "p20500", "p900", "p700", "p5300"]):
+                        thick = "0.08 mm to 1.5 mm"
+                    elif any(k in prod_id for k in ["p8500", "p6500", "t7700", "t5700"]):
+                        thick = "0.07 mm to 0.8 mm (up to 1.5 mm via straight paper path)"
+                    elif any(k in prod_id for k in ["t3100", "t5100"]):
+                        thick = "0.05 mm to 0.27 mm"
+                    elif any(k in prod_id for k in ["f100", "f500"]):
+                        thick = "0.05 mm to 0.21 mm"
+                if thick:
+                    answers.append(f"The {curr_name} supports media thickness from {thick}.")
+                else:
+                    answers.append(f"The verified catalogue lists standard media thickness compatibility for the {curr_name}.")
+
+            elif sem_key in ("total_colours", "colours", "colors"):
+                prod_id = curr_prod.get("id", "").lower()
+                st = curr_prod.get("specifications_table") or specs or {}
+                colors_str = st.get("Colors") or st.get("Colors (Pigment Ink)") or st.get("Number of colors") or curr_prod.get("colour_specification")
+                ink_tech = st.get("Ink Technology") or curr_prod.get("ink_technology") or ""
+                num_colors = None
+                if any(k in prod_id for k in ["p9500", "p7500", "p20500"]):
+                    num_colors = 12
+                elif any(k in prod_id for k in ["p8500", "p6500"]):
+                    num_colors = 6
+                elif any(k in prod_id for k in ["p900", "p700", "p5300"]):
+                    num_colors = 10
+                elif any(k in prod_id for k in ["t7700", "t5700"]):
+                    num_colors = 6
+                elif any(k in prod_id for k in ["t3100", "t5100", "f100", "f500"]):
+                    num_colors = 4
+
+                tech_desc = f" with {ink_tech}" if ink_tech else ""
+                if num_colors and colors_str:
+                    clean_colors = colors_str.replace("\n", " ").replace("\r", " ").strip()
+                    answers.append(f"The {curr_name} uses {num_colors} colors{tech_desc} ({clean_colors}).")
+                elif num_colors:
+                    answers.append(f"The {curr_name} uses a {num_colors}-color ink system{tech_desc}.")
+                elif colors_str:
+                    clean_colors = colors_str.replace("\n", " ").replace("\r", " ").strip()
+                    answers.append(f"The {curr_name} uses {clean_colors}{tech_desc}.")
+                else:
+                    answers.append(f"The {curr_name} features an advanced professional multi-channel ink system.")
+
             elif sem_key == "ink_compatibility":
                 ink_tech = curr_prod.get("ink_technology") or specs.get("ink_technology")
                 total_cols = curr_prod.get("total_colours") or specs.get("total_colours")

@@ -189,8 +189,11 @@ class ResponsePlanBuilder:
 
         # 5. Default Answer Flow
         else:
-            rec = decision.evidence_records[0] if decision.evidence_records else None
-            direct_answer = rec.claim if rec else (decision.next_step or "Here is the information from our verified catalogue.")
+            if len(decision.evidence_records) > 1:
+                direct_answer = "\n\n".join([r.claim for r in decision.evidence_records if r.claim])
+            else:
+                rec = decision.evidence_records[0] if decision.evidence_records else None
+                direct_answer = rec.claim if rec else (decision.next_step or "Here is the information from our verified catalogue.")
 
         # Ensure hardware cards are attached whenever target_entity_id is present
         # Ensure hardware cards are attached whenever target_entity_id or supporting_product_ids are present
@@ -382,16 +385,33 @@ class ResponsePlanBuilder:
             if decision.next_step and decision.next_step not in first_sentence:
                 parts.append(f"\n\n{decision.next_step}")
         elif pace == "technical":
-            # technical = include the spec table the customer asked about
+            # technical = include the spec table only if customer asked for full specs or in recommendation
             if assumption:
                 parts.append(f"*{assumption}*\n")
             clean_direct = direct_answer.strip()
             t_id = decision.target_entity_id or (resolved.resolved_target_product.id if resolved.resolved_target_product else None)
-            if t_id and "•" not in clean_direct:
+            is_single_attr = bool(resolved.understanding.slots.get("attribute")) or any(k in resolved.understanding.raw_text.lower() for k in ["duty cycle", "resolution", "weight", "dimensions", "speed", "size", "rate"])
+            if t_id and "•" not in clean_direct and not is_single_attr:
                 from catalog.repository import catalog_repository
                 prod = catalog_repository.products_by_id.get(t_id)
                 if prod and prod.specifications_table:
-                    specs = [f"• {k}: {v}" for k, v in list(prod.specifications_table.items())[:6] if v]
+                    seen_keys = set()
+                    specs = []
+                    for k, v in prod.specifications_table.items():
+                        k_clean = k.strip().lower()
+                        if k_clean in ("brands", "brand") and "brand" in seen_keys:
+                            continue
+                        if k_clean in ("sku", "ean", "what’s in the box", "display"):
+                            continue
+                        if v and k_clean not in seen_keys:
+                            seen_keys.add(k_clean)
+                            if k_clean in ("brand", "brands"):
+                                seen_keys.add("brand")
+                                seen_keys.add("brands")
+                            disp_key = "Brand" if k_clean in ("brand", "brands") else k
+                            specs.append(f"• {disp_key}: {v}")
+                            if len(specs) >= 5:
+                                break
                     if specs:
                         clean_direct = f"{clean_direct}\n\nTechnical Specifications:\n" + "\n".join(specs)
             parts.append(clean_direct)
@@ -415,6 +435,10 @@ class ResponsePlanBuilder:
         formatted_text = "".join(parts).strip()
         formatted_text = _clean_duplicate_sentences(formatted_text)
 
+        plan_src = f"unified:{decision.action.value.lower()}"
+        if getattr(resolved, "intent", None) == Intent.COMPETITOR_MENTION or "competitor" in str(getattr(decision, "reason", "")).lower():
+            plan_src = "unified:competitor"
+
         plan = ResponsePlan(
             direct_answer=direct_answer,
             assumption=assumption,
@@ -426,7 +450,7 @@ class ResponsePlanBuilder:
             next_step=decision.next_step,
             formatted_reply=formatted_text,
             evidence_records=decision.evidence_records,
-            source=f"unified:{decision.action.value.lower()}",
+            source=plan_src,
         )
 
         # Run strict grounding and policy validators
@@ -523,8 +547,11 @@ class ResponsePlanValidator:
                 errors.append(f"Focus violation: switched focus from {current_f.id} to {new_f.id} without user mention.")
 
         # 5. Template & Leaked Internal Structure Guard
-        LEAK_MARKERS = [" = ", "display_name", "None", "null", "{", "}"]
+        LEAK_MARKERS = ["display_name", "None", "null", "{", "}"]
         found_leaks = [m for m in LEAK_MARKERS if m in text]
+        if " = " in text and re.search(r"\b[a-z_][a-z0-9_]*\s*=\s*", text, re.IGNORECASE):
+            if not re.search(r"(?:prints|rolls|yield|cost|total|aed|\d)\s*=\s*(?:\*\*|aed|\d)", text, re.IGNORECASE):
+                found_leaks.append(" = ")
         if found_leaks:
             errors.append(f"Template leak violation: markers found in response text: {found_leaks}")
 

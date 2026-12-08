@@ -35,7 +35,11 @@ SEMANTIC_EQUIVALENCE_RULES = [
     # Print Width / Paper Size / Format
     (r"\b(?:print\s*width|paper\s*size|what\s*size|what\s*width|which\s*format|24[\",\s]*36|a4\s*or\s*a3|roll\s*size|format\s*size)\b", "print_width"),
     # Media & Paper Compatibility
-    (r"\b(?:matte|glossy?|canvas|luster|lustre|fine\s*art|cotton\s*rag|baryta|what\s*media|paper\s*type|media\s*compatibility)\b", "media_compatibility"),
+    (r"\b(?:matte|glossy?|canvas|luster|lustre|fine\s*art|cotton\s*rag|baryta|what\s*media|paper\s*type|media\s*compatibility|supported\s*media|types?\s+of\s+paper)\b", "supported_media"),
+    # Media Thickness
+    (r"\b(?:thickness|thick|gsm|caliper|maximum\s+and\s+minimum\s+thickness|min\s+and\s+max\s+thickness|paper\s+thickness)\b", "media_thickness"),
+    # Total Colours
+    (r"\b(?:how\s+many\s+colou?rs?|colou?r\s+count|ink\s+channels?|how\s+many\s+inks?|number\s+of\s+colou?rs?)\b", "total_colours"),
     # Inks & Consumables
     (r"\b(?:which\s*inks?|ink\s*type|cartridges?|tank|ribbon|inks?\s*included|consumables?)\b", "ink_compatibility"),
     # Price / Investment

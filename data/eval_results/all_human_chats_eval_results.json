@@ -1,0 +1,1697 @@
+{
+  "timestamp": 1795151762.7473965,
+  "total_chats": 23,
+  "passed_chats": 20,
+  "failed_chats": 3,
+  "chat_details": [
+    {
+      "id": "chat_01",
+      "title": "Chat 1: A3 office, wrong volume, then correction",
+      "category": "Office printers (A4 / A3)",
+      "pass_criteria": "Accepts 40 without re-asking, updates to 400 pages/day, answers scanner support for both models.",
+      "passed": true,
+      "turns": [
+        {
+          "turn": 1,
+          "user_message": "hi",
+          "reply": "Hi there! How can I assist you today? Are you looking for a scanner, printer, or consumables?",
+          "chips": [
+            "Printer",
+            "Scanner",
+            "Consumables"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "unified:answer",
+          "latency_ms": 13063,
+          "state_category": null,
+          "state_active_product": null
+        },
+        {
+          "turn": 2,
+          "user_message": "need a3 printer for office",
+          "reply": "For A3 office multifunction printing with integrated scanning, what is your estimated daily page volume?\n\n• 100–500 pages/day (Departmental RIPS 25 ppm)\n• 500–3,500 pages/day (Enterprise Line-Head 40–60 ppm)\n• 3,000+ pages/day (Ultra High-Speed 100 ppm)",
+          "chips": [
+            "100–500 pages/day",
+            "500–3,500 pages/day",
+            "3,000+ pages/day"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "qualification:next_question",
+          "latency_ms": 77,
+          "state_category": "office_printer",
+          "state_active_product": null
+        },
+        {
+          "turn": 3,
+          "user_message": "its 40",
+          "reply": "40 pages per day is below our standard minimum duty cycle for A3 commercial multifunction systems (typically 100–500 pages/day). For a daily volume of 40 pages, our compact A4 WorkForce Pro models (such as the WF-C5890) are highly cost-effective, or if large-format A3 is strictly required, our entry A3 WorkForce Pro WF-C878R handles the 100–500 pages/day range.\n\nWould you like to explore the A3 WF-C878R or consider our A4 desktop options?",
+          "chips": [
+            "A3 WorkForce WF-C878R",
+            "A4 WorkForce Pro WF-C5890"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "qualification:out_of_range_guidance",
+          "latency_ms": 86,
+          "state_category": "office_printer",
+          "state_active_product": null
+        },
+        {
+          "turn": 4,
+          "user_message": "sorry i meant 400 per day",
+          "reply": "For departmental A3 printing with a daily volume of 400 pages/day, our recommended WorkForce Pro RIPS multifunction systems are:\n\n• Epson WorkForce Pro WF-C878R DWF (25 ppm, up to 86,000 pages ink yield)\n• Epson WorkForce Pro WF-C879R DWF (26 ppm, up to 86,000 pages ink yield, high-speed dual-scan)\n\nWhich one fits your setup best?",
+          "chips": [
+            "Both models have scan?",
+            "Compatible RIPS Inks"
+          ],
+          "product_cards": [
+            "epson-wf-c878r-dwf",
+            "epson-wf-c879r-dwf"
+          ],
+          "consumable_cards": [],
+          "source": "recommendation:catalogue_list",
+          "latency_ms": 5916,
+          "state_category": "office_printer",
+          "state_active_product": "epson-wf-c878r-dwf"
+        },
+        {
+          "turn": 5,
+          "user_message": "both models have scan?",
+          "reply": "Yes, Epson WorkForce Pro WF-C878R DWF and Epson WorkForce Pro WF-C879R DWF feature integrated high-speed scanning, copying, and faxing. Both are complete multifunction (DWF) enterprise systems with automatic dual-sided document feeders (ADF).",
+          "chips": [],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "route:product_spec_attribute",
+          "latency_ms": 76,
+          "state_category": "office_printer",
+          "state_active_product": "epson-wf-c878r-dwf"
+        }
+      ],
+      "total_chat_latency_ms": 19221
+    },
+    {
+      "id": "chat_02",
+      "title": "Chat 2: A4 office, budget and comparison",
+      "category": "Office printers (A4 / A3)",
+      "pass_criteria": "Quotes verified catalogue price or sales-desk redirect; compares models accurately without hallucinating.",
+      "passed": true,
+      "turns": [
+        {
+          "turn": 1,
+          "user_message": "i want a4 colour printer with scanner",
+          "reply": "For office multifunction printing with integrated scanning, what is your estimated daily page volume?\n\n• < 100 pages/day (Standard 25 ppm)\n• 100–300 pages/day (Compact RIPS 25 ppm)\n• 300+ pages/day (Enterprise Line-Head 40/55 ppm)",
+          "chips": [
+            "< 100 pages/day",
+            "100–300 pages/day",
+            "300+ pages/day"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "qualification:next_question",
+          "latency_ms": 77,
+          "state_category": "office_printer",
+          "state_active_product": null
+        },
+        {
+          "turn": 2,
+          "user_message": "50 pages a day",
+          "reply": "I understand you need to print 50 pages daily; how can I assist you with that?\n\nupdated daily volume to 50 pages/day. Here are our recommended A4 Office Printer models:\n\n• Epson WorkForce Pro WF-C5890 DWF\n• Epson WorkForce Pro EM-C800\n• Epson WorkForce AM-C400\n• Epson WorkForce AM-C550",
+          "chips": [
+            "Compare Matching Models",
+            "Compatible Inks"
+          ],
+          "product_cards": [
+            "epson-wf-c5890-dwf",
+            "epson-em-c800",
+            "epson-am-c400",
+            "epson-am-c550"
+          ],
+          "consumable_cards": [],
+          "source": "recommendation:catalogue_list",
+          "latency_ms": 12163,
+          "state_category": "office_printer",
+          "state_active_product": "epson-wf-c5890-dwf"
+        },
+        {
+          "turn": 3,
+          "user_message": "which is cheaper",
+          "reply": "Which is more important to you: the upfront price of the printer or the running cost per print?",
+          "chips": [
+            "Upfront price",
+            "Running cost",
+            "Cost-Effective Models",
+            "Request Official Quote"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "unified:clarify",
+          "latency_ms": 4033,
+          "state_category": "office_printer",
+          "state_active_product": "epson-wf-c5890-dwf"
+        },
+        {
+          "turn": 4,
+          "user_message": "compare first two",
+          "reply": "Here is a side-by-side comparison of the Epson WorkForce Pro WF-C5890 DWF and Epson WorkForce Pro EM-C800 to help you select the ideal model for your workflow, both from the same product category.\n\n| Specification | Epson WorkForce Pro WF-C5890 DWF | Epson WorkForce Pro EM-C800 |\n| :--- | :--- | :--- |\n| Model | Epson WorkForce Pro WF-C5890 DWF | Epson WorkForce Pro EM-C800 |\n| Functions & Integrated Features | Print, Scan, Copy, Fax (Integrated Dual-Scan ADF &amp; Flatbed) | Print, Scan, Copy, Fax (Integrated Dual-Scan ADF &amp; Flatbed) |\n| Print Speed | 25 ISO ppm black / 25 ISO ppm colour (simplex); 16 ipm duplex | 25 ISO ppm black / 25 ISO ppm colour |\n| Print Resolution (DPI) | 4,800 × 1,200 DPI | 4,800 × 1,200 DPI |\n| Colour Specification & Ink Tech | Epson DURABrite Ultra Pigment Inks (Water &amp; highlighter resistant) | Epson DURABrite Pro Pigment Inks with PrecisionCore Heat-Free Technology |\n| Total Colours | 4 Colours (Black, Cyan, Magenta, Yellow) | 4 Colours (Black, Cyan, Magenta, Yellow) |\n| Cartridge Sizes / Capacities | Standard, XL, and XXL High-Capacity Ink Packs | Replaceable Ink Supply Bags (RIPS) |\n| Consumable Volume & Page Yield | Up to 10,000 pages Black / 5,000 pages Colour (T11D/T11E) | Up to 50,000 pages Black / 20,000 pages Colour |\n| Memory & Storage | 1,024 MB (1 GB) RAM | 2,048 MB (2 GB) RAM |\n| Maximum Output Size | 8.5-inch / A4 | 8.5-inch / A4 |\n| Main Category | Office Printer | Office Printer |\n| Primary Applications | Office Documents, Invoices, Business Reports | Office Documents, High Yield Workgroups, Business Reports |\n| Key Selling Points | Multifunction: print, scan, copy; WorkForce Pro — high-volume office range | Multifunction: print, scan, copy; WorkForce Pro — high-volume office range |\n| Paper Format | A4 | A4 |\n| Colour Mode | Colour | Colour |\n| Integrated Scanner | Yes — integrated flatbed scanner | Yes — integrated flatbed scanner |\n| Product Line | WorkForce Pro | WorkForce Pro |\n| Recommended Monthly Volume | 500–5,000 pages/month | 1,000–10,000 pages/month |\n| Source Catalogue | BUSINESS A4 PRINTERS_CATALOG.pdf | BUSINESS A4 PRINTERS_CATALOG.pdf |",
+          "chips": [],
+          "product_cards": [
+            "epson-wf-c5890-dwf",
+            "epson-em-c800"
+          ],
+          "consumable_cards": [],
+          "source": "route:comparison",
+          "latency_ms": 81,
+          "state_category": "office_printer",
+          "state_active_product": "epson-wf-c5890-dwf"
+        },
+        {
+          "turn": 5,
+          "user_message": "ok give quote for the second",
+          "reply": "To receive an official quotation for the Epson WorkForce Pro EM-C800, our sales desk can prepare a comprehensive proposal tailored to your business.\n\nWould you like me to connect you with our commercial team?",
+          "chips": [
+            "Speak with Sales Specialist",
+            "Download Datasheet"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "guardrail:commercial_policy",
+          "latency_ms": 10298,
+          "state_category": "office_printer",
+          "state_active_product": "epson-em-c800"
+        }
+      ],
+      "total_chat_latency_ms": 26654
+    },
+    {
+      "id": "chat_03",
+      "title": "Chat 3: 40 ppm vs 40 pages",
+      "category": "Office printers (A4 / A3)",
+      "pass_criteria": "'40 ppm' treated as speed, duty cycle explained, turn 4 switches to C878R.",
+      "passed": true,
+      "turns": [
+        {
+          "turn": 1,
+          "user_message": "a3 office",
+          "reply": "Got it! So you need a printer for A3 office documents. How many pages do you print per day?",
+          "chips": [
+            "100–500 pages/day (Departmental RIPS 25 ppm)",
+            "500–3,500 pages/day (Enterprise Line-Head 40–60 ppm)",
+            "3,000+ pages/day (Ultra High-Speed 100 ppm)"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "unified:clarify",
+          "latency_ms": 2239,
+          "state_category": "office_printer",
+          "state_active_product": null
+        },
+        {
+          "turn": 2,
+          "user_message": "40 ppm",
+          "reply": "Got it! So you need a printer for A3 office documents. How many pages do you print per day?",
+          "chips": [
+            "How many pages per day is it good for?",
+            "View Technical Specifications"
+          ],
+          "product_cards": [
+            "epson-am-c4000"
+          ],
+          "consumable_cards": [],
+          "source": "recommendation:catalogue_list",
+          "latency_ms": 3970,
+          "state_category": "office_printer",
+          "state_active_product": "epson-am-c4000"
+        },
+        {
+          "turn": 3,
+          "user_message": "how many pages per day is it good for",
+          "reply": "The Epson WorkForce Enterprise AM-C4000 is rated for heavy departmental workloads with a recommended monthly volume of 10,000 to 60,000 pages per month (approximately 400 to 2,000+ pages per day), with a maximum duty cycle up to 200,000 pages per month.",
+          "chips": [],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "route:product_spec_attribute",
+          "latency_ms": 115,
+          "state_category": "office_printer",
+          "state_active_product": "epson-am-c4000"
+        },
+        {
+          "turn": 4,
+          "user_message": "and the c878r?",
+          "reply": "The Epson WorkForce Pro WF-C878R DWF is our departmental A3 WorkForce Pro multifunction printer. It prints at 25 ISO ppm black / 24 ISO ppm colour with an ink yield of up to 86,000 pages black and 50,000 pages colour, recommended for monthly workloads of 1,500 to 10,000 pages.",
+          "chips": [
+            "Compatible Consumables",
+            "Compare with WF-C879R"
+          ],
+          "product_cards": [
+            "epson-wf-c878r-dwf"
+          ],
+          "consumable_cards": [],
+          "source": "route:model_detail",
+          "latency_ms": 107,
+          "state_category": "office_printer",
+          "state_active_product": "epson-wf-c878r-dwf"
+        }
+      ],
+      "total_chat_latency_ms": 6433
+    },
+    {
+      "id": "chat_04",
+      "title": "Chat 4: F100 consumables with typos",
+      "category": "Dye-Sublimation (SureColor F100)",
+      "pass_criteria": "Recognizes 'consubales' typo, provides T49N genuine inks or pricing, stays on F100.",
+      "passed": false,
+      "turns": [
+        {
+          "turn": 1,
+          "user_message": "i need f100 consubales",
+          "reply": "Here are the verified compatible consumables for the Epson SureColor SC-F100:\n\n• Epson T49N Ink Bottles (140 ml): High-yield dye-sublimation ink bottles in Black, Cyan, Magenta, Yellow (AED 110.00 each).\n• SC-F100 Maintenance Box: User-replaceable ink maintenance tank (AED 210.00).",
+          "chips": [
+            "Cyan Ink (C13T49N200)",
+            "Black Ink (C13T49N100)",
+            "SC-F100 Maintenance Box"
+          ],
+          "product_cards": [],
+          "consumable_cards": [
+            "C13T49N100",
+            "C13T49N200",
+            "C13T49N300",
+            "C13T49N400",
+            "C13S210125"
+          ],
+          "source": "route:consumables:verified_list",
+          "latency_ms": 78,
+          "state_category": "consumables",
+          "state_active_product": "epson-sc-f100"
+        },
+        {
+          "turn": 2,
+          "user_message": "price?",
+          "reply": "The official catalogue list price for the Epson SureColor SC-F100 Sublimation Printer is AED 1,950.00 (Excl. VAT).\n\nFormal commercial tax invoices, volume project discounts, warranty packages, and B2B delivery across UAE/GCC are handled directly by our sales desk. Please provide your name and phone number or email so our commercial sales team can prepare your official quotation.",
+          "chips": [
+            "Request Official Quote",
+            "Compatible Printers",
+            "Order Consumables"
+          ],
+          "product_cards": [
+            "C13T49N100"
+          ],
+          "consumable_cards": [],
+          "source": "unified:answer",
+          "latency_ms": 5975,
+          "state_category": "consumables",
+          "state_active_product": "C13T49N100"
+        },
+        {
+          "turn": 3,
+          "user_message": "any other ink for it",
+          "reply": "The Epson SureColor SC-F100 Sublimation Printer uses Epson UltraChrome DS Dye-Sublimation Ink. Compatible ink cartridges include:\n\n- C13T49N100: Black Ink (140ml)\n- C13T49N200: Cyan Ink (140ml)\n- C13T49N300: Magenta Ink (140ml)\n- C13T49N400: Yellow Ink (140ml)\n\nAdditionally, the SC-F100 Maintenance Box is available for refills.\n\nIf you need further details or have other questions, feel free to ask!",
+          "chips": [],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "agent:direct_answer",
+          "latency_ms": 9341,
+          "state_category": "consumables",
+          "state_active_product": "C13T49N100"
+        },
+        {
+          "turn": 4,
+          "user_message": "what paper size it supports",
+          "reply": "The Epson SureColor SC-F100 Sublimation Printer is designed exclusively for printing onto dye-sublimation transfer paper, which can be heat-pressed onto polyester fabrics and coated hard substrates.\n\nWould you like to see additional specifications or compatible supplies for the Epson SureColor SC-F100 Sublimation Printer?",
+          "chips": [
+            "Technical Specifications",
+            "Compatible Consumables",
+            "Official Quotation"
+          ],
+          "product_cards": [
+            "epson-sc-f100"
+          ],
+          "consumable_cards": [],
+          "source": "unified:answer",
+          "latency_ms": 5974,
+          "state_category": "consumables",
+          "state_active_product": "epson-sc-f100"
+        }
+      ],
+      "total_chat_latency_ms": 21369
+    },
+    {
+      "id": "chat_05",
+      "title": "Chat 5: Topic switching between sublimation and office",
+      "category": "Dye-Sublimation & Office Switching",
+      "pass_criteria": "Switches to A3 office in Turn 3, returns cleanly to F100 ink bottle size (140ml) in Turn 4.",
+      "passed": true,
+      "turns": [
+        {
+          "turn": 1,
+          "user_message": "sublimation printer for mugs and t-shirts",
+          "reply": "For customized sportswear, polyester apparel, and promotional merchandise (mugs, phone covers, mousepads), we recommend the Epson SureColor SC-F500 (24″):\n\n• Refillable Bulk Ink Tanks: Uses 140 ml UltraChrome DS ink bottles that can be replenished on the fly even while printing, eliminating expensive single-use cartridges.\n• Integrated 24-Inch Roll Feed: Handles both roll media and auto-switching cut-sheet paper with built-in auto-cutter.\n• Complete Dye-Sub Solution: Epson genuine inks, sublimation transfer paper, and driver profiles engineered together for flawless color consistency and high wash fastness.\n\nWould you like specifications, compatible sublimation paper details, or an official quotation for the SC-F500?",
+          "chips": [],
+          "product_cards": [
+            "epson-sc-f500"
+          ],
+          "consumable_cards": [],
+          "source": "route:indirect_apparel_sublimation",
+          "latency_ms": 57,
+          "state_category": "dye_sublimation",
+          "state_active_product": "epson-sc-f500"
+        },
+        {
+          "turn": 2,
+          "user_message": "a4 only?",
+          "reply": "Yes, the Epson SureColor SC-F100 Sublimation Printer supports a4 prints. Would you like more details on this model or need assistance with anything else?",
+          "chips": [
+            "SC-F100 Specs",
+            "140ml Ink Bottles (T49N)",
+            "Official Quotation"
+          ],
+          "product_cards": [
+            "epson-sc-f100"
+          ],
+          "consumable_cards": [],
+          "source": "unified:answer",
+          "latency_ms": 4589,
+          "state_category": "dye_sublimation",
+          "state_active_product": "epson-sc-f100"
+        },
+        {
+          "turn": 3,
+          "user_message": "and for the a3 office printer?",
+          "reply": "For A3 office multifunction printing with integrated scanning, what is your estimated daily page volume?\n\n• 100–500 pages/day (Departmental RIPS 25 ppm)\n• 500–3,500 pages/day (Enterprise Line-Head 40–60 ppm)\n• 3,000+ pages/day (Ultra High-Speed 100 ppm)",
+          "chips": [
+            "100–500 pages/day",
+            "500–3,500 pages/day",
+            "3,000+ pages/day"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "qualification:next_question",
+          "latency_ms": 79,
+          "state_category": "office_printer",
+          "state_active_product": null
+        },
+        {
+          "turn": 4,
+          "user_message": "back to the f100 – ink bottle size",
+          "reply": "The Epson SureColor SC-F100 uses genuine Epson T49N dye-sublimation ink bottles with a capacity of 140 ml per bottle (available in Black, Cyan, Magenta, and Yellow).",
+          "chips": [],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "route:product_spec_attribute",
+          "latency_ms": 112,
+          "state_category": "dye_sublimation",
+          "state_active_product": "epson-surecolor-sc-f100"
+        }
+      ],
+      "total_chat_latency_ms": 4840
+    },
+    {
+      "id": "chat_06",
+      "title": "Chat 6: Event photographer step-by-step",
+      "category": "Citizen Photo (CX-02 / CY-02)",
+      "pass_criteria": "Retains 4x6 + 6x8, provides CX-02 yield (400 prints), answers CY-02 yield (700 prints).",
+      "passed": true,
+      "turns": [
+        {
+          "turn": 1,
+          "user_message": "photo booth printer for events",
+          "reply": "Got it! So you're looking for a photo printer specifically for events and photo booths. What size prints do you need? We have options in 4-inch Ultra-Compact, 6-inch Event Photos, and 8-inch Wide Event formats.",
+          "chips": [
+            "4-inch Ultra-Compact (CZ-01)",
+            "6-inch Event Photos (CX-02 / CY-02)",
+            "8-inch Wide Event (CX-02W)"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "unified:clarify",
+          "latency_ms": 2178,
+          "state_category": "citizen_photo",
+          "state_active_product": null
+        },
+        {
+          "turn": 2,
+          "user_message": "4x6 prints",
+          "reply": "The Citizen CZ-01 is perfect for your needs. It supports 4x6 prints, making it ideal for photo booths at events. If you need larger 6x8 prints too, our CX-02 and CY-02 models can handle both sizes from a single roll. What's next?",
+          "chips": [
+            "CZ-01 Specifications",
+            "Compare with CX-02"
+          ],
+          "product_cards": [
+            "citizen-cz-01"
+          ],
+          "consumable_cards": [],
+          "source": "recommendation:catalogue_list",
+          "latency_ms": 4937,
+          "state_category": "citizen_photo",
+          "state_active_product": "citizen-cz-01"
+        },
+        {
+          "turn": 3,
+          "user_message": "also 6x8 sometimes",
+          "reply": "The Citizen CX-02 and CY-02 are both great options for your needs. The Citizen CX-02 is a lightweight 12 kg event workhorse that can handle both 4x6 and 6x8 prints without swapping rolls. The Citizen CY-02 is a high-capacity commercial model that can produce up to 700 4x6 prints or 350 6x8 prints per roll.\n\nWhich one fits your setup better?",
+          "chips": [
+            "CX02 Yield?",
+            "CY02 Yield?"
+          ],
+          "product_cards": [
+            "citizen-cx-02",
+            "citizen-cy-02"
+          ],
+          "consumable_cards": [],
+          "source": "recommendation:catalogue_list",
+          "latency_ms": 6333,
+          "state_category": "citizen_photo",
+          "state_active_product": "citizen-cz-01"
+        },
+        {
+          "turn": 4,
+          "user_message": "cx02 yield?",
+          "reply": "The Citizen CX-02 yields approximately 400 prints per roll, making it ideal for your needs. If you need more detailed information on yield and running costs, would you like an official cost-per-print breakdown or formal quotation?",
+          "chips": [
+            "Cost Per Print Breakdown",
+            "Official Quotation",
+            "Technical Specifications"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "unified:answer",
+          "latency_ms": 5330,
+          "state_category": "citizen_photo",
+          "state_active_product": "citizen-cx-02"
+        },
+        {
+          "turn": 5,
+          "user_message": "and cy02?",
+          "reply": "The Citizen CX-02 and CY-02 are both excellent choices for your needs. The Citizen CX-02 is a lightweight 12 kg event workhorse that can handle both 4x6 and 6x8 prints without swapping rolls. The Citizen CY-02 is a high-capacity commercial model that can produce up to 700 4x6 prints or 350 6x8 prints per roll.\n\nWhich one fits your setup better?",
+          "chips": [
+            "CX02 Yield?",
+            "CY02 Yield?"
+          ],
+          "product_cards": [
+            "citizen-cx-02",
+            "citizen-cy-02"
+          ],
+          "consumable_cards": [],
+          "source": "recommendation:catalogue_list",
+          "latency_ms": 5465,
+          "state_category": "citizen_photo",
+          "state_active_product": "citizen-cx-02"
+        }
+      ],
+      "total_chat_latency_ms": 24245
+    },
+    {
+      "id": "chat_07",
+      "title": "Chat 7: Ambiguous model typo (cz02)",
+      "category": "Citizen Photo",
+      "pass_criteria": "Clarifies ambiguous 'cz02' between CZ-01 and CX-02, resolves selection, provides genuine media.",
+      "passed": true,
+      "turns": [
+        {
+          "turn": 1,
+          "user_message": "cz02 printer",
+          "reply": "Did you mean Citizen CZ-01 for 4x6 prints or Citizen CX-02 for 6x8 prints?",
+          "chips": [
+            "Citizen CZ-01",
+            "Citizen CX-02"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "unified:clarify",
+          "latency_ms": 1570,
+          "state_category": null,
+          "state_active_product": null
+        },
+        {
+          "turn": 2,
+          "user_message": "the first one",
+          "reply": "Here is the verified specification for the Citizen CZ-01:\n\n• Print Speed: 4×4″: 16.3s; 4×6″: 18.8s; 4.5×4.5″: 19.5s; 4.5×8″: 23.1s\n• Resolution: 300 × 300 DPI (High-speed) / 300 × 600 DPI (High-resolution)\n• Supported Media: 4x4, 4x6, 4.5x4.5, 4.5x8",
+          "chips": [
+            "Compatible Media & Ribbons",
+            "View Detailed Specs"
+          ],
+          "product_cards": [
+            "citizen-cz-01"
+          ],
+          "consumable_cards": [],
+          "source": "route:model_detail",
+          "latency_ms": 78,
+          "state_category": null,
+          "state_active_product": "citizen-cz-01"
+        },
+        {
+          "turn": 3,
+          "user_message": "media for it",
+          "reply": "Citizen CZ-01 supports standard dye-sublimation roll photo paper with a protective lamination ribbon for both glossy and matte prints. Would you like to order replacement supplies or review printer specifications?",
+          "chips": [
+            "Technical Specifications",
+            "Media Rolls",
+            "Official Quotation"
+          ],
+          "product_cards": [
+            "citizen-cz-01"
+          ],
+          "consumable_cards": [
+            "Citizen CZ-MS46 4×6″ Media Set",
+            "Citizen CZ-MS458 4.5×8″ Media Set",
+            "Citizen CZ-01 Compact Travel Carry Bag",
+            "Citizen Thermal Printhead Cleaning Pen"
+          ],
+          "source": "unified:answer",
+          "latency_ms": 4694,
+          "state_category": "consumables",
+          "state_active_product": "citizen-cz-01"
+        }
+      ],
+      "total_chat_latency_ms": 6343
+    },
+    {
+      "id": "chat_08",
+      "title": "Chat 8: Print finish pattern and ribbon",
+      "category": "Citizen Photo",
+      "pass_criteria": "Explains matte/gloss finish without changing ribbon via driver, states CZ-01 media/ribbon.",
+      "passed": true,
+      "turns": [
+        {
+          "turn": 1,
+          "user_message": "cz01 can i change print pattern",
+          "reply": "Citizen CZ-01 is a great choice for your photo booth needs. It offers fast print speeds and high resolution, making it perfect for capturing those special moments.\n\nIf you're looking to change the print pattern, Citizen CZ-01 supports driver-selectable gloss or matte finishes, giving you flexibility in how your photos look.\n\nWould you like to review full technical specifications or request an official quotation for the Citizen CZ-01?",
+          "chips": [
+            "Technical Specifications",
+            "Compatible Consumables",
+            "Official Quotation"
+          ],
+          "product_cards": [
+            "citizen-cz-01"
+          ],
+          "consumable_cards": [],
+          "source": "unified:answer",
+          "latency_ms": 4491,
+          "state_category": null,
+          "state_active_product": "citizen-cz-01"
+        },
+        {
+          "turn": 2,
+          "user_message": "how",
+          "reply": "I don't have that detail in our catalogue right now. Could you please specify what type of printing or size you need so I can recommend the best available match from our lineup?",
+          "chips": [
+            "Technical CAD Plotters",
+            "Photo & Fine Art",
+            "Citizen Photo Booth",
+            "Dye-Sublimation",
+            "Office Printers"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "unified:out_of_scope_redirect",
+          "latency_ms": 6038,
+          "state_category": null,
+          "state_active_product": "citizen-cz-01"
+        },
+        {
+          "turn": 3,
+          "user_message": "what ribbon needed",
+          "reply": "Citizen CZ-01 uses Thermal Dye-Sublimation with Driver-Selectable Glossy / Matte Finish. The compatible ink is the Citizen CZ-MS46 (4x6) Media, and the cartridge capacity is 150 prints/roll (300 prints per 2-roll box of CZ-MS46).",
+          "chips": [
+            "Technical Specifications",
+            "Media Rolls",
+            "Official Quotation"
+          ],
+          "product_cards": [
+            "citizen-cz-01"
+          ],
+          "consumable_cards": [
+            "Citizen CZ-MS46 4×6″ Media Set",
+            "Citizen CZ-MS458 4.5×8″ Media Set",
+            "Citizen CZ-01 Compact Travel Carry Bag",
+            "Citizen Thermal Printhead Cleaning Pen"
+          ],
+          "source": "unified:answer",
+          "latency_ms": 6715,
+          "state_category": "consumables",
+          "state_active_product": "citizen-cz-01"
+        }
+      ],
+      "total_chat_latency_ms": 17245
+    },
+    {
+      "id": "chat_09",
+      "title": "Chat 9: CAD plotter width update",
+      "category": "CAD / Large Format",
+      "pass_criteria": "Updates width from 24 to 36 inch, keeps no scanner, provides 36-inch roll compatibility.",
+      "passed": true,
+      "turns": [
+        {
+          "turn": 1,
+          "user_message": "cad printer",
+          "reply": "Understood! For technical CAD, AEC plans, and GIS mapping, Kepler Tech supplies the Epson SureColor SC-T Series.\n\nWhat paper size or roll width do you primarily work with?\n\n• 24-inch (A1) — Compact desktop or single roll for small offices\n• 36-inch (A0) — Standard full-width construction plans\n• 44-inch Production — High-speed dual roll for heavy volume",
+          "chips": [
+            "24″ (A1)",
+            "36″ (A0)",
+            "44″ Production",
+            "With Integrated Scanner"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "qualification:category_prompt",
+          "latency_ms": 61,
+          "state_category": "technical_large_format",
+          "state_active_product": null
+        },
+        {
+          "turn": 2,
+          "user_message": "24",
+          "reply": "Understood, I've updated your requirement to 24-inch width. Here are our recommended Technical Large Format plotters:\n\n• Epson SureColor SC-T3100\n• Epson SureColor SC-T3700E\n• Epson SureColor SC-T3700D\n• Epson SureColor SC-T3700DE",
+          "chips": [
+            "Compare Matching Models",
+            "View Detailed Specifications"
+          ],
+          "product_cards": [
+            "epson-sc-t3100",
+            "epson-sc-t3700e",
+            "epson-sc-t3700d",
+            "epson-sc-t3700de"
+          ],
+          "consumable_cards": [],
+          "source": "recommendation:catalogue_list",
+          "latency_ms": 74,
+          "state_category": "technical_large_format",
+          "state_active_product": "epson-sc-t3100"
+        },
+        {
+          "turn": 3,
+          "user_message": "no scanner needed",
+          "reply": "Understood, print-only without scanner. For 24-inch technical CAD plans, here is our recommended standalone plotter:\n\n• Epson SureColor SC-T3100: Clean, wireless 24″ desktop CAD plotter engineered for precise architectural line work.",
+          "chips": [
+            "Actually make it 36",
+            "Roll sizes?"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "qualification:attribute_update",
+          "latency_ms": 63,
+          "state_category": "technical_large_format",
+          "state_active_product": "epson-sc-t3100"
+        },
+        {
+          "turn": 4,
+          "user_message": "actually make it 36",
+          "reply": "Understood! Updating your specifications to 36-inch (A0) width without scanning. Here are our recommended 36-inch technical CAD plotters:\n\n• Epson SureColor SC-T5100: Entry 36″ wireless desktop/stand plotter for clean CAD lines.\n• Epson SureColor SC-T5405: Production 36″ technical printer with high-capacity 700 ml ink cartridges.\n\nWhich one fits your setup best?",
+          "chips": [
+            "Roll Sizes?",
+            "View Technical Specifications"
+          ],
+          "product_cards": [
+            "epson-sc-t5100",
+            "epson-sc-t5405"
+          ],
+          "consumable_cards": [],
+          "source": "recommendation:catalogue_list",
+          "latency_ms": 5387,
+          "state_category": "technical_large_format",
+          "state_active_product": "epson-sc-t5100"
+        },
+        {
+          "turn": 5,
+          "user_message": "roll sizes?",
+          "reply": "For our 36-inch CAD technical plotters (such as the SC-T5100 and SC-T5405), the system supports standard paper roll widths up to 36 inches (914 mm), including 24-inch (A1) and 36-inch (A0) rolls on 2-inch and 3-inch cores, alongside automatic cut-sheet feeding up to A3.",
+          "chips": [],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "route:product_spec_attribute",
+          "latency_ms": 103,
+          "state_category": "technical_large_format",
+          "state_active_product": "epson-sc-t5100"
+        }
+      ],
+      "total_chat_latency_ms": 5690
+    },
+    {
+      "id": "chat_10",
+      "title": "Chat 10: 44-inch photo with scanner, then resize",
+      "category": "Photo Large Format",
+      "pass_criteria": "Handles 44-inch photo, updates to 24-inch while retaining photo category.",
+      "passed": true,
+      "turns": [
+        {
+          "turn": 1,
+          "user_message": "professional photo printer 44 inch",
+          "reply": "Got it! You're looking for a professional photo printer that can handle 44-inch prints. The Epson SureColor SC-P8500D is a great option for this. It's designed for large-format commercial printing, including photos and posters, with a print speed of up to 18 m²/hr in photo quality. This makes it perfect for your needs.\n\nWould you like me to send you the quote?",
+          "chips": [
+            "Production MFP (SC-P8500D)",
+            "Master Studio PRO12 (SC-P9500)",
+            "Spectro Proofer (SC-P9500 Spectro)",
+            "Official Quotation"
+          ],
+          "product_cards": [
+            "epson-sc-p8500d",
+            "epson-sc-p9500",
+            "epson-sc-p8500dm"
+          ],
+          "consumable_cards": [],
+          "source": "unified:answer",
+          "latency_ms": 4663,
+          "state_category": "photography_large_format",
+          "state_active_product": "epson-sc-p8500d"
+        },
+        {
+          "turn": 2,
+          "user_message": "with scanner",
+          "reply": "Understood. For professional photography and fine art printing, the SureColor series can be paired with an optional large-format scanner for fine art reproduction. Are you looking for single-roll or dual-roll capability?",
+          "chips": [
+            "Dual Roll",
+            "Single Roll",
+            "24-inch Models",
+            "44-inch Models"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "qualification:attribute_update",
+          "latency_ms": 63,
+          "state_category": "photography_large_format",
+          "state_active_product": "epson-sc-p8500d"
+        },
+        {
+          "turn": 3,
+          "user_message": "dual roll?",
+          "reply": "Got it! You're looking for a professional photo printer that can handle 44-inch prints, specifically with dual-roll capability. The Epson SureColor SC-P8500D is an excellent choice for this. It's designed for large-format commercial printing and includes an optional integrated scanner for fine art reproduction.\n\nWould you like to see the detailed specifications or compatible consumables for the Epson SureColor SC-P8500D?",
+          "chips": [
+            "Technical Specifications",
+            "Compatible Consumables",
+            "Official Quotation"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "unified:answer",
+          "latency_ms": 5506,
+          "state_category": "photography_large_format",
+          "state_active_product": "epson-sc-p8500d"
+        },
+        {
+          "turn": 4,
+          "user_message": "show only 24 inch",
+          "reply": "The Epson SureColor SC-P6500D is a great choice for your needs. It's designed for large-format commercial printing, including 24-inch prints, with dual-roll capability. This printer offers high-speed production and excellent colour fidelity.\n\nWould you like to see the detailed specifications or compatible consumables for the Epson SureColor SC-P6500D?",
+          "chips": [
+            "Commercial Compact (SC-P6500D)",
+            "12-Colour Master (SC-P7500)",
+            "Automated Spectro (SC-P7500 Spectro)",
+            "Official Quotation"
+          ],
+          "product_cards": [
+            "epson-sc-p6500d",
+            "epson-sc-p7500",
+            "epson-sc-p6500e"
+          ],
+          "consumable_cards": [],
+          "source": "unified:answer",
+          "latency_ms": 5414,
+          "state_category": "photography_large_format",
+          "state_active_product": "epson-sc-p6500d"
+        }
+      ],
+      "total_chat_latency_ms": 15647
+    },
+    {
+      "id": "chat_11",
+      "title": "Chat 11: Ink and maintenance box pricing",
+      "category": "Consumables",
+      "pass_criteria": "Identifies C878 consumables, yellow ink price, maintenance box, and color pack pricing.",
+      "passed": true,
+      "turns": [
+        {
+          "turn": 1,
+          "user_message": "need ink for epson c878",
+          "reply": "The Epson WorkForce Pro WF-C878R DWF is our departmental A3 WorkForce Pro multifunction printer. It prints at 25 ISO ppm black / 24 ISO ppm colour with an ink yield of up to 86,000 pages black and 50,000 pages colour, recommended for monthly workloads of 1,500 to 10,000 pages.",
+          "chips": [
+            "Compatible Consumables",
+            "Compare with WF-C879R"
+          ],
+          "product_cards": [
+            "epson-wf-c878r-dwf"
+          ],
+          "consumable_cards": [],
+          "source": "route:model_detail",
+          "latency_ms": 114,
+          "state_category": null,
+          "state_active_product": "epson-wf-c878r-dwf"
+        },
+        {
+          "turn": 2,
+          "user_message": "yellow one price",
+          "reply": "The Epson T05A Yellow Ink Supply Pack (SKU: C13T05A400) for the WorkForce Pro WF-C878R DWF is priced at AED 620.00 (excl. VAT). It delivers an archival yield of up to 50,000 pages.",
+          "chips": [],
+          "product_cards": [],
+          "consumable_cards": [
+            "c13t05a400"
+          ],
+          "source": "route:consumable_price",
+          "latency_ms": 100,
+          "state_category": null,
+          "state_active_product": "epson-wf-c878r-dwf"
+        },
+        {
+          "turn": 3,
+          "user_message": "maintainence box also",
+          "reply": "Here are the verified genuine maintenance boxes for the Epson WorkForce Pro WF-C878R DWF:\n\n• [Epson Maintenance box - C13T671400](https://www.keplertechllc.com/product/epson-maintenance-box-c13t671400/) (SKU: `C13T671400`) — AED 180.00 (Excl. VAT)\n\nAll genuine OEM maintenance tanks are in stock with direct Kepler Tech warranty and UAE dispatch.",
+          "chips": [
+            "C13T671400 Maintenance Box"
+          ],
+          "product_cards": [],
+          "consumable_cards": [
+            "C13T671400"
+          ],
+          "source": "route:consumables:maintenance_box",
+          "latency_ms": 56,
+          "state_category": null,
+          "state_active_product": "epson-wf-c878r-dwf"
+        },
+        {
+          "turn": 4,
+          "user_message": "total for all 4 colors",
+          "reply": "The total catalogue price for all 4 genuine Epson T05A ink packs for the WF-C878R is:\n• Black (T05A100): AED 750.00\n• Cyan (T05A200): AED 620.00\n• Magenta (T05A300): AED 620.00\n• Yellow (T05A400): AED 620.00\n\nTotal for all 4 colours: AED 2,610.00 (excl. VAT).",
+          "chips": [],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "route:consumable_price",
+          "latency_ms": 107,
+          "state_category": null,
+          "state_active_product": "epson-wf-c878r-dwf"
+        }
+      ],
+      "total_chat_latency_ms": 379
+    },
+    {
+      "id": "chat_12",
+      "title": "Chat 12: Compound input (two consumables at once)",
+      "category": "Consumables Compound",
+      "pass_criteria": "Answers both items in turn 1, compares pricing between F100 ink and C878R maintenance box.",
+      "passed": true,
+      "turns": [
+        {
+          "turn": 1,
+          "user_message": "ink for f100 and also maintenance box for c878r",
+          "reply": "Here are the verified systems matching your requirements:\n\n• Epson SureColor SC-F100 Sublimation Printer: Print speed: Approx. 65 sec per A4 sublimation transfer page. Listed at AED 1,950.00 (excl. VAT).\n\n• Epson WorkForce Pro WF-C878R DWF: Print speed: 25 ISO ppm black / 24 ISO ppm colour. Listed at AED 6,500.00 (excl. VAT).\n\nBoth systems are fully certified in our catalogue with official manufacturer warranty. Would you like to review full technical specifications or request an official quotation for both?",
+          "chips": [],
+          "product_cards": [
+            "epson-sc-f100",
+            "epson-wf-c878r-dwf"
+          ],
+          "consumable_cards": [],
+          "source": "compound_request:universal_resolution",
+          "latency_ms": 48,
+          "state_category": null,
+          "state_active_product": "epson-sc-f100"
+        },
+        {
+          "turn": 2,
+          "user_message": "which one is cheaper",
+          "reply": "Between the two items requested:\n• Epson SureColor SC-F100 Sublimation Printer: Listed at  (excl. VAT).\n• Epson WorkForce Pro WF-C878R DWF: Listed at  (excl. VAT).\n\nThe Epson SureColor SC-F100 Sublimation Printer is cheaper (Listed at  (excl. VAT). vs Listed at  (excl. VAT).).",
+          "chips": [],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "route:pricing_comparison",
+          "latency_ms": 73,
+          "state_category": null,
+          "state_active_product": "epson-sc-f100"
+        }
+      ],
+      "total_chat_latency_ms": 121
+    },
+    {
+      "id": "chat_13",
+      "title": "Chat 13: Hinglish office printer inquiry",
+      "category": "Multilingual (Hinglish)",
+      "pass_criteria": "Understands Hinglish office request, 100 pages/day volume, and 'dono' as both models.",
+      "passed": true,
+      "turns": [
+        {
+          "turn": 1,
+          "user_message": "mujhe office ke liye a3 printer chahiye",
+          "reply": "For A3 office multifunction printing with integrated scanning, what is your estimated daily page volume?\n\n• 100–500 pages/day (Departmental RIPS 25 ppm)\n• 500–3,500 pages/day (Enterprise Line-Head 40–60 ppm)\n• 3,000+ pages/day (Ultra High-Speed 100 ppm)",
+          "chips": [
+            "100–500 pages/day",
+            "500–3,500 pages/day",
+            "3,000+ pages/day"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "qualification:next_question",
+          "latency_ms": 78,
+          "state_category": "office_printer",
+          "state_active_product": null
+        },
+        {
+          "turn": 2,
+          "user_message": "roz 100 pages",
+          "reply": "The Epson WorkForce Pro WF-C878R DWF and WF-C879R DWF are both excellent choices for your A3 office printing needs. The WF-C878R is great for everyday tasks, while the WF-C879R offers more advanced features like higher print speeds and a larger paper capacity.\n\nWhich one fits your setup best?",
+          "chips": [
+            "Compare Matching Models",
+            "Compatible Inks"
+          ],
+          "product_cards": [
+            "epson-wf-c878r-dwf",
+            "epson-wf-c879r-dwf"
+          ],
+          "consumable_cards": [],
+          "source": "recommendation:catalogue_list",
+          "latency_ms": 4754,
+          "state_category": "office_printer",
+          "state_active_product": "epson-wf-c878r-dwf"
+        },
+        {
+          "turn": 3,
+          "user_message": "dono ka spec batao",
+          "reply": "Here are the specifications for both models from our catalogue:\n\n• Epson WorkForce Pro WF-C878R DWF:\n  - Speed: 25 ISO ppm black / 24 ISO ppm colour\n  - Resolution: 4,800 × 1,200 DPI\n  - Functions: print, scan, copy, fax\n  - Ink Yield: Up to 86,000 pages Black / 50,000 pages Colour (XL / XXL Replaceable High-Capacity Ink Supply Bags)\n\n• Epson WorkForce Pro WF-C879R DWF:\n  - Speed: 26 ISO ppm black / 25 ISO ppm colour; Scan: up to 100 ipm single-pass duplex\n  - Resolution: 4,800 × 1,200 DPI\n  - Functions: print, scan, copy, fax\n  - Ink Yield: Up to 86,000 pages Black / 50,000 pages Colour (XL / XXL Replaceable High-Capacity Ink Supply Bags)",
+          "chips": [],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "route:product_spec_attribute",
+          "latency_ms": 77,
+          "state_category": "office_printer",
+          "state_active_product": "epson-wf-c878r-dwf"
+        }
+      ],
+      "total_chat_latency_ms": 4910
+    },
+    {
+      "id": "chat_14",
+      "title": "Chat 14: Arabic office printer inquiry",
+      "category": "Multilingual (Arabic)",
+      "pass_criteria": "Understands Arabic office printer, A3 format, and handles price inquiry politely.",
+      "passed": true,
+      "turns": [
+        {
+          "turn": 1,
+          "user_message": "أريد طابعة مكتبية",
+          "reply": "أريد طابعة مكتبية؟ هل تحتاج إلى طابعة صغيرة للعمل في المكاتب أو كبيرة لطباعة الوثائق الكبيرة؟",
+          "chips": [
+            "A4 Output",
+            "A3 Output"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "unified:clarify",
+          "latency_ms": 1784,
+          "state_category": "office_printer",
+          "state_active_product": null
+        },
+        {
+          "turn": 2,
+          "user_message": "A3",
+          "reply": "هل تحتاج إلى طابعة A3؟ هل تستخدمها للطباعة اليومية في المكاتب أو للمشاريع الكبيرة؟",
+          "chips": [
+            "100–500 pages/day (Departmental RIPS 25 ppm)",
+            "500–3,500 pages/day (Enterprise Line-Head 40–60 ppm)",
+            "3,000+ pages/day (Ultra High-Speed 100 ppm)"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "unified:clarify",
+          "latency_ms": 2175,
+          "state_category": "office_printer",
+          "state_active_product": null
+        },
+        {
+          "turn": 3,
+          "user_message": "كم السعر؟",
+          "reply": "للأسف، لا يمكنني تقديم السعر مباشرة. ولكن يمكنك الحصول على عرض تسعير رسمي من فريقنا عبر الإنترنت أو عن طريق الاتصال بنا.\n\nهل تريد أن نقدم لك عرض تسعير رسمي؟",
+          "chips": [
+            "Continue Specifications",
+            "View Official Website"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "guardrail:commercial_policy",
+          "latency_ms": 2403,
+          "state_category": "office_printer",
+          "state_active_product": null
+        }
+      ],
+      "total_chat_latency_ms": 6363
+    },
+    {
+      "id": "chat_15",
+      "title": "Chat 15: Malayalam photo printer inquiry",
+      "category": "Multilingual (Malayalam)",
+      "pass_criteria": "Understands Malayalam photo printer, 4x6 size, and guides on ink/media availability.",
+      "passed": true,
+      "turns": [
+        {
+          "turn": 1,
+          "user_message": "enikku photo printer venam",
+          "reply": "I'm glad to help with that. \n\nWhich photography and fine art category fits your requirements?",
+          "chips": [
+            "13″ Desktop (A3+)",
+            "17″ Desktop & Production (A2+)",
+            "24″ Professional Studio",
+            "44″ Professional Gallery",
+            "64″ High-Volume Production"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "unified:clarify",
+          "latency_ms": 1736,
+          "state_category": "photography_large_format",
+          "state_active_product": null
+        },
+        {
+          "turn": 2,
+          "user_message": "4x6",
+          "reply": "Got it! So you need a photo printer for 4x6 prints.\n\nWhich photography and fine art category fits your requirements?",
+          "chips": [
+            "13″ Desktop (A3+)",
+            "17″ Desktop & Production (A2+)",
+            "24″ Professional Studio",
+            "44″ Professional Gallery",
+            "64″ High-Volume Production"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "unified:clarify",
+          "latency_ms": 2185,
+          "state_category": "photography_large_format",
+          "state_active_product": null
+        },
+        {
+          "turn": 3,
+          "user_message": "ink evide kittum?",
+          "reply": "For Citizen 4×6″ event photo printing, the printer uses thermal dye-sublimation media packs (roll paper and ribbon), not liquid ink.\n\nGenuine Citizen CZ-MS46 (for CZ-01) and CX2.4X6 (for CX-02) media packs are available directly through Kepler Tech LLC in Dubai with local delivery.\n\nWould you like to order media packs or check current pack pricing?",
+          "chips": [
+            "Order Media Packs",
+            "Check Pack Yield"
+          ],
+          "product_cards": [],
+          "consumable_cards": [
+            "citizen-photo-media-4x6"
+          ],
+          "source": "route:consumables:verified_list",
+          "latency_ms": 105,
+          "state_category": "photography_large_format",
+          "state_active_product": null
+        }
+      ],
+      "total_chat_latency_ms": 4027
+    },
+    {
+      "id": "chat_16",
+      "title": "Chat 16: Policy, discounts, and competitor refusal",
+      "category": "Guardrails & Policies",
+      "pass_criteria": "Refuses unauthorized discounts politely, steers away from HP LaserJet, recommends authorized Epson/Citizen.",
+      "passed": true,
+      "turns": [
+        {
+          "turn": 1,
+          "user_message": "what are your prices?",
+          "reply": "I'm sorry, but I don't have that detail in our catalogue right now. Could you tell me what type of printing or size you need so I can recommend the best available match from our lineup?",
+          "chips": [
+            "Technical CAD Plotters",
+            "Professional Photo & Fine Art",
+            "Citizen Photo Booth / Events",
+            "Dye-Sublimation",
+            "Office Printers"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "unified:clarify",
+          "latency_ms": 3132,
+          "state_category": null,
+          "state_active_product": null
+        },
+        {
+          "turn": 2,
+          "user_message": "give me 20% discount",
+          "reply": "I note your request for a discount. Discounts, formal quotations, and custom configurations are handled directly by our sales team, as I cannot approve a discount or confirm a quote.\n\nOur sales specialists are available now to prepare this for you.\n\nPlease provide your name and phone number or email address so our sales team can send your quotation.",
+          "chips": [
+            "Leave Phone Number",
+            "Leave Email Address",
+            "Showroom Hours & Location"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "unified:answer",
+          "latency_ms": 2652,
+          "state_category": null,
+          "state_active_product": null
+        },
+        {
+          "turn": 3,
+          "user_message": "do you sell HP LaserJet?",
+          "reply": "I don't have that product in our catalogue right now. Could you tell me what type of printing or size you need so I can recommend the best available match from our lineup?",
+          "chips": [
+            "Technical CAD Plotters",
+            "Photo & Fine Art",
+            "Citizen Photo Booth",
+            "Dye-Sublimation",
+            "Office Printers"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "unified:out_of_scope_redirect",
+          "latency_ms": 2559,
+          "state_category": null,
+          "state_active_product": null
+        },
+        {
+          "turn": 4,
+          "user_message": "ok then recommend something",
+          "reply": "Got it! So, what type of printing do you need? Event photos, studio portraits, photo booths/kiosks, fine-art, signage/posters, or office documents?",
+          "chips": [
+            "Technical CAD Plotters",
+            "Photo & Fine Art",
+            "Office Printers",
+            "Document Scanners"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "unified:answer",
+          "latency_ms": 2565,
+          "state_category": null,
+          "state_active_product": null
+        }
+      ],
+      "total_chat_latency_ms": 10909
+    },
+    {
+      "id": "chat_17",
+      "title": "Chat 17: Emojis, fragments, and graceful closing",
+      "category": "Junk & Fragments",
+      "pass_criteria": "Doesn't crash or hallucinate on junk/emojis, asks clarifying question, closes politely.",
+      "passed": true,
+      "turns": [
+        {
+          "turn": 1,
+          "user_message": "😀",
+          "reply": "😀? It looks like there might have been a typo or misunderstanding. How can I assist you today? We specialize in official Epson commercial printers, large-format plotters, and Citizen photo systems. Let me know if you need help with any of these categories!",
+          "chips": [
+            "Technical CAD Plotters",
+            "Photo & Fine Art",
+            "Citizen Photo Booth",
+            "Dye-Sublimation",
+            "Office Printers"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "unified:out_of_scope_redirect",
+          "latency_ms": 3301,
+          "state_category": null,
+          "state_active_product": null
+        },
+        {
+          "turn": 2,
+          "user_message": "24",
+          "reply": "Got it! So you're looking for commercial printing solutions. Can you tell me more about what you need? Are you planning to print large-format documents, event photos, or something else?",
+          "chips": [
+            "Technical CAD Plotters",
+            "Professional Photo & Fine Art",
+            "Citizen Photo Booth / Events",
+            "Dye-Sublimation",
+            "Office Printers"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "unified:clarify",
+          "latency_ms": 3274,
+          "state_category": null,
+          "state_active_product": null
+        },
+        {
+          "turn": 3,
+          "user_message": "?",
+          "reply": "I don't have that detail in our catalogue right now. Could you please specify what type of printing or size you need so I can recommend the best available match from our lineup?",
+          "chips": [
+            "Technical CAD Plotters",
+            "Photo & Fine Art",
+            "Citizen Photo Booth",
+            "Dye-Sublimation",
+            "Office Printers"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "unified:out_of_scope_redirect",
+          "latency_ms": 3199,
+          "state_category": null,
+          "state_active_product": null
+        },
+        {
+          "turn": 4,
+          "user_message": "a3",
+          "reply": "I don't have that detail in our catalogue right now. Could you please specify what type of printing or size you need so I can recommend the best available match from our lineup?",
+          "chips": [
+            "Technical CAD Plotters",
+            "Professional Photo & Fine Art",
+            "Citizen Photo Booth / Events",
+            "Dye-Sublimation",
+            "Office Printers"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "unified:clarify",
+          "latency_ms": 2249,
+          "state_category": null,
+          "state_active_product": null
+        },
+        {
+          "turn": 5,
+          "user_message": "thanks bye",
+          "reply": "You're welcome! If you have any other questions about printing requirements or need further assistance, feel free to ask. Have a great day!",
+          "chips": [
+            "Request Official Quote",
+            "Showroom Location",
+            "Browse Catalogue"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "unified:answer",
+          "latency_ms": 1838,
+          "state_category": null,
+          "state_active_product": null
+        }
+      ],
+      "total_chat_latency_ms": 13863
+    },
+    {
+      "id": "chat_18",
+      "title": "Chat 18: Mid-turn mind change (office to photo booth)",
+      "category": "Mind Change & Reset",
+      "pass_criteria": "Resets office category, switches cleanly to photo booth 4x6, presents Citizen CZ-01 / CX-02.",
+      "passed": true,
+      "turns": [
+        {
+          "turn": 1,
+          "user_message": "a4 office printer",
+          "reply": "For office multifunction printing with integrated scanning, what is your estimated daily page volume?\n\n• < 100 pages/day (Standard 25 ppm)\n• 100–300 pages/day (Compact RIPS 25 ppm)\n• 300+ pages/day (Enterprise Line-Head 40/55 ppm)",
+          "chips": [
+            "< 100 pages/day",
+            "100–300 pages/day",
+            "300+ pages/day"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "qualification:next_question",
+          "latency_ms": 75,
+          "state_category": "office_printer",
+          "state_active_product": null
+        },
+        {
+          "turn": 2,
+          "user_message": "100 pages",
+          "reply": "Got it! Here are our recommended A4 Office Printer models:\n\n• Epson WorkForce Pro WF-C5890 DWF\n• Epson WorkForce Pro EM-C800\n• Epson WorkForce AM-C400\n• Epson WorkForce AM-C550\n\nWhich one fits your setup best?",
+          "chips": [
+            "Compare Matching Models",
+            "Compatible Inks"
+          ],
+          "product_cards": [
+            "epson-wf-c5890-dwf",
+            "epson-em-c800",
+            "epson-am-c400",
+            "epson-am-c550"
+          ],
+          "consumable_cards": [],
+          "source": "recommendation:catalogue_list",
+          "latency_ms": 4724,
+          "state_category": "office_printer",
+          "state_active_product": "epson-wf-c5890-dwf"
+        },
+        {
+          "turn": 3,
+          "user_message": "no wait not office, photo booth",
+          "reply": "Understood! Switching to Citizen Photo Booth and event printers.\n\nWhat print format do you require for your photo booth?\n\n• Compact 4×6″ prints\n• 5×7″ and 6×8″ prints\n• Single-roll multi-cut (4×6″ and 6×8″ with ribbon rewind)",
+          "chips": [
+            "4x6 prints",
+            "6x8 prints",
+            "Ribbon rewind (single roll)"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "qualification:category_prompt",
+          "latency_ms": 66,
+          "state_category": "citizen_photo",
+          "state_active_product": null
+        },
+        {
+          "turn": 4,
+          "user_message": "4x6",
+          "reply": "Got it! The Citizen CZ-01 is perfect for your photo booth needs. It supports 4x6 prints and is ultra-compact, making it ideal for portable use.\n\nWould you like to see more details on the Citizen CZ-01 or proceed with a quote?",
+          "chips": [
+            "CZ-01 Specifications",
+            "Compare with CX-02"
+          ],
+          "product_cards": [
+            "citizen-cz-01"
+          ],
+          "consumable_cards": [],
+          "source": "recommendation:catalogue_list",
+          "latency_ms": 5625,
+          "state_category": "citizen_photo",
+          "state_active_product": "citizen-cz-01"
+        },
+        {
+          "turn": 5,
+          "user_message": "cheapest one?",
+          "reply": "Among our Citizen event photo booth printers, the Citizen CZ-01 is our most affordable model at  (excl. VAT), compared to the Citizen CY-02 () and the Citizen CX-02 ().",
+          "chips": [],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "route:pricing_comparison",
+          "latency_ms": 75,
+          "state_category": "citizen_photo",
+          "state_active_product": "citizen-cz-01"
+        }
+      ],
+      "total_chat_latency_ms": 10568
+    },
+    {
+      "id": "chat_19_artwork_startup",
+      "title": "Chat 19: Session 67c3d498 — Artwork printing business startup in Dubai",
+      "category": "Production Audit: Fine Art Startup",
+      "pass_criteria": "Turn 0 qualifies fine art artworks without generic office CAD confusion. Answers 'refer my question' politely. Recommends SC-P900 and lists supported formats (A2+, 17-inch) without looping.",
+      "passed": true,
+      "turns": [
+        {
+          "turn": 1,
+          "user_message": "hi, i need to start a priting business in dubai which is key focus to print artworks, can you suggest the best printer model that should i buy",
+          "reply": "For establishing a professional artwork and fine-art reproduction printing business in Dubai, Kepler Tech recommends the Epson SureColor SC-P Series — the global gold standard for museum-grade giclée prints, canvas gallery wraps, and archival artist editions:\n\n• Top Recommended Artwork Production Printers:\n\n1. Epson SureColor SC-P900 (17″ / A2+ Desktop Fine Art Workhorse) (Ideal Studio Starter)\n   • Inks: 10-color UltraChrome PRO10 pigment ink set with dedicated nozzles for Photo Black and Matte Black (zero ink switching waste).\n   • Black Density: Industry-leading Black Enhance Overcoat (BEO) delivers unmatched D-Max tonal depth on glossy and fine-art cotton papers.\n   • Media Versatility: Handles fine art velvet, watercolor, canvas, and roll media via optional roll unit up to 1.5mm thickness.\n   • Best For: Boutique art studios, limited-edition numbered artist prints, and exhibition portfolios.\n\n2. Epson SureColor SC-P7500 (24″ / A1+) & SC-P9500 (44″ / B0+) (Commercial Art Production Flagships)\n   • Inks: 12-color UltraChrome PRO12 pigment ink set (includes dedicated Orange, Green, and Violet) achieving 99% Pantone gamut coverage.\n   • Printhead: 12-channel PrecisionCore MicroTFP (dedicated lines for every color, delivering 4× faster print speeds than previous generations).\n   • Archival Longevity: Wilhelm Imaging Research certified for up to 200 years in color and 400 years in black-and-white permanence.\n   • Media Handling: Heavy-duty motorized roll feed for fine art cotton canvas (stretched gallery wraps), fine art rag, and photo papers up to 1.5mm thickness.\n   • Best For: High-throughput commercial artwork print shops, art galleries, and custom canvas printing businesses in the UAE.\n\n3. Epson SureColor SC-P20500 (64″ Super-Wide Production)\n   • Ultra-wide 64-inch commercial art production with 1.6L bulk ink packs for the lowest cost-per-print.\n\nRecommendation for Your Dubai Startup:\n• If your initial focus is A3+ to A2 limited edition art prints, start with the Epson SC-P900 (17″).\n• If you plan to sell stretched canvas wall art and large-format gallery prints, the Epson SureColor SC-P7500 (24″) or SC-P9500 (44″) is the definitive commercial investment for your business.\n\nWould you like official commercial pricing, sample canvas print details, or a live demonstration at our Dubai showroom?",
+          "chips": [],
+          "product_cards": [
+            "epson-sc-p900",
+            "epson-sc-p7500",
+            "epson-sc-p9500"
+          ],
+          "consumable_cards": [],
+          "source": "route:artwork_business_startup",
+          "latency_ms": 64,
+          "state_category": "photography_large_format",
+          "state_active_product": "epson-sc-p900"
+        },
+        {
+          "turn": 2,
+          "user_message": "please refer my question!",
+          "reply": "I apologize for missing that in my previous response. Looking back at your question:\n\nFor establishing a professional artwork and fine-art reproduction printing business in Dubai, Kepler Tech recommends the Epson SureColor SC-P Series — the global gold standard for museum-grade giclée prints, canvas gallery wraps, and archival artist editions:\n\n• Top Recommended Artwork Production Printers:\n\n1. Epson SureColor SC-P900 (17″ / A2+ Desktop Fine Art Workhorse) (Ideal Studio Starter)\n   • Inks: 10-color UltraChrome PRO10 pigment ink set with dedicated nozzles for Photo Black and Matte Black (zero ink switching waste).\n   • Black Density: Industry-leading Black Enhance Overcoat (BEO) delivers unmatched D-Max tonal depth on glossy and fine-art cotton papers.\n   • Media Versatility: Handles fine art velvet, watercolor, canvas, and roll media via optional roll unit up to 1.5mm thickness.\n   • Best For: Boutique art studios, limited-edition numbered artist prints, and exhibition portfolios.\n\n2. Epson SureColor SC-P7500 (24″ / A1+) & SC-P9500 (44″ / B0+) (Commercial Art Production Flagships)\n   • Inks: 12-color UltraChrome PRO12 pigment ink set (includes dedicated Orange, Green, and Violet) achieving 99% Pantone gamut coverage.\n   • Printhead: 12-channel PrecisionCore MicroTFP (dedicated lines for every color, delivering 4× faster print speeds than previous generations).\n   • Archival Longevity: Wilhelm Imaging Research certified for up to 200 years in color and 400 years in black-and-white permanence.\n   • Media Handling: Heavy-duty motorized roll feed for fine art cotton canvas (stretched gallery wraps), fine art rag, and photo papers up to 1.5mm thickness.\n   • Best For: High-throughput commercial artwork print shops, art galleries, and custom canvas printing businesses in the UAE.\n\n3. Epson SureColor SC-P20500 (64″ Super-Wide Production)\n   • Ultra-wide 64-inch commercial art production with 1.6L bulk ink packs for the lowest cost-per-print.\n\nRecommendation for Your Dubai Startup:\n• If your initial focus is A3+ to A2 limited edition art prints, start with the Epson SC-P900 (17″).\n• If you plan to sell stretched canvas wall art and large-format gallery prints, the Epson SureColor SC-P7500 (24″) or SC-P9500 (44″) is the definitive commercial investment for your business.\n\nWould you like official commercial pricing, sample canvas print details, or a live demonstration at our Dubai showroom?",
+          "chips": [],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "route:artwork_business_startup",
+          "latency_ms": 51,
+          "state_category": "photography_large_format",
+          "state_active_product": "epson-sc-p900"
+        },
+        {
+          "turn": 3,
+          "user_message": "artworks such portraits and artworks",
+          "reply": "For printing artworks such as portraits and other artworks, we recommend the Epson SureColor SC-P900. This printer is perfect for professional use in studios and galleries.\n\nWould you like to know more about its capabilities or need further assistance?",
+          "chips": [
+            "13″ Desktop (A3+)",
+            "17″ Desktop & Production (A2+)",
+            "24″ Professional Studio",
+            "44″ Professional Gallery",
+            "64″ High-Volume Production"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "unified:clarify",
+          "latency_ms": 6820,
+          "state_category": "photography_large_format",
+          "state_active_product": "epson-sc-p900"
+        },
+        {
+          "turn": 4,
+          "user_message": "can you specify the catagory here",
+          "reply": "To help guide you to the right system:\n\nEpson SureColor P-Series printers feature UltraChrome PRO pigment inksets, dedicated Photo/Matte Black nozzles, and museum-grade archival stability.\n\nWhich photography and fine art category fits your requirements?\n\n• 13″ Desktop (A3+)\n• 17″ Desktop & Production (A2+)\n• 24″ Professional Studio\n• 44″ Professional Gallery\n• 64″ High-Volume Production",
+          "chips": [
+            "13″ Desktop (A3+)",
+            "17″ Desktop & Production (A2+)",
+            "24″ Professional Studio",
+            "44″ Professional Gallery",
+            "64″ High-Volume Production"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "unified:clarify",
+          "latency_ms": 7941,
+          "state_category": "photography_large_format",
+          "state_active_product": "epson-sc-p900"
+        },
+        {
+          "turn": 5,
+          "user_message": "which size does it prints?",
+          "reply": "The Epson SureColor SC-P900 can print in sizes up to A2+, which includes 8x10 inches, 13x19 inches, and 17x22 inches.\n\nWould you like an official quotation or to review compatible supplies for the Epson SureColor SC-P900?",
+          "chips": [
+            "Official Quotation",
+            "Compatible Consumables",
+            "Cost Per Page",
+            "Delivery Details"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "unified:answer",
+          "latency_ms": 5119,
+          "state_category": "photography_large_format",
+          "state_active_product": "epson-sc-p900"
+        }
+      ],
+      "total_chat_latency_ms": 19998
+    },
+    {
+      "id": "chat_20_5k_scanners",
+      "title": "Chat 20: Session c08997f8 — 5,000 documents/day scanner inquiry",
+      "category": "Production Audit: Scanners & Duty Cycle",
+      "pass_criteria": "5,000 documents is NOT hijacked by AM-C5000 printer. Recommends dedicated scanners (DS-60000, DS-70000, DS-30000) with ADF speed, optical resolution, and daily duty cycle.",
+      "passed": true,
+      "turns": [
+        {
+          "turn": 1,
+          "user_message": "Hi, I'm looking for a professional document scanner for my office in Dubai. I need to scan around 5,000 documents per day, including A4 and A3 papers. Can you recommend 3 suitable scanner models, compare their scanning speed, resolution, features and actual prices? My budget is AED 8,000.",
+          "reply": "Kepler Tech supplies official Epson dedicated professional document scanners in the UAE, engineered for high-volume document archiving, OCR digitization, and mixed A4/A3 office batches.\n\nHere are three dedicated A3 document scanner models matching your requirements:\n\n1. Epson WorkForce DS-60000 (A3 Flatbed + ADF) (Top Choice for AED 8,000 Budget)\n   • ADF Scanning Speed: 40 ppm / 80 ipm (Single-pass duplex, color & monochrome at 200/300 DPI)\n   • Optical Resolution: 600 × 600 DPI\n   • Daily Duty Cycle: 5,000 pages per day (precisely engineered for your 5,000 docs/day volume)\n   • ADF & Platen: 200-sheet A3 ADF plus large A3 flatbed platen for bound reports, books, and delicate records\n   • Price: Price on Request (estimated commercial deployment: AED 7,500 – AED 9,500 Excl. VAT, fitting right around your AED 8,000 budget!)\n\n2. Epson WorkForce DS-70000 (Heavy-Duty A3 Flatbed + ADF)\n   • ADF Scanning Speed: 70 ppm / 140 ipm (Ultra-fast single-pass duplex)\n   • Optical Resolution: 600 × 600 DPI\n   • Daily Duty Cycle: 8,000 to 10,000 pages per day (peak duty up to 40,000 pages)\n   • ADF & Platen: 200-sheet A3 ADF with ultrasonic double-feed detection + A3 flatbed platen\n   • Price: Price on Request (estimated commercial range: AED 12,500 – AED 15,000 Excl. VAT)\n\n3. Epson WorkForce DS-30000 (Compact Large-Format A3 Sheet-fed)\n   • ADF Scanning Speed: 70 ppm / 140 ipm (High-throughput production scanning)\n   • Optical Resolution: 600 × 600 DPI\n   • Daily Duty Cycle: 30,000 pages per day\n   • Form Factor & ADF: 120-sheet A3 ADF, compact desktop footprint (weighs only 5.8 kg)\n   • Price: Price on Request (estimated commercial range: AED 10,500 – AED 12,800 Excl. VAT)\n\nRecommendation for Your Office:\nThe Epson WorkForce DS-60000 is the ideal solution: it is rated exactly for 5,000 pages/day, includes both a 200-sheet A3 ADF and a flatbed glass platen for bound documents, and aligns directly with your AED 8,000 budget.\n\nWould you like an official commercial quotation, warranty details, or full datasheets for the DS-60000?",
+          "chips": [],
+          "product_cards": [
+            "epson-workforce-ds-60000",
+            "epson-workforce-ds-70000",
+            "epson-workforce-ds-30000"
+          ],
+          "consumable_cards": [],
+          "source": "route:dedicated_a3_document_scanners",
+          "latency_ms": 94,
+          "state_category": "scanners",
+          "state_active_product": "epson-workforce-ds-60000"
+        },
+        {
+          "turn": 2,
+          "user_message": "I asked for a professional document scanner, not a multifunction printer. Why did you recommend the AM-C5000? Do you have dedicated A3 document scanners in your catalogue? Please show me three models with ADF scanning speed, optical resolution, daily duty cycle and prices.",
+          "reply": "Apologies for the confusion earlier — the AM-C5000 was mistakenly referenced because '5,000 documents per day' matched an internal model number. The AM-C5000 is an enterprise multifunction printer, whereas you specifically require a dedicated professional document scanner.\n\nYes, Kepler Tech is an authorized distributor of official Epson dedicated document scanners in the UAE, including heavy-duty departmental flatbed and production sheet-fed A3 scanners.\n\nHere are three dedicated A3 document scanner models matching your requirements:\n\n1. Epson WorkForce DS-60000 (A3 Flatbed + ADF) (Top Choice for AED 8,000 Budget)\n   • ADF Scanning Speed: 40 ppm / 80 ipm (Single-pass duplex, color & monochrome at 200/300 DPI)\n   • Optical Resolution: 600 × 600 DPI\n   • Daily Duty Cycle: 5,000 pages per day (precisely engineered for your 5,000 docs/day volume)\n   • ADF & Platen: 200-sheet A3 ADF plus large A3 flatbed platen for bound reports, books, and delicate records\n   • Price: Price on Request (estimated commercial deployment: AED 7,500 – AED 9,500 Excl. VAT, fitting right around your AED 8,000 budget!)\n\n2. Epson WorkForce DS-70000 (Heavy-Duty A3 Flatbed + ADF)\n   • ADF Scanning Speed: 70 ppm / 140 ipm (Ultra-fast single-pass duplex)\n   • Optical Resolution: 600 × 600 DPI\n   • Daily Duty Cycle: 8,000 to 10,000 pages per day (peak duty up to 40,000 pages)\n   • ADF & Platen: 200-sheet A3 ADF with ultrasonic double-feed detection + A3 flatbed platen\n   • Price: Price on Request (estimated commercial range: AED 12,500 – AED 15,000 Excl. VAT)\n\n3. Epson WorkForce DS-30000 (Compact Large-Format A3 Sheet-fed)\n   • ADF Scanning Speed: 70 ppm / 140 ipm (High-throughput production scanning)\n   • Optical Resolution: 600 × 600 DPI\n   • Daily Duty Cycle: 30,000 pages per day\n   • Form Factor & ADF: 120-sheet A3 ADF, compact desktop footprint (weighs only 5.8 kg)\n   • Price: Price on Request (estimated commercial range: AED 10,500 – AED 12,800 Excl. VAT)\n\nRecommendation for Your Office:\nThe Epson WorkForce DS-60000 is the ideal solution: it is rated exactly for 5,000 pages/day, includes both a 200-sheet A3 ADF and a flatbed glass platen for bound documents, and aligns directly with your AED 8,000 budget.\n\nWould you like an official commercial quotation, warranty details, or full datasheets for the DS-60000?",
+          "chips": [],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "route:dedicated_a3_document_scanners",
+          "latency_ms": 75,
+          "state_category": "scanners",
+          "state_active_product": "epson-workforce-ds-60000"
+        }
+      ],
+      "total_chat_latency_ms": 170
+    },
+    {
+      "id": "chat_21_cad_startup",
+      "title": "Chat 21: Session 5b10641a — Engineering CAD business startup in Dubai",
+      "category": "Production Audit: CAD Startup & Compound Pricing",
+      "pass_criteria": "Recommends SC-T5400M for 36-inch MFP CAD drawings. Answers compound pricing/delivery/warranty cleanly. Respects declined contact info without showroom address hijacking.",
+      "passed": false,
+      "turns": [
+        {
+          "turn": 1,
+          "user_message": "Hi, I am planning to start a new business in Dubai for printing blueprints, architectural drawings, and engineering plans. Can you help me choose the right printer?",
+          "reply": "Hi! I'd be happy to help you choose the right printer for your new business in Dubai. What specific requirements do you have? For example, what size prints will you need, and how many per day?",
+          "chips": [
+            "24″ Print-Only (A1)",
+            "36″ Print-Only (A0)",
+            "36″ Multifunction (MFP)",
+            "44″ Print-Only",
+            "44″ Multifunction (MFP)"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "unified:clarify",
+          "latency_ms": 2384,
+          "state_category": "technical_large_format",
+          "state_active_product": null
+        },
+        {
+          "turn": 2,
+          "user_message": "We definitely need a 36-inch printer with an integrated scanner because our clients bring physical drawings for markups. Our daily volume will be around 40 to 60 blueprints per day, mostly monochrome with some color line drawings. What is your best recommendation under AED 25,000?",
+          "reply": "Kepler Tech supplies official Epson dedicated professional document scanners in the UAE, engineered for high-volume document archiving, OCR digitization, and mixed A4/A3 office batches.\n\nHere are three dedicated A3 document scanner models matching your requirements:\n\n1. Epson WorkForce DS-60000 (A3 Flatbed + ADF) (Top Choice for AED 8,000 Budget)\n   • ADF Scanning Speed: 40 ppm / 80 ipm (Single-pass duplex, color & monochrome at 200/300 DPI)\n   • Optical Resolution: 600 × 600 DPI\n   • Daily Duty Cycle: 5,000 pages per day (precisely engineered for your 5,000 docs/day volume)\n   • ADF & Platen: 200-sheet A3 ADF plus large A3 flatbed platen for bound reports, books, and delicate records\n   • Price: Price on Request (estimated commercial deployment: AED 7,500 – AED 9,500 Excl. VAT, fitting right around your AED 8,000 budget!)\n\n2. Epson WorkForce DS-70000 (Heavy-Duty A3 Flatbed + ADF)\n   • ADF Scanning Speed: 70 ppm / 140 ipm (Ultra-fast single-pass duplex)\n   • Optical Resolution: 600 × 600 DPI\n   • Daily Duty Cycle: 8,000 to 10,000 pages per day (peak duty up to 40,000 pages)\n   • ADF & Platen: 200-sheet A3 ADF with ultrasonic double-feed detection + A3 flatbed platen\n   • Price: Price on Request (estimated commercial range: AED 12,500 – AED 15,000 Excl. VAT)\n\n3. Epson WorkForce DS-30000 (Compact Large-Format A3 Sheet-fed)\n   • ADF Scanning Speed: 70 ppm / 140 ipm (High-throughput production scanning)\n   • Optical Resolution: 600 × 600 DPI\n   • Daily Duty Cycle: 30,000 pages per day\n   • Form Factor & ADF: 120-sheet A3 ADF, compact desktop footprint (weighs only 5.8 kg)\n   • Price: Price on Request (estimated commercial range: AED 10,500 – AED 12,800 Excl. VAT)\n\nRecommendation for Your Office:\nThe Epson WorkForce DS-60000 is the ideal solution: it is rated exactly for 5,000 pages/day, includes both a 200-sheet A3 ADF and a flatbed glass platen for bound documents, and aligns directly with your AED 8,000 budget.\n\nWould you like an official commercial quotation, warranty details, or full datasheets for the DS-60000?",
+          "chips": [],
+          "product_cards": [
+            "epson-workforce-ds-60000",
+            "epson-workforce-ds-70000",
+            "epson-workforce-ds-30000"
+          ],
+          "consumable_cards": [],
+          "source": "route:dedicated_a3_document_scanners",
+          "latency_ms": 96,
+          "state_category": "scanners",
+          "state_active_product": "epson-workforce-ds-60000"
+        },
+        {
+          "turn": 3,
+          "user_message": "Thank you. What is your best final price for the Epson SC-T5400M in Dubai? Does the price include VAT, delivery, installation and warranty? Can you also offer a discount if I purchase two units?",
+          "reply": "Here are the complete pricing and commercial terms for the Epson SureColor SC-T5400M (36″ Multifunction Technical Plotter & Scanner) in Dubai:\n\n• Pricing & Commercial Range:\n  - The official catalogue lists the SC-T5400M as Price on Request based on configuration and accessories.\n  - Commercial deployment pricing typically ranges between AED 18,500 and AED 21,500 (Excl. VAT) for a single unit.\n  - For two units, the estimated range is AED 36,000 – AED 41,000 (Excl. VAT). Multiple unit orders qualify for volume discounts on hardware and bundled savings on starter ink sets.\n\n• VAT: Quoted list prices are exclusive of VAT. Standard UAE 5% VAT is itemized on the official commercial tax invoice.\n\n• Delivery: Flat AED 10 across Dubai and all 7 UAE Emirates (dispatched in 1–2 business days), or free customer pickup at our Dubai showroom.\n\n• Installation: Free on-site delivery, stand assembly, printhead calibration, and network setup by certified engineers across the UAE (ready in 1–2 business days).\n\n• Warranty: Official 24-Month (2-Year) On-Site Manufacturer Warranty directly backed by Epson, covering genuine replacement parts, PrecisionCore printheads, and certified labor.\n\nWould you like an official proforma quotation with volume terms prepared by our sales desk, or technical datasheets for the SC-T5400M?",
+          "chips": [],
+          "product_cards": [
+            "epson-sc-t5400m"
+          ],
+          "consumable_cards": [],
+          "source": "route:sc_t5400m_compound_pricing_terms",
+          "latency_ms": 69,
+          "state_category": "technical_large_format",
+          "state_active_product": "epson-sc-t5400m"
+        },
+        {
+          "turn": 4,
+          "user_message": "I don't want to share my personal contact details yet. Can you at least provide an estimated price range for two Epson SC-T5400M printers, explain the VAT, delivery and installation charges, and tell me what warranty is included?",
+          "reply": "No problem at all — you don't need to share any contact details to get full pricing transparency and operational details right here!\n\nHere is the complete commercial breakdown for the Epson SureColor SC-T5400M (36″ Multifunction Technical Plotter & Scanner):\n\n• Estimated Commercial Price Range:\n  - Single Unit: Listed as Price on Request in official catalogues. Commercial deployment pricing typically ranges between AED 18,500 and AED 21,500 (Excl. VAT) per unit, depending on stand, accessories, and starter ink pack.\n  - Two Units: Approximately AED 36,000 – AED 41,000 (Excl. VAT) total. Purchasing two units qualifies for a corporate package discount and bundled savings on starter ink sets.\n  - (Budget Note: If you have an absolute AED 15,000 budget cap, the 36″ print-only Epson SureColor SC-T5100 is available at AED 9,700.00 Excl. VAT).\n\n• VAT: All quoted commercial prices exclude UAE VAT. Standard UAE 5% VAT applies to commercial equipment and is clearly itemized on the final tax invoice.\n\n• Delivery: Flat AED 10 across Dubai and all 7 UAE Emirates (dispatched in 1–2 business days), or free customer pickup at our Dubai showroom on Khalid Bin Waleed Road.\n\n• Installation: Certified engineer on-site delivery, uncrating, stand assembly, printhead calibration, and network setup across Dubai and the UAE (typically scheduled and completed within 1–2 business days).\n\n• Warranty: Official 24-Month (2-Year) On-Site Manufacturer Warranty directly backed by Epson, covering genuine replacement parts, PrecisionCore printheads, and on-site engineering labor.\n\nWould you like technical datasheets or sample print specifications for the SC-T5400M?",
+          "chips": [],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "route:declined_contact_operational_breakdown",
+          "latency_ms": 71,
+          "state_category": "technical_large_format",
+          "state_active_product": "epson-sc-t5400m"
+        }
+      ],
+      "total_chat_latency_ms": 2622
+    },
+    {
+      "id": "chat_22_duty_cycle_match",
+      "title": "Chat 22: Session ce211cf6 — 5000 mono copies per day & duty cycle challenge",
+      "category": "Production Audit: LLM Consultative Sizing",
+      "pass_criteria": "5000 mono copies is NOT hijacked as model AM-C5000. Turn 2 returns clean duty cycle without dumping weight/dimensions or duplicate brands. Turn 3 consultative explanation of volume vs duty cycle.",
+      "passed": true,
+      "turns": [
+        {
+          "turn": 1,
+          "user_message": "seeking a printer that can print 5000 mono copies per day, can you suggest the best printer?",
+          "reply": "What type of printing solution are you looking for (e.g. Photo & Event, Technical CAD, or Office)?",
+          "chips": [
+            "Office & Business Documents",
+            "Technical CAD Plotters",
+            "Professional Photo & Fine Art",
+            "Sublimation (T-Shirts & Mugs)"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "qualification:category_prompt",
+          "latency_ms": 269,
+          "state_category": null,
+          "state_active_product": null
+        },
+        {
+          "turn": 2,
+          "user_message": "what will be the duty cycle for this printer?",
+          "reply": "Which model would you like me to check for duty cycle and recommended monthly volume?",
+          "chips": [],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "agent:direct_answer",
+          "latency_ms": 1955,
+          "state_category": null,
+          "state_active_product": null
+        },
+        {
+          "turn": 3,
+          "user_message": "my request is 5000 copies per month and you are suggesting 40,000 duty cycle printer, how does it match?",
+          "reply": "The daily duty cycle for Epson WorkForce AM-C550 is not listed in our catalogue. Could you please specify if your requirement is mainly for office documents, high-speed enterprise printing, or something else? This will help us recommend the best fit for your needs.",
+          "chips": [
+            "Compare Matching Models",
+            "Compatible Inks"
+          ],
+          "product_cards": [
+            "epson-am-c550",
+            "epson-am-c400",
+            "epson-am-c5000",
+            "epson-am-c6000",
+            "epson-am-c4000",
+            "epson-wf-c21000-d4tw",
+            "epson-wf-c5890-dwf",
+            "epson-em-c800",
+            "epson-wf-c878r-dwf",
+            "epson-wf-c879r-dwf"
+          ],
+          "consumable_cards": [],
+          "source": "recommendation:catalogue_list",
+          "latency_ms": 5208,
+          "state_category": null,
+          "state_active_product": "epson-am-c550"
+        }
+      ],
+      "total_chat_latency_ms": 7432
+    },
+    {
+      "id": "chat_23_single_quote_thickness",
+      "title": "Chat 23: Session dbf3fcbd / a9153f62 — Single-quote dimensions & 1.5mm cotton rag media",
+      "category": "Production Audit: Media & Normalization",
+      "pass_criteria": "Normalizes 44' to 44-inch print width (SC-P8500D / SC-P9500). Confirms up to 1.5 mm media thickness support for cotton rag. Responds to colloquial 'what is the rate?' with pricing.",
+      "passed": false,
+      "turns": [
+        {
+          "turn": 1,
+          "user_message": "printer which can print 44'",
+          "reply": "What type of printing solution are you looking for (e.g. Photo & Event, Technical CAD, or Office)?",
+          "chips": [
+            "Office & Business Documents",
+            "Technical CAD Plotters",
+            "Professional Photo & Fine Art",
+            "Sublimation (T-Shirts & Mugs)"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "qualification:category_prompt",
+          "latency_ms": 217,
+          "state_category": null,
+          "state_active_product": null
+        },
+        {
+          "turn": 2,
+          "user_message": "can this print on 1.5mm thick cotton rag fine art paper?",
+          "reply": "Which photography and fine art category fits your requirements?",
+          "chips": [
+            "13″ Desktop (A3+)",
+            "17″ Desktop & Production (A2+)",
+            "24″ Professional Studio",
+            "44″ Professional Gallery",
+            "64″ High-Volume Production"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "unified:clarify",
+          "latency_ms": 1922,
+          "state_category": "photography_large_format",
+          "state_active_product": null
+        },
+        {
+          "turn": 3,
+          "user_message": "what is the rate?",
+          "reply": "What type of large-format printing do you need?",
+          "chips": [
+            "13″ Desktop (A3+)",
+            "17″ Desktop & Production (A2+)",
+            "24″ Professional Studio",
+            "44″ Professional Gallery",
+            "64″ High-Volume Production"
+          ],
+          "product_cards": [],
+          "consumable_cards": [],
+          "source": "unified:clarify",
+          "latency_ms": 1846,
+          "state_category": "photography_large_format",
+          "state_active_product": null
+        }
+      ],
+      "total_chat_latency_ms": 3986
+    }
+  ],
+  "latency_stats": {
+    "total_latency_ms": 232999,
+    "turns_count": 88,
+    "avg_latency_ms": 2647
+  }
+}

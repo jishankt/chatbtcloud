@@ -43,6 +43,30 @@ class StateReconciler:
         if understanding.corrections:
             cls._apply_corrections(understanding.corrections, state)
 
+        # ── 1c. Universal Numeric Constraints & Active Product Invalidation ──
+        from conversation.numeric_parse import extract_numeric_constraints
+        raw_txt = getattr(understanding, "raw_text", "")
+        if raw_txt:
+            num_cons = extract_numeric_constraints(raw_txt)
+            for nc in num_cons:
+                if nc.operator in ("!=", "<>", "not"):
+                    if nc.attribute == "print_width" and state.active_product:
+                        act_w = state.active_product.get("print_width") or state.active_product.get("max_width_inches")
+                        if act_w and abs(float(act_w) - nc.value) < 0.1:
+                            logger.info("Evicting active product %s: width %.1f matches rejected width", state.active_product_id, nc.value)
+                            state.active_product = None
+                            state.active_product_id = None
+                            state.canonical_focus = None
+                            state.requirements.setdefault("excluded_widths", []).append(nc.value)
+                elif nc.operator in (">", ">="):
+                    if nc.attribute == "print_width" and state.active_product:
+                        act_w = state.active_product.get("print_width") or state.active_product.get("max_width_inches")
+                        if act_w and not nc.evaluate(float(act_w)):
+                            logger.info("Evicting active product %s: width %.1f fails constraint %s %.1f", state.active_product_id, float(act_w), nc.operator, nc.value)
+                            state.active_product = None
+                            state.active_product_id = None
+                            state.canonical_focus = None
+
         # ── 2. Topic Switch Invalidation ─────────────────────────────────────
         if understanding.topic_switch:
             cls._apply_topic_switch(understanding, state)
@@ -53,10 +77,11 @@ class StateReconciler:
         for k, v in understanding.corrections.items():
             if k in ("application", "category", "format", "paper_size"):
                 state.requirements[k] = v
-        if "category" in understanding.changed_requirements and understanding.changed_requirements["category"]:
-            state.category = understanding.changed_requirements["category"]
-        if "category" in understanding.corrections and understanding.corrections["category"]:
-            state.category = understanding.corrections["category"]
+        new_req_cat = understanding.changed_requirements.get("category") or understanding.corrections.get("category")
+        if new_req_cat and new_req_cat != state.category:
+            state.switch_category(new_req_cat, reason="changed_requirements")
+        elif new_req_cat:
+            state.category = new_req_cat
 
         # ── 3b. De-escalate Sticky Consumables Category on Model Inquiries ────
         if getattr(state, "category", "") == "consumables":
@@ -77,7 +102,10 @@ class StateReconciler:
                             new_cat = prod.get("catalogue") or prod.get("main_category") or prod.get("category")
                     except Exception:
                         pass
-                state.category = new_cat
+                if new_cat != state.category:
+                    state.switch_category(new_cat, reason="de-escalate_consumables")
+                else:
+                    state.category = new_cat
                 state.active_route = "recommend"
 
         # ── 4. Update Product Focus ──────────────────────────────────────────
@@ -174,11 +202,13 @@ class StateReconciler:
         logger.info("Handling topic switch for customer turn.")
         new_cat = understanding.changed_requirements.get("category")
         if new_cat and new_cat != state.category:
-            state.category = new_cat
+            state.switch_category(new_cat, reason="topic_switch")
             cls._flush_category_requirements(state)
 
         state.active_product = None
         state.active_product_id = None
+        state.last_explicit_product_id = None
+        state.active_printer_for_consumables = None
         state.canonical_focus = None
         state.candidate_products = []
         if state.question_ledger:
@@ -200,6 +230,8 @@ class StateReconciler:
             state.requirements.pop("application", None)
         state.active_product = None
         state.active_product_id = None
+        state.last_explicit_product_id = None
+        state.active_printer_for_consumables = None
         state.canonical_focus = None
         if hasattr(state, "candidate_products") and isinstance(state.candidate_products, list):
             state.candidate_products.clear()

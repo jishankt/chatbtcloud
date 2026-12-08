@@ -75,16 +75,11 @@
     "category": "Large Format Printer",
     "consumables": [
       "C13T619300",
-      "C13T800100",
-      "C13T800200",
-      "C13T800300",
-      "C13T800400",
-      "C13T800500",
-      "C13T800600",
-      "C13T800700",
-      "C13T800800",
-      "C13T800900",
-      "C13T800000"
+      "C13T56F100",
+      "C13T56F500",
+      "C13S042138",
+      "C13S042135",
+      "C13S045065"
     ],
     "web_url": "https://www.keplertechllc.com/product/epson-sc-p20000-large-format-printer/",
     "image": "https://www.keplertechllc.com/wp-content/uploads/2023/03/EPSON-P20000-PEINTER-1.webp"
@@ -398,7 +393,7 @@
       "6219"
     ],
     "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/04/Epson-WorkForce-Enterprise-WF-C20600.webp",
-    "website_url": "https://www.keplertechllc.com/product/workforce-enterprise-wf-c20600-multi-functional-printer/",
+    "website_url": "https://www.keplertechllc.com/product/epson-workforce-enterprise-wf-c20600-printer/",
     "category": "Business Printer",
     "consumables": [
       "C13T671300",
@@ -407,7 +402,7 @@
       "C13T02Q300",
       "C13T02Q400"
     ],
-    "web_url": "https://www.keplertechllc.com/product/workforce-enterprise-wf-c20600-multi-functional-printer/",
+    "web_url": "https://www.keplertechllc.com/product/epson-workforce-enterprise-wf-c20600-printer/",
     "image": "https://www.keplertechllc.com/wp-content/uploads/2023/04/Epson-WorkForce-Enterprise-WF-C20600.webp",
     "product_url": "https://www.keplertechllc.com/product/workforce-enterprise-wf-c20600-multi-functional-printer/",
     "url": "https://www.keplertechllc.com/product/workforce-enterprise-wf-c20600-multi-functional-printer/"
@@ -4750,12 +4745,13 @@
     "website_url": "https://www.keplertechllc.com/product/epson-surecolor-sc-t3100-wireless-printer-with-stand/",
     "category": "Printer",
     "consumables": [
-      "C13T619300",
+      "C13T699700",
       "C13T692100",
       "C13T692200",
       "C13T692300",
       "C13T692400",
-      "C13T692500"
+      "C13T692500",
+      "C13S041385"
     ],
     "web_url": "https://www.keplertechllc.com/product/epson-surecolor-sc-t3200-printer/",
     "price_formatted": "AED 1,850.00",
@@ -4840,12 +4836,13 @@
     "website_url": "https://www.keplertechllc.com/product/epson-surecolor-sc-t5200-mfp-large-format-printer/",
     "category": "Printer",
     "consumables": [
-      "C13T619300",
-      "C13T693100",
-      "C13T693200",
-      "C13T693300",
-      "C13T693400",
-      "C13T693500"
+      "C13T699700",
+      "C13T692100",
+      "C13T692200",
+      "C13T692300",
+      "C13T692400",
+      "C13T692500",
+      "C13S041387"
     ],
     "web_url": "https://www.keplertechllc.com/product/epson-surecolor-sc-t5200-large-format-printer/"
   },
@@ -4868,12 +4865,13 @@
     "website_url": "https://www.keplertechllc.com/product/epson-surecolor-sc-t7200-mfp-large-format-printer/",
     "category": "Printer",
     "consumables": [
-      "C13T619300",
-      "C13T694100",
-      "C13T694200",
-      "C13T694300",
-      "C13T694400",
-      "C13T694500"
+      "C13T699700",
+      "C13T692100",
+      "C13T692200",
+      "C13T692300",
+      "C13T692400",
+      "C13T692500",
+      "C13S042138"
     ],
     "web_url": "https://www.keplertechllc.com/product/epson-surecolor-sc-t7200-mfp-large-format-printer/"
   },
@@ -8757,12 +8755,13 @@
     "website_url": "https://www.keplertechllc.com/product/epson-surecolor-sc-t3100-wireless-printer-with-stand/",
     "category": "Printer",
     "consumables": [
-      "C13T619300",
+      "C13T699700",
       "C13T692100",
       "C13T692200",
       "C13T692300",
       "C13T692400",
-      "C13T692500"
+      "C13T692500",
+      "C13S041385"
     ],
     "web_url": "https://www.keplertechllc.com/product/epson-surecolor-sc-t3200-printer/",
     "price_formatted": "AED 1,850.00",
@@ -15058,7 +15057,6 @@
     "website_url": "https://www.keplertechllc.com/product/epson-workforce-pro-wf-c869r-network-multifunction-color-printer/",
     "category": "Business Printer",
     "consumables": [
-      "C13T671400",
       "C13T973120",
       "C13T973220",
       "C13T973320",
@@ -15066,7 +15064,8 @@
       "C13T974120",
       "C13T974220",
       "C13T974320",
-      "C13T974420"
+      "C13T974420",
+      "C13T671400"
     ],
     "web_url": "https://www.keplertechllc.com/product/epson-workforce-pro-wf-c869r-network-multifunction-color-printer/",
     "product_url": "https://www.keplertechllc.com/product/epson-workforce-pro-wf-c869r-network-multifunction-color-printer/",

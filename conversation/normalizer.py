@@ -39,7 +39,8 @@ def _normalize_category_single(raw_text: str, current_category: Optional[str] = 
     text_l = (raw_text or "").lower()
 
     # Guard: Do NOT hijack or set category for media requests, capability questions, or configuration inquiries
-    is_media_query = bool(re.search(
+    has_printer_hardware_req = bool(re.search(r"\b(?:printers?|plotters?|machine|hardware|recommend|suggest|buy|need\s+a\s+printer|supports?)\b", text_l))
+    is_media_query = not has_printer_hardware_req and bool(re.search(
         r"\b(?:medias?\s*rolls?|roll\s*medias?|paper\s*rolls?|rolls?\s*of\s*media|media\s*in\s*rolls?|"
         r"photographic\s*(?:media\s*)?rolls?|"
         r"inkjet\s*medias?|inkjet\s*papers?|fine\s*art\s*papers?|photo\s*papers?)\b",
@@ -56,11 +57,15 @@ def _normalize_category_single(raw_text: str, current_category: Optional[str] = 
     if is_config_query and current_category:
         return current_category
 
-    is_cap_query = (
+    is_recommendation_query = bool(re.search(
+        r"\b(?:can\s+you\s+(?:suggest|recommend|show|guide|tell|advise|help|provide)|could\s+you\s+(?:suggest|recommend|show|guide|tell|advise|help|provide)|can\s+i\s+(?:buy|get|order))\b",
+        text_l
+    ))
+    is_cap_query = not is_recommendation_query and (
         CanonicalEntityNormalizer.is_capability_query(text_l)
-        or bool(re.search(r"\b(?:can\s+(?:i|it|this|we|you|the)|does\s+(?:it|this|the)|is\s+(?:it|this|the)|it\s+(?:print|prints|scan|scans|have|has|do|does|support|supports)|this\s+(?:print|prints|scan|scans|have|has|do|does))\b", text_l))
+        or bool(re.search(r"\b(?:can\s+(?:i|it|this|we|the)|does\s+(?:it|this|the)|is\s+(?:it|this|the)|it\s+(?:print|prints|scan|scans|have|has|do|does|support|supports)|this\s+(?:print|prints|scan|scans|have|has|do|does))\b", text_l))
     )
-    has_explicit_switch = any(w in text_l for w in ["instead", "switch to", "change to", "forget", "actually need", "i need", "looking for", "now need", "need a ", "need an "])
+    has_explicit_switch = any(w in text_l for w in ["instead", "switch to", "change to", "forget", "actually need", "i need", "looking for", "now need", "need a ", "need an ", "can you suggest", "can you recommend"])
     if is_cap_query and not has_explicit_switch:
         from catalog.catalogue_resolver import find_mentioned_catalogue_products
         prods = find_mentioned_catalogue_products(text_l)
@@ -102,6 +107,10 @@ def _normalize_category_single(raw_text: str, current_category: Optional[str] = 
     if current_category in ("office_printer", "technical_large_format", "photography_large_format", "dye_sublimation", "scanners", "scanner") and bool(re.search(r"\bcitiz[eo]n\b", text_l)):
         return "citizen_photo"
 
+    # If currently in citizen_photo, and user explicitly requests Epson, switch to photography_large_format
+    if current_category in ("citizen_photo", "photo_booth") and bool(re.search(r"\b(?:epson|surecolor|sc-p|p700|p900|p5300|p7500|p8500|p9500|fine\s*art|gallery)\b", text_l)):
+        return "photography_large_format"
+
     # Guard: Detect explicit correction from photo booth to photo printer
     has_photo_booth_correction = bool(re.search(
         r"\b(?:sorry|actually|instead|i\s+meant|my\s+bad|not|no)\b.*?\b(?:photo\s+printer|photo\s+printing|fine\s*art|gallery)\b",
@@ -110,9 +119,10 @@ def _normalize_category_single(raw_text: str, current_category: Optional[str] = 
 
     # 1. Citizen photo check (Citizen brand is exclusively direct dye-sub/thermal photo printers)
     if not has_photo_booth_correction and (any(k in text_l for k in [
-        "citizen", "citizon", "citzen", "photo booth", "photobooth", "event photo", "event photos",
-        "compact photo", "photo printer for events", "event photo printer", "wedding photo printer",
-        "photo printer for weddings", "cz-01", "cx-02", "cy-02", "cx-02w"
+        "citizen", "citizon", "citzen", "photo booth", "photobooth", "photo bothe", "event photo", "event photos",
+        "event photography", "event printer", "event pritner", "compact photo", "photo printer for events",
+        "event photo printer", "wedding photo printer", "wedding photobooth", "photo printer for weddings",
+        "party booth", "photo strips", "2x6", "4x6", "6x8", "8x10", "8x12", "cz-01", "cx-02", "cy-02", "cx-02w", "op900"
     ]) or (
         any(k in text_l for k in ["dye sub", "dyesub", "dye-sub", "dye-sublimation"])
         and any(k in text_l for k in ["photo", "photos", "kiosk", "booth", "event", "4x6", "6x8", "8x10", "8x12"])
@@ -131,19 +141,20 @@ def _normalize_category_single(raw_text: str, current_category: Optional[str] = 
     # 2. Dye-sublimation / T-Shirt / Merchandise printers (SC-F100, SC-F500)
     if any(k in text_l for k in [
         "f100", "sc-f100", "sc f100", "f500", "sc-f500", "sc f500",
-        "sublimation", "dye-sublimation", "dye sublimation", "dy sublimation", "dy-sublimation", "dye sublimaton",
+        "sublimation", "dye-sublimation", "dye sublimation", "dy sublimation", "dy-sublimation", "dye sublimaton", "sublimaton", "sublimtion", "suplimation",
         "t-shirt printing", "t shirt printing", "tshirt printing",
         "t-shirt printer", "t shirt printer", "tshirt printer",
         "t-shirts printer", "t shirts printer", "tshirts printer",
-        "mug printing", "mugs printing", "jersey printing",
+        "mug printing", "mugs printing", "jersey printing", "sportswear printing",
         "textile sublimation", "fabric sublimation", "apparel sublimation",
+        "custom merchandise", "promotional gifts", "heat transfer", "heat press printing",
     ]) or (
         any(k in text_l for k in ["dye sub", "dyesub", "dye-sub", "dy sub", "dy-sub"])
     ) or (
-        any(k in text_l for k in ["t-shirt", "t shirt", "tshirt", "t-shirts", "tshirts"])
+        any(k in text_l for k in ["t-shirt", "t shirt", "tshirt", "t-shirts", "tshirts", "t-shrit"])
         and any(k in text_l for k in ["print", "printer", "printing", "transfer"])
     ) or (
-        any(k in text_l for k in ["mug", "mugs", "merchandise", "promotional items"])
+        any(k in text_l for k in ["mug", "mugs", "merchandise", "promotional items", "sportswear", "jerseys"])
         and any(k in text_l for k in ["printer", "printers", "printing", "sublimation"])
     ) or (
         # Bare single-word echoes of the chip label — only safe when no category is set yet
@@ -161,19 +172,37 @@ def _normalize_category_single(raw_text: str, current_category: Optional[str] = 
         "ds-7500", "ds-60000", "ds-70000"
     ]
     has_scanner_model = any(m in text_l for m in scanner_models)
-    is_printer_with_scanner = (
-        bool(re.search(r"\b(?:printers?|printing|plotters?|cad|blueprints?|print\s+and\s+scan|copier|mfp)\b", text_l))
-        and not bool(re.search(r"\b(?:photo\s+scann?e?r?s?|document\s+scann?e?r?s?|business\s+scann?e?r?s?|flatbed\s+scann?e?r?s?|sheetfed\s+scann?e?r?s?|portable\s+scann?e?r?s?|scann?e?r?s?\s+for\s+(?:photo|photos|document|documents))\b", text_l))
-        and not bool(re.search(r"\b(?:switch\s+to\s+scann?e?r?s?|i\s+(?:want|need|would\s+like)\s+(?:a\s+)?scann?e?r?s?|buy\s+(?:a\s+)?scann?e?r?s?|looking\s+for\s+(?:a\s+)?scann?e?r?s?)\b", text_l))
-    )
-    is_explicit_scanner_intent = bool(re.search(
-        r"\b(?:switch\s+to|instead|change\s+to|dedicated\s+scann?e?r?s?|standalone\s+scann?e?r?s?|i\s+(?:need|want|would\s+like|am\s+looking\s+for)\s+(?:a\s+)?scann?e?r?s?|buy\s+(?:a\s+)?scann?e?r?s?|looking\s+for\s+(?:a\s+)?scann?e?r?s?|show\s+me\s+scann?e?r?s?|scann?e?r?s?\s+for\s+(?:photo|photos|document|documents|business)|photo\s+scann?e?r?s?|document\s+scann?e?r?s?|flatbed\s+scann?e?r?s?|sheetfed\s+scann?e?r?s?|portable\s+scann?e?r?s?)\b",
+    SCANNER_WORD_PATTERN = r"\b(?:scann+e?r?s?|sacnn?e?r?s?|scnn?e?r?s?|scann?r?s?|photo\s+scann+e?r?s?|document\s+scann+e?r?s?|business\s+scann+e?r?s?|flatbed\s+scann+e?r?s?|sheetfed\s+scann+e?r?s?|portable\s+scann+e?r?s?|handheld\s+scann+e?r?s?|hybrid\s+scann+e?r?s?)\b"
+
+    has_negated_printer = bool(re.search(r"\b(?:not\s+(?:a\s+)?(?:multifunction\s+)?printer|not\s+(?:an?\s+)?mfp|no\s+printer|why\s+did\s+you\s+recommend)\b", text_l))
+
+    is_printer_mfp_request = not has_negated_printer and (bool(re.search(
+        r"\b(?:printers?|plotters?|copiers?|mfp)\b.*?\b(?:with|having|including|and|\+)\s+(?:a\s+|an\s+)?(?:built-?in\s+)?(?:scann+e?r?s?|scanning|scan)\b",
         text_l
+    )) or bool(re.search(
+        r"\b(?:print\s+and\s+scan|print/scan|all-?in-?one|multifunction\s+printer)\b",
+        text_l
+    )))
+
+    is_printer_with_scanner = not has_negated_printer and (is_printer_mfp_request or (
+        bool(re.search(r"\b(?:printers?|printing|plotters?|cad|blueprints?|print\s+and\s+scan|copier|mfp)\b", text_l))
+        and not bool(re.search(r"\b(?:photo\s+scann+e?r?s?|document\s+scann+e?r?s?|business\s+scann+e?r?s?|flatbed\s+scann+e?r?s?|sheetfed\s+scann+e?r?s?|portable\s+scann+e?r?s?|scann+e?r?s?\s+for\s+(?:photo|photos|document|documents))\b", text_l))
+        and not bool(re.search(r"\b(?:switch\s+to\s+scann+e?r?s?|i\s+(?:want|need|would\s+like)\s+(?:a\s+)?scann+e?r?s?|buy\s+(?:a\s+)?scann+e?r?s?|looking\s+for\s+(?:a\s+)?scann+e?r?s?)\b", text_l))
     ))
+    is_explicit_scanner_intent = not is_printer_mfp_request and (
+        bool(re.search(
+            r"\b(?:switch\s+to|instead|change\s+to|dedicated|standalone|i\s+(?:need|want|would\s+like|am\s+looking\s+for|asked\s+for|ineed|iwant)|buy|looking\s+for|show\s+me|sell|do\s+you\s+(?:sell|have)|can\s+i\s+(?:buy|get)|details?\s+about)\b.*?" + SCANNER_WORD_PATTERN,
+            text_l
+        ))
+        or bool(re.search(r"\b(?:scanners?\s+only|only\s+scanners?|scanner\s+categories|scanner\s+portfolio|types?\s+of\s+scanners?|digitize|digitization|archiving\s+bureau)\b", text_l))
+        or (current_category in ("citizen_photo", "dye_sublimation", "photography_large_format") and bool(re.search(SCANNER_WORD_PATTERN, text_l)))
+    )
     is_answering_printer_scanner = (
-        current_category in ("technical_large_format", "office_printer", "photography_large_format", "dye_sublimation", "citizen_photo")
+        current_category in ("technical_large_format", "office_printer")
         and not is_explicit_scanner_intent
         and not has_scanner_model
+        and not bool(re.search(r"\b(?:photo\s+scann+e?r?s?|document\s+scann+e?r?s?|business\s+scann+e?r?s?|flatbed\s+scann+e?r?s?|sheetfed\s+scann+e?r?s?|portable\s+scann+e?r?s?|handheld\s+scann+e?r?s?|hybrid\s+scann+e?r?s?)\b", text_l))
+        and not bool(re.search(r"\b(?:do\s+you\s+(?:sell|have)|where\s+can\s+i|buy|get|need|want|sell)\s+.*?" + SCANNER_WORD_PATTERN, text_l))
     )
 
     scanner_negated = bool(
@@ -189,19 +218,22 @@ def _normalize_category_single(raw_text: str, current_category: Optional[str] = 
         ])
     )
     # Affirmative scanner request (e.g. "no, I need scanners" or "no ineed professional scanners") overrides negation
-    if bool(re.search(r"\b(?:i\s+(?:need|want|would\s+like)|looking\s+for|switch\s+to|show\s+me|ineed)\b.*?\b(?:scann?er|scanning)\b", text_l)):
+    if bool(re.search(r"\b(?:i\s+(?:need|want|would\s+like|asked\s+for)|looking\s+for|switch\s+to|show\s+me|ineed)\b.*?\b(?:scann+e?r?s?|sacnn?e?r?s?|scnn?e?r?s?|scanning|digitize|digitization)\b", text_l)):
         scanner_negated = False
 
-    if not scanner_negated and (has_scanner_model or (
-        bool(re.search(r"\b(?:scann?er(?:s|es)?|scann?r?s?|photo\s+scann?er(?:s|es)?|document\s+scann?er(?:s|es)?|business\s+scann?er(?:s|es)?|flatbed\s+scann?er(?:s|es)?|sheetfed\s+scann?er(?:s|es)?|portable\s+scann?er(?:s|es)?|handheld\s+scann?er(?:s|es)?|expression\s+scann?er(?:s|es)?|hybrid\s+scann?er(?:s|es)?)\b", text_l))
+    if not scanner_negated and not (is_printer_mfp_request and not has_scanner_model) and (has_scanner_model or (
+        bool(re.search(SCANNER_WORD_PATTERN, text_l))
         and (not is_printer_with_scanner or is_explicit_scanner_intent)
         and not is_answering_printer_scanner
+    ) or (
+        any(k in text_l for k in ["digitize", "digitization", "archiving bureau", "digitizing"])
+        and not bool(re.search(r"\b(?:printers?|printing|plotters?|copiers?|mfp)\b", text_l))
     ) or (
         current_category in ("scanners", "scanner") and any(k in text_l for k in [
             "business", "document", "documents", "photo", "photos", "film", "slide", "both", "hybrid", "flatbed", "adf", "portable", "mobile", "professional"
         ]) and not bool(re.search(r"\b(?:printers?|printing|plotters?|copiers?|mfp)\b", text_l))
     ) or (
-        bool(re.search(r"\b(?:professional\s+scann?er(?:s|es)?)\b", text_l))
+        bool(re.search(r"\b(?:professional\s+" + SCANNER_WORD_PATTERN + r")\b", text_l))
     )) and not is_answering_printer_scanner:
         return "scanners"
 
@@ -217,18 +249,19 @@ def _normalize_category_single(raw_text: str, current_category: Optional[str] = 
             cad_negated = False
 
     if not cad_negated and (any(k in text_l for k in [
-        "cad", "cad drawing", "cad drawings",
-        "blueprint", "blueprints",
+        "cad", "cad drawing", "cad drawings", "autocad", "autocad printer",
+        "blueprint", "blueprints", "blue print",
         "plotter", "plotters", "plottaer", "plottaers", "platter",
         "architect", "archtect", "architectural", "architecture",
-        "engineering drawing", "engineering drawings", "engineering",
-        "gis", "maps",
+        "engineering drawing", "engineering drawings", "engineering", "enginnering",
+        "gis", "maps", "topographic", "schematics", "mep", "hvac",
+        "construction plans", "building plans", "floor plans", "elevations", "revit", "aec", "surveying",
         "sc-t", "t3100", "t3700", "t5100", "t5400", "t5405", "t5700", "t7700",
         "technical printer", "technical printers", "technical large format",
         "technical cad", "technical cad plotters",
     ]) or (
         # "technical" or "drawings" alone, only when not already set to another category
-        bool(re.search(r"\b(?:technical|drawings?)\b", text_l))
+        bool(re.search(r"\b(?:technical|drawings?|schematics?)\b", text_l))
         and current_category not in ("office_printer", "photography_large_format", "citizen_photo", "dye_sublimation", "scanners", "scanner")
         and not bool(re.search(r"\b(?:scann?er(?:s|es)?|scanning|scan)\b", text_l))
     )):
@@ -237,14 +270,18 @@ def _normalize_category_single(raw_text: str, current_category: Optional[str] = 
     # 5. Large-Format / Photo check
     # Also matches single-word replies from the category question ("photographs")
     if any(k in text_l for k in [
-        "surecolor", "fine art", "fine-art",
-        "canvas", "canvas printer", "canvas printing", "print on canvas",
+        "surecolor", "fine art", "fine-art", "fineart",
+        "artwork", "artworks", "artwrok", "art print", "art prints", "print artwork", "print artworks", "printing artwork", "printing artworks", "priting artwork", "pritner for artwork",
+        "giclee", "giclée", "artist prints", "paintings", "oil painting", "canvas", "canvas prints", "canvas printing", "print on canvas", "canvass",
+        "cotton rag", "watercolor paper", "baryta",
         "photo printer", "photo printers",
-        "photo printing", "fine art printer", "gallery printer",
-        "photographs", "photograph", "photography",
+        "epson photo", "epson photo printer", "epson photo printers", "epson photography", "epson fine art",
+        "photo printing", "fine art printer", "gallery printer", "gallery prints", "museum prints", "exhibition prints",
+        "photographs", "photograph", "photography", "photogrpahy",
         "photo printers (fine art & photo booth)", "photo printer (fine art & photo booth)",
         "professional photographs", "professional photo", "professional photography",
-        "portraits", "portrait",
+        "portraits", "portrait", "studio portraits",
+        "art business", "fine art business", "giclee business",
         "sc-p", "p700", "p900", "p5300", "p6500", "p7500", "p8500", "p9500", "p20500",
         "professional photography & fine art",
     ]) or (
@@ -265,8 +302,10 @@ def _normalize_category_single(raw_text: str, current_category: Optional[str] = 
     # 6. Office / Business Printer check (including A3 / A4 office printers)
     # Also matches "documents", "office", "business" echoed back from the category question
     if any(k in text_l for k in [
-        "office", "workforce", "copier", "copiers", "enterprise mfp",
+        "office", "workforce", "copier", "copiers", "offic copier", "photocopier", "photocopy machine", "enterprise mfp",
         "business printer", "business printers", "business printing", "business mfp", "business machine",
+        "office printer", "offic printer", "pribter", "laserjet replacement", "heat-free",
+        "invoices", "contracts", "legal documents", "departmental copier",
         "a4 printer", "a3 printer", "a4 colour", "a4 color", "a3 colour", "a3 color",
         "a4 multifunction", "a3 multifunction", "a3 or a4", "a4 or a3", "a3 and a4", "a4 and a3",
         "am-c400", "am-c550", "am-c4000", "am-c5000", "am-c6000",
@@ -306,6 +345,7 @@ def extract_deterministic_requirements(text: str, category: Optional[str] = None
     text_l = re.sub(r"\binsh(?:es)?\b", "inch", text_l)
     text_l = re.sub(r"\bhu+m[ae]ns?\b", "human", text_l)
     text_l = re.sub(r"\bprnt\b", "print", text_l)
+    text_l = re.sub(r"\b(\d{1,2})\s*['’](?!\w)", r"\1 inch", text_l)
 
     reqs: Dict[str, Any] = {}
     corrections: Dict[str, Any] = {}

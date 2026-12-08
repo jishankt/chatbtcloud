@@ -113,10 +113,11 @@ def extract_flowchart_requirements(text: str, current_reqs: Optional[Dict[str, A
 
     # 2. Office Daily Volume & Technology Class
     # Numbers: e.g. "50 pages", "100/day", "500 pages a day", "maybe 60 daily", "around 500 pic", or bare "40"
+    is_large_format_or_photo = reqs.get("category") in ("photography_large_format", "technical_large_format", "citizen_photo")
     vol_num_match = (
         re.search(r"\b(\d+)\s*(?:pages?|prints?|drawings?|items?|sheets?|photos?|pics?|docs?|plans?)?\s*(?:a\s*day|per\s*day|daily|\/day)\b", text_l)
         or re.search(r"\b(?:around|about|maybe|approx)?\s*(\d+)\s*(?:pages?|prints?|drawings?|items?|sheets?|photos?|pics?|docs?|plans?)\b", text_l)
-        or re.search(r"^\s*(?:around|about|maybe|approx)?\s*(\d+)\+?\s*$", text_l)
+        or (None if is_large_format_or_photo else re.search(r"^\s*(?:around|about|maybe|approx)?\s*(\d+)\+?\s*$", text_l))
     )
     if vol_num_match:
         pages = int(vol_num_match.group(1))
@@ -157,17 +158,17 @@ def extract_flowchart_requirements(text: str, current_reqs: Optional[Dict[str, A
 
     # 3. CAD Plotter Width (Largest size wins: e.g. A1 and A0 -> A0/36-inch)
     cad_widths = []
-    if re.search(r"(?:\b6[45][\s-]*(?:inch|in|\"|'')|6[45]inch|\b6[45]\s*(?:\"|inch|in|wide|\b))", text_l):
+    if re.search(r"(?:\b6[45][\s-]*(?:inch|inches|inchs|in|\"|'')|6[45]inch|\b6[45]\s*(?:\"|inch|inches|inchs|in|wide)|^\s*6[45]\s*$)", text_l):
         cad_widths.append(64)
-    if re.search(r"(?:\b44[\s-]*(?:inch|in|\"|'')|44inch|b0|production\s*44|\b44\s*(?:\"|inch|in|wide|\b))", text_l):
+    if re.search(r"(?:\b44[\s-]*(?:inch|inches|inchs|in|\"|'')|44inch|b0|production\s*44|\b44\s*(?:\"|inch|inches|inchs|in|wide)|^\s*44\s*$)", text_l):
         cad_widths.append(44)
-    if re.search(r"(?:\b36[\s-]*(?:inch|in|\"|'')|36inch|a0|\b36\s*(?:\"|inch|in|wide|\b))", text_l):
+    if re.search(r"(?:\b36[\s-]*(?:inch|inches|inchs|in|\"|'')|36inch|a0|\b36\s*(?:\"|inch|inches|inchs|in|wide)|^\s*36\s*$)", text_l):
         cad_widths.append(36)
-    if re.search(r"(?:\b24[\s-]*(?:inch|in|\"|'')|24inch|a1|\b24\s*(?:\"|inch|in|wide|\b))", text_l):
+    if re.search(r"(?:\b24[\s-]*(?:inch|inches|inchs|in|\"|'')|24inch|a1|\b24\s*(?:\"|inch|inches|inchs|in|wide)|^\s*24\s*$)", text_l):
         cad_widths.append(24)
-    if re.search(r"(?:\b17[\s-]*(?:inch|in|\"|'')|17inch|a2\+?|\b17\s*(?:\"|inch|in|wide|\b))", text_l):
+    if re.search(r"(?:\b17[\s-]*(?:inch|inches|inchs|in|\"|'')|17inch|a2\+?|\b17\s*(?:\"|inch|inches|inchs|in|wide)|^\s*17\s*$)", text_l):
         cad_widths.append(17)
-    if re.search(r"(?:\b13[\s-]*(?:inch|in|\"|'')|13inch|a3\+?|\b13\s*(?:\"|inch|in|wide|\b))", text_l):
+    if re.search(r"(?:\b13[\s-]*(?:inch|inches|inchs|in|\"|'')|13inch|a3\+?|\b13\s*(?:\"|inch|inches|inchs|in|wide)|^\s*13\s*$)", text_l):
         cad_widths.append(13)
     if cad_widths:
         reqs["plotter_width"] = max(cad_widths)
@@ -201,17 +202,67 @@ def extract_flowchart_requirements(text: str, current_reqs: Optional[Dict[str, A
     elif any(k in text_l for k in ["print-only dual roll", "t7700d"]):
         reqs["cad_config_44"] = "dual_roll_print"
 
-    # 4. Photo Width & Application
-    if re.search(r"(?:\b13[\s-]*(?:inch|in|\"|'')|13inch|\b13\s*(?:\"|inch|in|wide|\b))", text_l) or "a3+" in text_l or "p700" in text_l:
-        reqs["photo_width"] = 13
-    elif re.search(r"(?:\b17[\s-]*(?:inch|in|\"|'')|17inch|\b17\s*(?:\"|inch|in|wide|\b))", text_l) or "a2+" in text_l or "p900" in text_l or "p5300" in text_l:
-        reqs["photo_width"] = 17
-    elif re.search(r"(?:\b24[\s-]*(?:inch|in|\"|'')|24inch|\b24\s*(?:\"|inch|in|wide|\b))", text_l) or "gallery 24" in text_l or "p6500" in text_l or "p7500" in text_l:
-        reqs["photo_width"] = 24
-    elif re.search(r"(?:\b44[\s-]*(?:inch|in|\"|'')|44inch|production\s*44|\b44\s*(?:\"|inch|in|wide|\b))", text_l) or "p8500" in text_l or "p9500" in text_l:
-        reqs["photo_width"] = 44
-    elif re.search(r"(?:\b64[\s-]*(?:inch|in|\"|'')|64inch|\b64\s*(?:\"|inch|in|wide|\b))", text_l) or "p20500" in text_l:
-        reqs["photo_width"] = 64
+    # 4. Photo Width & Application (Universal Relational Constraints first)
+    from conversation.numeric_parse import extract_numeric_constraints
+    num_constraints = extract_numeric_constraints(text_l)
+    has_photo_relational = False
+    for nc in num_constraints:
+        if nc.attribute == "print_width":
+            if nc.operator in (">", ">="):
+                has_photo_relational = True
+                if nc.value >= 64.0:
+                    reqs["unsupported_large_width"] = nc.value
+                    reqs["photo_width"] = 64
+                elif nc.value >= 44.0:
+                    reqs["photo_width"] = 64
+                elif nc.value >= 36.0:
+                    reqs["photo_width"] = 44
+                elif nc.value >= 24.0:
+                    reqs["photo_width"] = 44
+            elif nc.operator in ("!=", "<>"):
+                has_photo_relational = True
+                if nc.value == 44.0:
+                    reqs.pop("photo_width", None)
+                    reqs.setdefault("excluded_widths", []).append(44.0)
+
+    # Check for requested widths beyond maximum catalogue ceiling (64 inches)
+    over_size_match = re.search(r"\b(\d+)\s*(?:inch|inches|inchs|in|\"|'')\b", text_l)
+    if over_size_match:
+        val_w = int(over_size_match.group(1))
+        if val_w > 64:
+            reqs["unsupported_large_width"] = val_w
+            reqs["photo_width"] = val_w
+            reqs["plotter_width"] = val_w
+
+    if not has_photo_relational:
+        detected_widths = []
+        has_inches = bool(re.search(r"\b(?:inch|inches|inchs|in|\"|''|wide)\b", text_l))
+        for w in [13, 17, 24, 44, 64]:
+            if (has_inches and re.search(rf"\b{w}\b", text_l)) or re.search(rf"(?:\b{w}[\s-]*(?:inch|inches|inchs|in|\"|'')|{w}inch|\b{w}\s*(?:\"|inch|inches|inchs|in|wide))", text_l) or re.search(rf"^\s*{w}\s*$", text_l):
+                detected_widths.append(w)
+        if "a3+" in text_l or "p700" in text_l:
+            if 13 not in detected_widths:
+                detected_widths.append(13)
+        if "a2+" in text_l or "p900" in text_l or "p5300" in text_l:
+            if 17 not in detected_widths:
+                detected_widths.append(17)
+        if "gallery 24" in text_l or "p6500" in text_l or "p7500" in text_l:
+            if 24 not in detected_widths:
+                detected_widths.append(24)
+        if "p8500" in text_l or "p9500" in text_l:
+            if 44 not in detected_widths:
+                detected_widths.append(44)
+        if "p20500" in text_l:
+            if 64 not in detected_widths:
+                detected_widths.append(64)
+
+        if detected_widths:
+            reqs["photo_widths"] = detected_widths
+            reqs["photo_width"] = detected_widths[0]
+            reqs["print_width"] = detected_widths[0]
+            reqs["paper_size"] = f"{detected_widths[0]}-inch"
+            reqs.pop("media_size", None)
+            reqs.pop("print_size", None)
 
     # Photo configuration
     if any(k in text_l for k in ["desktop sheet", "sheet only"]):
@@ -236,7 +287,10 @@ def extract_flowchart_requirements(text: str, current_reqs: Optional[Dict[str, A
         reqs["photo_44_type"] = "spectro_proofer"
 
     # 5. Citizen Photo
-    if re.search(r"(?:\b4[\s-]*(?:inch|in|\"|'')|\b4\s*(?:\"|inch|in|\b))", text_l) or any(k in text_l for k in ["4x6", "cz-01", "cz01"]):
+    if any(k in text_l for k in ["high-capacity", "high capacity", "heavy event", "heavy volume", "700 prints", "700 print"]):
+        reqs["citizen_format"] = "6_inch"
+        reqs["citizen_capacity"] = "high_capacity"
+    elif any(k in text_l for k in ["ultra compact", "ultra-compact", "lightweight", "portable", "travel", "most portable", "smallest", "compact kiosk", "mobile photo", "mobile photographer"]) or re.search(r"(?:\b4[\s-]*(?:inch|in|\"|'')|\b4\s*(?:\"|inch|in|\b))", text_l) or any(k in text_l for k in ["4x6", "cz-01", "cz01"]):
         reqs["citizen_format"] = "4_inch"
     elif re.search(r"(?:\b6[\s-]*(?:inch|in|\"|'')|\b6\s*(?:\"|inch|in|\b))", text_l) or any(k in text_l for k in ["6x8", "cx-02", "cy-02", "cx02", "cy02"]):
         reqs["citizen_format"] = "6_inch"
@@ -300,6 +354,7 @@ def extract_flowchart_requirements(text: str, current_reqs: Optional[Dict[str, A
     elif any(k in t_scan for k in [
         "business document", "business scanner", "document digitization", "everyday document digitization",
         "offices, businesses and everyday document digitization", "fast sheetfed business", "sheetfed",
+        "network scanner", "network", "touchscreen", "department", "departmental", "office scanner",
         "ds-900wn", "900wn", "ds-800wn", "800wn", "es-580w", "580w", "es-500wii", "500w",
         "ds-970", "970", "ds-870", "870", "ds-790wn", "790wn", "ds-770", "770", "ds-730n", "730n",
         "ds-530", "530", "ds-410", "410", "ds-7500", "7500", "ds-6500", "6500", "business", "document"
@@ -357,6 +412,10 @@ def _resolve_flowchart_step_raw(
     if cat_norm in ("office_printer", "office_enterprise", "office_workforce", "office"):
         # Step 1: Paper Size (A4 vs A3)
         paper_size = reqs.get("paper_size")
+        if isinstance(paper_size, str):
+            paper_size = paper_size.upper()
+        if paper_size not in ("A4", "A3"):
+            paper_size = None
         if not paper_size:
             return FlowchartStep(
                 category="office_printer",
@@ -487,6 +546,27 @@ def _resolve_flowchart_step_raw(
     # ─────────────────────────────────────────────────────────────────────────────
     if cat_norm in ("technical_large_format", "technical_cad", "cad", "plotters"):
         width = reqs.get("plotter_width")
+
+        if reqs.get("unsupported_large_width") or (width and width > 44):
+            unsupported_w = reqs.get("unsupported_large_width") or width
+            if unsupported_w > 64:
+                return FlowchartStep(
+                    category="technical_large_format",
+                    question=(
+                        f"Our official Epson catalogue supports up to **44 inches** for technical CAD plotters (SureColor SC-T7700 Series) "
+                        f"and up to **64 inches** for production fine art/photo (SureColor SC-P20500). "
+                        f"We do not supply {unsupported_w}-inch models as 64 inches is the manufacturer's maximum format. "
+                        f"Which solution best fits your workflow?"
+                    ),
+                    chips=["44″ CAD (SC-T7700D)", "64″ Photo (SC-P20500)", "Official Quotation"],
+                    target_product_id="epson-sc-t7700d",
+                    supporting_product_ids=["epson-sc-p20500"],
+                    explanation=(
+                        f"**Catalogue Boundary Notice**: Technical CAD plotters top out at 44 inches (SC-T7700 Series). "
+                        f"Printers larger than 64 inches (such as {unsupported_w}″) are not produced in this manufacturer lineup."
+                    ),
+                    is_leaf=True,
+                )
 
         # Step 1: Subcategory?
         if not width:
@@ -629,6 +709,57 @@ def _resolve_flowchart_step_raw(
     # ─────────────────────────────────────────────────────────────────────────────
     if cat_norm in ("photography_large_format", "photo_fine_art", "photo", "fine_art"):
         photo_width = reqs.get("photo_width")
+        photo_widths = reqs.get("photo_widths") or ([photo_width] if photo_width else [])
+
+        # Multi-width request (e.g. "17 and 24 inches")
+        if len(photo_widths) > 1:
+            targets = []
+            explanations = []
+            chips = []
+            if 17 in photo_widths:
+                targets.extend(["epson-sc-p900", "epson-sc-p5300"])
+                chips.extend(["SC-P900 (17″)", "SC-P5300 (17″)"])
+                explanations.append(
+                    "**17-inch Professional Photo Printers (SureColor P-Series)**:\n"
+                    "• **SureColor SC-P900**: 17-inch (A2+) desktop photo printer with 10-color UltraChrome PRO10 ink for gallery sheet and panoramic roll prints.\n"
+                    "• **SureColor SC-P5300**: 17-inch heavy-duty production photo printer with 10-color UltraChrome PRO10 ink and 200 ml bulk cartridges."
+                )
+            if 24 in photo_widths:
+                targets.extend(["epson-sc-p6500d", "epson-sc-p7500"])
+                chips.extend(["SC-P6500D (24″)", "SC-P7500 (24″)"])
+                explanations.append(
+                    "**24-inch Professional Photo Printers (SureColor P-Series)**:\n"
+                    "• **SureColor SC-P6500D**: 24-inch dual-roll commercial compact photo printer with 6-colour UltraChrome PRO6 ink for high-speed photo and poster production.\n"
+                    "• **SureColor SC-P7500**: 24-inch 12-colour UltraChrome PRO12 master studio printer delivering 99% Pantone coverage."
+                )
+            if 44 in photo_widths:
+                targets.extend(["epson-sc-p8500dm", "epson-sc-p9500"])
+                chips.extend(["SC-P8500DM (44″)", "SC-P9500 (44″)"])
+                explanations.append(
+                    "**44-inch Professional Photo Printers (SureColor P-Series)**:\n"
+                    "• **SureColor SC-P8500DM**: 44-inch dual-roll production photo printer with 36-inch integrated scanner.\n"
+                    "• **SureColor SC-P9500**: 44-inch 12-colour UltraChrome PRO12 master studio proofer with 99% Pantone coverage."
+                )
+            if 64 in photo_widths:
+                targets.append("epson-sc-p20500")
+                chips.append("SC-P20500 (64″)")
+                explanations.append(
+                    "**64-inch High-Volume Production Photo Printer**:\n"
+                    "• **SureColor SC-P20500**: 64-inch flagship production printer with 12-color UltraChrome PRO12 ink and 1.6L bulk ink tanks."
+                )
+            chips.append("Official Quotation")
+            primary_target = targets[0] if targets else "epson-sc-p900"
+            supporting = [t for t in targets[1:] if t != primary_target]
+            width_labels = ", ".join(f"{w}″" for w in photo_widths)
+            return FlowchartStep(
+                category="photography_large_format",
+                question=f"Here are our verified photo printers across the requested sizes ({width_labels}). Which model fits your workflow?",
+                chips=chips,
+                target_product_id=primary_target,
+                supporting_product_ids=supporting,
+                explanation="\n\n".join(explanations),
+                is_leaf=True,
+            )
 
         # Step 1: Print Width / Subcategory?
         if not photo_width:
@@ -700,6 +831,10 @@ def _resolve_flowchart_step_raw(
 
         if photo_width == 24:
             photo_24 = reqs.get("photo_24_type")
+            is_fine_art_24 = (
+                reqs.get("application") == "fine_art"
+                or any(k in text_l for k in ["fine art", "fine-art", "gallery", "canvas", "museum", "archival", "giclee", "proofer", "proofing", "99% pantone", "pantone"])
+            )
             if photo_24 == "commercial_compact":
                 return FlowchartStep(
                     category="photography_large_format",
@@ -710,12 +845,13 @@ def _resolve_flowchart_step_raw(
                     explanation="**Epson SureColor SC-P6500E / D / DE**: 24-inch commercial compact photo printer with 6-colour UltraChrome PRO6 ink and flat-top design.",
                     is_leaf=True,
                 )
-            elif photo_24 == "12_colour_master":
+            elif photo_24 == "12_colour_master" or is_fine_art_24:
                 return FlowchartStep(
                     category="photography_large_format",
-                    question="Here is the verified 12-colour master 24-inch gallery printer:",
+                    question="Here is the verified 12-colour master 24-inch gallery printer for fine art production:",
                     chips=["SC-P7500 Specs", "12-Colour Inks", "Official Quotation"],
                     target_product_id="epson-sc-p7500",
+                    supporting_product_ids=["epson-sc-p6500d"],
                     explanation="**Epson SureColor SC-P7500**: 24-inch master studio printer featuring a 12-colour UltraChrome PRO12 inkset for 99% Pantone coverage.",
                     is_leaf=True,
                 )
@@ -741,6 +877,10 @@ def _resolve_flowchart_step_raw(
 
         if photo_width == 44:
             photo_44 = reqs.get("photo_44_type")
+            is_fine_art_44 = (
+                reqs.get("application") == "fine_art"
+                or any(k in text_l for k in ["fine art", "fine-art", "gallery", "canvas", "museum", "archival", "giclee", "proofer", "proofing", "99% pantone", "pantone"])
+            )
             if photo_44 == "production_mfp":
                 return FlowchartStep(
                     category="photography_large_format",
@@ -751,12 +891,13 @@ def _resolve_flowchart_step_raw(
                     explanation="**Epson SureColor SC-P8500D / SC-P8500DM**: 44-inch dual-roll production photo printer with optional integrated 36-inch scanner.",
                     is_leaf=True,
                 )
-            elif photo_44 == "master_studio":
+            elif photo_44 == "master_studio" or is_fine_art_44:
                 return FlowchartStep(
                     category="photography_large_format",
-                    question="Here is the verified 44-inch master studio 12-colour printer:",
+                    question="Here is the verified 44-inch master studio 12-colour printer for fine art and gallery production:",
                     chips=["SC-P9500 Specs", "12-Colour Inks", "Official Quotation"],
                     target_product_id="epson-sc-p9500",
+                    supporting_product_ids=["epson-sc-p8500d"],
                     explanation="**Epson SureColor SC-P9500**: Flagship 44-inch fine art and contract proofing printer with 12-colour UltraChrome PRO12 inkset.",
                     is_leaf=True,
                 )
@@ -779,6 +920,24 @@ def _resolve_flowchart_step_raw(
                     explanation="**44-inch Professional Gallery Printers (SureColor P-Series)**:\n• **SureColor SC-P8500D / SC-P8500DM**: 44-inch dual-roll production photo printer with optional 36-inch integrated scanner.\n• **SureColor SC-P9500 / SC-P9500 Spectro**: 44-inch 12-colour UltraChrome PRO12 master studio proofer with 99% Pantone coverage.",
                     is_leaf=True,
                 )
+
+        if reqs.get("unsupported_large_width") or (photo_width and photo_width > 64):
+            unsupported_w = reqs.get("unsupported_large_width") or photo_width
+            return FlowchartStep(
+                category="photography_large_format",
+                question=(
+                    f"Our official Epson catalogue supports up to **64 inches** (the flagship **Epson SureColor SC-P20500**). "
+                    f"We do not carry {unsupported_w}-inch photo printers as 64 inches is the manufacturer's maximum format. "
+                    f"Would you like technical specifications or an official quote for the 64-inch SC-P20500?"
+                ),
+                chips=["SC-P20500 (64″)", "Request Official Quote", "Consult Specialist"],
+                target_product_id="epson-sc-p20500",
+                explanation=(
+                    f"**Catalogue Boundary Notice**: The maximum print width for Epson SureColor photo printers is 64 inches (SC-P20500). "
+                    f"Models larger than 64 inches (such as {unsupported_w}″) are not produced in this manufacturer lineup."
+                ),
+                is_leaf=True,
+            )
 
         if photo_width == 64:
             return FlowchartStep(
@@ -815,6 +974,16 @@ def _resolve_flowchart_step_raw(
                 is_leaf=True,
             )
         elif cit_format == "6_inch":
+            if reqs.get("citizen_capacity") == "high_capacity" or any(k in text.lower() for k in ["high-capacity", "high capacity", "heavy event", "heavy volume", "700"]):
+                return FlowchartStep(
+                    category="citizen_photo",
+                    question="Here is the verified high-capacity event photo printer:",
+                    chips=["Citizen CY-02 Specs", "Media Packs (CY-MS46)", "Official Quotation"],
+                    target_product_id="citizen-cy-02",
+                    supporting_product_ids=["citizen-cx-02"],
+                    explanation="**Citizen CY-02 (High-capacity 700 prints/roll)**: Heavy-duty dye-sublimation photo printer engineered for heavy event volume and photo booths.",
+                    is_leaf=True,
+                )
             return FlowchartStep(
                 category="citizen_photo",
                 question="Here are the verified 6-inch event photo printers:",
@@ -1065,7 +1234,7 @@ def _apply_budget_filter(step: FlowchartStep, reqs: Dict[str, Any]) -> Flowchart
     return step
 
 
-def _apply_primary_concern(step: FlowchartStep, reqs: Dict[str, Any]) -> FlowchartStep:
+def _apply_primary_concern(step: FlowchartStep, reqs: Dict[str, Any], text: str = "") -> FlowchartStep:
     """
     If primary_concern is known, puts the verified reason that matches the concern
     first in the recommendation (using only catalogue/TCO fields that exist).
@@ -1076,6 +1245,11 @@ def _apply_primary_concern(step: FlowchartStep, reqs: Dict[str, Any]) -> Flowcha
 
     concern = reqs.get("primary_concern")
     if not concern:
+        return step
+
+    # Do not prepend stale primary concern if the user's current message is asking about a different topic
+    text_l = (text or "").lower()
+    if text_l and not any(k in text_l for k in [concern, "fast", "speed", "ppm", "m²/hr", "cost", "running cost", "quality", "reliable", "warranty", "size", "width", "portable", "weight", "concern", "priority", "matters most"]):
         return step
 
     try:
@@ -1118,13 +1292,16 @@ def _apply_primary_concern(step: FlowchartStep, reqs: Dict[str, Any]) -> Flowcha
             if not verified_reason:
                 verified_reason = "Note: Specific per-page running cost figures cannot be verified from available manufacturer data for this model."
 
-        elif concern == "print_speed":
+        elif concern in ("print_speed", "speed", "scan_speed"):
             if product:
-                speed = product.specifications_table.get("Print Speed") or product.specifications_table.get("Scanning Speed")
+                speed = product.specifications_table.get("Scanning Speed") or product.specifications_table.get("Print Speed") or (product.verified.speed if product.verified else None)
                 if speed:
-                    verified_reason = f"Verified Print Speed: Rated at {speed} for high-productivity workflows."
+                    is_sc = product.category == "scanner" or "scanner" in product.id or (product.verified and "scanner" in str(product.verified.ink_technology).lower())
+                    spd_label = "Scanning Speed" if is_sc else "Print Speed"
+                    workflow_label = "document workflows" if is_sc else "workflows"
+                    verified_reason = f"Verified {spd_label}: Rated at {speed} for high-productivity {workflow_label}."
             if not verified_reason:
-                verified_reason = "Note: Specific ISO print speed ratings are not published for this model."
+                verified_reason = "Note: Specific speed ratings are not published for this model."
 
         elif concern == "colour_quality":
             if product:
@@ -1194,5 +1371,5 @@ def resolve_flowchart_step(
     reqs = extract_flowchart_requirements(text, requirements)
     step = _resolve_flowchart_step_raw(category, reqs, text)
     step = _apply_budget_filter(step, reqs)
-    return _apply_primary_concern(step, reqs)
+    return _apply_primary_concern(step, reqs, text)
 

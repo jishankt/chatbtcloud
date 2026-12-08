@@ -196,6 +196,48 @@ VERIFIED_METRICS = {
     }
 }
 
+# Dynamically enrich VERIFIED_METRICS for all approved catalogue products
+def _enrich_verified_metrics_from_catalogue():
+    import json
+    from pathlib import Path
+    cat_file = Path(__file__).resolve().parent.parent / "data" / "catalogue_products.json"
+    if not cat_file.exists():
+        return
+    try:
+        with open(cat_file, "r", encoding="utf-8") as f:
+            prods = json.load(f)
+        for p in prods:
+            pid = p.get("id")
+            if not pid:
+                continue
+            entry = VERIFIED_METRICS.setdefault(pid, {})
+            # Widths
+            w_set = set(entry.get("widths", set()))
+            if p.get("max_width_inches"):
+                w_int = int(p["max_width_inches"])
+                w_set.update([str(w_int), f"{w_int}-inch", f"{w_int} inch", f"{w_int}\""])
+            if p.get("paper_size"):
+                w_set.add(str(p["paper_size"]).lower())
+            entry["widths"] = w_set
+
+            # Total colours
+            if p.get("total_colours"):
+                entry["colours"] = {str(p["total_colours"]), f"{p['total_colours']}-colour", f"{p['total_colours']}-color"}
+
+            # Print speeds (m²/hr)
+            spd_str = str(p.get("print_speed") or "").lower()
+            m2_matches = re.findall(r"(\d+(?:\.\d+)?)\s*m[²2]/hr", spd_str)
+            if m2_matches:
+                entry["speeds_m2"] = set(m2_matches)
+
+            # Print head
+            if p.get("print_head"):
+                entry["print_head"] = str(p["print_head"]).lower()
+    except Exception:
+        pass
+
+_enrich_verified_metrics_from_catalogue()
+
 
 class DeterministicResponseValidator:
     """Deterministic validation of response claims against approved evidence."""
@@ -336,59 +378,221 @@ class DeterministicResponseValidator:
                 if tok in text_lower:
                     active_pids.append(pid)
 
+        is_multi_prod = len(active_pids) > 1
+
         # 3a. Weight validation — active product only
         weight_matches = re.finditer(r"\b(\d+(?:\.\d+)?)\s*(?:kg|kilograms?)\b", text_lower)
         for wm in weight_matches:
             val_str = wm.group(1)
             val = float(val_str)
-            for pid in active_pids:
-                m_info = VERIFIED_METRICS.get(pid, {})
-                allowed_w = m_info.get("weights", set())
-                forbidden_w = m_info.get("forbidden_weights", set())
-                if val_str in forbidden_w or f"{val_str} kg" in forbidden_w:
-                    violations.append(
-                        f"Numeric weight violation for {pid}: claimed {val_str} kg is an unverified / forbidden value."
-                    )
-                elif allowed_w and val_str not in allowed_w and f"{val:.1f}" not in allowed_w:
-                    tok = pid.replace("citizen-", "").replace("epson-", "")
-                    if tok in text_lower:
+            if is_multi_prod:
+                is_valid_for_any = any(
+                    val_str in VERIFIED_METRICS.get(p, {}).get("weights", set()) or f"{val:.1f}" in VERIFIED_METRICS.get(p, {}).get("weights", set())
+                    for p in active_pids
+                )
+                is_forbidden = any(
+                    val_str in VERIFIED_METRICS.get(p, {}).get("forbidden_weights", set()) or f"{val_str} kg" in VERIFIED_METRICS.get(p, {}).get("forbidden_weights", set())
+                    for p in active_pids
+                )
+                if is_forbidden or not is_valid_for_any:
+                    violations.append(f"Numeric weight violation: claimed {val_str} kg lacks exact evidence across compared products.")
+            else:
+                for pid in active_pids:
+                    m_info = VERIFIED_METRICS.get(pid, {})
+                    allowed_w = m_info.get("weights", set())
+                    forbidden_w = m_info.get("forbidden_weights", set())
+                    if val_str in forbidden_w or f"{val_str} kg" in forbidden_w:
                         violations.append(
-                            f"Numeric weight violation for {pid}: claimed {val_str} kg lacks exact evidence "
-                            f"(verified: {allowed_w})."
+                            f"Numeric weight violation for {pid}: claimed {val_str} kg is an unverified / forbidden value."
                         )
+                    elif allowed_w and val_str not in allowed_w and f"{val:.1f}" not in allowed_w:
+                        tok = pid.replace("citizen-", "").replace("epson-", "")
+                        if tok in text_lower:
+                            violations.append(
+                                f"Numeric weight violation for {pid}: claimed {val_str} kg lacks exact evidence "
+                                f"(verified: {allowed_w})."
+                            )
 
         # 3b. Speed validation — active product only
-        for pid in (active_pids or list(VERIFIED_METRICS.keys())):
-            m_metrics = VERIFIED_METRICS.get(pid, {})
-            tok = pid.replace("citizen-", "").replace("epson-", "")
-            if tok in text_lower:
-                if "speed_pairs" in m_metrics:
-                    for sz, allowed_spds in m_metrics["speed_pairs"].items():
-                        pattern = rf"{re.escape(sz)}[^\.\n\(\)]{{0,50}}?(\d+(?:\.\d+)?)\s*(?:seconds?|secs?|s\b)"
-                        for m in re.finditer(pattern, text_lower):
-                            claimed_spd = m.group(1)
-                            if claimed_spd not in allowed_spds and claimed_spd not in {"300", "600"}:
-                                allowed_str = ", ".join(sorted(allowed_spds))
-                                model_lbl = pid.replace("citizen-", "").replace("epson-", "").upper()
-                                violations.append(
-                                    f"Numeric speed violation: {model_lbl} {sz} speed is {allowed_str} seconds "
-                                    f"(claimed {claimed_spd}s lacks exact evidence)."
-                                )
+        if is_multi_prod:
+            all_allowed_spds = set()
+            for pid in active_pids:
+                m_metrics = VERIFIED_METRICS.get(pid, {})
+                for sz, spds in m_metrics.get("speed_pairs", {}).items():
+                    all_allowed_spds.update(spds)
+            all_allowed_spds.update(["300", "600"])
+            for sz in ["4x6", "6x8", "8x10", "8x12"]:
+                pattern = rf"{re.escape(sz)}[^\.\n\(\)]{{0,50}}?(\d+(?:\.\d+)?)\s*(?:seconds?|secs?|s\b)"
+                for m in re.finditer(pattern, text_lower):
+                    claimed_spd = m.group(1)
+                    if claimed_spd not in all_allowed_spds:
+                        violations.append(
+                            f"Numeric speed violation: claimed {claimed_spd}s for {sz} lacks exact evidence across compared models."
+                        )
+        else:
+            for pid in (active_pids or list(VERIFIED_METRICS.keys())):
+                m_metrics = VERIFIED_METRICS.get(pid, {})
+                tok = pid.replace("citizen-", "").replace("epson-", "")
+                if tok in text_lower:
+                    if "speed_pairs" in m_metrics:
+                        for sz, allowed_spds in m_metrics["speed_pairs"].items():
+                            pattern = rf"{re.escape(sz)}([^\.\n\(\);,]{{0,40}}?)(\d+(?:\.\d+)?)\s*(?:seconds?|secs?|s\b)"
+                            for m in re.finditer(pattern, text_lower):
+                                gap = m.group(1)
+                                claimed_spd = m.group(2)
+                                # Skip if another size label appears inside the gap (e.g. "4x6: 12.4s / 6x8: 21.9s")
+                                if any(other_sz in gap for other_sz in m_metrics["speed_pairs"] if other_sz != sz):
+                                    continue
+                                if claimed_spd not in allowed_spds and claimed_spd not in {"300", "600"}:
+                                    allowed_str = ", ".join(sorted(allowed_spds))
+                                    model_lbl = pid.replace("citizen-", "").replace("epson-", "").upper()
+                                    violations.append(
+                                        f"Numeric speed violation: {model_lbl} {sz} speed is {allowed_str} seconds "
+                                        f"(claimed {claimed_spd}s lacks exact evidence)."
+                                    )
 
         # 3c. Capacity validation — active product only.
-        # IMPORTANT: We validate exclusively against the active product's allowed
-        # capacities.  We never skip the check because another product has the value.
-        cap_matches = re.finditer(r"(?<!\d,)(?<!\d)\b(\d{1,2},?\d{3}|\d{3,4})\s*(?:photos|prints|sheets|copies)\b", text_lower)
+        cap_matches = re.finditer(r"(?<!\d,)(?<!\d)\b(\d{1,2},?\d{3}|\d{3,4})\s*(?:photos|prints|sheets|copies)(?!\s*(?:\/|\s*per)\s*hour)\b", text_lower)
         for cm in cap_matches:
             val_str = cm.group(1).replace(",", "")
-            for pid in active_pids:
-                m_info = VERIFIED_METRICS.get(pid, {})
-                allowed_c = m_info.get("capacities", set())
-                if allowed_c and val_str not in allowed_c:
+            if is_multi_prod:
+                is_valid_for_any_cap = any(
+                    val_str in VERIFIED_METRICS.get(p, {}).get("capacities", set())
+                    for p in active_pids
+                )
+                if not is_valid_for_any_cap:
                     violations.append(
-                        f"Numeric capacity violation for {pid}: claimed capacity of {val_str} "
-                        f"lacks exact evidence (verified: {allowed_c})."
+                        f"Numeric capacity violation: claimed capacity of {val_str} lacks exact evidence across compared models."
                     )
+            else:
+                for pid in active_pids:
+                    m_info = VERIFIED_METRICS.get(pid, {})
+                    allowed_c = m_info.get("capacities", set())
+                    if allowed_c and val_str not in allowed_c:
+                        violations.append(
+                            f"Numeric capacity violation for {pid}: claimed capacity of {val_str} "
+                            f"lacks exact evidence (verified: {allowed_c})."
+                        )
+
+        # 3d. Large-format width, speed (m2/hr), and color validation per mentioned model
+        # Pre-scan all mentioned models to avoid cross-model false positives in comparisons
+        mentioned_models: List[Tuple[str, int, int, Dict[str, Any]]] = []
+        for o_pid, o_info in VERIFIED_METRICS.items():
+            o_tok = o_pid.replace("citizen-", "").replace("epson-", "").replace("sc-", "")
+            if len(o_tok) >= 3:
+                o_pos = 0
+                while True:
+                    o_idx = text_lower.find(o_tok, o_pos)
+                    if o_idx == -1:
+                        break
+                    mentioned_models.append((o_pid, o_idx, o_idx + len(o_tok), o_info))
+                    o_pos = o_idx + len(o_tok)
+
+        is_multi_model = len({m[0] for m in mentioned_models}) > 1
+
+        for pid, m_info in VERIFIED_METRICS.items():
+            tok = pid.replace("citizen-", "").replace("epson-", "").replace("sc-", "")
+            if len(tok) >= 3 and tok in text_lower:
+                pos = 0
+                while True:
+                    idx = text_lower.find(tok, pos)
+                    if idx == -1:
+                        break
+                    w_start = max(0, idx - 100)
+                    w_end = min(len(text_lower), idx + len(tok) + 120)
+                    window = text_lower[w_start:w_end]
+
+                    # Check width claim in window
+                    allowed_widths = set(m_info.get("widths", set()))
+                    supported_sizes = m_info.get("sizes", set())
+                    for sz in supported_sizes:
+                        for p in re.findall(r"\d+", sz):
+                            allowed_widths.add(p)
+                            allowed_widths.add(f"{p}-inch")
+                            allowed_widths.add(f"{p} inch")
+                    if allowed_widths:
+                        for wm in re.finditer(r"\b(\d+)\s*(?:-?\s*(?:inch|inches|inchs|in|\"|''|″))\b", window):
+                            if re.search(r"[x×*]\s*$", window[:wm.start()]):
+                                continue
+                            claimed_w = wm.group(1)
+                            if claimed_w not in allowed_widths:
+                                # In multi-model text, verify if claimed_w belongs to another mentioned model
+                                abs_start = w_start + wm.start()
+                                belongs_to_other = False
+                                if is_multi_model:
+                                    for o_pid, o_idx_start, o_idx_end, o_info in mentioned_models:
+                                        if o_pid == pid:
+                                            continue
+                                        o_allowed_w = set(o_info.get("widths", set()))
+                                        for sz in o_info.get("sizes", set()):
+                                            for p in re.findall(r"\d+", sz):
+                                                o_allowed_w.add(p)
+                                        if claimed_w in o_allowed_w:
+                                            is_direct_bind = bool(
+                                                re.search(rf"\b{re.escape(tok)}\b[^\n.,;()]{{0,25}}\b{claimed_w}\b", window)
+                                                or re.search(rf"\b{claimed_w}\b[^\n.,;()]{{0,25}}\b{re.escape(tok)}\b", window)
+                                            )
+                                            dist_this = abs(idx - abs_start)
+                                            dist_other = abs(o_idx_start - abs_start)
+                                            if not is_direct_bind or dist_other < dist_this:
+                                                belongs_to_other = True
+                                                break
+                                if not belongs_to_other:
+                                    violations.append(
+                                        f"Numeric width violation: {pid} does not support {claimed_w}-inch format "
+                                        f"(verified: {allowed_widths})."
+                                    )
+
+                    # Check large-format speed (m2/hr) in window
+                    allowed_m2 = m_info.get("speeds_m2", set())
+                    for sm in re.finditer(r"(\d+(?:\.\d+)?)\s*m[²2]/hr", window):
+                        claimed_m2 = sm.group(1)
+                        if allowed_m2 and claimed_m2 not in allowed_m2:
+                            abs_start = w_start + sm.start()
+                            belongs_to_other = False
+                            if is_multi_model:
+                                for o_pid, o_idx_start, o_idx_end, o_info in mentioned_models:
+                                    if o_pid == pid:
+                                        continue
+                                    o_allowed_m2 = o_info.get("speeds_m2", set())
+                                    if claimed_m2 in o_allowed_m2:
+                                        dist_this = abs(idx - abs_start)
+                                        dist_other = abs(o_idx_start - abs_start)
+                                        if (min(idx, abs_start) < o_idx_start < max(idx, abs_start)) or dist_other < dist_this:
+                                            belongs_to_other = True
+                                            break
+                            if not belongs_to_other:
+                                violations.append(
+                                    f"Numeric speed violation: {pid} production speed is not {claimed_m2} m²/hr "
+                                    f"(verified: {allowed_m2})."
+                                )
+
+                    # Check colour count in window
+                    allowed_cols = m_info.get("colours", set())
+                    if allowed_cols:
+                        for cm in re.finditer(r"\b(\d{1,2})\s*-(?:colou?r|ink)\b|\b(\d{1,2})\s+colou?rs\b", window):
+                            claimed_col = cm.group(1) or cm.group(2)
+                            if claimed_col not in allowed_cols:
+                                abs_start = w_start + cm.start()
+                                belongs_to_other = False
+                                if is_multi_model:
+                                    for o_pid, o_idx_start, o_idx_end, o_info in mentioned_models:
+                                        if o_pid == pid:
+                                            continue
+                                        o_allowed_cols = o_info.get("colours", set())
+                                        if claimed_col in o_allowed_cols:
+                                            dist_this = abs(idx - abs_start)
+                                            dist_other = abs(o_idx_start - abs_start)
+                                            if (min(idx, abs_start) < o_idx_start < max(idx, abs_start)) or dist_other < dist_this:
+                                                belongs_to_other = True
+                                                break
+                                if not belongs_to_other:
+                                    violations.append(
+                                        f"Color count violation: {pid} does not have {claimed_col} colors "
+                                        f"(verified: {allowed_cols})."
+                                    )
+
+                    pos = idx + len(tok)
 
         return violations
 

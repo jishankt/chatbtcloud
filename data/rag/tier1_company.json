@@ -1,0 +1,66 @@
+{
+  "tier": "tier1_company",
+  "title": "Kepler Tech LLC Corporate & Commercial Profile",
+  "company_profile": {
+    "name": "Kepler Tech LLC",
+    "description": "Premier technology distributor and systems integrator headquartered in Dubai, specializing in professional large-format printing systems, technical CAD plotters, production document scanners, enterprise office printing, dye-sublimation solutions, and event photo booths.",
+    "authorized_distributorships": [
+      {
+        "brand": "Epson",
+        "status": "Authorized Tier-1 Gold Partner & Official Distributor",
+        "portfolio": "SureColor Large Format Technical CAD, Professional Photo & Fine Art, Dye-Sublimation, WorkForce Enterprise AM-C linehead MFPs, and WorkForce DS Document Scanners."
+      },
+      {
+        "brand": "Citizen Systems",
+        "status": "Master Distributor for UAE & Middle East",
+        "portfolio": "Professional dye-sublimation event photo booth printers (CZ-01, CX-02, CY-02) and original media/ribbon packs."
+      },
+      {
+        "brand": "Innova Art & Olmec",
+        "status": "Official Fine Art Media Partner",
+        "portfolio": "Museum-grade cotton rag, archival textured papers, canvas, and photo luster media."
+      },
+      {
+        "brand": "Mirage RIP Software",
+        "status": "Authorized Professional Software Partner",
+        "portfolio": "Professional color management, layout, and RIP print workflow automation."
+      }
+    ],
+    "showroom": {
+      "address": "D79 Khalid Bin Waleed Road, Office No. 1, Abdulla Al Awar Building, Bur Dubai, Dubai, UAE",
+      "visiting_hours": "Monday to Friday: 8:30 AM – 5:30 PM | Saturday: 8:30 AM – 1:00 PM | Sunday: Closed",
+      "experience_center": "Live hardware demonstrations available for Epson SureColor P-Series, T-Series CAD, WorkForce Enterprise AM-C series, and Citizen event photo booths. Customers can test print sample files on archival papers and inspect output quality.",
+      "customer_pickup": "Free store pickup available at Dubai showroom. In-stock consumables and equipment ready for collection within 1–2 business days."
+    },
+    "contacts": {
+      "phone": "+971 4 323 1008 / +971 55 835 8586",
+      "email": "sales@keplertech.ae / info@keplertech.ae",
+      "website": "https://www.keplertechllc.com/"
+    },
+    "delivery_and_logistics": {
+      "uae_domestic": {
+        "rate": "Flat AED 10 across all 7 UAE Emirates (Dubai, Abu Dhabi, Sharjah, Ajman, Ras Al Khaimah, Fujairah, Umm Al Quwain, Al Ain)",
+        "timing": "Dispatched in 1 to 2 business days after order confirmation",
+        "same_day_delivery": "Emergency same-day delivery available across Dubai for urgent in-stock consumables and hardware orders on request"
+      },
+      "gcc_and_export": {
+        "destinations": "Oman, Saudi Arabia, Qatar, Bahrain, Kuwait",
+        "timing": "Dispatched in 1 to 2 business days from Dubai central warehouse",
+        "rate": "Calculated transparently at checkout based on package weight and destination",
+        "customs": "Customer pays destination local import duties and domestic VAT"
+      }
+    },
+    "technical_services": {
+      "certified_installation": "Free on-site delivery, uncrating, stand assembly, printhead calibration, and network setup across Dubai and UAE for all large-format plotters and enterprise multifunction printers.",
+      "operator_training": "Complimentary hands-on operator training provided during engineer commissioning.",
+      "annual_maintenance_contracts": "Customizable Bronze, Silver, and Gold Annual Maintenance Contracts (AMC) with dedicated engineer SLA response.",
+      "repairs_and_spares": "100% genuine manufacturer replacement parts, maintenance boxes, cutter blades, and certified technical diagnostics."
+    },
+    "warranty_and_commercial_terms": {
+      "manufacturer_warranty": "Official 12 to 24-month on-site manufacturer warranty directly backed by Epson and Citizen certified engineers.",
+      "pricing_transparency": "All quoted commercial prices exclude UAE VAT. Standard 5% UAE VAT applies and is itemized on official tax invoices (TRN itemized).",
+      "payment_options": "Corporate bank transfer, company cheque, major credit cards, and online commercial payment gateway.",
+      "returns_and_cancellation": "Order cancellation allowed within 24 hours of order placement. Defective or transit-damaged items reported within 2 days of delivery in original packaging are replaced or refunded within 45 days."
+    }
+  }
+}

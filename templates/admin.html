@@ -292,7 +292,48 @@
     .msg-bubble a:hover { color: #93c5fd; }
     .msg-row.bot  .msg-bubble { background: var(--surface2); border-radius: 4px 12px 12px 12px; }
     .msg-row.user .msg-bubble { background: rgba(59,130,246,.18); border-radius: 12px 4px 12px 12px; }
-    .msg-time { font-size: 10px; color: var(--muted); margin-top: 4px; }
+    .msg-time {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .msg-time.right { justify-content: flex-end; }
+    .msg-time.left { justify-content: flex-start; }
+    .msg-time .sender-name { font-weight: 600; color: #94a3b8; }
+    .msg-time .time-sep { opacity: 0.4; }
+    .msg-time .time-stamp {
+      font-size: 10.5px;
+      color: #94a3b8;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 1px 7px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: help;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .msg-row.user .msg-time .time-stamp {
+      background: rgba(59, 130, 246, 0.12);
+      border-color: rgba(59, 130, 246, 0.25);
+      color: #93c5fd;
+    }
+    .msg-row.bot .msg-time .time-stamp {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.25);
+      color: #6ee7b7;
+    }
+    .msg-row.agent .msg-time .time-stamp {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.25);
+      color: #fcd34d;
+    }
 
     /* State pill grid */
     .state-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -1716,7 +1757,12 @@
         <div class="modal-title" id="modal-title">Session</div>
         <div class="modal-meta" id="modal-meta">—</div>
       </div>
-      <button class="close-btn" onclick="closeModalDirect()">✕</button>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="btn btn-secondary" id="btn-copy-transcript" onclick="copySessionTranscript()" style="padding:6px 12px;font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:6px;">
+          📋 Copy Transcript
+        </button>
+        <button class="close-btn" onclick="closeModalDirect()">✕</button>
+      </div>
     </div>
     <div class="modal-tabs">
       <button class="tab-btn active" onclick="switchTab('chat',this)">💬 Chat</button>
@@ -1933,6 +1979,114 @@
         <div class="time-secondary">⏱ ${rel}</div>
       </div>
     `;
+  }
+
+  /* ── Message Time Formatting Helper for Chat Threads ── */
+  function formatMessageTime(msg) {
+    if (!msg) return '';
+    const raw = msg.timestamp ?? msg.created_at ?? msg.time ?? msg.date_time;
+    if (raw === undefined || raw === null || raw === '') return '';
+
+    let date;
+    if (typeof raw === 'number') {
+      date = new Date(raw > 1e11 ? raw : raw * 1000);
+    } else if (typeof raw === 'string') {
+      const clean = raw.trim();
+      const s = clean.includes('T') || clean.endsWith('Z') ? clean : clean.replace(' ', 'T') + 'Z';
+      date = new Date(s);
+      if (isNaN(date.getTime()) && msg.timestamp) {
+        date = new Date(msg.timestamp > 1e11 ? msg.timestamp : msg.timestamp * 1000);
+      }
+    } else {
+      date = new Date(raw);
+    }
+
+    if (isNaN(date.getTime())) {
+      return `<span class="time-stamp">${escapeHtml(String(raw))}</span>`;
+    }
+
+    const now = new Date();
+    const isToday = date.toDateString() === now.toDateString();
+    const yesterday = new Date(now);
+    yesterday.setDate(now.getDate() - 1);
+    const isYesterday = date.toDateString() === yesterday.toDateString();
+
+    const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+    let datePrefix = '';
+    if (!isToday) {
+      if (isYesterday) {
+        datePrefix = 'Yesterday ';
+      } else {
+        datePrefix = date.toLocaleDateString([], { day: '2-digit', month: 'short' }) + ' ';
+      }
+    }
+
+    const dubaiTime = date.toLocaleTimeString('en-US', {
+      timeZone: 'Asia/Dubai', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+    });
+    const fullIso = date.toISOString();
+    const tooltip = `Local Time: ${date.toLocaleString()}\nDubai (GST UTC+4): ${dubaiTime}\nISO UTC: ${fullIso}`;
+
+    return `<span class="time-stamp" title="${tooltip}">🕒 ${datePrefix}${timeStr}</span>`;
+  }
+
+  let currentModalSessionData = null;
+
+  function copySessionTranscript() {
+    if (!currentModalSessionData || !currentModalSessionData.history || !currentModalSessionData.history.length) {
+      showToast('No chat history to copy.');
+      return;
+    }
+    const lines = [];
+    lines.push(`=== Kepler Tech SalesAI — Chat History Transcript ===`);
+    lines.push(`Session ID: ${currentModalSessionData.session_id}`);
+    lines.push(`Customer: ${currentModalSessionData.customer_name || 'Anonymous'}`);
+    lines.push(`Date: ${currentModalSessionData.created || currentModalSessionData.updated || '—'}`);
+    lines.push(`Total Messages: ${currentModalSessionData.history.length}`);
+    lines.push(`-----------------------------------------------------\n`);
+
+    currentModalSessionData.history.forEach((m, idx) => {
+      if (m.role === 'system' || m.event) {
+        const tStr = m.time || m.created_at || (m.timestamp ? new Date(m.timestamp * 1000).toLocaleTimeString() : '');
+        lines.push(`[${tStr}] [SYSTEM EVENT] ${m.content || ''}\n`);
+        return;
+      }
+      const role = m.role || (m.sender === 'user' ? 'user' : 'assistant');
+      const isUser = role === 'user';
+      const isAgent = m.sender === 'agent';
+      const sender = isUser ? 'Customer' : (isAgent ? `Sales Specialist (${m.agent_name || 'Agent'})` : 'SalesAI Assistant');
+      const tStr = m.time || m.created_at || (m.timestamp ? new Date(m.timestamp * 1000).toLocaleTimeString() : '');
+      const content = m.content || m.reply || m.text || m.message || '';
+      lines.push(`[${tStr}] ${sender}:\n${content}\n`);
+    });
+
+    const fullTranscript = lines.join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(fullTranscript).then(() => {
+        showToast('📋 Chat transcript with timestamps copied to clipboard!');
+      }).catch(err => {
+        _fallbackCopy(fullTranscript);
+      });
+    } else {
+      _fallbackCopy(fullTranscript);
+    }
+  }
+
+  function _fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('📋 Chat transcript copied to clipboard!');
+    } catch (e) {
+      showToast('Copy failed. Please manually select chat text.');
+    }
+    document.body.removeChild(ta);
   }
 
   function showToast(msg) {
@@ -2285,20 +2439,37 @@
     const updatedTime = formatStandardDateTime(data.updated_at || data.updated_iso || data.updated, { inline: true });
     document.getElementById('modal-meta').innerHTML = `<span style="font-family:monospace;">${escapeHtml(sessionId.slice(0,28))}…</span> · ${updatedTime}`;
 
+    currentModalSessionData = data;
+
     // Chat thread
     const history = data.history || [];
     if (!history.length) {
       document.getElementById('chat-thread').innerHTML = '<div class="empty">No messages in this session</div>';
     } else {
       document.getElementById('chat-thread').innerHTML = history.map(msg => {
+        if (msg.role === 'system' || msg.event) {
+          const sysTime = formatMessageTime(msg);
+          return `<div class="msg-row system-event">
+            <div class="sys-pill">⚙️ ${escapeHtml(msg.content || '')} ${sysTime ? `<span style="opacity:0.75;margin-left:8px;font-size:11px;">${sysTime}</span>` : ''}</div>
+          </div>`;
+        }
+
         const role = msg.role || (msg.sender === 'user' ? 'user' : 'assistant');
-        const isUser = role === 'user';
+        const sender = msg.sender || (role === 'user' ? 'user' : 'bot');
+        const isUser = sender === 'user';
+        const isAgent = sender === 'agent';
+        let senderLabel = isUser ? 'Customer' : (isAgent ? `Sales Specialist (${escapeHtml(msg.agent_name || 'Agent')})` : 'SalesAI');
         const text = formatChatMessage(msg.content || msg.text || msg.message || '');
-        return `<div class="msg-row ${isUser ? 'user' : 'bot'}">
-          <div class="msg-avatar ${isUser ? 'user-av' : 'bot-av'}">${isUser ? '👤' : '🤖'}</div>
-          <div>
+        const timeHtml = formatMessageTime(msg);
+
+        return `<div class="msg-row ${isUser ? 'user' : (isAgent ? 'agent' : 'bot')}">
+          <div class="msg-avatar ${isUser ? 'user-av' : (isAgent ? 'agent-av' : 'bot-av')}">${isUser ? '👤' : (isAgent ? '👨‍💼' : '🤖')}</div>
+          <div style="max-width:80%;">
             <div class="msg-bubble">${text}</div>
-            <div class="msg-time" style="text-align:${isUser?'right':'left'}">${role === 'user' ? 'Customer' : 'SalesAI'}</div>
+            <div class="msg-time ${isUser ? 'right' : 'left'}" style="text-align:${isUser ? 'right' : 'left'}">
+              <span class="sender-name">${senderLabel}</span>
+              ${timeHtml ? `<span class="time-sep">·</span>${timeHtml}` : ''}
+            </div>
           </div>
         </div>`;
       }).join('');
@@ -2516,8 +2687,9 @@
 
     thread.innerHTML = history.map(msg => {
       if (msg.role === 'system' || msg.event) {
+        const sysTime = formatMessageTime(msg);
         return `<div class="msg-row system-event">
-          <div class="sys-pill">⚙️ ${msg.content || ''}</div>
+          <div class="sys-pill">⚙️ ${escapeHtml(msg.content || '')} ${sysTime ? `<span style="opacity:0.75;margin-left:8px;font-size:11px;">${sysTime}</span>` : ''}</div>
         </div>`;
       }
 
@@ -2540,16 +2712,20 @@
         av = '👨‍💼';
         avCls = 'agent-av';
         rowCls = 'agent';
-        senderTitle = msg.agent_name ? `Sales Specialist (${msg.agent_name})` : 'Sales Specialist';
+        senderTitle = msg.agent_name ? `Sales Specialist (${escapeHtml(msg.agent_name)})` : 'Sales Specialist';
       }
 
       const text = formatChatMessage(msg.content || msg.reply || msg.text || '');
+      const timeHtml = formatMessageTime(msg);
 
       return `<div class="msg-row ${rowCls}">
         <div class="msg-avatar ${avCls}">${av}</div>
         <div style="max-width:80%;">
           <div class="msg-bubble">${text}</div>
-          <div class="msg-time" style="text-align:${isUser ? 'right' : 'left'}">${senderTitle}</div>
+          <div class="msg-time ${isUser ? 'right' : 'left'}" style="text-align:${isUser ? 'right' : 'left'}">
+            <span class="sender-name">${senderTitle}</span>
+            ${timeHtml ? `<span class="time-sep">·</span>${timeHtml}` : ''}
+          </div>
         </div>
       </div>`;
     }).join('');
@@ -2626,28 +2802,35 @@
         if (thread) {
           data.new_messages.forEach(msg => {
             if (msg.role === 'system' || msg.event) {
+              const sysTime = formatMessageTime(msg);
               const el = document.createElement('div');
               el.className = 'msg-row system-event';
-              el.innerHTML = `<div class="sys-pill">⚙️ ${msg.content || ''}</div>`;
+              el.innerHTML = `<div class="sys-pill">⚙️ ${escapeHtml(msg.content || '')} ${sysTime ? `<span style="opacity:0.75;margin-left:8px;font-size:11px;">${sysTime}</span>` : ''}</div>`;
               thread.appendChild(el);
               return;
             }
 
-            const isUser = msg.sender === 'user' || msg.role === 'user';
-            const isAgent = msg.sender === 'agent';
+            const role = msg.role || (msg.sender === 'user' ? 'user' : 'assistant');
+            const sender = msg.sender || (role === 'user' ? 'user' : 'bot');
+            const isUser = sender === 'user';
+            const isAgent = sender === 'agent';
             let av = isUser ? '👤' : (isAgent ? '👨‍💼' : '🤖');
             let avCls = isUser ? 'user-av' : (isAgent ? 'agent-av' : 'bot-av');
             let rowCls = isUser ? 'user' : (isAgent ? 'agent' : 'bot');
-            let senderTitle = isUser ? 'Customer' : (isAgent ? `Sales Specialist (${msg.agent_name || 'You'})` : 'SalesAI Assistant');
+            let senderTitle = isUser ? 'Customer' : (isAgent ? `Sales Specialist (${escapeHtml(msg.agent_name || 'You')})` : 'SalesAI Assistant');
 
-            const text = (msg.content || msg.reply || msg.text || '').replace(/</g, '&lt;');
+            const text = formatChatMessage(msg.content || msg.reply || msg.text || '');
+            const timeHtml = formatMessageTime(msg);
             const el = document.createElement('div');
             el.className = `msg-row ${rowCls}`;
             el.innerHTML = `
               <div class="msg-avatar ${avCls}">${av}</div>
               <div style="max-width:80%;">
                 <div class="msg-bubble">${text}</div>
-                <div class="msg-time" style="text-align:${isUser ? 'right' : 'left'}">${senderTitle}</div>
+                <div class="msg-time ${isUser ? 'right' : 'left'}" style="text-align:${isUser ? 'right' : 'left'}">
+                  <span class="sender-name">${senderTitle}</span>
+                  ${timeHtml ? `<span class="time-sep">·</span>${timeHtml}` : ''}
+                </div>
               </div>
             `;
             thread.appendChild(el);

@@ -13,7 +13,7 @@ from enum import Enum
 from typing import Optional, Dict, Any, List
 
 from config import (
-    OLLAMA_BASE_URL, DEFAULT_MODEL, TIMEOUT_SECONDS,
+    OLLAMA_BASE_URL, OLLAMA_API_KEY, DEFAULT_MODEL, TIMEOUT_SECONDS,
     OLLAMA_CONNECT_TIMEOUT, OLLAMA_READ_TIMEOUT, OLLAMA_MAX_RETRIES,
     OLLAMA_KEEP_ALIVE, OLLAMA_NUM_CTX,
     OLLAMA_CLASSIFIER_TEMPERATURE, OLLAMA_RESPONSE_TEMPERATURE,
@@ -51,11 +51,14 @@ from security.circuit_breaker import CircuitBreaker, CircuitBreakerOpenException
 
 
 class OllamaClient:
-    def __init__(self, base_url: str = OLLAMA_BASE_URL, default_model: str = DEFAULT_MODEL):
+    def __init__(self, base_url: str = OLLAMA_BASE_URL, default_model: str = DEFAULT_MODEL, api_key: Optional[str] = None):
         self.base_url = base_url.rstrip("/")
         self.default_model = default_model
+        self.api_key = (api_key if api_key is not None else OLLAMA_API_KEY).strip()
         self._offline_until = 0.0
         self.session = requests.Session()
+        if self.api_key:
+            self.session.headers["Authorization"] = f"Bearer {self.api_key}"
         adapter = requests.adapters.HTTPAdapter(pool_connections=10, pool_maxsize=20)
         self.session.mount("http://", adapter)
         self.session.mount("https://", adapter)
@@ -356,8 +359,7 @@ class OllamaClient:
                 last_error_kind = kind.value
                 self.circuit_breaker.record_failure(e)
                 logger.warning(f"[{kind.value}] Ollama classify connection error on {endpoint} (attempt {attempt + 1}): {e}")
-                if kind in (OllamaErrorKind.CONNECTION_TIMEOUT, OllamaErrorKind.SERVER_UNAVAILABLE):
-                    self._offline_until = time.time() + 10.0
+                if kind in (OllamaErrorKind.CONNECTION_TIMEOUT, OllamaErrorKind.SERVER_UNAVAILABLE) and attempt >= retries:
                     break
 
         # All retries exhausted — return fallback
@@ -399,7 +401,7 @@ class OllamaClient:
             "stream": False,
             "temperature": temp,
             "top_p": p_val,
-            "max_tokens": 180,
+            "max_tokens": OLLAMA_NUM_PREDICT,
         }
         endpoint = f"{self.base_url}/v1/chat/completions"
         last_error_kind = None
@@ -456,7 +458,8 @@ class OllamaClient:
         }
 
     def compose(self, messages: list, model: str = None,
-                temperature: float = None, top_p: float = None, max_retries: int = None) -> dict:
+                temperature: float = None, top_p: float = None, max_retries: int = None,
+                timeout_seconds: float = None) -> dict:
         """
         Sends a natural language response generation request.
         First attempts the OpenAI-compatible /v1/chat/completions endpoint,
@@ -481,7 +484,7 @@ class OllamaClient:
             "temperature": temp,
             "top_p": p_val,
             "num_ctx": OLLAMA_NUM_CTX,
-            "num_predict": 180,
+            "num_predict": OLLAMA_NUM_PREDICT,
         }
         if "qwen3" in target_model.lower() or not THINKING_ENABLED:
             opts["think"] = False
@@ -500,9 +503,10 @@ class OllamaClient:
         for attempt in range(1 + retries):
             try:
                 start = time.time()
+                read_to = timeout_seconds if timeout_seconds is not None else OLLAMA_READ_TIMEOUT
                 resp = self.session.post(
                     endpoint, json=payload,
-                    timeout=(OLLAMA_CONNECT_TIMEOUT, OLLAMA_READ_TIMEOUT)
+                    timeout=(OLLAMA_CONNECT_TIMEOUT, read_to)
                 )
                 latency_ms = int((time.time() - start) * 1000)
 
@@ -533,8 +537,18 @@ class OllamaClient:
                 kind = classify_request_error(e)
                 last_error_kind = kind.value
                 logger.warning(f"[{kind.value}] Ollama compose error on {endpoint} (attempt {attempt + 1}): {e}")
-                if kind in (OllamaErrorKind.CONNECTION_TIMEOUT, OllamaErrorKind.SERVER_UNAVAILABLE):
-                    self._offline_until = time.time() + 10.0
+                if kind == OllamaErrorKind.READ_TIMEOUT:
+                    return {
+                        "success": False,
+                        "response": "",
+                        "source": "ollama_timeout",
+                        "model": target_model,
+                        "latency_ms": int((time.time() - start) * 1000),
+                        "fallback_used": True,
+                        "error_kind": OllamaErrorKind.READ_TIMEOUT.value,
+                        "read_timeout": True,
+                    }
+                if kind in (OllamaErrorKind.CONNECTION_TIMEOUT, OllamaErrorKind.SERVER_UNAVAILABLE) and attempt >= retries:
                     break
 
         # All retries exhausted

@@ -125,19 +125,18 @@ class WebsitePriceFetcher:
         for c in candidates:
             c_lower = c.lower()
             c_norm = re.sub(r"[\s\-_]+", "", c_lower)
+            if c_norm in ("epson", "citizen", "workforce", "surecolor", "printer", "scanner", "hardware", "pro"):
+                continue
 
             # Direct key match
             if c_lower in self.cache:
                 entry = self.cache[c_lower]
                 return self._format_entry(entry, prod)
 
-            # Normalized key match
+            # Normalized key match (strict exact normalized identifier only)
             for k, entry in self.cache.items():
                 k_norm = re.sub(r"[\s\-_]+", "", k.lower())
-                if (c_norm == k_norm or 
-                    (len(c_norm) >= 4 and c_norm in k_norm) or 
-                    (len(k_norm) >= 4 and k_norm in c_norm) or
-                    (c_norm.startswith("epson") and k_norm.startswith("epson") and c_norm.replace("sc", "") == k_norm.replace("sc", ""))):
+                if c_norm == k_norm:
                     return self._format_entry(entry, prod)
 
         # Fallback to product dictionary URL if provided and not in cache

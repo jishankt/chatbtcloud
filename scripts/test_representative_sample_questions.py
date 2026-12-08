@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Test runner for the 39 Representative Sample Customer Questions by Domain.
+Test runner for the 45 Representative Sample Customer Questions by Domain.
 Domains:
   A: Technical CAD & AEC Plotters (6 questions)
   B: Citizen Event & Photo Booth Printers (6 questions)
@@ -9,6 +9,7 @@ Domains:
   E: Office & Enterprise Multifunction Systems (5 questions)
   F: Dye-Sublimation Gifts & Textiles (4 questions)
   G: Delivery, Showroom & Company Contacts (6 questions)
+  H: Professional Document & Graphic Scanners (6 questions)
 """
 
 import sys
@@ -74,6 +75,14 @@ QUESTIONS = [
     {"domain": "G. Delivery, Showroom & Company Contacts", "qid": "G4", "q": "Do you deliver to Abu Dhabi, Sharjah, and Oman?"},
     {"domain": "G. Delivery, Showroom & Company Contacts", "qid": "G5", "q": "وين معرضكم في دبي وكيف طريقة التواصل؟"},
     {"domain": "G. Delivery, Showroom & Company Contacts", "qid": "G6", "q": "Shop location kahan hai?"},
+
+    # Domain H: Professional Document & Graphic Scanners
+    {"domain": "H. Professional Document & Graphic Scanners", "qid": "H1", "q": "I need a fast network scanner with a touchscreen for our department. What do you recommend?"},
+    {"domain": "H. Professional Document & Graphic Scanners", "qid": "H2", "q": "Can the Epson DS-1630 scan passports and bound books?"},
+    {"domain": "H. Professional Document & Graphic Scanners", "qid": "H3", "q": "What is the speed and ADF capacity of the Epson WorkForce DS-970?"},
+    {"domain": "H. Professional Document & Graphic Scanners", "qid": "H4", "q": "What is the fastest document scanner in your lineup and how fast does it scan?"},
+    {"domain": "H. Professional Document & Graphic Scanners", "qid": "H5", "q": "What is the difference between the DS-530II and DS-770II sheetfed scanners?"},
+    {"domain": "H. Professional Document & Graphic Scanners", "qid": "H6", "q": "I need an ultra-portable scanner for traveling. What lightweight mobile scanner do you have?"},
 ]
 
 def run_suite():

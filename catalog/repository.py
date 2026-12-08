@@ -799,7 +799,10 @@ class CatalogRepository:
                                     p.verified.weight = item["weight"]
                                 if item.get("dimensions"):
                                     p.verified.dimensions = item["dimensions"]
-                                if item.get("print_speed"):
+                                is_scanner = item.get("catalogue") == "scanners" or item.get("main_category") == "scanners" or p.category == "scanner"
+                                if is_scanner and item.get("scan_speed"):
+                                    p.verified.speed = item["scan_speed"]
+                                elif item.get("print_speed"):
                                     p.verified.speed = item["print_speed"]
                                 elif item.get("scan_speed"):
                                     p.verified.speed = item["scan_speed"]
@@ -827,6 +830,18 @@ class CatalogRepository:
                                     p.verified.media_handling = item["pattern_and_finishing"]
                                 if item.get("warranty"):
                                     p.verified.warranty = item["warranty"]
+                                if item.get("print_head"):
+                                    p.verified.print_head = item["print_head"]
+                                if item.get("nozzles") or item.get("nozzle_configuration"):
+                                    p.verified.nozzle_configuration = item.get("nozzle_configuration") or item.get("nozzles")
+                                if item.get("display"):
+                                    p.verified.display = item["display"]
+                                if item.get("pantone_coverage") or item.get("colour_accuracy"):
+                                    p.verified.pantone_coverage = item.get("pantone_coverage") or item.get("colour_accuracy")
+                                if item.get("cloud_solutions") or item.get("cloud"):
+                                    p.verified.cloud_solution = item.get("cloud_solutions") or item.get("cloud")
+                                if item.get("media_handling"):
+                                    p.verified.media_handling = item["media_handling"]
                                 # Populate specifications_table directly
                                 p.specifications_table.setdefault("Print Speed", item.get("print_speed") or item.get("scan_speed"))
                                 p.specifications_table.setdefault("Scanning Speed", item.get("scan_speed"))
@@ -858,6 +873,22 @@ class CatalogRepository:
                                     p.specifications_table.setdefault("Memory", item["memory"])
                                 if item.get("warranty"):
                                     p.specifications_table.setdefault("Warranty", item["warranty"])
+                                if item.get("print_head"):
+                                    p.specifications_table.setdefault("Print Head", item["print_head"])
+                                if item.get("nozzles") or item.get("nozzle_configuration"):
+                                    p.specifications_table.setdefault("Nozzle Configuration", item.get("nozzle_configuration") or item.get("nozzles"))
+                                if item.get("display"):
+                                    p.specifications_table.setdefault("Display", item["display"])
+                                if item.get("pantone_coverage") or item.get("colour_accuracy"):
+                                    p.specifications_table.setdefault("Colour Accuracy", item.get("pantone_coverage") or item.get("colour_accuracy"))
+                                if item.get("cloud_solutions") or item.get("cloud"):
+                                    p.specifications_table.setdefault("Cloud Solutions", item.get("cloud_solutions") or item.get("cloud"))
+                                if item.get("media_handling"):
+                                    p.specifications_table.setdefault("Media Handling", item["media_handling"])
+                                if item.get("ink_tank_capacity"):
+                                    p.specifications_table.setdefault("Ink Capacity", item["ink_tank_capacity"])
+                                elif item.get("ink_cartridges"):
+                                    p.specifications_table.setdefault("Ink Capacity", item["ink_cartridges"])
                                 if item.get("adf_capacity"):
                                     p.specifications_table.setdefault("ADF Capacity", item["adf_capacity"])
 
@@ -899,8 +930,13 @@ class CatalogRepository:
                                     has_scanner=bool(item.get("scanner_integrated")),
                                     ink_technology=item.get("colour_specification") or item.get("scanner_type"),
                                     cartridge_capacities=item.get("yield_capacity") or item.get("consumable_volume") or item.get("cartridge_sizes"),
-                                    media_handling=item.get("pattern_and_finishing"),
+                                    media_handling=item.get("media_handling") or item.get("pattern_and_finishing"),
                                     warranty=item.get("warranty"),
+                                    print_head=item.get("print_head"),
+                                    nozzle_configuration=item.get("nozzle_configuration") or item.get("nozzles"),
+                                    display=item.get("display"),
+                                    pantone_coverage=item.get("pantone_coverage") or item.get("colour_accuracy"),
+                                    cloud_solution=item.get("cloud_solutions") or item.get("cloud"),
                                 ),
                                 source=ProductSource(website_url=web_url),
                                 image_url=img,

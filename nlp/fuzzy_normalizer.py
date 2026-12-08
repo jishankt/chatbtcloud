@@ -29,34 +29,44 @@ CANONICAL_COLORS = {
 # Common domain keywords and typo mappings
 DOMAIN_TYPOS = {
     # Printer types & components
-    "printer": ["pritner", "prnter", "prntr", "pirnter", "priter", "pinter"],
-    "plotter": ["ploter", "plottr", "poltter", "plter"],
-    "scanner": ["scaner", "scannr", "scnr", "skanner", "skaner"],
-    "cartridge": ["catridge", "cartrige", "cartidge", "catridg", "cartrdige"],
-    "consumable": ["consumble", "consumables", "consumbles", "consumabels", "consubales", "consumbales"],
+    "printer": ["pritner", "prinetr", "prnter", "prntr", "pirnter", "priter", "pinter", "pinters", "peinter", "peinters", "priner", "priners", "prentr"],
+    "plotter": ["ploter", "plottr", "poltter", "plter", "pltter"],
+    "scanner": ["scaner", "scannr", "scnr", "skanner", "skaner", "scnner", "scannres", "sacnner"],
+    "cartridge": ["catridge", "cartrige", "cartidge", "catridg", "cartrdige", "cartage", "cartages"],
+    "consumable": ["consumble", "consumables", "consumbles", "consumabels", "consubales", "consumbales", "consumebles", "consumales", "cosumable", "cosumables"],
     "maintenance": ["maintainence", "maintanance", "maintence", "maintenence"],
     
     # Sublimation & Apparel
-    "sublimation": ["sublimtion", "sublimaton", "sublimashun", "sublimatn", "sublim"],
+    "sublimation": ["sublimtion", "sublimaton", "sublimashun", "sublimatn", "sublim", "sublimasion"],
     "t-shirt": ["tshirt", "t shirt", "t-shirts", "tshirts", "t shirts", "tee shirt"],
     
-    # Media & Paper
-    "canvas": ["canvs", "cnvas", "kanvas", "canvass"],
-    "paper": ["papr", "ppar", "papper", "pape"],
+    # Media & Paper & Dimensions
+    "inch": ["unch", "unchs", "ich", "ichs", "inc", "inche", "inhes", "insh", "inshes"],
+    "inches": ["unchs", "ichs", "inhes", "inshes"],
+    "canvas": ["canvs", "cnvas", "kanvas", "canvass", "cznvas"],
+    "paper": ["papr", "ppar", "papper", "pape", "pappers"],
+    "luster": ["lustre", "alister", "lstr", "lustr", "lluster"],
     "glossy": ["glosy", "glosssy", "glos"],
     "matte": ["mate", "matt"],
     "roll": ["rool", "rol", "roole"],
     "rolls": ["rools", "rols", "rooles"],
-    "media": ["medias", "meda", "meedia", "meedias", "mdeia"],
+    "media": ["medias", "meda", "meedia", "meedias", "mdeia", "demia"],
+    "volume": ["colume", "volum", "volue", "vollume"],
     "all": ["aall", "al", "alll"],
     
     # Attributes & Performance
     "fast": ["fst", "faast", "fsat", "fatest"],
     "speed": ["sped", "speeed", "spead"],
+    "thickness": ["thicknes", "thikness", "thicness"],
+    "based": ["bazed", "baesd"],
+    "which": ["whixh", "whic", "whcih"],
+    "give": ["givr", "gve"],
+    "the": ["tjhe", "teh", "thr"],
+    "including": ["inckudijg", "includig", "inclding", "includng"],
 
     # Brands & Series
-    "citizen": ["citizon", "citiizen", "citzen", "cittizen", "citizn"],
-    "epson": ["epsn", "epzon", "epsom"],
+    "citizen": ["citizon", "citiizen", "citzen", "cittizen", "citizn", "citizan", "citizone", "citizne"],
+    "epson": ["epsin", "eposn", "epsonn", "epsom", "epzon", "epsn"],
     "workforce": ["workfoce", "workforc", "work-force", "wrkforce", "workfocre"],
     "surecolor": ["sure-color", "sure color", "surecolr", "surcolor"],
 }
@@ -170,12 +180,13 @@ class UniversalFuzzyNormalizer:
                 color_cand = self.normalize_color(w_lower)
                 if color_cand and color_cand != w_lower:
                     replacement = color_cand
-                elif len(w_lower) >= 5 and w_lower not in self.COMMON_WORDS:
-                    for canonical in ("consumables", "consumable", "maintenance"):
+                elif len(w_lower) >= 5 and w_lower not in self.COMMON_WORDS and w_lower not in ("consumable", "consumables", "maintenance"):
+                    target_canonical = "consumables" if w_lower.endswith("s") else "consumable"
+                    for canonical in (target_canonical, "maintenance"):
                         if abs(len(w_lower) - len(canonical)) <= 2:
                             dist = _levenshtein_distance(w_lower, canonical)
                             if dist <= 2:
-                                replacement = "consumables" if canonical in ("consumables", "consumable") else "maintenance"
+                                replacement = canonical
                                 break
 
             if replacement:

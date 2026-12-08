@@ -29,6 +29,11 @@ class VerifiedSpecs:
     warranty: Optional[str] = None
     duplex: Optional[bool] = None
     supported_print_sizes: List[str] = field(default_factory=list)
+    print_head: Optional[str] = None
+    nozzle_configuration: Optional[str] = None
+    display: Optional[str] = None
+    pantone_coverage: Optional[str] = None
+    cloud_solution: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -49,6 +54,11 @@ class VerifiedSpecs:
             "warranty": self.warranty,
             "duplex": self.duplex,
             "supported_print_sizes": list(self.supported_print_sizes),
+            "print_head": self.print_head,
+            "nozzle_configuration": self.nozzle_configuration,
+            "display": self.display,
+            "pantone_coverage": self.pantone_coverage,
+            "cloud_solution": self.cloud_solution,
         }
 
 

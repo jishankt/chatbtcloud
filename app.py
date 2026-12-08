@@ -43,7 +43,7 @@ from ollama_client import OllamaClient
 from nlp.intent_extractor import analyze_input, INTENT_PRICE, INTENT_DISCOUNT
 from nlp.grounding_validator import validate_grounding
 from nlp.discovery_engine import is_broad_query, get_discovery_question
-from domain.conversation_state import ConversationState
+from domain.conversation_state import ConversationState, create_turn_record
 from domain.state_store import state_manager, session_lock_manager
 from agent.orchestrator import orchestrator as new_orchestrator
 from rag.consumables_engine import consumables_engine
@@ -486,10 +486,13 @@ def _process_chat_turn(raw_message, session_id, model_name, request_id, session_
                 )
                 suggested_chips = ["Showroom Hours & Location", "Browse Product Catalogue"]
 
-        state.history_turns.append({"role": "user", "content": raw_message})
-        state.history_turns.append({"role": "assistant", "content": reply_msg})
-        history.append({"role": "user", "content": raw_message})
-        history.append({"role": "assistant", "content": reply_msg})
+        now = time.time()
+        user_turn = create_turn_record("user", raw_message, timestamp=turn_start_time)
+        bot_turn = create_turn_record("assistant", reply_msg, timestamp=now)
+        state.history_turns.append(user_turn)
+        state.history_turns.append(bot_turn)
+        history.append(user_turn)
+        history.append(bot_turn)
         state_manager.save(state, history)
 
         return jsonify({
@@ -516,8 +519,9 @@ def _process_chat_turn(raw_message, session_id, model_name, request_id, session_
     # If a sales agent has manually taken over this session, route directly to human agent desk
     if state.human_agent_active:
         agent_name = state.human_agent_name or "Sales Specialist"
-        state.history_turns.append({"role": "user", "content": raw_message})
-        history.append({"role": "user", "content": raw_message})
+        user_turn = create_turn_record("user", raw_message, timestamp=turn_start_time)
+        state.history_turns.append(user_turn)
+        history.append(user_turn)
         state_manager.save(state, history)
         logger.info(f"[{session_prefix}] req_id={request_id} routed to active sales agent: {agent_name}")
         reply_msg = f"Your message has been received by {agent_name}. They are reviewing your request and will reply directly in a moment."
@@ -621,23 +625,30 @@ def _process_chat_turn(raw_message, session_id, model_name, request_id, session_
 
     # Save state and history turns via canonical state_manager (prevent duplicates)
     inputs_to_save = input_messages or [raw_message]
-    already_appended = bool(state.history_turns and state.history_turns[-1].get("content") == assistant_reply)
+    reply_now = time.time()
+    bot_turn = create_turn_record("assistant", assistant_reply, timestamp=reply_now)
+
+    def _turns_match(content1: str, content2: str) -> bool:
+        if content1 == content2:
+            return True
+        c1 = re.sub(r"\s+", " ", re.sub(r"[\*_#`~]+", "", content1 or "")).strip().lower()
+        c2 = re.sub(r"\s+", " ", re.sub(r"[\*_#`~]+", "", content2 or "")).strip().lower()
+        return c1 == c2
+
+    already_appended = bool(state.history_turns and _turns_match(state.history_turns[-1].get("content"), assistant_reply))
     if not already_appended:
         if len(inputs_to_save) > 1:
-            for single_input in inputs_to_save:
-                state.history_turns.append({"role": "user", "content": single_input})
+            for idx, single_input in enumerate(inputs_to_save):
+                u_turn = create_turn_record("user", single_input, timestamp=turn_start_time + (idx * 0.05))
+                state.history_turns.append(u_turn)
         else:
-            state.history_turns.append({"role": "user", "content": raw_message})
-        state.history_turns.append({"role": "assistant", "content": assistant_reply})
+            u_turn = create_turn_record("user", raw_message, timestamp=turn_start_time)
+            state.history_turns.append(u_turn)
+        state.history_turns.append(bot_turn)
+    else:
+        state.history_turns[-1]["content"] = assistant_reply
 
-    if not history or history[-1].get("content") != assistant_reply:
-        if len(inputs_to_save) > 1:
-            for single_input in inputs_to_save:
-                history.append({"role": "user", "content": single_input})
-        else:
-            history.append({"role": "user", "content": raw_message})
-        history.append({"role": "assistant", "content": assistant_reply})
-
+    history = list(state.history_turns)
     state_manager.save(state, history)
 
     latency_ms = int((time.time() - turn_start_time) * 1000)
@@ -681,7 +692,7 @@ def _process_chat_turn(raw_message, session_id, model_name, request_id, session_
         "type": orchestrator_res.get("type", "message"),
         "result_count": orchestrator_res.get("result_count", len(product_cards)),
         "subcategory": orchestrator_res.get("subcategory"),
-        "cards": product_cards,
+        "cards": (product_cards or []) + (consumable_cards or []),
         "source": source,
         "active_agent": active_agent,
         "handover_triggered": getattr(state, "handover_triggered", False),
@@ -709,7 +720,8 @@ def _process_chat_turn(raw_message, session_id, model_name, request_id, session_
         },
         "execution_trace": orchestrator_res.get("execution_trace", []),
         "ascii_trace": orchestrator_res.get("ascii_trace") or orchestrator_res.get("trace_summary", ""),
-        "turns_count": len(history) // 2
+        "turns_count": len(history) // 2,
+        "latency_ms": latency_ms,
     }
 
     # Debug state isolation: canonical_state is strictly omitted in production

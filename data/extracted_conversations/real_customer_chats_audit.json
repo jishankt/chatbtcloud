@@ -1,0 +1,47 @@
+{
+  "total_database_sessions": 1963,
+  "synthetic_test_sessions": 1071,
+  "real_customer_sessions": 871,
+  "total_real_customer_turns": 8118,
+  "average_turns_per_session": 9.32,
+  "max_turns_in_single_session": 298,
+  "commercial_leads_captured": 27,
+  "lead_conversion_rate_pct": 3.1,
+  "language_distribution": {
+    "English": 4011,
+    "Arabic": 16,
+    "Hinglish/Urdu": 14,
+    "Manglish": 5
+  },
+  "top_inquired_models": {
+    "f100": 123,
+    "cx-02": 79,
+    "epson-sc-f100": 63,
+    "p900": 53,
+    "epson-wf-c5890-dwf": 28,
+    "cy-02": 24,
+    "p700": 24,
+    "f500": 24,
+    "citizen-cx-02": 24,
+    "p9500": 23,
+    "citizen-cz-01": 23,
+    "epson-sc-p900": 19,
+    "t3100": 17,
+    "am-c4000": 16,
+    "p8500": 15
+  },
+  "top_categories": {
+    "office_printer": 145,
+    "photography_large_format": 90,
+    "citizen_photo": 79,
+    "technical_large_format": 62,
+    "consumables": 50,
+    "dye_sublimation": 49,
+    "scanners": 40,
+    "office_enterprise": 30,
+    "photo_booth": 26,
+    "photo_fine_art": 16
+  },
+  "repetitive_bot_turns": 949,
+  "unhandled_fallbacks": 0
+}

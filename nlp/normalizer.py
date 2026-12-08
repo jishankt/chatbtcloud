@@ -52,6 +52,8 @@ TYPO_CORRECTIONS: Dict[str, str] = {
     r"\bconsumbales\b": "consumables",
     r"\bconsumble\b": "consumables",
     r"\bconsumbles\b": "consumables",
+    r"\bcosumable\b": "consumable",
+    r"\bcosumables\b": "consumables",
     r"\bmaintainence\b": "maintenance",
     r"\bmaintenence\b": "maintenance",
     r"\bmaintanance\b": "maintenance",
@@ -127,6 +129,11 @@ TYPO_CORRECTIONS: Dict[str, str] = {
     r"\binshes\b": "inches",
     r"\bcxo2\b": "CX02",
     r"\bcxo-2\b": "CX-02",
+    r"\bcx[\s\-_]*o2\b": "CX-02",
+    r"\bcy[\s\-_]*o2\b": "CY-02",
+    r"\bcyo2\b": "CY-02",
+    r"\bcz[\s\-_]*o1\b": "CZ-01",
+    r"\bczo1\b": "CZ-01",
     r"\bcx02w\b": "CX-02W",
     r"\bf1oo\b": "F100",
     r"\bsc-?f1oo\b": "SC-F100",
@@ -199,12 +206,12 @@ SKU_PROTECTION_PATTERN = re.compile(
 
 # Canonical entity normalization mappings
 SIZE_CANONICAL: List[Tuple[str, str]] = [
-    (r"\b(?:24\s*(?:inch|in|\")|a[\s-]?1)\b", "24-inch (A1)"),
-    (r"\b(?:36\s*(?:inch|in|\")|a[\s-]?0)\b", "36-inch (A0)"),
-    (r"\b(?:44\s*(?:inch|in|\"))\b", "44-inch"),
-    (r"\b(?:64\s*(?:inch|in|\"))\b", "64-inch"),
-    (r"\b(?:a[\s-]?3\+?|13\s*(?:inch|in|\"))\b", "13-inch (A3+)"),
-    (r"\b(?:a[\s-]?2\+?|17\s*(?:inch|in|\"))\b", "17-inch (A2+)"),
+    (r"(?:\b(?:24\s*(?:inch|in\b)|a[\s-]?1\b)|\b24['\"″”’])", "24-inch (A1)"),
+    (r"(?:\b(?:36\s*(?:inch|in\b)|a[\s-]?0\b)|\b36['\"″”’])", "36-inch (A0)"),
+    (r"(?:\b(?:44\s*(?:inch|in\b))|\b44['\"″”’])", "44-inch"),
+    (r"(?:\b(?:64\s*(?:inch|in\b))|\b64['\"″”’])", "64-inch"),
+    (r"(?:\b(?:a[\s-]?3\+?|13\s*(?:inch|in\b))|\b13['\"″”’])", "13-inch (A3+)"),
+    (r"(?:\b(?:a[\s-]?2\+?|17\s*(?:inch|in\b))|\b17['\"″”’])", "17-inch (A2+)"),
     (r"\b(?:a[\s-]?4)\b", "A4"),
     (r"\b(?:a[\s-]?3)(?!\+)\b", "A3"),
     (r"\b(?:2\s*(?:x|\*)\s*6|6\s*(?:x|\*)\s*2)\b", "2x6 inches"),
@@ -246,6 +253,8 @@ def normalize_text(text: str) -> Dict[str, Any]:
     clean = re.sub(r"\s+", " ", clean)
     # Split glued word-number patterns (e.g. its100 -> its 100, is1000 -> is 1000)
     clean = re.sub(r"\b(it['’]?s|is|it)(\d+)\b", r"\1 \2", clean, flags=re.IGNORECASE)
+    # Normalize inch single-quote notation: e.g. 13' -> 13 inch, 44' -> 44 inch
+    clean = re.sub(r"\b(\d{1,2})\s*['’](?!\w)", r"\1 inch", clean)
 
     applied_corrections: List[str] = []
 

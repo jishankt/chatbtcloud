@@ -76,6 +76,228 @@ def handle(understanding: LLMUnderstanding, state: ConversationState, raw_messag
     model_code = entities.get("model_code")
     raw_lower = (raw_message or "").lower().strip()
 
+    # ── Dedicated Epson Photo Printers Consumables & Compatibility Handlers ──
+    # 1. SC-P700 vs SC-P900 Ink Interchangeability Check
+    if (
+        any(k in raw_lower for k in ["p700", "sc-p700"])
+        and any(k in raw_lower for k in ["p900", "sc-p900"])
+        and any(k in raw_lower for k in ["ink", "cartridge", "consumable", "used in", "interchangeable", "share", "compatible", "fit", "work in", "same ink"])
+    ):
+        reply = (
+            "No, the ink cartridges are not interchangeable between the **Epson SureColor SC-P700** and **Epson SureColor SC-P900**.\n\n"
+            "• **Epson SC-P700 (13″ / A3+)**: Uses compact **25ml** UltraChrome PRO10 cartridges (`C13T46S` series, 10 colors).\n"
+            "• **Epson SC-P900 (17″ / A2+)**: Uses high-capacity **50ml** UltraChrome PRO10 cartridges (`C13T47A` series, 10 colors).\n\n"
+            "Due to differing physical cartridge dimensions and keying, 50ml cartridges cannot fit into the SC-P700 carriage, and vice versa.\n\n"
+            "*(Note: Both printers do share the exact same user-replaceable maintenance box: SKU `C12C935711`, AED 155.00.)*"
+        )
+        c_cards = [
+            {
+                "card_type": "consumable",
+                "id": "C12C935711",
+                "sku": "C12C935711",
+                "name": "Epson Maintenance Box (SC-P700 / SC-P900)",
+                "category": "Maintenance Box",
+                "price": 155.0,
+                "price_str": "AED 155.00",
+                "price_formatted": "AED 155.00 (Excl. VAT)",
+                "product_url": "https://www.keplertechllc.com/product/maintenance-tank-sc-p700-sc-p900-c12c935711/",
+                "url": "https://www.keplertechllc.com/product/maintenance-tank-sc-p700-sc-p900-c12c935711/",
+            },
+            {
+                "card_type": "consumable",
+                "id": "C13T46S100",
+                "sku": "C13T46S100",
+                "name": "Epson UltraChrome PRO10 25ml Ink (Photo Black)",
+                "category": "Ink Cartridge",
+                "price": 220.0,
+                "price_str": "AED 220.00",
+                "price_formatted": "AED 220.00 (Excl. VAT)",
+                "product_url": "https://www.keplertechllc.com/product/c13t46s100-epson-singlepack-photo-black-ultrachrome-pro-10-ink-25ml/",
+                "url": "https://www.keplertechllc.com/product/c13t46s100-epson-singlepack-photo-black-ultrachrome-pro-10-ink-25ml/",
+            },
+            {
+                "card_type": "consumable",
+                "id": "C13T47A100",
+                "sku": "C13T47A100",
+                "name": "Epson UltraChrome PRO10 50ml Ink (Photo Black)",
+                "category": "Ink Cartridge",
+                "price": 198.0,
+                "price_str": "AED 198.00",
+                "price_formatted": "AED 198.00 (Excl. VAT)",
+                "product_url": "https://www.keplertechllc.com/product/c13t47a100-epson-singlepack-photo-black-ultrachrome-pro10-ink-50ml/",
+                "url": "https://www.keplertechllc.com/product/c13t47a100-epson-singlepack-photo-black-ultrachrome-pro10-ink-50ml/",
+            },
+        ]
+        return RouteResult(
+            reply=reply,
+            consumable_cards=c_cards,
+            suggested_chips=["SC-P700 Inks (25ml)", "SC-P900 Inks (50ml)", "Maintenance Box C12C935711"],
+            source="route:consumables:p700_p900_compatibility",
+        )
+
+    # 2. SC-P7500 vs SC-P9500 Ink Compatibility Check
+    if (
+        any(k in raw_lower for k in ["p7500", "sc-p7500"])
+        and any(k in raw_lower for k in ["p9500", "sc-p9500"])
+        and any(k in raw_lower for k in ["ink", "cartridge", "consumable", "used in", "interchangeable", "share", "compatible", "fit", "work in", "same ink"])
+    ):
+        reply = (
+            "Yes, the ink cartridges for the **Epson SureColor SC-P7500 (24″)** and **Epson SureColor SC-P9500 (44″)** are fully compatible and interchangeable!\n\n"
+            "Both models utilize the exact same 12-colour UltraChrome PRO12 pigment ink formulation with Violet, Orange, and Green channels for 99% Pantone coverage:\n"
+            "• **350ml Cartridges**: `C13T44Q` series (`C13T44Q140` to `C13T44QD40`) — **AED 220.00 each (Excl. VAT)**\n"
+            "• **700ml Cartridges**: `C13T44J` series (`C13T44J140` to `C13T44JD40`) — **AED 450.00 each (Excl. VAT)**\n\n"
+            "Both printers also share the exact same user-replaceable maintenance box: SKU `C13T619300` / `C13T699700` (**AED 180.00**)."
+        )
+        c_cards = [
+            {
+                "card_type": "consumable",
+                "id": "C13T44Q140",
+                "sku": "C13T44Q140",
+                "name": "Epson UltraChrome PRO12 350ml Ink (Photo Black)",
+                "category": "Ink Cartridge",
+                "price": 220.0,
+                "price_str": "AED 220.00",
+                "price_formatted": "AED 220.00 (Excl. VAT)",
+                "product_url": "https://www.keplertechllc.com/product/c13t44q140-epson-singlepack-photo-black-ultrachrome-350ml-ink/",
+                "url": "https://www.keplertechllc.com/product/c13t44q140-epson-singlepack-photo-black-ultrachrome-350ml-ink/",
+            },
+            {
+                "card_type": "consumable",
+                "id": "C13T44J140",
+                "sku": "C13T44J140",
+                "name": "Epson UltraChrome PRO12 700ml Ink (Photo Black)",
+                "category": "Ink Cartridge",
+                "price": 450.0,
+                "price_str": "AED 450.00",
+                "price_formatted": "AED 450.00 (Excl. VAT)",
+                "product_url": "https://www.keplertechllc.com/product/singlepack-photo-black-t44j140-ultrachrome-pro-12-700ml/",
+                "url": "https://www.keplertechllc.com/product/singlepack-photo-black-t44j140-ultrachrome-pro-12-700ml/",
+            },
+            {
+                "card_type": "consumable",
+                "id": "C13T619300",
+                "sku": "C13T619300",
+                "name": "Epson Maintenance Box (SC-P7500 / SC-P9500)",
+                "category": "Maintenance Box",
+                "price": 180.0,
+                "price_str": "AED 180.00",
+                "price_formatted": "AED 180.00 (Excl. VAT)",
+                "product_url": "https://www.keplertechllc.com/product/p20000-printer-maintenance-box-c13t619300/",
+                "url": "https://www.keplertechllc.com/product/p20000-printer-maintenance-box-c13t619300/",
+            },
+        ]
+        return RouteResult(
+            reply=reply,
+            consumable_cards=c_cards,
+            suggested_chips=["PRO12 350ml Inks", "PRO12 700ml Inks", "Maintenance Box C13T619300"],
+            source="route:consumables:p7500_p9500_compatibility",
+        )
+
+    # 3. SC-P6500 Series vs SC-P8500 Series Ink Interchangeability Check
+    if (
+        any(k in raw_lower for k in ["p6500", "sc-p6500"])
+        and any(k in raw_lower for k in ["p8500", "sc-p8500"])
+        and any(k in raw_lower for k in ["ink", "cartridge", "consumable", "used in", "interchangeable", "share", "compatible", "fit", "work in", "same ink"])
+    ):
+        reply = (
+            "Yes, the inks for the **Epson SureColor SC-P6500 Series (24″ D/DE/E)** and **Epson SureColor SC-P8500 Series (44″ D/DM)** are 100% compatible and interchangeable!\n\n"
+            "Both series utilize the same 6-colour UltraChrome PRO6 pigment ink formulation (Photo Black, Matte Black, Cyan, Magenta, Yellow, and Gray):\n"
+            "• **350ml Cartridges**: `C13T48M` series (`C13T48M100` to `C13T48ME00`) — **AED 220.00 each (Excl. VAT)**\n"
+            "• **700ml Cartridges**: `C13T48U` series (`C13T48U100` to `C13T48UE00`) — **AED 450.00 each (Excl. VAT)**\n\n"
+            "Both series also share the exact same user-replaceable maintenance boxes:\n"
+            "• **Maintenance Box**: SKU `C13S210115` (**AED 180.00**)\n"
+            "• **Borderless Maintenance Box**: SKU `C13S210116` (**AED 180.00**)"
+        )
+        c_cards = [
+            {
+                "card_type": "consumable",
+                "id": "C13T48M100",
+                "sku": "C13T48M100",
+                "name": "Epson UltraChrome PRO6 350ml Ink (Photo Black)",
+                "category": "Ink Cartridge",
+                "price": 220.0,
+                "price_str": "AED 220.00",
+                "price_formatted": "AED 220.00 (Excl. VAT)",
+                "product_url": "https://www.keplertechllc.com/product/c13t48m100-epson-singlepack-photo-black-ink/",
+                "url": "https://www.keplertechllc.com/product/c13t48m100-epson-singlepack-photo-black-ink/",
+            },
+            {
+                "card_type": "consumable",
+                "id": "C13T48U100",
+                "sku": "C13T48U100",
+                "name": "Epson UltraChrome PRO6 700ml Ink (Photo Black)",
+                "category": "Ink Cartridge",
+                "price": 450.0,
+                "price_str": "AED 450.00",
+                "price_formatted": "AED 450.00 (Excl. VAT)",
+                "product_url": "https://www.keplertechllc.com/product/c13t48u100-epson-singlepack-photo-black-ink/",
+                "url": "https://www.keplertechllc.com/product/c13t48u100-epson-singlepack-photo-black-ink/",
+            },
+            {
+                "card_type": "consumable",
+                "id": "C13S210115",
+                "sku": "C13S210115",
+                "name": "Epson Maintenance Box (SC-P6500 / SC-P8500)",
+                "category": "Maintenance Box",
+                "price": 180.0,
+                "price_str": "AED 180.00",
+                "price_formatted": "AED 180.00 (Excl. VAT)",
+                "product_url": "https://www.keplertechllc.com/product/c13s210115-epson-maintenance-box/",
+                "url": "https://www.keplertechllc.com/product/c13s210115-epson-maintenance-box/",
+            },
+        ]
+        return RouteResult(
+            reply=reply,
+            consumable_cards=c_cards,
+            suggested_chips=["PRO6 350ml Inks", "PRO6 700ml Inks", "Maintenance Box C13S210115"],
+            source="route:consumables:p6500_p8500_compatibility",
+        )
+
+    # 4. SC-P9500 vs SC-P20500 Inks Compatibility Check
+    if (
+        any(k in raw_lower for k in ["p20500", "sc-p20500"])
+        and any(k in raw_lower for k in ["p9500", "sc-p9500", "p7500", "sc-p7500"])
+        and any(k in raw_lower for k in ["ink", "cartridge", "pack", "consumable", "used in", "interchangeable", "share", "compatible", "fit", "work in", "same ink"])
+    ):
+        reply = (
+            "No, **Epson SC-P9500** ink cartridges cannot be used in the **Epson SC-P20500**.\n\n"
+            "• **Epson SC-P9500 (44″)**: Uses 350ml (`C13T44Q` series) and 700ml (`C13T44J` series) standard ink cartridges.\n"
+            "• **Epson SC-P20500 (64″ Flagship)**: Equipped with an integrated bulk ink delivery system using high-capacity **1.6-Litre (1600ml) ink packs** (`C13T56F` series, AED 450.00 each) engineered for high-volume commercial production.\n\n"
+            "Due to the completely different ink delivery form factors (cartridges vs 1.6L bulk packs), the consumables are not interchangeable."
+        )
+        c_cards = [
+            {
+                "card_type": "consumable",
+                "id": "C13T56F100",
+                "sku": "C13T56F100",
+                "name": "Epson UltraChrome PRO12 1.6L Ink Pack (Photo Black)",
+                "category": "Ink Pack",
+                "price": 450.0,
+                "price_str": "AED 450.00",
+                "price_formatted": "AED 450.00 (Excl. VAT)",
+                "product_url": "https://www.keplertechllc.com/product/c13t56f100-epson-photo-black-ink-1600ml/",
+                "url": "https://www.keplertechllc.com/product/c13t56f100-epson-photo-black-ink-1600ml/",
+            },
+            {
+                "card_type": "consumable",
+                "id": "C13T44Q140",
+                "sku": "C13T44Q140",
+                "name": "Epson UltraChrome PRO12 350ml Ink Cartridge (Photo Black)",
+                "category": "Ink Cartridge",
+                "price": 220.0,
+                "price_str": "AED 220.00",
+                "price_formatted": "AED 220.00 (Excl. VAT)",
+                "product_url": "https://www.keplertechllc.com/product/c13t44q140-epson-singlepack-photo-black-ultrachrome-350ml-ink/",
+                "url": "https://www.keplertechllc.com/product/c13t44q140-epson-singlepack-photo-black-ultrachrome-350ml-ink/",
+            },
+        ]
+        return RouteResult(
+            reply=reply,
+            consumable_cards=c_cards,
+            suggested_chips=["SC-P20500 Bulk Inks (1.6L)", "SC-P9500 Inks (350ml/700ml)", "Official Quotation"],
+            source="route:consumables:p9500_p20500_compatibility",
+        )
+
     # ── Dedicated Citizen Consumables & Compatibility Handlers ────────────
     # 1. Can CX-02 media (or CX2.4x6) be used in CX-02W?
     if any(k in raw_lower for k in ["cx-02w", "cx02w"]) and any(k in raw_lower for k in ["cx2.4x6", "cx2-ms46", "cx-02 media", "cx02 media", "4x6 media"]):

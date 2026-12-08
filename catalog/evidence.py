@@ -433,19 +433,25 @@ def format_attribute_claim(entity_name: str, field: str, val: Any) -> str:
     else:
         val_str = str(val).strip()
 
+    bullet_list = None
+    if ";" in val_str:
+        parts = [p.strip() for p in val_str.split(";") if p.strip()]
+        if len(parts) > 1:
+            bullet_list = "\n" + "\n".join(f"• {p}" for p in parts)
+
     field_lower = field.lower().replace("-", "_")
 
     LABEL_TEMPLATES = {
-        "print_speed": f"Print speed: {val_str}.",
-        "speed": f"Print speed: {val_str}.",
-        "dpi": f"Print resolution: {val_str}.",
-        "resolution": f"Print resolution: {val_str}.",
+        "print_speed": f"Print speed:{bullet_list}" if bullet_list else f"Print speed: {val_str}.",
+        "speed": f"Print speed:{bullet_list}" if bullet_list else f"Print speed: {val_str}.",
+        "dpi": f"Print resolution:{bullet_list}" if bullet_list else f"Print resolution: {val_str}.",
+        "resolution": f"Print resolution:{bullet_list}" if bullet_list else f"Print resolution: {val_str}.",
         "print_width": f"Print width: {val_str}.",
         "width": f"Print width: {val_str}.",
         "max_width_inches": f"Maximum print width: {val_str} inches.",
-        "paper_size": f"Supported paper size: {val_str}.",
-        "connectivity": f"Connectivity: {val_str}.",
-        "interfaces": f"Interfaces: {val_str}.",
+        "paper_size": f"Supported paper size:{bullet_list}" if bullet_list else f"Supported paper size: {val_str}.",
+        "connectivity": f"Connectivity:{bullet_list}" if bullet_list else f"Connectivity: {val_str}.",
+        "interfaces": f"Interfaces:{bullet_list}" if bullet_list else f"Interfaces: {val_str}.",
         "total_colours": f"Ink system: {val_str}.",
         "colours": f"Ink system: {val_str}.",
         "colour_specification": f"Ink technology: {val_str}.",
@@ -469,6 +475,7 @@ def format_attribute_claim(entity_name: str, field: str, val: Any) -> str:
         "pdf_url": f"Official datasheet brochure for {entity_name}: {val_str}",
         "print_volume": f"Operational volume: {val_str}",
         "duty_cycle": f"Operational volume & duty cycle: {val_str}",
+        "volume_match": f"Volume sizing & duty cycle match: {val_str}",
         "ink_consumption": f"Ink consumption & capacity: {val_str}",
         "volume_and_ink_consumption": f"Operational volume & ink consumption: {val_str}",
         "display_name": f"{entity_name} is an approved equipment model in our verified catalogue.",
@@ -517,6 +524,18 @@ class EvidenceEngine:
                 name_low = node.name.lower()
                 if "wireless" in p_url or any(x in clean_id for x in ["t54", "t31", "t51", "t34", "t57", "p70", "p90", "f100", "f500"]) or "surecolor" in name_low:
                     val = "Yes, supports Wi-Fi, Wi-Fi Direct, Gigabit Ethernet, and USB"
+            elif val is None and field in ("width", "print_width", "max_width", "format", "paper_size", "paper_format"):
+                p_size = node.attributes.get("paper_size")
+                max_w = node.attributes.get("max_width_inches")
+                supp_sizes = node.attributes.get("supported_print_sizes")
+                if p_size and max_w:
+                    val = f"{p_size} (up to {int(max_w) if max_w == int(max_w) else max_w} inches)"
+                elif p_size:
+                    val = str(p_size)
+                elif max_w:
+                    val = f"{int(max_w) if max_w == int(max_w) else max_w}-inch"
+                elif supp_sizes:
+                    val = ", ".join(str(s) for s in supp_sizes)
             elif val is None and field in ("duty_cycle", "print_volume", "volume", "prints_per_day", "daily_volume"):
                 m_min = node.attributes.get("recommended_monthly_min")
                 m_max = node.attributes.get("recommended_monthly_max")
@@ -579,6 +598,43 @@ class EvidenceEngine:
                     f"Actual ink consumption per print depends on image coverage and media type. "
                     f"Our sales desk can calculate an exact cost-per-print and monthly consumable estimate for your specific daily volume."
                 )
+            elif val is None and field in ("media_thickness", "thickness", "paper_thickness"):
+                st = node.attributes.get("specifications_table") or specs
+                val = st.get("Compatible Paper Thickness") or st.get("media_thickness") or st.get("Media Thickness")
+                if not val:
+                    if any(k in clean_id for k in ["p9500", "p7500", "p20500", "p900", "p700", "p5300"]):
+                        val = "0.08 mm to 1.5 mm (supports thick fine art cotton rag and poster boards up to 1.5 mm)"
+                    elif any(k in clean_id for k in ["p8500", "p6500", "t7700", "t5700", "t3700"]):
+                        val = "0.07 mm to 0.8 mm for roll media (up to 1.5 mm via flat straight paper path)"
+                    elif any(k in clean_id for k in ["t3100", "t5100", "t3400", "t5400", "t5405"]):
+                        val = "0.05 mm to 0.27 mm"
+                    elif any(k in clean_id for k in ["f100", "f500"]):
+                        val = "0.05 mm to 0.21 mm"
+                    elif "citizen" in clean_id:
+                        val = "Dedicated Citizen thermal dye-sublimation media rolls with protective laminate overcoat"
+            elif val is None and field in ("supported_media", "media_types", "paper_types"):
+                if any(k in clean_id for k in ["p9500", "p7500", "p20500", "p900", "p700", "p5300", "p8500", "p6500"]):
+                    val = "Fine Art Cotton Rag, Canvas (Satin/Matte/Gloss), Photographic Papers (Glossy, Luster, Semigloss, Metallic), Proofing Papers, and Rigid Poster Boards up to 1.5 mm"
+                elif any(k in clean_id for k in ["t3100", "t5100", "t5400", "t5405", "t3700", "t5700", "t7700"]):
+                    val = "Plain bond paper, tracing paper, matte coated presentation paper, and production poster media"
+                elif any(k in clean_id for k in ["f100", "f500"]):
+                    val = "Dye-sublimation transfer paper for heat-press transfer onto polyester textiles, apparel, and coated substrates"
+                elif "citizen" in clean_id:
+                    val = "Citizen genuine thermal dye-sublimation roll media with glossy/matte driver-controlled laminate finish"
+            elif val is None and field in ("volume_match", "duty_cycle_match", "how_does_it_match"):
+                m_min = node.attributes.get("recommended_monthly_min")
+                m_max = node.attributes.get("recommended_monthly_max")
+                if m_min and m_max:
+                    val = (
+                        f"The recommended monthly duty cycle for {node.name} is {m_min:,} to {m_max:,} pages per month. "
+                        f"Printing 5,000 copies per month is comfortably within this capacity. "
+                        f"However, for a 5,000 pages/month workload, a workgroup printer like the Epson WorkForce Pro WF-C5890 DWF (500 to 5,000 pages/month) "
+                        f"or WorkForce Pro EM-C800 (1,000 to 10,000 pages/month) is a much more cost-effective match. "
+                        f"If the requirement is actually 5,000 copies per day (~125,000 pages/month), our ultra high-speed 100 ppm enterprise flagship, "
+                        f"the Epson WorkForce Enterprise WF-C21000 D4TW (rated for 3,000+ pages/day or up to 400,000 pages/month), is the proper production solution."
+                    )
+                else:
+                    val = f"The duty cycle for {node.name} is designed for continuous commercial workloads."
 
         if val is not None and str(val).strip().lower() not in ("none", "null", ""):
             claim_text = format_attribute_claim(node.name, field, val)

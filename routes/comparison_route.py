@@ -615,6 +615,40 @@ def handle(understanding: LLMUnderstanding, state: ConversationState, raw_messag
                     evidence=cards,
                 )
 
+            # 5. Direct comparison for Epson Scanners (e.g. DS-530II vs DS-770II)
+            is_scanner_cmp = (
+                prod_a.get("catalogue") == "scanners" or prod_b.get("catalogue") == "scanners"
+                or "scanner" in str(prod_a.get("category", "")).lower() or "scanner" in str(prod_b.get("category", "")).lower()
+                or ("ds-" in id_a and "ds-" in id_b)
+            )
+            if is_scanner_cmp:
+                is_ds530_770 = ("530" in clean_a and "770" in clean_b) or ("770" in clean_a and "530" in clean_b)
+                if is_ds530_770:
+                    reply = (
+                        "The primary differences between the **Epson WorkForce DS-530II** and **DS-770II** come down to **scanning speed, ADF capacity, and daily duty cycle**:\n\n"
+                        "• **Epson WorkForce DS-770II (High-Throughput Departmental Workhorse):**\n"
+                        "  - **Scanning Speed:** **45 ppm / 90 ipm** (duplex single-pass).\n"
+                        "  - **ADF Capacity:** **100-sheet** automatic document feeder.\n"
+                        "  - **Daily Duty Cycle:** Rated for up to **7,000 pages per day**.\n"
+                        "  - Designed for high-volume offices with continuous scanning demands.\n\n"
+                        "• **Epson WorkForce DS-530II (Compact Workgroup Standard):**\n"
+                        "  - **Scanning Speed:** **35 ppm / 70 ipm** (duplex single-pass).\n"
+                        "  - **ADF Capacity:** **50-sheet** automatic document feeder.\n"
+                        "  - **Daily Duty Cycle:** Rated for up to **4,000 pages per day**.\n"
+                        "  - Space-saving desktop footprint for daily office digitization and invoices.\n\n"
+                        "Both models feature single-pass duplex scanning at 600 DPI, ultrasonic double-feed detection, and paper-protection sensors.\n\n"
+                        "Does your daily workflow require up to 4,000 pages/day (DS-530II), or do you need the 100-sheet ADF and 7,000 pages/day capacity of the DS-770II?"
+                    )
+                    chips = ["Select DS-530II (35 ppm)", "Select DS-770II (45 ppm)", "Compare with DS-900WN"]
+                    return RouteResult(
+                        reply=reply,
+                        product_cards=cards,
+                        suggested_chips=chips,
+                        source="tool:compare_products",
+                        needs_composition=False,
+                        evidence=cards,
+                    )
+
             points = []
             if width_a != width_b:
                 points.append(f"**Print Sizes:** {short_a} prints up to {width_a}, while {short_b} prints up to {width_b}.")

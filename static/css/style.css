@@ -929,9 +929,9 @@ body {
   color: var(--chat-blue);
 }
 
-/* Bottom Input Row with Smile & Send Icon (Matching BotPenguin) */
+/* Bottom Input Row with Rounded Modern Capsule */
 .chat-input-wrapper {
-  padding: 10px 16px;
+  padding: 10px 14px;
   background: #ffffff;
   border-top: 1px solid var(--border-light);
   flex-shrink: 0;
@@ -940,8 +940,18 @@ body {
 .input-box {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 24px;
+  padding: 4px 6px 4px 14px;
+  transition: all 0.2s ease;
+}
+
+.input-box:focus-within {
+  border-color: var(--chat-blue);
   background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(24, 119, 242, 0.12);
 }
 
 .chat-input {
@@ -949,49 +959,304 @@ body {
   background: transparent;
   border: none;
   color: #1c1e21;
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   outline: none;
-  padding: 4px 0;
+  padding: 6px 0;
+  min-width: 0;
 }
 
 .chat-input::placeholder {
-  color: #8a8d91;
+  color: #94a3b8;
+  font-size: 0.84rem;
 }
 
-.input-emoji-btn {
+.input-emoji-btn,
+.input-voice-btn {
   background: transparent;
   border: none;
-  color: #8a8d91;
-  font-size: 1rem;
-  cursor: pointer;
-  padding: 0 4px;
-}
-
-.send-btn {
-  background: transparent;
-  border: none;
-  color: var(--chat-blue);
-  cursor: pointer;
+  color: #64748b;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 4px;
-  transition: transform 0.15s ease;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.input-emoji-btn:hover {
+  color: #f59e0b;
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.input-voice-btn:hover {
+  color: var(--chat-blue);
+  background: rgba(24, 119, 242, 0.08);
+}
+
+.input-voice-btn.recording {
+  color: #ffffff !important;
+  background: #ef4444 !important;
+  animation: mic-pulse 1.4s infinite;
+}
+
+.send-btn {
+  background: var(--chat-blue);
+  border: none;
+  color: #ffffff;
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  flex-shrink: 0;
+  transition: transform 0.15s ease, background 0.15s ease;
+  box-shadow: 0 2px 6px rgba(24, 119, 242, 0.35);
 }
 
 .send-btn:hover:not(:disabled) {
-  transform: scale(1.15);
+  transform: scale(1.06);
+  background: #166fe5;
 }
 
 .send-btn:disabled {
-  color: #cbd5e1;
+  background: #cbd5e1;
+  color: #ffffff;
   cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
 }
 
 .send-btn svg {
-  width: 18px;
-  height: 18px;
-  fill: currentColor;
+  width: 15px;
+  height: 15px;
+  fill: #ffffff;
+  margin-left: 2px;
+}
+
+/* ── Voice Input & Replay Advanced System ───────────────────── */
+@keyframes mic-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(239, 68, 68, 0);
+    transform: scale(1.1);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+    transform: scale(1);
+  }
+}
+
+/* Voice Input Status Banner */
+.voice-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  animation: fadeInDown 0.2s ease-out;
+}
+
+.voice-status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.voice-status-pulse {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ef4444;
+  display: inline-block;
+  animation: pulse-dot 1.2s infinite ease-in-out;
+  flex-shrink: 0;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.75); }
+}
+
+.voice-status-text {
+  font-size: 0.76rem;
+  color: #334155;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.voice-wave-anim {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 16px;
+  padding: 0 4px;
+}
+
+.voice-wave-anim .v-bar {
+  width: 3px;
+  height: 6px;
+  background: #ef4444;
+  border-radius: 3px;
+  animation: wave-bar 1s infinite ease-in-out;
+}
+
+.voice-wave-anim .v-bar:nth-child(1) { animation-delay: 0.1s; }
+.voice-wave-anim .v-bar:nth-child(2) { animation-delay: 0.25s; }
+.voice-wave-anim .v-bar:nth-child(3) { animation-delay: 0.4s; }
+.voice-wave-anim .v-bar:nth-child(4) { animation-delay: 0.25s; }
+.voice-wave-anim .v-bar:nth-child(5) { animation-delay: 0.1s; }
+
+@keyframes wave-bar {
+  0%, 100% { height: 4px; }
+  50% { height: 16px; }
+}
+
+.voice-stop-btn {
+  background: #ef4444;
+  color: #ffffff;
+  border: none;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.15s;
+  flex-shrink: 0;
+}
+
+.voice-stop-btn:hover {
+  background: #dc2626;
+}
+
+/* Dedicated Voice Bar on Bot Messages */
+.message-voice-bar {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+  padding-left: 2px;
+}
+
+/* Engine Source Badge (LLM vs Other) on bottom of assistant bubble */
+.engine-source-pill {
+  display: inline-flex !important;
+  align-items: center;
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 12px;
+  letter-spacing: 0.04em;
+  user-select: none;
+  line-height: 1;
+  text-transform: uppercase;
+  transition: all 0.2s ease;
+}
+
+.engine-source-pill.llm {
+  background: #eff6ff;
+  color: #2563eb;
+  border: 1px solid #bfdbfe;
+}
+
+.engine-source-pill.other {
+  background: #f8fafc;
+  color: #64748b;
+  border: 1px solid #cbd5e1;
+}
+
+/* Voice Replay Pill in Bot Messages */
+.voice-replay-btn {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  user-select: none;
+}
+
+.voice-replay-btn:hover {
+  background: #f1f5f9;
+  color: var(--chat-blue);
+  border-color: #94a3b8;
+  transform: translateY(-1px);
+}
+
+.voice-replay-btn.playing {
+  background: rgba(24, 119, 242, 0.1) !important;
+  border-color: var(--chat-blue) !important;
+  color: var(--chat-blue) !important;
+}
+
+.voice-replay-waves {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 10px;
+}
+
+.voice-replay-waves .rw-bar {
+  width: 2px;
+  height: 4px;
+  background: currentColor;
+  border-radius: 2px;
+  animation: rw-bar-anim 0.8s infinite ease-in-out;
+}
+
+.voice-replay-waves .rw-bar:nth-child(1) { animation-delay: 0.1s; }
+.voice-replay-waves .rw-bar:nth-child(2) { animation-delay: 0.25s; }
+.voice-replay-waves .rw-bar:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes rw-bar-anim {
+  0%, 100% { height: 3px; }
+  50% { height: 10px; }
+}
+
+.message-bubble.speaking-active {
+  box-shadow: 0 0 0 2px rgba(24, 119, 242, 0.35);
+  transition: box-shadow 0.3s ease;
+}
+
+/* Voice Mode Toggle in Header */
+#voiceModeToggleBtn.active {
+  color: #10b981 !important;
+  background: rgba(16, 185, 129, 0.2) !important;
+  border: 1px solid rgba(16, 185, 129, 0.4) !important;
+}
+
+#voiceModeToggleBtn.active #voiceWave1,
+#voiceModeToggleBtn.active #voiceWave2 {
+  stroke: #10b981;
+}
+
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* Subtle Branding Footer */
@@ -1136,13 +1401,45 @@ html, body {
   }
 
   .chat-header {
-    padding: 10px 12px;
-    padding-top: calc(10px + env(safe-area-inset-top));
+    padding: 8px 10px;
+    padding-top: calc(8px + env(safe-area-inset-top));
   }
 
-  .assistant-info h2    { font-size: 0.85rem; }
-  .active-agent-badge   { font-size: 0.62rem; padding: 2px 5px; }
-  .active-agent-role    { font-size: 0.65rem; }
+  #customerAuthBtnText {
+    display: none !important;
+  }
+
+  .customer-auth-btn {
+    padding: 6px !important;
+    border-radius: 50% !important;
+    min-width: 30px !important;
+    min-height: 30px !important;
+    justify-content: center !important;
+  }
+
+  .header-actions {
+    gap: 4px !important;
+  }
+
+  .header-actions-btn {
+    width: 28px !important;
+    height: 28px !important;
+    padding: 4px !important;
+  }
+
+  .assistant-avatar {
+    width: 28px !important;
+    height: 28px !important;
+  }
+
+  .assistant-avatar-img {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  .assistant-info h2    { font-size: 0.82rem !important; }
+  .active-agent-badge   { font-size: 0.58rem !important; padding: 1px 4px !important; }
+  .active-agent-role    { display: none !important; }
 
   .messages-container {
     padding: 10px;

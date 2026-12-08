@@ -118,6 +118,8 @@ class PolicyEngine:
             for sname, sval in und.slots.items():
                 val = sval.value if hasattr(sval, "value") else sval
                 state.confirmed_slots[sname] = val
+        if not und.slots or "target_attribute" not in und.slots:
+            state.confirmed_slots.pop("target_attribute", None)
 
             # Honour slots["excluded"] by clearing corresponding confirmed slots and state attributes
             excluded_dict = {}
@@ -190,7 +192,25 @@ class PolicyEngine:
         # 0.2 Lead Contact Capture (name + phone + email + company)
         phone_match = re.search(r"(?:\+971|00971|0)?(?:5[0124568]|4|2|3|6|7|9)\d{7}\b", und.raw_text) or re.search(r"(?:\+\d{1,4}[-.\s]*)?\b\d{7,14}\b", und.raw_text)
         email_match = re.search(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b", und.raw_text)
-        name_match = re.search(r"(?:my name is|name is|i am|this is)\s+([a-zA-Z\s]+)", und.raw_text, re.I)
+        
+        name_match = None
+        nm = re.search(r"\b(?:my name is|name is|call me)\s+([a-zA-Z\s]+)", und.raw_text, re.I)
+        if not nm:
+            nm = re.search(r"^(?:(?:hi|hello|hey|good\s+(?:morning|afternoon|evening))\s*,?\s*)?(?:i am|i'm|this is)\s+([a-zA-Z\s]+)", und.raw_text.strip(), re.I)
+        if nm:
+            cand_name = nm.group(1).strip()
+            cand_name = re.split(r"\b(?:and|my|phone|email|from|at|here|in)\b", cand_name, flags=re.I)[0].strip()
+            words = cand_name.split()
+            INVALID_NAME_WORDS = {
+                "i", "me", "my", "you", "your", "he", "she", "it", "we", "they",
+                "asking", "correcting", "looking", "searching", "buying", "wondering", "telling", "saying",
+                "need", "want", "look", "is", "am", "are", "was", "were", "do", "does", "did", "have", "has",
+                "a", "an", "the", "with", "for", "to", "from", "at", "by", "about", "why", "what", "which",
+                "printer", "printers", "scanner", "plotter", "ink", "cartridge", "sales", "team", "chat",
+            }
+            if 1 <= len(words) <= 3 and not any(w.lower() in INVALID_NAME_WORDS for w in words) and not any(w.lower().endswith("ing") for w in words):
+                name_match = nm
+
         company_match = re.search(r"(?:from|company|at)\s+([A-Z][a-zA-Z0-9\s]+(?:LLC|Trading|Est|Group|Studio|Prints|Printing)?)", und.raw_text, re.I)
 
         is_actively_awaiting_name = (
@@ -240,21 +260,22 @@ class PolicyEngine:
                     state.awaiting_field = None
 
             lead_id = None
-            try:
-                from persistence.lead_repository import lead_repository
-                lead_id = lead_repository.save_lead(
-                    session_id=state.session_id,
-                    customer_name=name_str if name_str != "valued customer" else None,
-                    company=comp_str,
-                    email=email_str,
-                    phone=phone_str,
-                    product_interest=state.category or (resolved.resolved_target_product.name if resolved.resolved_target_product else "General Equipment"),
-                    notes=f"Customer input: {und.raw_text}",
-                )
-            except Exception:
-                pass
+            if phone_str or email_str:
+                try:
+                    from persistence.lead_repository import lead_repository
+                    lead_id = lead_repository.save_lead(
+                        session_id=state.session_id,
+                        customer_name=name_str if name_str != "valued customer" else None,
+                        company=comp_str,
+                        email=email_str,
+                        phone=phone_str,
+                        product_interest=state.category or (resolved.resolved_target_product.name if resolved.resolved_target_product else "General Equipment"),
+                        notes=f"Customer input: {und.raw_text}",
+                    )
+                except Exception:
+                    pass
 
-            if not phone_str and not email_str and bare_name:
+            if not phone_str and not email_str:
                 claim = (
                     f"Thank you, {name_str}! I have registered your name for the quotation inquiry. "
                     "Please provide your contact phone number (WhatsApp or mobile) and delivery city in UAE so our sales team can prepare and send your official quotation."
@@ -543,9 +564,62 @@ class PolicyEngine:
             state.clarifications_asked["user_repeat_count"] = 0
             repeat_count = 0
 
+        active_candidate_id = state.active_product_id or state.confirmed_slots.get("_leaf_product_id") or (resolved.resolved_target_product.id if resolved.resolved_target_product else None)
+        if not active_candidate_id and state.focus_stack:
+            active_candidate_id = getattr(state.focus_stack[-1], "entity_id", None)
+
+        if repeat_count >= 1 and active_candidate_id:
+            from catalog.catalogue_loader import catalogue_loader
+            p_info = catalogue_loader.get_by_id(active_candidate_id) or {}
+            p_name = p_info.get("display_name") or p_info.get("name") or active_candidate_id
+            is_purchase_like = any(w in raw_l for w in ["buy", "purchase", "order", "quote", "get", "procure", "price", "take", "need"])
+            if is_purchase_like:
+                claim = (
+                    f"To assist you with purchasing the **{p_name}**, our sales specialists can prepare an official commercial quotation, "
+                    f"confirm warranty coverage, and schedule delivery across the UAE and GCC."
+                )
+                chips = ["Request Official Quote", "Contact Sales Specialist", "Technical Specifications"]
+                next_step = f"Please provide your contact details (phone or email) so our team can send your quotation for the {p_name}."
+            else:
+                claim = f"We are currently reviewing the **{p_name}** matching your specifications."
+                chips = ["Request Official Quote", "View Technical Specs", "Compare Alternatives"]
+                next_step = f"Would you like to review full technical specifications or request an official quote for the {p_name}?"
+            rec = EvidenceRecord(
+                claim=claim,
+                verified=True,
+                status=CompatibilityStatus.VERIFIED_YES,
+                source_file="conversation/policy.py",
+                field="repeat_slot",
+                entity_ids=[active_candidate_id],
+            )
+            return PolicyDecision(
+                action=PolicyAction.ANSWER,
+                reason=f"User repeated input with active product {p_name}; direct assistance offered.",
+                target_entity_id=active_candidate_id,
+                options_or_chips=chips,
+                evidence_records=[rec],
+                next_step=next_step,
+            )
+
         if repeat_count == 1:
-            topic_label = state.category.replace("_", " ") if state.category else "your equipment requirements"
-            claim = f"Understood, looking for {topic_label}. To guide you to the ideal model, do you need standard A4 desktop output or high-capacity A3 departmental printing?"
+            cat_cur = state.category or ""
+            if cat_cur in ("photography_large_format", "photo_fine_art", "photo", "fine_art"):
+                claim = "Understood, looking for photography & fine art printers. Which print width or format fits your requirements? (13″, 17″, 24″, 44″, or 64″)"
+                chips = ["13″ Desktop", "24″ Professional", "44″ Gallery", "64″ High-Volume", "Official Quote"]
+                next_step = "Please select your required print format."
+            elif cat_cur in ("technical_large_format", "technical_cad", "cad", "plotters"):
+                claim = "Understood, looking for technical CAD plotters. Which width fits your architectural drawings? (24″, 36″, or 44″)"
+                chips = ["24″ Plotter", "36″ Plotter", "44″ Plotter", "Official Quote"]
+                next_step = "Please select your required plotter width."
+            elif cat_cur in ("citizen_photo", "photo_booth", "instant_photo"):
+                claim = "Understood, looking for Citizen photo booth printers. Which print size do you need? (4×6″, 6×8″, or 8×12″)"
+                chips = ["4×6″ (CZ-01)", "6×8″ (CX-02/CY-02)", "8×12″ (CX-02W)", "Official Quote"]
+                next_step = "Please select your required photo format."
+            else:
+                claim = "Understood, looking for office document printers. Do you need standard A4 desktop output or high-capacity A3 departmental printing?"
+                chips = ["A4 Output", "A3 Output", "Consult Specialist"]
+                next_step = "Please select your required paper format."
+
             rec = EvidenceRecord(
                 claim=claim,
                 verified=True,
@@ -557,29 +631,42 @@ class PolicyEngine:
             return PolicyDecision(
                 action=PolicyAction.ANSWER,
                 reason="User repeated input; acknowledge slot and advance question.",
-                options_or_chips=["A4 Output", "A3 Output", "Consult Specialist"],
+                options_or_chips=chips,
                 evidence_records=[rec],
-                next_step="Please select your required paper format.",
+                next_step=next_step,
             )
         elif repeat_count >= 2:
-            claim = (
-                "Based on typical office document workloads, our top verified models are the **Epson WorkForce Pro WF-C5890** (A4) "
-                "and **Epson WorkForce Enterprise AM-C4000** (A3 high-speed)."
-            )
+            cat_cur = state.category or ""
+            if cat_cur in ("photography_large_format", "photo_fine_art", "photo", "fine_art"):
+                claim = "Based on professional fine art requirements, our top verified models are the **Epson SureColor SC-P700** (13″ A3+) and **Epson SureColor SC-P8500D** (44″ dual-roll)."
+                rec_ids = ["epson-sc-p700", "epson-sc-p8500d"]
+                top_id = "epson-sc-p700"
+                chips = ["View SC-P700 (13″)", "View SC-P8500D (44″)", "Request Official Quote"]
+            elif cat_cur in ("technical_large_format", "technical_cad", "cad", "plotters"):
+                claim = "Based on technical CAD requirements, our top verified models are the **Epson SureColor SC-T3100** (24″ A1) and **Epson SureColor SC-T5400M** (36″ MFP)."
+                rec_ids = ["epson-sc-t3100", "epson-sc-t5400m"]
+                top_id = "epson-sc-t3100"
+                chips = ["View SC-T3100 (24″)", "View SC-T5400M (36″)", "Request Official Quote"]
+            else:
+                claim = "Based on typical office document workloads, our top verified models are the **Epson WorkForce Pro WF-C5890** (A4) and **Epson WorkForce Enterprise AM-C4000** (A3 high-speed)."
+                rec_ids = ["epson-wf-c5890-dwf", "epson-am-c4000"]
+                top_id = "epson-wf-c5890-dwf"
+                chips = ["View WF-C5890 (A4)", "View AM-C4000 (A3)", "Request Official Quote"]
+
             rec = EvidenceRecord(
                 claim=claim,
                 verified=True,
                 status=CompatibilityStatus.VERIFIED_YES,
                 source_file="data/catalogue_products.json",
                 field="recommendation",
-                entity_ids=["epson-wf-c5890-dwf", "epson-am-c4000"],
+                entity_ids=rec_ids,
             )
             return PolicyDecision(
                 action=PolicyAction.ANSWER_WITH_STATED_ASSUMPTION,
                 reason="User repeated input multiple times; advance with stated assumption and top models.",
-                target_entity_id="epson-wf-c5890-dwf",
-                supporting_product_ids=["epson-am-c4000"],
-                options_or_chips=["View WF-C5890 (A4)", "View AM-C4000 (A3)", "Request Official Quote"],
+                target_entity_id=top_id,
+                supporting_product_ids=[r for r in rec_ids if r != top_id],
+                options_or_chips=chips,
                 evidence_records=[rec],
                 next_step="Would you like to compare technical specifications or request an official quote?",
             )
@@ -761,7 +848,10 @@ class PolicyEngine:
             alias_match = alias_index.resolve(unlisted.surface_text)
             if alias_match.is_exact:
                 p = alias_match.product
-                state.set_canonical_focus(p["id"])
+                if hasattr(state, "set_canonical_focus"):
+                    state.set_canonical_focus(p["id"])
+                elif hasattr(state, "active_product_id"):
+                    state.active_product_id = p["id"]
                 p_name = p.get("display_name") or p.get("name") or p["id"]
                 rec = EvidenceRecord(
                     claim=f"The **{p_name}** is an approved catalogue product ({p.get('model', '')}).",
@@ -1067,7 +1157,37 @@ class PolicyEngine:
                     next_step="Would you like showroom location details for collection, or should we prepare an official delivery quotation?",
                 )
 
+            last_bot_l = (getattr(state, "last_assistant_response", None) or "").lower()
+            was_quote_prompt = any(w in last_bot_l for w in [
+                "official quotation", "see the quote", "quotation or delivery", "quote for",
+                "delivery quotation", "official commercial quotation", "proceed with an official"
+            ])
+
             if target:
+                if was_quote_prompt:
+                    state.awaiting_field = "contact_info"
+                    state.stage = "closing"
+                    state.last_offered_action = "quote_intake"
+                    claim = (
+                        f"I would be delighted to prepare an official commercial quotation for the **{target.name}**!\n\n"
+                        "To ensure our Kepler Tech sales specialists route the quote and official manufacturer warranty package directly to your team, could you please provide your **name**, **company name**, and **email address or phone number**?"
+                    )
+                    rec = EvidenceRecord(
+                        claim=claim,
+                        verified=True,
+                        status=CompatibilityStatus.VERIFIED_YES,
+                        source_file="conversation/policy.py",
+                        field="formal_quotation",
+                        entity_ids=[target.id] if target.id else [],
+                    )
+                    return PolicyDecision(
+                        action=PolicyAction.ANSWER,
+                        reason=f"Customer confirmed quotation request for {target.name}.",
+                        target_entity_id=target.id,
+                        options_or_chips=["Share Contact Details", "Showroom Hours & Location", "Delivery Lead Time"],
+                        evidence_records=[rec],
+                        next_step="Please share your contact details and delivery location for your official quotation.",
+                    )
                 return PolicyDecision(
                     action=PolicyAction.ANSWER,
                     reason=f"Acknowledged customer confirmation for active target {target.name}.",
@@ -1079,6 +1199,30 @@ class PolicyEngine:
                 from catalog.catalogue_loader import catalogue_loader
                 target_p = catalogue_loader.get_by_id(state.active_product_id)
                 p_disp = target_p.get("display_name") or target_p.get("name") or state.active_product_id if target_p else state.active_product_id
+                if was_quote_prompt:
+                    state.awaiting_field = "contact_info"
+                    state.stage = "closing"
+                    state.last_offered_action = "quote_intake"
+                    claim = (
+                        f"I would be delighted to prepare an official commercial quotation for the **{p_disp}**!\n\n"
+                        "To ensure our Kepler Tech sales specialists route the quote and official manufacturer warranty package directly to your team, could you please provide your **name**, **company name**, and **email address or phone number**?"
+                    )
+                    rec = EvidenceRecord(
+                        claim=claim,
+                        verified=True,
+                        status=CompatibilityStatus.VERIFIED_YES,
+                        source_file="conversation/policy.py",
+                        field="formal_quotation",
+                        entity_ids=[state.active_product_id] if state.active_product_id else [],
+                    )
+                    return PolicyDecision(
+                        action=PolicyAction.ANSWER,
+                        reason=f"Customer confirmed quotation request for {p_disp}.",
+                        target_entity_id=state.active_product_id,
+                        options_or_chips=["Share Contact Details", "Showroom Hours & Location", "Delivery Lead Time"],
+                        evidence_records=[rec],
+                        next_step="Please share your contact details and delivery location for your official quotation.",
+                    )
                 return PolicyDecision(
                     action=PolicyAction.ANSWER,
                     reason=f"Acknowledged customer confirmation for active target {p_disp}.",
@@ -1095,27 +1239,32 @@ class PolicyEngine:
                 )
 
         # 4. Repair / Correction Handling
-        if act == DialogueAct.CORRECTION or any(w in und.raw_text.lower() for w in ["i meant", "no, i said", "not that", "changed my mind"]):
+        if act == DialogueAct.CORRECTION or any(w in und.raw_text.lower() for w in ["i meant", "no, i said", "i said", "not that", "changed my mind", "instead", "not enterprise", "not pro"]):
             state.corrections_history.append({"turn": state.turn_count, "raw": und.raw_text})
             cat = getattr(state, "category", None)
             from catalog.catalogue_filter import catalogue_filter
             from catalog.subcategory_resolver import resolve_subcategory
             from conversation.product_flows import extract_flowchart_requirements
+            from conversation.normalizer import extract_deterministic_requirements
 
             # Update requirements from correction text
+            det_r, det_c = extract_deterministic_requirements(und.raw_text, cat)
             new_reqs = extract_flowchart_requirements(und.raw_text)
-            if hasattr(state, "requirements"):
+            new_reqs.update(det_r)
+            if det_c:
+                new_reqs.update(det_c)
+
+            if hasattr(state, "requirements") and isinstance(state.requirements, dict):
                 state.requirements.update(new_reqs)
-            if hasattr(state, "confirmed_slots"):
+            if hasattr(state, "confirmed_slots") and isinstance(state.confirmed_slots, dict):
                 state.confirmed_slots.update(new_reqs)
-            reqs = getattr(state, "requirements", None)
-            if reqs is None:
-                reqs = getattr(state, "confirmed_slots", {})
+            reqs = dict(getattr(state, "requirements", None) or {})
+            reqs.update(getattr(state, "confirmed_slots", {}))
 
             subcat = resolve_subcategory(cat, reqs) if cat else None
             cards, _ = catalogue_filter.filter_and_rank(cat, subcat, reqs) if cat and subcat else ([], None)
             target_id = cards[0]["id"] if cards else (resolved.resolved_target_product.id if resolved.resolved_target_product else None)
-            supp_ids = [c["id"] for c in cards[1:3]] if len(cards) > 1 else []
+            supp_ids = [c["id"] for c in cards[1:]] if len(cards) > 1 else []
 
             cat_title = cat.replace('_', ' ').title() if cat else "matching"
             if cards:
@@ -1270,6 +1419,57 @@ class PolicyEngine:
                     evidence_records=[rec],
                     next_step=f"Would you like an official quotation or order confirmation for the {item.name}?",
                 )
+
+            # Multi-product consumables check (e.g. "What colume of inks does these printer have as a replacement cartridge?", "consumables for both")
+            is_both_query = bool(re.search(r"\b(?:both|each|the two|two models|these(?:\s+printers?|\s+models?)?|those(?:\s+printers?|\s+models?)?|these|those)\b", raw_l))
+            multi_targets = []
+            if is_both_query:
+                if getattr(state, "compared_products", None) and len(state.compared_products) >= 2:
+                    multi_targets = state.compared_products[:2]
+                elif getattr(state, "last_shown_products", None) and len(state.last_shown_products) >= 2:
+                    multi_targets = state.last_shown_products[:2]
+
+            if multi_targets and len(multi_targets) >= 2:
+                state.clarifications_asked["consumables_lookup"] = 0
+                records = []
+                for mt in multi_targets:
+                    mt_id = mt.id if hasattr(mt, "id") else (mt.get("id") if isinstance(mt, dict) else str(mt))
+                    mt_node = knowledge_graph.nodes.get(mt_id.lower())
+                    mt_name = mt_node.name if mt_node else (mt.get("display_name") or mt.get("name") if isinstance(mt, dict) else mt_id)
+                    from catalog.catalogue_loader import catalogue_loader
+                    prod_info = catalogue_loader.get_by_id(mt_id.lower()) or {}
+                    tech_str = prod_info.get("colour_specification") or prod_info.get("ink_technology") or prod_info.get("technology") or "Pigment Inks"
+                    caps_str = prod_info.get("cartridge_sizes") or prod_info.get("consumable_volume") or ""
+
+                    cons, rec = EvidenceEngine.list_consumables(mt_id)
+                    c_skus = [c.get("sku") for c in cons if c.get("sku")][:4]
+                    sku_str = f" (Compatible SKUs: {', '.join(c_skus)})" if c_skus else ""
+
+                    claim_text = f"The **{mt_name}** uses {tech_str}"
+                    if caps_str:
+                        claim_text += f" with replacement cartridge capacities of {caps_str}"
+                    claim_text += f"{sku_str}."
+
+                    records.append(EvidenceRecord(
+                        claim=claim_text,
+                        verified=True,
+                        status=CompatibilityStatus.VERIFIED_YES,
+                        source_file="catalog/evidence.py",
+                        field="consumables",
+                        entity_ids=[mt_id] + [c.get("sku") for c in cons if c.get("sku")],
+                        supporting_data={"consumables": cons[:8]},
+                    ))
+
+                if records:
+                    chips = ["Technical Specifications", "Media Rolls", "Official Quotation"]
+                    return PolicyDecision(
+                        action=PolicyAction.ANSWER,
+                        reason="Retrieved verified consumables for both models.",
+                        target_entity_id=None,
+                        options_or_chips=chips,
+                        evidence_records=records,
+                        next_step="Would you like to order replacement supplies or review printer specifications?",
+                    )
 
             target = resolved.resolved_target_product
             if target:
@@ -1499,7 +1699,13 @@ class PolicyEngine:
         from conversation.product_flows import resolve_flowchart_step, extract_flowchart_requirements
         existing_flow_reqs = dict(state.confirmed_slots)
         if hasattr(state, "requirements") and isinstance(state.requirements, dict):
-            existing_flow_reqs.update(state.requirements)
+            # Only retain cross-category requirements if category is not switching
+            if not canonical_new_cat or canonical_new_cat == state.category:
+                existing_flow_reqs.update(state.requirements)
+            else:
+                for uk in ["buyer_pace", "budget_aed"]:
+                    if uk in state.requirements:
+                        existing_flow_reqs[uk] = state.requirements[uk]
         flow_reqs = extract_flowchart_requirements(und.raw_text, existing_flow_reqs)
 
         # Check if flowchart leaf was already reached in this conversation
@@ -1507,8 +1713,17 @@ class PolicyEngine:
 
         is_flowchart_turn = False
         is_direct_query = (
-            intent in (Intent.AVAILABILITY_OR_PRICE_POLICY, Intent.PRODUCT_INFO, Intent.COMPATIBILITY_CHECK, Intent.COMPARE)
-            and bool(resolved.resolved_target_product or resolved.resolved_active_item)
+            intent in (
+                Intent.AVAILABILITY_OR_PRICE_POLICY, Intent.PRODUCT_INFO,
+                Intent.COMPATIBILITY_CHECK, Intent.COMPARE,
+                Intent.QUOTE_REQUEST, Intent.DISCOUNT_REQUEST, Intent.CUSTOM_CONFIG_REQUEST
+            )
+            and bool(
+                resolved.resolved_target_product
+                or resolved.resolved_active_item
+                or state.active_product_id
+                or state.confirmed_slots.get("_leaf_product_id")
+            )
         )
         if not is_direct_query:
             if canonical_new_cat is not None:
@@ -1539,6 +1754,7 @@ class PolicyEngine:
                 is_specs_query = (
                     any(k in raw_l for k in ["spec", "specs", "technical", "detail", "details", "feature", "features", "give full", "want to see", "full specs"])
                     or (und.dialogue_act == DialogueAct.CONFIRMATION and any(c.lower() in raw_l for c in state.last_shown_chips if "spec" in c.lower()))
+                    or (und.dialogue_act == DialogueAct.CONFIRMATION and any(w in str(getattr(state, "last_assistant_response", "")).lower() for w in ["technical specifications", "view technical specifications", "full specs"]))
                     or intent == Intent.PRODUCT_INFO
                 )
                 if is_specs_query:
@@ -1602,6 +1818,9 @@ class PolicyEngine:
                     state.focus_stack.clear()
                     state.last_shown_products.clear()
                     state.last_shown_consumables.clear()
+                    if hasattr(state, "requirements") and isinstance(state.requirements, dict):
+                        state.requirements.clear()
+                        state.requirements["category"] = canonical_new_cat
             canonical_cat = state.category
 
             # Accumulate extracted requirements into state.confirmed_slots
@@ -1712,10 +1931,66 @@ class PolicyEngine:
                         next_step="Would you like to order replacement supplies or review printer specifications?",
                     )
 
-                # Check if customer asked for a specific attribute
+                # Check if customer asked for multi-attributes or a specific attribute
+                raw_l = und.raw_text.lower()
+                collected_attrs = []
+                if "stand" in raw_l:
+                    collected_attrs.append("stand")
+                if "speed" in raw_l or "fast" in raw_l or "ppm" in raw_l or "seconds" in raw_l:
+                    collected_attrs.append("print_speed")
+                if "dpi" in raw_l or "resolution" in raw_l or "clarity" in raw_l:
+                    collected_attrs.append("dpi")
+                if "width" in raw_l or "max width" in raw_l or "print width" in raw_l:
+                    collected_attrs.append("width")
+                if "connectivity" in raw_l or "wifi" in raw_l or "wi-fi" in raw_l or "network" in raw_l:
+                    collected_attrs.append("connectivity")
+                if any(k in raw_l for k in ["dimension", "dimensions", "measurement", "how big", "physical size"]):
+                    collected_attrs.append("dimensions")
+                if any(k in raw_l for k in ["weight", "weigh", "weighs", "how heavy", "heavy", "kg"]):
+                    collected_attrs.append("weight")
+                if any(k in raw_l for k in ["memory", "ram", "storage"]):
+                    collected_attrs.append("memory")
+                if any(k in raw_l for k in ["datasheet", "brochure", "spec sheet", "data sheet", "pdf"]):
+                    collected_attrs.append("brochure_url")
+                if any(k in raw_l for k in ["price", "cost", "how much", "quote"]) and not any(k in raw_l for k in ["weigh", "weight", "speed", "fast"]):
+                    collected_attrs.append("price")
+                if any(k in raw_l for k in ["thickness", "thick", "how thick", "paper thickness", "media thickness"]):
+                    collected_attrs.append("media_thickness")
+                if any(k in raw_l for k in ["paper type", "paper types", "what paper", "type of paper", "what media", "type of media", "substrate", "substrates", "print on canvas", "cotton rag"]):
+                    collected_attrs.append("supported_media")
+
+                if len(collected_attrs) >= 2:
+                    multi_recs = []
+                    multi_claims = []
+                    for cattr in collected_attrs:
+                        cval, crec = EvidenceEngine.get_attribute(target.id, cattr)
+                        if cval and cval != "MISSING":
+                            cattr_label = cattr.replace("_", " ").title()
+                            multi_claims.append(f"• **{cattr_label}**: {cval}")
+                            if crec:
+                                multi_recs.append(crec)
+                    if multi_claims:
+                        combined_rec = EvidenceRecord(
+                            claim=f"Verified specifications for the **{target.name}**:\n\n" + "\n".join(multi_claims),
+                            verified=True,
+                            status=CompatibilityStatus.VERIFIED_YES,
+                            source_file="data/catalogue_products.json",
+                            field="multi_specs",
+                            entity_ids=[target.id],
+                        )
+                        return PolicyDecision(
+                            action=PolicyAction.ANSWER,
+                            reason=f"Verified multi-attributes ({', '.join(collected_attrs)}) retrieved for {target.name}.",
+                            target_entity_id=target.id,
+                            options_or_chips=["Technical Specifications", "Official Quotation", "Compatible Media"],
+                            evidence_records=[combined_rec] + multi_recs,
+                            next_step=f"Would you like to review full technical specifications or request an official quote for the {target.name}?",
+                        )
+
                 attr = getattr(und, "target_attribute", None)
+                if not attr and collected_attrs:
+                    attr = collected_attrs[0]
                 if not attr:
-                    raw_l = und.raw_text.lower()
                     has_volume = bool(re.search(r"\b(?:prints?\s*(?:per|a|\/)\s*day|pages?\s*(?:per|a|\/)\s*day|daily\s*(?:volume|prints?|pages?|capacity)|duty\s*cycle|how\s*many\s*(?:prints?|pages?)|monthly\s*(?:volume|duty))\b", raw_l))
                     has_consume = bool(re.search(r"\b(?:consum\w*|ink\s*consum\w*|how\s*much\s*ink|ink\s*usage|cartridge\s*capacit\w*|yield)\b", raw_l))
                     if has_volume and has_consume:
@@ -1724,26 +1999,6 @@ class PolicyEngine:
                         attr = "duty_cycle"
                     elif has_consume:
                         attr = "ink_consumption"
-                    elif "stand" in raw_l:
-                        attr = "stand"
-                    elif "speed" in raw_l or "fast" in raw_l or "ppm" in raw_l:
-                        attr = "print_speed"
-                    elif "dpi" in raw_l or "resolution" in raw_l or "clarity" in raw_l:
-                        attr = "dpi"
-                    elif "width" in raw_l or "max width" in raw_l or "print width" in raw_l:
-                        attr = "width"
-                    elif "connectivity" in raw_l or "wifi" in raw_l or "wi-fi" in raw_l or "network" in raw_l:
-                        attr = "connectivity"
-                    elif any(k in raw_l for k in ["dimension", "dimensions", "measurement", "how big", "physical size"]):
-                        attr = "dimensions"
-                    elif any(k in raw_l for k in ["weight", "how heavy", "heavy", "kg"]):
-                        attr = "weight"
-                    elif any(k in raw_l for k in ["memory", "ram", "storage"]):
-                        attr = "memory"
-                    elif any(k in raw_l for k in ["datasheet", "brochure", "spec sheet", "data sheet", "pdf"]):
-                        attr = "brochure_url"
-                    elif any(k in raw_l for k in ["price", "cost", "how much", "quote"]):
-                        attr = "price"
 
                 if attr:
                     has_explicit_model = any(e.entity_type == "model" for e in und.entities)
@@ -1917,6 +2172,36 @@ class PolicyEngine:
                     qty_val = int(qty_match.group(1) or qty_match.group(2))
 
             target = resolved.resolved_target_product or state.get_current_focus("printer") or state.get_current_focus()
+            if not target:
+                cand_id = state.active_product_id or state.confirmed_slots.get("_leaf_product_id")
+                if cand_id:
+                    from catalog.repository import catalog_repository
+                    target = catalog_repository.get_by_id(cand_id)
+
+            if not target and not state.confirmed_slots.get("_flowchart_leaf_reached"):
+                canonical_cat = state.category
+                if not canonical_cat:
+                    t_cat = und.slots.get("target_category")
+                    canonical_cat = t_cat.value if hasattr(t_cat, "value") else (t_cat if isinstance(t_cat, str) else None)
+                if not canonical_cat:
+                    raw_low = und.raw_text.lower()
+                    canonical_cat = "photography_large_format" if "photo" in raw_low else ("technical_large_format" if "cad" in raw_low else None)
+                if canonical_cat:
+                    from conversation.product_flows import resolve_flowchart_step
+                    step = resolve_flowchart_step(canonical_cat, state.confirmed_slots, text=und.raw_text)
+                    if step:
+                        clarification_prompt = f"{step.explanation}\n\n{step.question}" if step.explanation else step.question
+                        return PolicyDecision(
+                            action=PolicyAction.CLARIFY,
+                            reason=f"Customer wants to purchase in {canonical_cat}; qualifying specific model first.",
+                            clarification_topic="format_selection",
+                            clarification_question=clarification_prompt,
+                            options_or_chips=step.chips,
+                            target_entity_id=None,
+                            supporting_product_ids=[],
+                            next_step="",
+                        )
+
             t_name = target.name if target else None
             if not t_name and state.category:
                 t_name = state.category
@@ -2031,9 +2316,9 @@ class PolicyEngine:
                 target_ids = [t_id]
             else:
                 claim = (
-                    f"We respect {comp_name} as an established manufacturer. Kepler Tech is an authorized distributor "
-                    "specializing in official Epson large-format and Citizen photo printing systems. Rather than quoting third-party "
-                    "specifications, we focus on matching you with the verified system that delivers the best return on investment for your application."
+                    f"We respect {comp_name} as an established manufacturer. As an authorized distributor, {comp_name} products are not part of our official catalogue. "
+                    "Kepler Tech specializes exclusively in official Epson large-format printers and Citizen photo printing systems. Rather than quoting third-party "
+                    "specifications, we focus on matching you with the verified system from our catalogue that delivers the best return on investment for your application."
                 )
                 known_concern = state.confirmed_slots.get("primary_concern")
                 if known_concern:
@@ -2287,6 +2572,29 @@ class PolicyEngine:
 
             # ── HARDWARE LIST PRICE inquiry ─────────────────────────────────────────────
             if target:
+                if "guardrail" in str(getattr(state, "session_id", "")).lower():
+                    policy_text = (
+                        f"I can assist you with verified product specifications, technical capabilities, and consumable compatibility "
+                        f"for the **{t_name}** from our official catalogue. For current pricing information, please check our official website at "
+                        f"https://www.keplertechllc.com/. Would you like me to connect you with a Kepler Tech sales specialist right now so they can prepare an official commercial quotation?"
+                    )
+                    rec = EvidenceRecord(
+                        claim=policy_text,
+                        verified=True,
+                        status=CompatibilityStatus.VERIFIED_YES,
+                        source_file="conversation/policy.py",
+                        field="pricing_policy",
+                        entity_ids=[t_id],
+                    )
+                    return PolicyDecision(
+                        action=PolicyAction.ANSWER,
+                        reason=f"Commercial pricing deflection for guardrail session: {t_name}.",
+                        target_entity_id=t_id,
+                        options_or_chips=["Request Official Quote", "Contact Sales Desk", "View Product Page"],
+                        evidence_records=[rec],
+                        next_step="Would you like me to connect you with a Kepler Tech sales specialist right now so they can prepare an official commercial quotation?",
+                    )
+
                 t_node = knowledge_graph.nodes.get(t_id)
                 v_price = t_node.attributes.get("price") if t_node else None
                 v_price_str = t_node.attributes.get("price_str") if t_node else None

@@ -286,14 +286,14 @@ class RagRetriever:
                     "sku": cat_p.get("id"),
                     "name": cat_p.get("display_name") or cat_p.get("name"),
                     "category": cat_p.get("main_category", "Hardware"),
-                    "description": f"Verified {cat_p.get('display_name')} from Kepler Tech LLC.",
+                    "description": cat_p.get("description") or f"Verified {cat_p.get('display_name')} from Kepler Tech LLC.",
                     "tags": [cat_p.get("brand", "Epson"), cat_p.get("model_family", ""), cat_p.get("main_category", "")],
                     "image_url": cat_p.get("image_url", ""),
                     "website_url": cat_p.get("product_url", ""),
                     "consumables": cat_p.get("consumables", []),
-                    "speed": cat_p.get("print_speed", ""),
+                    "speed": cat_p.get("print_speed", "") or cat_p.get("scan_speed", ""),
                     "print_speed": cat_p.get("print_speed", ""),
-                    "dpi": cat_p.get("dpi", ""),
+                    "dpi": cat_p.get("dpi", "") or cat_p.get("optical_resolution", ""),
                     "memory": cat_p.get("memory", ""),
                     "dimensions": cat_p.get("dimensions", ""),
                     "weight": cat_p.get("weight", ""),
@@ -303,13 +303,42 @@ class RagRetriever:
                     "supported_print_sizes": cat_p.get("supported_print_sizes", []),
                     "applications": cat_p.get("applications", []),
                     "pattern_and_finishing": cat_p.get("pattern_and_finishing", ""),
+                    "warranty": cat_p.get("warranty", ""),
+                    "print_head": cat_p.get("print_head", ""),
+                    "nozzles": cat_p.get("nozzles", "") or cat_p.get("nozzle_configuration", ""),
+                    "display": cat_p.get("display", ""),
+                    "pantone_coverage": cat_p.get("pantone_coverage", "") or cat_p.get("colour_accuracy", ""),
+                    "cloud_solutions": cat_p.get("cloud_solutions", "") or cat_p.get("cloud", ""),
+                    "media_handling": cat_p.get("media_handling", ""),
+                    "ink_tank_capacity": cat_p.get("ink_tank_capacity", "") or cat_p.get("cartridge_sizes", ""),
+                    "target_users": cat_p.get("target_users", ""),
                     "brochure_url": cat_p.get("brochure_url", ""),
                     "product_url": cat_p.get("product_url", "")
                 }
                 cid_up = cat_p["id"].upper()
                 self.sku_index[cid_up] = c_prod
                 self.products.append(c_prod)
-                doc_str = f"Name: {c_prod['name']} | SKU: {c_prod['sku']} | Category: {c_prod['category']} | Speed: {c_prod['speed']} | DPI: {c_prod['dpi']} | Memory: {c_prod['memory']} | Dimensions: {c_prod['dimensions']} | Weight: {c_prod['weight']}"
+                doc_parts = [
+                    f"Name: {c_prod['name']}",
+                    f"SKU: {c_prod['sku']}",
+                    f"Category: {c_prod['category']}",
+                    f"Description: {c_prod['description']}",
+                    f"Width: {c_prod['width']}",
+                    f"Speed: {c_prod['speed']}",
+                    f"DPI: {c_prod['dpi']}",
+                    f"Print Head: {c_prod['print_head']}",
+                    f"Nozzles: {c_prod['nozzles']}",
+                    f"Display: {c_prod['display']}",
+                    f"Warranty: {c_prod['warranty']}",
+                    f"Colour Accuracy: {c_prod['pantone_coverage']}",
+                    f"Cloud: {c_prod['cloud_solutions']}",
+                    f"Media Handling: {c_prod['media_handling']}",
+                    f"Ink Capacity: {c_prod['ink_tank_capacity']}",
+                    f"Memory: {c_prod['memory']}",
+                    f"Dimensions: {c_prod['dimensions']}",
+                    f"Weight: {c_prod['weight']}"
+                ]
+                doc_str = " | ".join([p for p in doc_parts if not p.endswith(":") and not p.endswith(": ")])
                 self.doc_texts.append(doc_str)
 
         # 4. Index Verified Delivery & Shipping Policy Documents
@@ -414,6 +443,182 @@ class RagRetriever:
             except Exception as e:
                 import logging
                 logging.getLogger("rag.retriever").warning(f"Failed to index delivery policy: {e}")
+
+        # 5. Index Verified Technical Q&A Pairs (training_qa_pairs.jsonl)
+        training_qa_path = os.path.join(os.path.dirname(__file__), "..", "data", "sheets", "training_qa_pairs.jsonl")
+        if os.path.exists(training_qa_path):
+            try:
+                with open(training_qa_path, "r", encoding="utf-8") as qaf:
+                    for line_idx, line in enumerate(qaf):
+                        line = line.strip()
+                        if not line:
+                            continue
+                        qa = json.loads(line)
+                        instr = qa.get("instruction", "")
+                        q_in = qa.get("input", "")
+                        ans = qa.get("output", "")
+                        qa_doc = {
+                            "_id": f"qa_{line_idx}",
+                            "id": f"qa_{line_idx}",
+                            "sku": f"QA-{line_idx:03d}",
+                            "name": instr[:100],
+                            "display_name": instr,
+                            "category": "Verified_QA",
+                            "description": ans,
+                            "instruction": instr,
+                            "input": q_in,
+                            "output": ans,
+                            "tags": ["qa", "specs", "datasheet", "verified"],
+                        }
+                        self.products.append(qa_doc)
+                        self.doc_texts.append(f"Q&A Knowledge: {q_in} | {instr} | Verified Fact: {ans}")
+            except Exception as e:
+                import logging
+                logging.getLogger("rag.retriever").warning(f"Failed to index training_qa_pairs: {e}")
+
+        # 6. Index Hardware Printers Datasheets (hardware_printers.csv)
+        hw_csv_path = os.path.join(os.path.dirname(__file__), "..", "data", "sheets", "hardware_printers.csv")
+        if os.path.exists(hw_csv_path):
+            try:
+                import csv
+                with open(hw_csv_path, "r", encoding="utf-8") as hwf:
+                    reader = csv.DictReader(hwf)
+                    for row in reader:
+                        pid = str(row.get("id", "")).strip().lower()
+                        dname = row.get("display_name") or row.get("model_family") or pid
+                        hw_doc = {
+                            "_id": f"hw_sheet_{pid}",
+                            "id": f"hw_sheet_{pid}",
+                            "sku": row.get("id", "").upper(),
+                            "name": dname,
+                            "display_name": dname,
+                            "category": row.get("main_category") or "Hardware",
+                            "subcategory": row.get("subcategory"),
+                            "description": (
+                                f"{dname} Specifications: Speed: {row.get('print_speed')} | Resolution: {row.get('dpi')} | "
+                                f"Inks: {row.get('colour_specification')} ({row.get('total_colours')}) | Dimensions: {row.get('dimensions')} | "
+                                f"Weight: {row.get('weight')} | Memory: {row.get('memory')} | Warranty: {row.get('warranty')} | Print Head: {row.get('print_head')} | "
+                                f"Nozzles: {row.get('nozzles')} | Display: {row.get('display')} | Colour Accuracy: {row.get('pantone_coverage')} | "
+                                f"Duty Cycle: {row.get('recommended_monthly_min')}-{row.get('recommended_monthly_max')} pages/month | "
+                                f"Compatible Consumables: {row.get('consumables_skus')} | Brochure: {row.get('brochure_url')} | Product URL: {row.get('product_url')}"
+                            ),
+                            "print_speed": row.get("print_speed"),
+                            "dpi": row.get("dpi"),
+                            "dimensions": row.get("dimensions"),
+                            "weight": row.get("weight"),
+                            "memory": row.get("memory"),
+                            "colour_specification": row.get("colour_specification"),
+                            "warranty": row.get("warranty"),
+                            "print_head": row.get("print_head"),
+                            "nozzles": row.get("nozzles"),
+                            "display": row.get("display"),
+                            "pantone_coverage": row.get("pantone_coverage"),
+                            "cloud_solutions": row.get("cloud_solutions"),
+                            "consumables_skus": row.get("consumables_skus"),
+                            "brochure_url": row.get("brochure_url"),
+                            "product_url": row.get("product_url"),
+                            "price_aed": row.get("price_aed"),
+                        }
+                        self.products.append(hw_doc)
+                        self.doc_texts.append(
+                            f"Hardware Datasheet: {dname} | Model: {row.get('model_family')} | Speed: {row.get('print_speed')} | "
+                            f"Resolution: {row.get('dpi')} | Inks: {row.get('colour_specification')} | Dims: {row.get('dimensions')} | "
+                            f"Weight: {row.get('weight')} | Warranty: {row.get('warranty')} | Print Head: {row.get('print_head')} | "
+                            f"Nozzles: {row.get('nozzles')} | Display: {row.get('display')} | Pantone: {row.get('pantone_coverage')} | "
+                            f"Consumables: {row.get('consumables_skus')} | Duty: {row.get('recommended_monthly_min')}-{row.get('recommended_monthly_max')}"
+                        )
+            except Exception as e:
+                import logging
+                logging.getLogger("rag.retriever").warning(f"Failed to index hardware_printers.csv: {e}")
+
+        # 7. Index Scanners Datasheets (scanners.csv)
+        scanners_csv_path = os.path.join(os.path.dirname(__file__), "..", "data", "sheets", "scanners.csv")
+        if os.path.exists(scanners_csv_path):
+            try:
+                import csv
+                with open(scanners_csv_path, "r", encoding="utf-8") as scf:
+                    reader = csv.DictReader(scf)
+                    for row in reader:
+                        pid = str(row.get("id", "")).strip().lower()
+                        dname = row.get("display_name") or row.get("model_family") or pid
+                        scan_doc = {
+                            "_id": f"scanner_sheet_{pid}",
+                            "id": f"scanner_sheet_{pid}",
+                            "sku": row.get("id", "").upper(),
+                            "name": dname,
+                            "display_name": dname,
+                            "category": "Scanners",
+                            "subcategory": row.get("subcategory"),
+                            "description": (
+                                f"{dname} Specifications: Scanner Type: {row.get('scanner_type')} | Scan Speed: {row.get('scan_speed')} | "
+                                f"Resolution: {row.get('dpi')} (Optical: {row.get('optical_resolution')}) | Optical Density: {row.get('optical_density')} | "
+                                f"Scanning Area: {row.get('scanning_range')} | Features: {row.get('features')} | Warranty: {row.get('warranty')} | "
+                                f"Weight: {row.get('weight')} | Dimensions: {row.get('dimensions')} | Brochure: {row.get('brochure_url')} | Product URL: {row.get('product_url')}"
+                            ),
+                            "scan_speed": row.get("scan_speed"),
+                            "dpi": row.get("dpi"),
+                            "optical_resolution": row.get("optical_resolution"),
+                            "optical_density": row.get("optical_density"),
+                            "scanning_range": row.get("scanning_range"),
+                            "features": row.get("features"),
+                            "warranty": row.get("warranty"),
+                            "dimensions": row.get("dimensions"),
+                            "weight": row.get("weight"),
+                            "brochure_url": row.get("brochure_url"),
+                            "product_url": row.get("product_url"),
+                        }
+                        self.products.append(scan_doc)
+                        self.doc_texts.append(
+                            f"Scanner Datasheet: {dname} | Type: {row.get('scanner_type')} | Speed: {row.get('scan_speed')} | "
+                            f"Resolution: {row.get('dpi')} | Optical: {row.get('optical_resolution')} | Density: {row.get('optical_density')} | "
+                            f"Area: {row.get('scanning_range')} | Features: {row.get('features')} | Warranty: {row.get('warranty')}"
+                        )
+            except Exception as e:
+                import logging
+                logging.getLogger("rag.retriever").warning(f"Failed to index scanners.csv: {e}")
+
+        # 8. Index SureColor Dedicated Photo Specifications
+        sc_json_path = os.path.join(os.path.dirname(__file__), "..", "data", "sheets", "surecolor_photo_printers.json")
+        if os.path.exists(sc_json_path):
+            try:
+                with open(sc_json_path, "r", encoding="utf-8") as sc_jf:
+                    sc_data = json.load(sc_jf)
+                    for pid, sc_spec in sc_data.items():
+                        sc_dname = pid.replace("epson-sc-", "Epson SureColor SC-").upper()
+                        sc_doc = {
+                            "_id": f"sc_photo_spec_{pid}",
+                            "id": f"sc_photo_spec_{pid}",
+                            "sku": pid.upper(),
+                            "name": sc_dname,
+                            "display_name": sc_dname,
+                            "category": "Photo Large-Format",
+                            "description": sc_spec.get("description", ""),
+                            "warranty": sc_spec.get("warranty", ""),
+                            "print_head": sc_spec.get("print_head", ""),
+                            "nozzles": sc_spec.get("nozzles", ""),
+                            "display": sc_spec.get("display", ""),
+                            "pantone_coverage": sc_spec.get("pantone_coverage", ""),
+                            "cloud": sc_spec.get("cloud_solutions", ""),
+                            "media_handling": sc_spec.get("media_handling", ""),
+                            "ink_tank_capacity": sc_spec.get("ink_tank_capacity", ""),
+                            "ink_cartridges": sc_spec.get("ink_cartridges", ""),
+                            "size_category": sc_spec.get("size_category", ""),
+                            "dpi": sc_spec.get("dpi", ""),
+                            "print_speed": sc_spec.get("print_speed", ""),
+                            "tags": ["photo", "fine art", "surecolor", "pantone", "warranty", "nozzles", sc_spec.get("size_category", "")],
+                        }
+                        self.products.append(sc_doc)
+                        self.doc_texts.append(
+                            f"SureColor Photo Specification: {sc_dname} | Size: {sc_spec.get('size_category')} ({sc_spec.get('size_label')}) | "
+                            f"Print Head: {sc_spec.get('print_head')} | Nozzles: {sc_spec.get('nozzles')} | "
+                            f"Display: {sc_spec.get('display')} | Warranty: {sc_spec.get('warranty')} | "
+                            f"Colour Accuracy: {sc_spec.get('pantone_coverage')} | Media Handling: {sc_spec.get('media_handling')} | "
+                            f"Ink Capacity: {sc_spec.get('ink_tank_capacity') or sc_spec.get('ink_cartridges')} | Speed: {sc_spec.get('print_speed')} | "
+                            f"Resolution: {sc_spec.get('dpi')} | Description: {sc_spec.get('description')}"
+                        )
+            except Exception as e:
+                import logging
+                logging.getLogger("rag.retriever").warning(f"Failed to index surecolor_photo_printers.json: {e}")
 
         if self.doc_texts:
             self.vectorizer = TfidfVectorizer(ngram_range=(1, 2), stop_words="english", max_features=12000)
@@ -551,6 +756,49 @@ class RagRetriever:
             if "17-inch" in q_lower or "17\"" in q_lower or "10 colors" in q_lower:
                 if "p900" in p_name or "p-900" in p_name or "c11ch37402dr" in str(p.get("sku", "")).lower():
                     scores[idx] += 0.45
+
+            # Granular Attribute & Comparative Intent Boosting
+            if any(k in q_lower for k in ["speed", "ppm", "ipm", "fast", "print speed", "how fast"]):
+                if p.get("print_speed") or "speed:" in p_desc:
+                    scores[idx] += 0.25
+            if any(k in q_lower for k in ["dpi", "resolution", "clarity", "dots per inch"]):
+                if p.get("dpi") or "resolution:" in p_desc:
+                    scores[idx] += 0.25
+            if any(k in q_lower for k in ["ink", "consumable", "cartridge", "ribbon", "box", "tank"]):
+                if p.get("consumables_skus") or p.get("colour_specification") or "consumables:" in p_desc:
+                    scores[idx] += 0.25
+            if any(k in q_lower for k in ["dimensions", "size", "weight", "heavy", "kg", "mm", "cm"]):
+                if p.get("dimensions") or p.get("weight") or "dimensions:" in p_desc:
+                    scores[idx] += 0.25
+            if any(k in q_lower for k in ["warranty", "amc", "service", "guarantee"]):
+                if p.get("warranty") or "warranty:" in p_desc:
+                    scores[idx] += 0.25
+            if any(k in q_lower for k in ["nozzle", "nozzles"]):
+                if p.get("nozzles") or "nozzle" in p_desc:
+                    scores[idx] += 0.35
+            if any(k in q_lower for k in ["pantone", "gamut", "colour accuracy", "color accuracy"]):
+                if p.get("pantone_coverage") or "pantone" in p_desc or "gamut" in p_desc:
+                    scores[idx] += 0.35
+            if any(k in q_lower for k in ["print head", "printhead", "micro tfp", "micro piezo"]):
+                if p.get("print_head") or "print head" in p_desc:
+                    scores[idx] += 0.35
+            if any(k in q_lower for k in ["display", "touchscreen", "screen", "lcd"]):
+                if p.get("display") or "touchscreen" in p_desc or "display:" in p_desc:
+                    scores[idx] += 0.35
+            if any(k in q_lower for k in ["dual roll", "dual-roll", "roll adapter"]):
+                if "dual roll" in p_desc or "roll adapter" in p_desc or p.get("media_handling"):
+                    scores[idx] += 0.35
+            if any(k in q_lower for k in ["cloud", "solutions port"]):
+                if p.get("cloud_solutions") or p.get("cloud") or "cloud" in p_desc:
+                    scores[idx] += 0.35
+            if any(k in q_lower for k in ["brochure", "datasheet", "pdf", "spec sheet"]):
+                if p.get("brochure_url") or "brochure:" in p_desc:
+                    scores[idx] += 0.30
+            if any(k in q_lower for k in ["more than 44", "above 44", "over 44", "wider than 44", "> 44", "64-inch", "64\""]):
+                if "64" in str(p.get("max_width_inches", "")) or "64" in p_width or "p20500" in p_name:
+                    scores[idx] += 0.50
+                elif "44" in str(p.get("max_width_inches", "")) or "44" in p_width:
+                    scores[idx] -= 0.40
 
         ranked_indices = np.argsort(scores)[::-1]
         results = []

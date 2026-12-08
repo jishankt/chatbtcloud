@@ -1,0 +1,164 @@
+{
+  "passed": 10,
+  "failed": 0,
+  "rate": 100.0,
+  "cases": [
+    {
+      "idx": 1,
+      "category": "Dye-Sublimation Desktop (A4)",
+      "model": "Epson SureColor SC-F100",
+      "query": "Tell me about the Epson SureColor SC-F100 desktop sublimation printer.",
+      "status": "PASS",
+      "cards": [
+        "epson-sc-f100"
+      ],
+      "reply": "The Epson SureColor SC-F100 is a compact and efficient A4 dye sublimation printer designed for small businesses and startups. It offers fast print speeds, high resolution, and a wide range of supported formats. The printer uses 4-color Epson UltraChrome DS Dye-Sublimation Ink, ensuring vibrant and durable prints.\n\nWould you like an official quotation or to review compatible supplies for the Epson SureColor SC-F100 Sublimation Printer?",
+      "errors": {
+        "missing_keywords": [],
+        "disallowed_found": [],
+        "missing_cards": []
+      }
+    },
+    {
+      "idx": 2,
+      "category": "Dye-Sublimation Ink Refill System",
+      "model": "Epson SureColor SC-F100",
+      "query": "What ink system and refill bottles does the Epson SC-F100 use?",
+      "status": "PASS",
+      "cards": [
+        "epson-sc-f100"
+      ],
+      "reply": "The Epson SureColor SC-F100 uses genuine Epson T49N dye-sublimation ink bottles with a capacity of 140 ml per bottle (available in Black, Cyan, Magenta, and Yellow).",
+      "errors": {
+        "missing_keywords": [],
+        "disallowed_found": [],
+        "missing_cards": []
+      }
+    },
+    {
+      "idx": 3,
+      "category": "Dye-Sublimation Giftware Application",
+      "model": "Epson SureColor SC-F100",
+      "query": "I want to print on mugs, phone cases, and personalized gifts. What printer do you recommend?",
+      "status": "PASS",
+      "cards": [
+        "epson-sc-f100"
+      ],
+      "reply": "The Epson SureColor SC-F100 Sublimation Printer is a great choice for printing on mugs, phone cases, and personalized gifts. It's designed to work with dye-sublimation transfer paper, making it perfect for heat-press transfers onto polyester fabrics and coated hard substrates.\n\nWould you like more information about this printer or any other options?",
+      "errors": {
+        "missing_keywords": [],
+        "disallowed_found": [],
+        "missing_cards": []
+      }
+    },
+    {
+      "idx": 4,
+      "category": "Dye-Sublimation Process & Fabric Substrates",
+      "model": "Epson SureColor SC-F100",
+      "query": "Can the Epson SC-F100 print directly onto 100% cotton t-shirts?",
+      "status": "PASS",
+      "cards": [
+        "epson-sc-f100"
+      ],
+      "reply": "The Epson SC-F100 can print directly onto 100% cotton t-shirts by using dye-sublimation transfer paper and heat-pressing onto polyester fabrics or garments. Would you like to review full technical specifications or request an official quotation for the Epson SureColor SC-F100 Sublimation Printer?",
+      "errors": {
+        "missing_keywords": [],
+        "disallowed_found": [],
+        "missing_cards": []
+      }
+    },
+    {
+      "idx": 5,
+      "category": "Dye-Sublimation Wide Format (24-inch)",
+      "model": "Epson SureColor SC-F500",
+      "query": "What is the maximum print width and roll size of the Epson SC-F500?",
+      "status": "PASS",
+      "cards": [
+        "epson-sc-f500"
+      ],
+      "reply": "The maximum print width of the Epson SC-F500 is 24 inches. Would you like to see additional specifications or compatible supplies for this printer?",
+      "errors": {
+        "missing_keywords": [],
+        "disallowed_found": [],
+        "missing_cards": []
+      }
+    },
+    {
+      "idx": 6,
+      "category": "Dye-Sublimation Apparel & Sportswear",
+      "model": "Epson SureColor SC-F500",
+      "query": "Can the Epson SC-F500 print apparel, sportswear, and soft signage?",
+      "status": "PASS",
+      "cards": [
+        "epson-sc-f500"
+      ],
+      "reply": "The Epson SC-F500 can print apparel, sportswear, and soft signage. It's perfect for T-shirt printing by using dye-sublimation transfer paper on polyester fabrics. Would you like to review full technical specifications or request an official quotation for the Epson SureColor SC-F500 Sublimation Printer?",
+      "errors": {
+        "missing_keywords": [],
+        "disallowed_found": [],
+        "missing_cards": []
+      }
+    },
+    {
+      "idx": 7,
+      "category": "Dye-Sublimation Media Feeding & Roll Handling",
+      "model": "Epson SureColor SC-F500",
+      "query": "How does media loading and paper feed work on the Epson SC-F500?",
+      "status": "PASS",
+      "cards": [],
+      "reply": "The Epson SureColor SC-F500 Sublimation Printer is designed exclusively for printing onto dye-sublimation transfer paper, which is suitable for heat-press transfer onto polyester fabrics and coated hard substrates. This media ensures high-quality prints with vibrant colors.\n\nIf you have any other questions or need further assistance, feel free to ask!",
+      "errors": {
+        "missing_keywords": [],
+        "disallowed_found": [],
+        "missing_cards": []
+      }
+    },
+    {
+      "idx": 8,
+      "category": "Dye-Sublimation Continuous Ink Refill",
+      "model": "Epson SureColor SC-F500",
+      "query": "Can you refill ink in the Epson SC-F500 while it is printing?",
+      "status": "PASS",
+      "cards": [],
+      "reply": "The Epson SureColor SC-F500 Sublimation Printer uses Epson UltraChrome DS Dye-Sublimation Ink (Vibrant textiles & hard goods) with a 140ml refill tank system, allowing you to refill ink while it is printing. Compatible inks include:\n\n\u2022 Epson UltraChrome DS Dye-Sub Ink Bottle 140ml (Black) (C13T49N100)\n\u2022 Epson UltraChrome DS Dye-Sub Ink Bottle 140ml (Cyan) (C13T49N200)\n\u2022 Epson UltraChrome DS Dye-Sub Ink Bottle 140ml (Magenta) (C13T49N300)\n\u2022 Epson UltraChrome DS Dye-Sub Ink Bottle 140ml (Yellow) (C13T49N400)\n\nIf you need further assistance, feel free to ask!",
+      "errors": {
+        "missing_keywords": [],
+        "disallowed_found": [],
+        "missing_cards": []
+      }
+    },
+    {
+      "idx": 9,
+      "category": "Dye-Sublimation Portfolio Comparison",
+      "model": "SC-F100 vs SC-F500",
+      "query": "What is the difference between the SC-F100 and SC-F500 sublimation printers?",
+      "status": "PASS",
+      "cards": [
+        "epson-sc-f100",
+        "epson-sc-f500"
+      ],
+      "reply": "Here is a side-by-side comparison of the Epson SureColor SC-F100 Sublimation Printer and Epson SureColor SC-F500 Sublimation Printer to help you select the ideal model for your workflow, both from the same product category.\n\n| Specification | Epson SureColor SC-F100 Sublimation Printer | Epson SureColor SC-F500 Sublimation Printer |\n| :--- | :--- | :--- |\n| Model | Epson SureColor SC-F100 Sublimation Printer | Epson SureColor SC-F500 Sublimation Printer |\n| Functions & Integrated Features | Print Only | Print Only |\n| Print Speed | Approx. 65 sec per A4 sublimation transfer page | Approx. 70 sec per A1 sublimation transfer sheet |\n| Print Resolution (DPI) | 600 \u00d7 1,200 DPI | 2,400 \u00d7 1,200 DPI |\n| Colour Specification & Ink Tech | Epson UltraChrome DS Dye-Sublimation Ink (OEKO-TEX ECO PASSPORT) | Epson UltraChrome DS Dye-Sublimation Ink (Vibrant textiles &amp; hard goods) |\n| Total Colours | 4 Colours (Cyan, Magenta, Yellow, High-Density Black) | 4 Colours (Cyan, Magenta, Yellow, High-Density Black) |\n| Cartridge Sizes / Capacities | 140ml Refill Ink Bottles (T49N Series) | 140ml Refill Ink Bottles (T49N Series) |\n| Consumable Volume & Page Yield | 140ml Refill Ink Tank System (Zero cartridge waste) | 140ml Refill Ink Tank System (Refill while printing) |\n| Memory & Storage | 1,024 MB (1 GB) RAM | 1,024 MB (1 GB) RAM |\n| Maximum Output Size | 8.5-inch / A4 | 24-inch / 24-INCH |\n| Connectivity & Network | Wi-Fi, Ethernet, USB | Wi-Fi, Ethernet, USB |\n| Main Category | Dye Sublimation | Dye Sublimation |\n| Primary Applications | Dye Sublimation, Garment Printing, Fabric Printing, Transfer Printing, Personalised Products | Dye Sublimation, T Shirt Printing, Garment Printing, Apparel Printing, Fabric Printing, Soft Signage, Transfer Printing, Personalised Products |\n| Key Selling Points | SureColor F \u2014 dye-sublimation transfer printing | SureColor F \u2014 dye-sublimation transfer printing |\n| Paper Format | A4 | 24-INCH |\n| Maximum Print Width | 8.5 inches | 24 inches |\n| Dye-Sub Applications | Dye Sublimation, Garment Printing, Fabric Printing, Transfer Printing, Personalised Products | Dye Sublimation, Garment Printing, Fabric Printing, Transfer Printing, Personalised Products |\n| Colour Mode | Colour | Colour |",
+      "errors": {
+        "missing_keywords": [],
+        "disallowed_found": [],
+        "missing_cards": []
+      }
+    },
+    {
+      "idx": 10,
+      "category": "Sublimation Commercial Qualification",
+      "model": "Promotional Printing Setup",
+      "query": "I am starting a promotional merchandise printing business for custom mugs and shirts. What printers do you offer?",
+      "status": "PASS",
+      "cards": [
+        "epson-sc-f100"
+      ],
+      "reply": "The Epson SureColor SC-F100 is a compact A4 desktop dye-sub printer with refillable 140 ml ink tanks, perfect for mugs, phone cases, and small gifts. It's ideal for your promotional merchandise printing business. Would you like to know more about its features or get a quote?",
+      "errors": {
+        "missing_keywords": [],
+        "disallowed_found": [],
+        "missing_cards": []
+      }
+    }
+  ]
+}

@@ -207,12 +207,20 @@ def get_missing_mandatory_fields(category: str, requirements: Dict[str, Any]) ->
     if category in ("photography_large_format", "photo_printer", "photo"):
         form_factor = requirements.get("photo_form_factor")
         width = requirements.get("print_width")
+        p_size = str(requirements.get("paper_size", "")).upper()
         
         # Infer form factor if width or specific sizes/models are already specified
-        if width in (24, 44, 64):
+        w_val = None
+        if width is not None:
+            try:
+                w_val = int(re.findall(r"\d+", str(width))[0])
+            except (ValueError, IndexError):
+                pass
+
+        if (w_val in (24, 36, 44, 64)) or (p_size in ("B0", "A0", "A1")):
             form_factor = "large"
             requirements["photo_form_factor"] = "large"
-        elif width in (13, 17) or requirements.get("print_sizes"):
+        elif (w_val in (13, 17)) or (p_size in ("A2", "A3", "A3+")) or requirements.get("print_sizes"):
             form_factor = "compact"
             requirements["photo_form_factor"] = "compact"
 

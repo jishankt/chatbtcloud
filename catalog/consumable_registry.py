@@ -16,6 +16,7 @@ Strictly answers SKU compatibility questions with:
 Never infers compatibility from similar model numbers.
 """
 
+import re
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Any, Set, Tuple
 
@@ -228,7 +229,7 @@ class ConsumableRegistry:
             url="https://www.keplertechllc.com/product/c12c937181-epson-maintenance-box-am-c4000-5000-6000/"
         ))
 
-        # ── Epson Photo Printers (SC-P700, SC-P900) ─────────────────────────
+        # ── Epson Photo Printers (SC-P700, SC-P900, SC-P5300, SC-P6500, SC-P7500, SC-P8500, SC-P9500, SC-P20500) ──
         # SC-P900 17" Inks (50ml C13T47A series)
         p900_colors = [
             ("C13T47A100", "Photo Black", "https://www.keplertechllc.com/product/c13t47a100-epson-singlepack-photo-black-ultrachrome-pro10-ink-50ml/"),
@@ -247,7 +248,7 @@ class ConsumableRegistry:
                 sku=sku,
                 name=f"Epson UltraChrome PRO10 Ink Cartridge 50ml ({col})",
                 consumable_type="ink",
-                compatible_printers=["epson-sc-p900"],
+                compatible_printers=["epson-sc-p900", "epson-sc-p900-roll"],
                 color=col,
                 pack_quantity="1 cartridge (50ml)",
                 price_aed=198.0,
@@ -279,16 +280,228 @@ class ConsumableRegistry:
                 url=u
             ))
 
-        # Maintenance Box for SC-P700 & SC-P900
+        # Maintenance Box & Accessories for SC-P700 & SC-P900
         self._add(ConsumableItem(
             sku="C12C935711",
             name="Epson Maintenance Box (SC-P700 / SC-P900)",
             consumable_type="maintenance",
-            compatible_printers=["epson-sc-p700", "epson-sc-p900"],
+            compatible_printers=["epson-sc-p700", "epson-sc-p900", "epson-sc-p900-roll"],
             pack_quantity="1 unit",
             price_aed=155.0,
             url="https://www.keplertechllc.com/product/maintenance-tank-sc-p700-sc-p900-c12c935711/"
         ))
+        self._add(ConsumableItem(
+            sku="C12C935901",
+            name="Epson Roll Media Adapter Unit (SC-P900)",
+            consumable_type="accessory",
+            compatible_printers=["epson-sc-p900", "epson-sc-p900-roll"],
+            pack_quantity="1 unit",
+            price_aed=450.0,
+            url="https://www.keplertechllc.com/product/epson-roll-media-adapter-sc-p900/"
+        ))
+
+        # ── SC-P5300 17" Heavy-Duty Inks (200ml C13T55W series) & Maintenance ──
+        p5300_colors = [
+            ("C13T55W100", "Photo Black", "https://www.keplertechllc.com/product/c13t55w100-epson-photo-black-ink-cartridge/"),
+            ("C13T55W200", "Cyan", "https://www.keplertechllc.com/product/c13t55w200-epson-cyan-ink-cartridge/"),
+            ("C13T55W300", "Vivid Magenta", "https://www.keplertechllc.com/product/c13t55w300-epson-vivid-magenta-ink-cartridge/"),
+            ("C13T55W400", "Yellow", "https://www.keplertechllc.com/product/c13t55w400-epson-yellow-ink-cartridge/"),
+            ("C13T55W500", "Light Cyan", "https://www.keplertechllc.com/product/c13t55w500-epson-light-cyan-ink-cartridge/"),
+            ("C13T55W600", "Vivid Light Magenta", "https://www.keplertechllc.com/product/c13t55w600-epson-vivid-light-magenta-ink-cartridge/"),
+            ("C13T55W700", "Gray", "https://www.keplertechllc.com/product/c13t55w700-epson-gray-ink-cartridge/"),
+            ("C13T55W800", "Matte Black", "https://www.keplertechllc.com/product/c13t55w800-epson-matte-black-ink-cartridge/"),
+            ("C13T55W900", "Light Gray", "https://www.keplertechllc.com/product/c13t55w900-epson-light-gray-ink-cartridge/"),
+            ("C13T55WD00", "Violet", "https://www.keplertechllc.com/product/c13t55wd00-epson-violet-ink-cartridge/"),
+        ]
+        for sku, col, u in p5300_colors:
+            self._add(ConsumableItem(
+                sku=sku,
+                name=f"Epson UltraChrome PRO10 200ml Ink Cartridge ({col})",
+                consumable_type="ink",
+                compatible_printers=["epson-sc-p5300"],
+                color=col,
+                pack_quantity="1 cartridge (200ml)",
+                price_aed=220.0,
+                url=u
+            ))
+        self._add(ConsumableItem(
+            sku="C13S210125",
+            name="Epson Maintenance Box (SC-P5300 / SC-F100)",
+            consumable_type="maintenance",
+            compatible_printers=["epson-sc-p5300", "epson-sc-f100"],
+            pack_quantity="1 unit",
+            price_aed=180.0,
+            url="https://www.keplertechllc.com/product/c13s210125-epson-maintenance-box/"
+        ))
+
+        # ── SC-P6500 Series (24") & SC-P8500 Series (44") UltraChrome PRO6 ──
+        p6500_p8500_printers = [
+            "epson-sc-p6500d", "epson-sc-p6500de", "epson-sc-p6500e",
+            "epson-sc-p8500d", "epson-sc-p8500dm"
+        ]
+        # PRO6 350ml Cartridges (C13T48M series)
+        pro6_350_colors = [
+            ("C13T48M100", "Photo Black", "https://www.keplertechllc.com/product/c13t48m100-epson-singlepack-photo-black-ink/"),
+            ("C13T48M200", "Cyan", "https://www.keplertechllc.com/product/c13t48m200-epson-singlepack-cyan-ink/"),
+            ("C13T48M300", "Magenta", "https://www.keplertechllc.com/product/c13t48m300-epson-singlepack-magenta-ink/"),
+            ("C13T48M400", "Yellow", "https://www.keplertechllc.com/product/c13t48m400-epson-singlepack-yellow-ink/"),
+            ("C13T48M800", "Matte Black", "https://www.keplertechllc.com/product/c13t48m800-epson-singlepack-matte-black-ink/"),
+            ("C13T48ME00", "Gray", "https://www.keplertechllc.com/product/c13t48me00-epson-singlepack-gray-ink/"),
+        ]
+        for sku, col, u in pro6_350_colors:
+            self._add(ConsumableItem(
+                sku=sku,
+                name=f"Epson UltraChrome PRO6 350ml Ink Cartridge ({col})",
+                consumable_type="ink",
+                compatible_printers=p6500_p8500_printers,
+                color=col,
+                pack_quantity="1 cartridge (350ml)",
+                price_aed=220.0,
+                url=u
+            ))
+        # PRO6 700ml Cartridges (C13T48U series)
+        pro6_700_colors = [
+            ("C13T48U100", "Photo Black", "https://www.keplertechllc.com/product/c13t48u100-epson-singlepack-photo-black-ink/"),
+            ("C13T48U200", "Cyan", "https://www.keplertechllc.com/product/c13t48u200-epson-singlepack-cyan-ink/"),
+            ("C13T48U300", "Magenta", "https://www.keplertechllc.com/product/c13t48u300-epson-singlepack-magenta-ink/"),
+            ("C13T48U400", "Yellow", "https://www.keplertechllc.com/product/c13t48u400-epson-singlepack-yellow-ink/"),
+            ("C13T48U800", "Matte Black", "https://www.keplertechllc.com/product/c13t48u800-epson-singlepack-matte-black-ink/"),
+            ("C13T48UE00", "Gray", "https://www.keplertechllc.com/product/c13t48ue00-epson-singlepack-gray-ink/"),
+        ]
+        for sku, col, u in pro6_700_colors:
+            self._add(ConsumableItem(
+                sku=sku,
+                name=f"Epson UltraChrome PRO6 700ml Ink Cartridge ({col})",
+                consumable_type="ink",
+                compatible_printers=p6500_p8500_printers,
+                color=col,
+                pack_quantity="1 cartridge (700ml)",
+                price_aed=450.0,
+                url=u
+            ))
+        # PRO6 / PRO12 Shared Maintenance Boxes
+        self._add(ConsumableItem(
+            sku="C13S210115",
+            name="Epson Maintenance Box (SC-P6500 / SC-P8500 / SC-P20500 / SC-Tx700)",
+            consumable_type="maintenance",
+            compatible_printers=p6500_p8500_printers + ["epson-sc-p20500", "epson-sc-t3700d", "epson-sc-t3700de", "epson-sc-t3700e", "epson-sc-t5700d", "epson-sc-t5700dm", "epson-sc-t7700d", "epson-sc-t7700dl", "epson-sc-t7700dm"],
+            pack_quantity="1 unit",
+            price_aed=180.0,
+            url="https://www.keplertechllc.com/product/c13s210115-epson-maintenance-box/"
+        ))
+        self._add(ConsumableItem(
+            sku="C13S210116",
+            name="Epson Borderless Maintenance Box (SC-P6500 / SC-P8500 / SC-P20500 / SC-Tx700)",
+            consumable_type="maintenance",
+            compatible_printers=p6500_p8500_printers + ["epson-sc-p20500", "epson-sc-t3700d", "epson-sc-t3700de", "epson-sc-t3700e", "epson-sc-t5700d", "epson-sc-t5700dm", "epson-sc-t7700d", "epson-sc-t7700dl", "epson-sc-t7700dm"],
+            pack_quantity="1 unit",
+            price_aed=180.0,
+            url="https://www.keplertechllc.com/product/c13s210116-epson-borderless-maintenance-box/"
+        ))
+
+        # ── SC-P7500 (24") & SC-P9500 (44") UltraChrome PRO12 ────────────────
+        p7500_p9500_printers = [
+            "epson-sc-p7500", "epson-sc-p7500-spectro",
+            "epson-sc-p9500", "epson-sc-p9500-spectro"
+        ]
+        # PRO12 350ml Cartridges (C13T44Q series)
+        pro12_350_colors = [
+            ("C13T44Q140", "Photo Black", "https://www.keplertechllc.com/product/c13t44q140-epson-singlepack-photo-black-ultrachrome-350ml-ink/"),
+            ("C13T44Q240", "Cyan", "https://www.keplertechllc.com/product/c13t44q240-epson-singlepack-cyan-ultrachrome-350ml-ink/"),
+            ("C13T44Q340", "Vivid Magenta", "https://www.keplertechllc.com/product/c13t44q340-epson-singlepack-vivid-magenta-ultrachrome-350ml-ink/"),
+            ("C13T44Q440", "Yellow", "https://www.keplertechllc.com/product/singlepack-yellow-t44q440-ultrachrome-pro-12-350ml/"),
+            ("C13T44Q540", "Light Cyan", "https://www.keplertechllc.com/product/singlepack-light-cyan-t44q540-ultrachrome-pro-12-350ml-ink/"),
+            ("C13T44Q640", "Vivid Light Magenta", "https://www.keplertechllc.com/product/c13t44q640-singlepack-vivid-light-magenta-ultrachrome-pro12-350ml-ink/"),
+            ("C13T44Q740", "Gray", "https://www.keplertechllc.com/product/singlepack-gray-t44q740-ultrachrome-pro-12-350ml-ink/"),
+            ("C13T44Q840", "Matte Black", "https://www.keplertechllc.com/product/singlepack-matte-black-c13t44q840-350ml-ink/"),
+            ("C13T44Q940", "Light Gray", "https://www.keplertechllc.com/product/singlepack-light-gray-t44q940-ultrachrome-pro-12-350ml-ink/"),
+            ("C13T44QA40", "Orange", "https://www.keplertechllc.com/product/singlepack-orange-t44qa40-ultrachrome-pro-12-350ml-ink/"),
+            ("C13T44QB40", "Green", "https://www.keplertechllc.com/product/singlepack-green-t44qb40-ultrachrome-pro-12-350ml-ink/"),
+            ("C13T44QD40", "Violet", "https://www.keplertechllc.com/product/singlepack-violet-t44qd40-ultrachrome-pro-12-350ml/"),
+        ]
+        for sku, col, u in pro12_350_colors:
+            self._add(ConsumableItem(
+                sku=sku,
+                name=f"Epson UltraChrome PRO12 350ml Ink Cartridge ({col})",
+                consumable_type="ink",
+                compatible_printers=p7500_p9500_printers,
+                color=col,
+                pack_quantity="1 cartridge (350ml)",
+                price_aed=220.0,
+                url=u
+            ))
+        # PRO12 700ml Cartridges (C13T44J series)
+        pro12_700_colors = [
+            ("C13T44J140", "Photo Black", "https://www.keplertechllc.com/product/singlepack-photo-black-t44j140-ultrachrome-pro-12-700ml/"),
+            ("C13T44J240", "Cyan", "https://www.keplertechllc.com/product/singlepack-cyan-t44j240-ultrachrome-pro-12-700ml-ink/"),
+            ("C13T44J340", "Vivid Magenta", "https://www.keplertechllc.com/product/singlepack-vivid-magenta-t44j340-ultrachrome-pro-12-700ml-ink/"),
+            ("C13T44J440", "Yellow", "https://www.keplertechllc.com/product/singlepack-yellow-t44j440-ultrachrome-pro-12-700ml-ink/"),
+            ("C13T44J540", "Light Cyan", "https://www.keplertechllc.com/product/singlepack-light-cyan-t44j540-ultrachrome-pro-12-700ml-ink/"),
+            ("C13T44J640", "Vivid Light Magenta", "https://www.keplertechllc.com/product/singlepack-vivid-light-magenta-t44j640-ultrachrome-pro12-700ml-ink/"),
+            ("C13T44J740", "Gray", "https://www.keplertechllc.com/product/singlepack-gray-t44j740-ultrachrome-pro-12-700ml-ink/"),
+            ("C13T44J840", "Matte Black", "https://www.keplertechllc.com/product/singlepack-matte-black-t44j840-ultrachrome-pro-12-700ml-ink/"),
+            ("C13T44J940", "Light Gray", "https://www.keplertechllc.com/product/singlepack-light-gray-t44j940-ultrachrome-pro-12-700ml-ink/"),
+            ("C13T44JA40", "Orange", "https://www.keplertechllc.com/product/singlepack-orange-t44ja40-ultrachrome-pro-12-700ml-ink/"),
+            ("C13T44JB40", "Green", "https://www.keplertechllc.com/product/singlepack-green-t44jb40-ultrachrome-pro-12-700ml-ink/"),
+            ("C13T44JD40", "Violet", "https://www.keplertechllc.com/product/singlepack-violet-t44jd40-ultrachrome-pro-12-700ml-ink/"),
+        ]
+        for sku, col, u in pro12_700_colors:
+            self._add(ConsumableItem(
+                sku=sku,
+                name=f"Epson UltraChrome PRO12 700ml Ink Cartridge ({col})",
+                consumable_type="ink",
+                compatible_printers=p7500_p9500_printers,
+                color=col,
+                pack_quantity="1 cartridge (700ml)",
+                price_aed=450.0,
+                url=u
+            ))
+        # Maintenance Boxes for SC-P7500 / SC-P9500
+        self._add(ConsumableItem(
+            sku="C13T619300",
+            name="Epson Maintenance Box (SC-P7500 / SC-P9500 / SC-P20000)",
+            consumable_type="maintenance",
+            compatible_printers=p7500_p9500_printers,
+            pack_quantity="1 unit",
+            price_aed=180.0,
+            url="https://www.keplertechllc.com/product/p20000-printer-maintenance-box-c13t619300/"
+        ))
+        self._add(ConsumableItem(
+            sku="C13T699700",
+            name="Epson Maintenance Box (SC-P7500 / SC-P9500 / SC-T5400 / SC-T5405)",
+            consumable_type="maintenance",
+            compatible_printers=p7500_p9500_printers + ["epson-sc-t5400m", "epson-sc-t5405"],
+            pack_quantity="1 unit",
+            price_aed=180.0,
+            url="https://www.keplertechllc.com/product/maintenance-box-c13t699700/"
+        ))
+
+        # ── SC-P20500 64" Flagship UltraChrome PRO12 1.6-Litre Bulk Inks ────
+        p20500_colors = [
+            ("C13T56F100", "Photo Black", "https://www.keplertechllc.com/product/c13t56f100-epson-photo-black-ink-1600ml/"),
+            ("C13T56F200", "Cyan", "https://www.keplertechllc.com/product/c13t56f200-epson-cyan-iips-ink-1600ml/"),
+            ("C13T56F300", "Vivid Magenta", "https://www.keplertechllc.com/product/c13t56f300-epson-vivid-magenta-iips-ink/"),
+            ("C13T56F400", "Yellow", "https://www.keplertechllc.com/product/c13t56f400-epson-yellow-iips-ink/"),
+            ("C13T56F500", "Light Cyan", "https://www.keplertechllc.com/product/c13t56f500-epson-light-cyan-iips-ink-1600ml/"),
+            ("C13T56F600", "Vivid Light Magenta", "https://www.keplertechllc.com/product/c13t56f600-epson-vivid-light-magenta-iips-ink/"),
+            ("C13T56F700", "Gray", "https://www.keplertechllc.com/product/c13t56f700-epson-gray-iips-ink/"),
+            ("C13T56F800", "Matte Black", "https://www.keplertechllc.com/product/c13t56f800-epson-matte-black-iips-ink/"),
+            ("C13T56F900", "Light Gray", "https://www.keplertechllc.com/product/c13t56f900-epson-light-gray-iips-ink/"),
+            ("C13T56FA00", "Orange", "https://www.keplertechllc.com/product/c13t56fa00-epson-orange-iips-ink/"),
+            ("C13T56FB00", "Green", "https://www.keplertechllc.com/product/c13t56fb00-epson-green-iips-ink/"),
+            ("C13T56FD00", "Violet", "https://www.keplertechllc.com/product/c13t56fd00-epson-violet-iips-ink/"),
+        ]
+        for sku, col, u in p20500_colors:
+            self._add(ConsumableItem(
+                sku=sku,
+                name=f"Epson UltraChrome PRO12 1.6-Litre Ink Pack ({col})",
+                consumable_type="ink",
+                compatible_printers=["epson-sc-p20500"],
+                color=col,
+                pack_quantity="1 ink pack (1600ml)",
+                price_aed=450.0,
+                url=u
+            ))
 
         # ── Epson Technical CAD (SC-T3100, SC-T5100) ────────────────────────
         cad_inks = [

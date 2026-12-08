@@ -1,122 +1,2446 @@
 {
   "citizen-cx-02": {
-    "name": "Citizen CX-02 Digital Photo Printer",
+    "name": "Citizen CX-02",
     "url": "https://www.keplertechllc.com/product/citizen-cx-02-photo-printer/",
     "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Citizen-CX-02-Photo-Printer-Datasheet.pdf",
-    "aliases": ["cx02", "cx-02", "citizen cx02", "citizen cx-02"]
+    "aliases": [
+      "citizen cx-02",
+      "citizen-cx-02",
+      "cx 02",
+      "cx-02",
+      "cx02",
+      "epson cx-02"
+    ]
   },
   "citizen-cy-02": {
-    "name": "Citizen CY-02 Photo Printer",
+    "name": "Citizen CY-02",
     "url": "https://www.keplertechllc.com/product/citizen-cy-02-photo-printer/",
     "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Citizen-CY-02-Photo-Printer-Datasheet.pdf",
-    "aliases": ["cy02", "cy-02", "citizen cy02", "citizen cy-02"]
+    "aliases": [
+      "citizen cy-02",
+      "citizen-cy-02",
+      "cy 02",
+      "cy-02",
+      "cy02",
+      "epson cy-02"
+    ]
   },
   "citizen-cz-01": {
-    "name": "Citizen CZ-01 Photo Printer",
+    "name": "Citizen CZ-01",
     "url": "https://www.keplertechllc.com/product/citizen-cz-01-photo-printer/",
     "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Citizen-CZ-01-Photo-Printer-Datasheet.pdf",
-    "aliases": ["cz01", "cz-01", "citizen cz01", "citizen cz-01"]
+    "aliases": [
+      "citizen cz-01",
+      "citizen-cz-01",
+      "cz 01",
+      "cz-01",
+      "cz01",
+      "epson cz-01"
+    ]
   },
   "citizen-cx-02w": {
-    "name": "Citizen CX-02W 8\" Large Photo Printer",
+    "name": "Citizen CX-02W",
     "url": "https://www.keplertechllc.com/product/citizen-cx-02w-large-photo-printer/",
     "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Citizen-CX-02W-Large-Format-Photo-Printer-Datasheet.pdf",
-    "aliases": ["cx02w", "cx-02w", "citizen cx02w", "citizen cx-02w"]
+    "aliases": [
+      "citizen cx-02w",
+      "citizen-cx-02w",
+      "cx 02w",
+      "cx-02w",
+      "cx02w",
+      "epson cx-02w"
+    ]
   },
   "epson-am-c4000": {
-    "name": "Epson WorkForce Enterprise AM-C4000 MFP",
+    "name": "Epson WorkForce Enterprise AM-C4000",
     "url": "https://www.keplertechllc.com/product/epson-workforce-enterprise-am-c4000-printer/",
     "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/06/Epson-WorkForce-Enterprise-WF-AM-C4000-Printer-Datasheet.pdf",
-    "aliases": ["am-c4000", "amc4000", "c4000"]
+    "aliases": [
+      "am c4000",
+      "am-c4000",
+      "amc4000",
+      "c4000",
+      "citizen am-c4000",
+      "epson am-c4000",
+      "epson workforce enterprise am-c4000",
+      "epson-am-c4000",
+      "sc c4000",
+      "sc-c4000"
+    ]
   },
   "epson-am-c550": {
-    "name": "Epson WorkForce AM-C550 A4 Multifunction Printer",
+    "name": "Epson WorkForce AM-C550",
     "url": "https://www.keplertechllc.com/product/epson-wf-am-c550-a4-multifunction-printer/",
     "pdf": "https://www.keplertechllc.com/wp-content/uploads/2025/01/Epson-WorkForce-AM-C550-A4-Color-Multifunction-Printer.pdf",
-    "aliases": ["am-c550", "amc550", "c550"]
+    "aliases": [
+      "am c550",
+      "am-c550",
+      "amc550",
+      "c550",
+      "citizen am-c550",
+      "epson am-c550",
+      "epson workforce am-c550",
+      "epson-am-c550",
+      "sc c550",
+      "sc-c550"
+    ]
   },
   "epson-t3100": {
     "name": "Epson SureColor SC-T3100 Wireless Technical Plotter",
     "url": "https://www.keplertechllc.com/product/epson-surecolor-sc-t3100-wireless-printer-with-stand/",
     "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/08/Epson-SureColor-SC-T3100-Printer-Datasheet.pdf",
-    "aliases": ["t3100", "sc-t3100", "t3100n", "t3100m"]
+    "aliases": [
+      "t3100",
+      "sc-t3100",
+      "t3100n",
+      "t3100m"
+    ]
   },
   "epson-t5100": {
     "name": "Epson SureColor SC-T5100 36\" Large Format Plotter",
     "url": "https://www.keplertechllc.com/product/epson-surecolor-sc-t5100-large-format-printer/",
     "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/08/Epson-SureColor-SC-T5100-Printer-datasheet.pdf",
-    "aliases": ["t5100", "sc-t5100", "t5100n"]
+    "aliases": [
+      "t5100",
+      "sc-t5100",
+      "t5100n"
+    ]
   },
   "epson-t5400m": {
     "name": "Epson SureColor SC-T5100M / T5400M MFP Technical Plotter",
     "url": "https://www.keplertechllc.com/product/epson-surecolor-sc-t5100m-plotter-printer/",
     "pdf": "https://www.keplertechllc.com/wp-content/uploads/2026/01/Epson-SureColor-SC-T5100M-MFP-Brochure.pdf",
-    "aliases": ["t5400m", "t5100m", "t5400", "sc-t5400m"]
+    "aliases": [
+      "t5400m",
+      "t5100m",
+      "t5400",
+      "sc-t5400m"
+    ]
   },
   "epson-t5700d": {
     "name": "Epson SureColor SC-T5700D Dual-Roll Technical Plotter",
     "url": "https://www.keplertechllc.com/product/epson-sc-t5700d-technical-printer/",
     "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-Sure-Color-SC-T5700D-Printer-Datasheet.pdf",
-    "aliases": ["t5700d", "t5700", "sc-t5700d"]
+    "aliases": [
+      "t5700d",
+      "t5700",
+      "sc-t5700d"
+    ]
   },
   "epson-p700": {
     "name": "Epson SureColor SC-P700 13\" Photo Printer",
     "url": "https://www.keplertechllc.com/product/epson-surecolor-p700-13-photo-printer/",
     "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Epson-SureColor-SC-P700-13-Photo-Printer-Datasheet.pdf",
-    "aliases": ["p700", "sc-p700"]
+    "aliases": [
+      "p700",
+      "sc-p700"
+    ]
   },
   "epson-p900": {
     "name": "Epson SureColor SC-P900 17\" Photo Printer",
     "url": "https://www.keplertechllc.com/product/epson-surecolor-p900-17-inch-photo-printer/",
     "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Epson-SureColor-P900-Photo-Printer-Datasheet.pdf",
-    "aliases": ["p900", "sc-p900"]
+    "aliases": [
+      "p900",
+      "sc-p900"
+    ]
   },
   "epson-p5000": {
     "name": "Epson SureColor SC-P5000 17\" Commercial Photo Printer",
     "url": "https://www.keplertechllc.com/product/epson-surecolor-sc-p5000-standard-large-format-printer/",
     "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Epson-SureCOlor-P5000-Printer-1.pdf",
-    "aliases": ["p5000", "sc-p5000"]
+    "aliases": [
+      "p5000",
+      "sc-p5000"
+    ]
   },
   "epson-p6000": {
     "name": "Epson SureColor SC-P6000 24\" Large Format Printer",
     "url": "https://www.keplertechllc.com/product/epson-surecolor-p6000-24-large-format-printer-std/",
     "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Epson-SureColor-SC-P6000-Product-Datasheet.pdf",
-    "aliases": ["p6000", "sc-p6000"]
+    "aliases": [
+      "p6000",
+      "sc-p6000"
+    ]
   },
   "epson-p8000": {
     "name": "Epson SureColor SC-P8000 44\" Large Format Printer",
     "url": "https://www.keplertechllc.com/product/epson-surecolor-p8000-large-format-inkjet-printer/",
     "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Epson-SureColor-P8000-Large-Format-Inkjet-Printer-Datasheet.pdf",
-    "aliases": ["p8000", "sc-p8000"]
+    "aliases": [
+      "p8000",
+      "sc-p8000"
+    ]
   },
   "epson-p9000": {
     "name": "Epson SureColor SC-P9000 44\" Large Format Printer",
     "url": "https://www.keplertechllc.com/product/epson-surecolor-p9000-large-format-printer/",
     "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Epson-SureColor-SC-P9000-Printer.pdf",
-    "aliases": ["p9000", "sc-p9000"]
+    "aliases": [
+      "p9000",
+      "sc-p9000"
+    ]
   },
   "epson-p7500": {
     "name": "Epson SureColor SC-P7500 12-Color Large Format Photo Printer",
     "url": "https://www.keplertechllc.com/product/epson-surecolor-sc-p7500-large-format-printer/",
     "pdf": "https://www.keplertechllc.com/wp-content/uploads/2025/09/epson-surecolor-sc-p7500-datasheet-kepler-tech.pdf",
-    "aliases": ["p7500", "sc-p7500"]
+    "aliases": [
+      "p7500",
+      "sc-p7500"
+    ]
   },
   "epson-p9500": {
     "name": "Epson SureColor SC-P9500 44\" 12-Color Large Format Photo Printer",
     "url": "https://www.keplertechllc.com/product/epson-surecolor-p9500-large-format-printer/",
     "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Epson-SureColor-SC-P9500-Datasheet.pdf",
-    "aliases": ["p9500", "sc-p9500"]
+    "aliases": [
+      "p9500",
+      "sc-p9500"
+    ]
   },
   "epson-sc-f100": {
-    "name": "Epson SureColor SC-F100 Desktop Sublimation Printer",
+    "name": "Epson SureColor SC-F100 Sublimation Printer",
     "url": "https://www.keplertechllc.com/product/epson-surecolor-sc-f100-printer/",
     "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Epson-SureColor-SC-F100-Printer-Datasheet.pdf",
-    "aliases": ["f100", "sc-f100"]
+    "aliases": [
+      "citizen sc-f100",
+      "epson sc-f100",
+      "epson surecolor sc-f100 sublimation printer",
+      "epson-sc-f100",
+      "f100",
+      "sc f100",
+      "sc-f100",
+      "scf100"
+    ]
   },
   "epson-sc-f500": {
-    "name": "Epson SureColor SC-F500 24\" Sublimation Printer",
+    "name": "Epson SureColor SC-F500 Sublimation Printer",
     "url": "https://www.keplertechllc.com/product/epson-surecolor-sc-f500-dye-sublimation-printer/",
     "pdf": "https://www.keplertechllc.com/wp-content/uploads/2026/04/surecolor-sc-f500-datasheet-kepler.pdf",
-    "aliases": ["f500", "sc-f500"]
+    "aliases": [
+      "citizen sc-f500",
+      "epson sc-f500",
+      "epson surecolor sc-f500 sublimation printer",
+      "epson-sc-f500",
+      "f500",
+      "sc f500",
+      "sc-f500",
+      "scf500"
+    ]
+  },
+  "epson-wf-c5890-dwf": {
+    "name": "Epson WorkForce Pro WF-C5890 DWF",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-pro-wf-c5890-dwf-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Epson-WorkFOrce-Wf-C5890-Printer-Datasheet.pdf",
+    "aliases": [
+      "c5890",
+      "citizen wf-c5890",
+      "epson wf-c5890",
+      "epson workforce pro wf-c5890 dwf",
+      "epson-wf-c5890-dwf",
+      "sc c5890",
+      "sc-c5890",
+      "wf c5890",
+      "wf c5890 dwf",
+      "wf-c5890",
+      "wf-c5890-dwf",
+      "wfc5890",
+      "wfc5890dwf"
+    ]
+  },
+  "wf-c5890-dwf": {
+    "name": "Epson WorkForce Pro WF-C5890 DWF",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-pro-wf-c5890-dwf-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Epson-WorkFOrce-Wf-C5890-Printer-Datasheet.pdf",
+    "aliases": [
+      "c5890",
+      "citizen wf-c5890",
+      "epson wf-c5890",
+      "epson workforce pro wf-c5890 dwf",
+      "epson-wf-c5890-dwf",
+      "sc c5890",
+      "sc-c5890",
+      "wf c5890",
+      "wf c5890 dwf",
+      "wf-c5890",
+      "wf-c5890-dwf",
+      "wfc5890",
+      "wfc5890dwf"
+    ]
+  },
+  "epson-em-c800": {
+    "name": "Epson WorkForce Pro EM-C800",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-pro-em-c800/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2025/08/workforce-pro-em-c800rdwf-printer-datasheet-1.pdf",
+    "aliases": [
+      "c800",
+      "citizen em-c800",
+      "em c800",
+      "em-c800",
+      "emc800",
+      "epson em-c800",
+      "epson workforce pro em-c800",
+      "epson-em-c800",
+      "sc c800",
+      "sc-c800"
+    ]
+  },
+  "em-c800": {
+    "name": "Epson WorkForce Pro EM-C800",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-pro-em-c800/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2025/08/workforce-pro-em-c800rdwf-printer-datasheet-1.pdf",
+    "aliases": [
+      "c800",
+      "citizen em-c800",
+      "em c800",
+      "em-c800",
+      "emc800",
+      "epson em-c800",
+      "epson workforce pro em-c800",
+      "epson-em-c800",
+      "sc c800",
+      "sc-c800"
+    ]
+  },
+  "epson-am-c400": {
+    "name": "Epson WorkForce AM-C400",
+    "url": "https://www.keplertechllc.com/product/epson-wf-am-c400-a4-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2025/01/Epson-WF-AM-C400-Printer-Datasheet-.pdf",
+    "aliases": [
+      "am c400",
+      "am-c400",
+      "amc400",
+      "c400",
+      "citizen am-c400",
+      "epson am-c400",
+      "epson workforce am-c400",
+      "epson-am-c400",
+      "sc c400",
+      "sc-c400"
+    ]
+  },
+  "am-c400": {
+    "name": "Epson WorkForce AM-C400",
+    "url": "https://www.keplertechllc.com/product/epson-wf-am-c400-a4-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2025/01/Epson-WF-AM-C400-Printer-Datasheet-.pdf",
+    "aliases": [
+      "am c400",
+      "am-c400",
+      "amc400",
+      "c400",
+      "citizen am-c400",
+      "epson am-c400",
+      "epson workforce am-c400",
+      "epson-am-c400",
+      "sc c400",
+      "sc-c400"
+    ]
+  },
+  "am-c550": {
+    "name": "Epson WorkForce AM-C550",
+    "url": "https://www.keplertechllc.com/product/epson-wf-am-c550-a4-multifunction-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2025/01/Epson-WorkForce-AM-C550-A4-Color-Multifunction-Printer.pdf",
+    "aliases": [
+      "am c550",
+      "am-c550",
+      "amc550",
+      "c550",
+      "citizen am-c550",
+      "epson am-c550",
+      "epson workforce am-c550",
+      "epson-am-c550",
+      "sc c550",
+      "sc-c550"
+    ]
+  },
+  "epson-wf-c878r-dwf": {
+    "name": "Epson WorkForce Pro WF-C878R DWF",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-pro-wf-c878r-dwf-multifunction-color-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/06/Epson-WF-C878R-Multifunctional-Printer-Datasheet.pdf",
+    "aliases": [
+      "c878r",
+      "citizen wf-c878r",
+      "epson wf-c878r",
+      "epson workforce pro wf-c878r dwf",
+      "epson-wf-c878r-dwf",
+      "sc c878r",
+      "sc-c878r",
+      "wf c878r",
+      "wf c878r dwf",
+      "wf-c878r",
+      "wf-c878r-dwf",
+      "wfc878r",
+      "wfc878rdwf"
+    ]
+  },
+  "wf-c878r-dwf": {
+    "name": "Epson WorkForce Pro WF-C878R DWF",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-pro-wf-c878r-dwf-multifunction-color-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/06/Epson-WF-C878R-Multifunctional-Printer-Datasheet.pdf",
+    "aliases": [
+      "c878r",
+      "citizen wf-c878r",
+      "epson wf-c878r",
+      "epson workforce pro wf-c878r dwf",
+      "epson-wf-c878r-dwf",
+      "sc c878r",
+      "sc-c878r",
+      "wf c878r",
+      "wf c878r dwf",
+      "wf-c878r",
+      "wf-c878r-dwf",
+      "wfc878r",
+      "wfc878rdwf"
+    ]
+  },
+  "epson-wf-c879r-dwf": {
+    "name": "Epson WorkForce Pro WF-C879R DWF",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-pro-wf-c879r-dtwf-multifunction-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/06/Epson-WF-C879R-Multifunction-Printer-Datasheet.pdf",
+    "aliases": [
+      "c879r",
+      "citizen wf-c879r",
+      "epson wf-c879r",
+      "epson workforce pro wf-c879r dwf",
+      "epson-wf-c879r-dwf",
+      "sc c879r",
+      "sc-c879r",
+      "wf c879r",
+      "wf c879r dwf",
+      "wf-c879r",
+      "wf-c879r-dwf",
+      "wfc879r",
+      "wfc879rdwf"
+    ]
+  },
+  "wf-c879r-dwf": {
+    "name": "Epson WorkForce Pro WF-C879R DWF",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-pro-wf-c879r-dtwf-multifunction-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/06/Epson-WF-C879R-Multifunction-Printer-Datasheet.pdf",
+    "aliases": [
+      "c879r",
+      "citizen wf-c879r",
+      "epson wf-c879r",
+      "epson workforce pro wf-c879r dwf",
+      "epson-wf-c879r-dwf",
+      "sc c879r",
+      "sc-c879r",
+      "wf c879r",
+      "wf c879r dwf",
+      "wf-c879r",
+      "wf-c879r-dwf",
+      "wfc879r",
+      "wfc879rdwf"
+    ]
+  },
+  "am-c4000": {
+    "name": "Epson WorkForce Enterprise AM-C4000",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-enterprise-am-c4000-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/06/Epson-WorkForce-Enterprise-WF-AM-C4000-Printer-Datasheet.pdf",
+    "aliases": [
+      "am c4000",
+      "am-c4000",
+      "amc4000",
+      "c4000",
+      "citizen am-c4000",
+      "epson am-c4000",
+      "epson workforce enterprise am-c4000",
+      "epson-am-c4000",
+      "sc c4000",
+      "sc-c4000"
+    ]
+  },
+  "epson-am-c5000": {
+    "name": "Epson WorkForce Enterprise AM-C5000",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-enterprise-am-c5000-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/06/Epson-WorkForce-Enterprise-WF-AM-C5000-Printer-Datasheet.pdf",
+    "aliases": [
+      "am c5000",
+      "am-c5000",
+      "amc5000",
+      "c5000",
+      "citizen am-c5000",
+      "epson am-c5000",
+      "epson workforce enterprise am-c5000",
+      "epson-am-c5000",
+      "sc c5000",
+      "sc-c5000"
+    ]
+  },
+  "am-c5000": {
+    "name": "Epson WorkForce Enterprise AM-C5000",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-enterprise-am-c5000-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/06/Epson-WorkForce-Enterprise-WF-AM-C5000-Printer-Datasheet.pdf",
+    "aliases": [
+      "am c5000",
+      "am-c5000",
+      "amc5000",
+      "c5000",
+      "citizen am-c5000",
+      "epson am-c5000",
+      "epson workforce enterprise am-c5000",
+      "epson-am-c5000",
+      "sc c5000",
+      "sc-c5000"
+    ]
+  },
+  "epson-am-c6000": {
+    "name": "Epson WorkForce Enterprise AM-C6000",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-enterprise-am-c6000-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/09/Epson-WF-AM-C6000-Printer-Datasheet.pdf",
+    "aliases": [
+      "am c6000",
+      "am-c6000",
+      "amc6000",
+      "c6000",
+      "citizen am-c6000",
+      "epson am-c6000",
+      "epson workforce enterprise am-c6000",
+      "epson-am-c6000",
+      "sc c6000",
+      "sc-c6000"
+    ]
+  },
+  "am-c6000": {
+    "name": "Epson WorkForce Enterprise AM-C6000",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-enterprise-am-c6000-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/09/Epson-WF-AM-C6000-Printer-Datasheet.pdf",
+    "aliases": [
+      "am c6000",
+      "am-c6000",
+      "amc6000",
+      "c6000",
+      "citizen am-c6000",
+      "epson am-c6000",
+      "epson workforce enterprise am-c6000",
+      "epson-am-c6000",
+      "sc c6000",
+      "sc-c6000"
+    ]
+  },
+  "epson-wf-c21000-d4tw": {
+    "name": "Epson WorkForce Enterprise WF-C21000 D4TW",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-enterprise-wf-c21000-multi-function-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Epson-WorkForce-WF-C21000-Multi-Function-Printer-Datasheet.pdf",
+    "aliases": [
+      "c21000",
+      "citizen wf-c21000",
+      "epson wf-c21000",
+      "epson workforce enterprise wf-c21000 d4tw",
+      "epson-wf-c21000-d4tw",
+      "sc c21000",
+      "sc-c21000",
+      "wf c21000",
+      "wf c21000 d4tw",
+      "wf-c21000",
+      "wf-c21000-d4tw",
+      "wfc21000",
+      "wfc21000d4tw"
+    ]
+  },
+  "wf-c21000-d4tw": {
+    "name": "Epson WorkForce Enterprise WF-C21000 D4TW",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-enterprise-wf-c21000-multi-function-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Epson-WorkForce-WF-C21000-Multi-Function-Printer-Datasheet.pdf",
+    "aliases": [
+      "c21000",
+      "citizen wf-c21000",
+      "epson wf-c21000",
+      "epson workforce enterprise wf-c21000 d4tw",
+      "epson-wf-c21000-d4tw",
+      "sc c21000",
+      "sc-c21000",
+      "wf c21000",
+      "wf c21000 d4tw",
+      "wf-c21000",
+      "wf-c21000-d4tw",
+      "wfc21000",
+      "wfc21000d4tw"
+    ]
+  },
+  "epson-sc-t3100": {
+    "name": "Epson SureColor SC-T3100",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-sc-t3100-wireless-printer-with-stand/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/08/Epson-SureColor-SC-T3100-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-t3100",
+      "epson sc-t3100",
+      "epson surecolor sc-t3100",
+      "epson-sc-t3100",
+      "sc t3100",
+      "sc-t3100",
+      "sct3100",
+      "t3100"
+    ]
+  },
+  "sc-t3100": {
+    "name": "Epson SureColor SC-T3100",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-sc-t3100-wireless-printer-with-stand/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/08/Epson-SureColor-SC-T3100-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-t3100",
+      "epson sc-t3100",
+      "epson surecolor sc-t3100",
+      "epson-sc-t3100",
+      "sc t3100",
+      "sc-t3100",
+      "sct3100",
+      "t3100"
+    ]
+  },
+  "epson-sc-t3700e": {
+    "name": "Epson SureColor SC-T3700E",
+    "url": "https://www.keplertechllc.com/product/epson-sc-t5700d-technical-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-Sure-Color-SC-T5700D-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-t3700e",
+      "epson sc-t3700e",
+      "epson surecolor sc-t3700e",
+      "epson-sc-t3700e",
+      "sc t3700e",
+      "sc-t3700e",
+      "sct3700e",
+      "t3700e"
+    ]
+  },
+  "sc-t3700e": {
+    "name": "Epson SureColor SC-T3700E",
+    "url": "https://www.keplertechllc.com/product/epson-sc-t5700d-technical-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-Sure-Color-SC-T5700D-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-t3700e",
+      "epson sc-t3700e",
+      "epson surecolor sc-t3700e",
+      "epson-sc-t3700e",
+      "sc t3700e",
+      "sc-t3700e",
+      "sct3700e",
+      "t3700e"
+    ]
+  },
+  "epson-sc-t3700d": {
+    "name": "Epson SureColor SC-T3700D",
+    "url": "https://www.keplertechllc.com/product/epson-sc-t5700d-technical-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-Sure-Color-SC-T5700D-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-t3700d",
+      "epson sc-t3700d",
+      "epson surecolor sc-t3700d",
+      "epson-sc-t3700d",
+      "sc t3700d",
+      "sc-t3700d",
+      "sct3700d",
+      "t3700d"
+    ]
+  },
+  "sc-t3700d": {
+    "name": "Epson SureColor SC-T3700D",
+    "url": "https://www.keplertechllc.com/product/epson-sc-t5700d-technical-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-Sure-Color-SC-T5700D-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-t3700d",
+      "epson sc-t3700d",
+      "epson surecolor sc-t3700d",
+      "epson-sc-t3700d",
+      "sc t3700d",
+      "sc-t3700d",
+      "sct3700d",
+      "t3700d"
+    ]
+  },
+  "epson-sc-t3700de": {
+    "name": "Epson SureColor SC-T3700DE",
+    "url": "https://www.keplertechllc.com/product/epson-sc-t5700d-technical-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-Sure-Color-SC-T5700D-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-t3700de",
+      "epson sc-t3700de",
+      "epson surecolor sc-t3700de",
+      "epson-sc-t3700de",
+      "sc t3700de",
+      "sc-t3700de",
+      "sct3700de",
+      "t3700de"
+    ]
+  },
+  "sc-t3700de": {
+    "name": "Epson SureColor SC-T3700DE",
+    "url": "https://www.keplertechllc.com/product/epson-sc-t5700d-technical-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-Sure-Color-SC-T5700D-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-t3700de",
+      "epson sc-t3700de",
+      "epson surecolor sc-t3700de",
+      "epson-sc-t3700de",
+      "sc t3700de",
+      "sc-t3700de",
+      "sct3700de",
+      "t3700de"
+    ]
+  },
+  "epson-sc-t5100": {
+    "name": "Epson SureColor SC-T5100",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-sc-t5100-large-format-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/08/Epson-SureColor-SC-T5100-Printer-datasheet.pdf",
+    "aliases": [
+      "citizen sc-t5100",
+      "epson sc-t5100",
+      "epson surecolor sc-t5100",
+      "epson-sc-t5100",
+      "sc t5100",
+      "sc-t5100",
+      "sct5100",
+      "t5100"
+    ]
+  },
+  "sc-t5100": {
+    "name": "Epson SureColor SC-T5100",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-sc-t5100-large-format-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/08/Epson-SureColor-SC-T5100-Printer-datasheet.pdf",
+    "aliases": [
+      "citizen sc-t5100",
+      "epson sc-t5100",
+      "epson surecolor sc-t5100",
+      "epson-sc-t5100",
+      "sc t5100",
+      "sc-t5100",
+      "sct5100",
+      "t5100"
+    ]
+  },
+  "epson-sc-t5405": {
+    "name": "Epson SureColor SC-T5405",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-sc-t5405-wireless-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Epson-SureColor-SC-T5405-Wireless-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-t5405",
+      "epson sc-t5405",
+      "epson surecolor sc-t5405",
+      "epson-sc-t5405",
+      "sc t5405",
+      "sc-t5405",
+      "sct5405",
+      "t5405"
+    ]
+  },
+  "sc-t5405": {
+    "name": "Epson SureColor SC-T5405",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-sc-t5405-wireless-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Epson-SureColor-SC-T5405-Wireless-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-t5405",
+      "epson sc-t5405",
+      "epson surecolor sc-t5405",
+      "epson-sc-t5405",
+      "sc t5405",
+      "sc-t5405",
+      "sct5405",
+      "t5405"
+    ]
+  },
+  "epson-sc-t5700d": {
+    "name": "Epson SureColor SC-T5700D",
+    "url": "https://www.keplertechllc.com/product/epson-sc-t5700d-technical-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-Sure-Color-SC-T5700D-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-t5700d",
+      "epson sc-t5700d",
+      "epson surecolor sc-t5700d",
+      "epson-sc-t5700d",
+      "sc t5700d",
+      "sc-t5700d",
+      "sct5700d",
+      "t5700d"
+    ]
+  },
+  "sc-t5700d": {
+    "name": "Epson SureColor SC-T5700D",
+    "url": "https://www.keplertechllc.com/product/epson-sc-t5700d-technical-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-Sure-Color-SC-T5700D-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-t5700d",
+      "epson sc-t5700d",
+      "epson surecolor sc-t5700d",
+      "epson-sc-t5700d",
+      "sc t5700d",
+      "sc-t5700d",
+      "sct5700d",
+      "t5700d"
+    ]
+  },
+  "epson-sc-t5100m": {
+    "name": "Epson SureColor SC-T5100M",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-sc-t5100m-plotter-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2026/01/Epson-SureColor-SC-T5100M-MFP-Brochure.pdf",
+    "aliases": [
+      "citizen sc-t5100m",
+      "epson sc-t5100m",
+      "epson surecolor sc-t5100m",
+      "epson-sc-t5100m",
+      "sc t5100m",
+      "sc-t5100m",
+      "sct5100m",
+      "t5100m"
+    ]
+  },
+  "sc-t5100m": {
+    "name": "Epson SureColor SC-T5100M",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-sc-t5100m-plotter-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2026/01/Epson-SureColor-SC-T5100M-MFP-Brochure.pdf",
+    "aliases": [
+      "citizen sc-t5100m",
+      "epson sc-t5100m",
+      "epson surecolor sc-t5100m",
+      "epson-sc-t5100m",
+      "sc t5100m",
+      "sc-t5100m",
+      "sct5100m",
+      "t5100m"
+    ]
+  },
+  "epson-sc-t5400m": {
+    "name": "Epson SureColor SC-T5400M",
+    "url": "https://www.keplertechllc.com/product/epson-sc-t5400m-mfp-plotter-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/04/Epson-SC-T5400M-MFP-Technical-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-t5400m",
+      "epson sc-t5400m",
+      "epson surecolor sc-t5400m",
+      "epson-sc-t5400m",
+      "sc t5400m",
+      "sc-t5400m",
+      "sct5400m",
+      "t5400m"
+    ]
+  },
+  "sc-t5400m": {
+    "name": "Epson SureColor SC-T5400M",
+    "url": "https://www.keplertechllc.com/product/epson-sc-t5400m-mfp-plotter-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/04/Epson-SC-T5400M-MFP-Technical-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-t5400m",
+      "epson sc-t5400m",
+      "epson surecolor sc-t5400m",
+      "epson-sc-t5400m",
+      "sc t5400m",
+      "sc-t5400m",
+      "sct5400m",
+      "t5400m"
+    ]
+  },
+  "epson-sc-t5700dm": {
+    "name": "Epson SureColor SC-T5700DM",
+    "url": "https://www.keplertechllc.com/product/epson-sc-t5700d-technical-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-Sure-Color-SC-T5700D-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-t5700dm",
+      "epson sc-t5700dm",
+      "epson surecolor sc-t5700dm",
+      "epson-sc-t5700dm",
+      "sc t5700dm",
+      "sc-t5700dm",
+      "sct5700dm",
+      "t5700dm"
+    ]
+  },
+  "sc-t5700dm": {
+    "name": "Epson SureColor SC-T5700DM",
+    "url": "https://www.keplertechllc.com/product/epson-sc-t5700d-technical-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-Sure-Color-SC-T5700D-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-t5700dm",
+      "epson sc-t5700dm",
+      "epson surecolor sc-t5700dm",
+      "epson-sc-t5700dm",
+      "sc t5700dm",
+      "sc-t5700dm",
+      "sct5700dm",
+      "t5700dm"
+    ]
+  },
+  "epson-sc-t7700d": {
+    "name": "Epson SureColor SC-T7700D",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-sc-t7700d-large-format-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-SureColor-SC-T7700D-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-t7700d",
+      "epson sc-t7700d",
+      "epson surecolor sc-t7700d",
+      "epson-sc-t7700d",
+      "sc t7700d",
+      "sc-t7700d",
+      "sct7700d",
+      "t7700d"
+    ]
+  },
+  "sc-t7700d": {
+    "name": "Epson SureColor SC-T7700D",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-sc-t7700d-large-format-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-SureColor-SC-T7700D-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-t7700d",
+      "epson sc-t7700d",
+      "epson surecolor sc-t7700d",
+      "epson-sc-t7700d",
+      "sc t7700d",
+      "sc-t7700d",
+      "sct7700d",
+      "t7700d"
+    ]
+  },
+  "epson-sc-t7700dl": {
+    "name": "Epson SureColor SC-T7700DL",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-sc-t7700dl-technical-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-SureColor-SC-T7700DL-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-t7700dl",
+      "epson sc-t7700dl",
+      "epson surecolor sc-t7700dl",
+      "epson-sc-t7700dl",
+      "sc t7700dl",
+      "sc-t7700dl",
+      "sct7700dl",
+      "t7700dl"
+    ]
+  },
+  "sc-t7700dl": {
+    "name": "Epson SureColor SC-T7700DL",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-sc-t7700dl-technical-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-SureColor-SC-T7700DL-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-t7700dl",
+      "epson sc-t7700dl",
+      "epson surecolor sc-t7700dl",
+      "epson-sc-t7700dl",
+      "sc t7700dl",
+      "sc-t7700dl",
+      "sct7700dl",
+      "t7700dl"
+    ]
+  },
+  "epson-sc-t7700dm": {
+    "name": "Epson SureColor SC-T7700DM",
+    "url": "https://www.keplertechllc.com/product/epson-sc-t7700dm-multi-function-technical-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-SureColor-SC-T7700DM-Multi-function-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-t7700dm",
+      "epson sc-t7700dm",
+      "epson surecolor sc-t7700dm",
+      "epson-sc-t7700dm",
+      "sc t7700dm",
+      "sc-t7700dm",
+      "sct7700dm",
+      "t7700dm"
+    ]
+  },
+  "sc-t7700dm": {
+    "name": "Epson SureColor SC-T7700DM",
+    "url": "https://www.keplertechllc.com/product/epson-sc-t7700dm-multi-function-technical-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-SureColor-SC-T7700DM-Multi-function-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-t7700dm",
+      "epson sc-t7700dm",
+      "epson surecolor sc-t7700dm",
+      "epson-sc-t7700dm",
+      "sc t7700dm",
+      "sc-t7700dm",
+      "sct7700dm",
+      "t7700dm"
+    ]
+  },
+  "epson-sc-p700": {
+    "name": "Epson SureColor SC-P700",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-p700-13-photo-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Epson-SureColor-SC-P700-13-Photo-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-p700",
+      "epson sc-p700",
+      "epson surecolor sc-p700",
+      "epson-sc-p700",
+      "p700",
+      "sc p700",
+      "sc-p700",
+      "scp700"
+    ]
+  },
+  "sc-p700": {
+    "name": "Epson SureColor SC-P700",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-p700-13-photo-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Epson-SureColor-SC-P700-13-Photo-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-p700",
+      "epson sc-p700",
+      "epson surecolor sc-p700",
+      "epson-sc-p700",
+      "p700",
+      "sc p700",
+      "sc-p700",
+      "scp700"
+    ]
+  },
+  "epson-sc-p900": {
+    "name": "Epson SureColor SC-P900",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-p900-17-inch-photo-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2025/07/Epson-SureColor-P900-Photo-Printer-Datasheet_Updated.pdf",
+    "aliases": [
+      "citizen sc-p900",
+      "epson sc-p900",
+      "epson surecolor sc-p900",
+      "epson-sc-p900",
+      "p900",
+      "sc p900",
+      "sc-p900",
+      "scp900"
+    ]
+  },
+  "sc-p900": {
+    "name": "Epson SureColor SC-P900",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-p900-17-inch-photo-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2025/07/Epson-SureColor-P900-Photo-Printer-Datasheet_Updated.pdf",
+    "aliases": [
+      "citizen sc-p900",
+      "epson sc-p900",
+      "epson surecolor sc-p900",
+      "epson-sc-p900",
+      "p900",
+      "sc p900",
+      "sc-p900",
+      "scp900"
+    ]
+  },
+  "epson-sc-p900-roll": {
+    "name": "Epson SureColor SC-P900 with Roll Adapter",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-p900-17-inch-photo-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2025/07/Epson-SureColor-P900-Photo-Printer-Datasheet_Updated.pdf",
+    "aliases": [
+      "citizen sc-p900",
+      "epson sc-p900",
+      "epson surecolor sc-p900 with roll adapter",
+      "epson-sc-p900-roll",
+      "p900",
+      "sc p900",
+      "sc p900 roll",
+      "sc-p900",
+      "sc-p900-roll",
+      "scp900",
+      "scp900roll"
+    ]
+  },
+  "sc-p900-roll": {
+    "name": "Epson SureColor SC-P900 with Roll Adapter",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-p900-17-inch-photo-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2025/07/Epson-SureColor-P900-Photo-Printer-Datasheet_Updated.pdf",
+    "aliases": [
+      "citizen sc-p900",
+      "epson sc-p900",
+      "epson surecolor sc-p900 with roll adapter",
+      "epson-sc-p900-roll",
+      "p900",
+      "sc p900",
+      "sc p900 roll",
+      "sc-p900",
+      "sc-p900-roll",
+      "scp900",
+      "scp900roll"
+    ]
+  },
+  "epson-sc-p5300": {
+    "name": "Epson SureColor SC-P5300",
+    "url": "https://www.keplertechllc.com/product/epson-sc-p5300-professional-photo-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/02/Epson-SureColor-SC-P5300-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-p5300",
+      "epson sc-p5300",
+      "epson surecolor sc-p5300",
+      "epson-sc-p5300",
+      "p5300",
+      "sc p5300",
+      "sc-p5300",
+      "scp5300"
+    ]
+  },
+  "sc-p5300": {
+    "name": "Epson SureColor SC-P5300",
+    "url": "https://www.keplertechllc.com/product/epson-sc-p5300-professional-photo-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/02/Epson-SureColor-SC-P5300-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-p5300",
+      "epson sc-p5300",
+      "epson surecolor sc-p5300",
+      "epson-sc-p5300",
+      "p5300",
+      "sc p5300",
+      "sc-p5300",
+      "scp5300"
+    ]
+  },
+  "epson-sc-p6500e": {
+    "name": "Epson SureColor SC-P6500E",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-sc-p6500de-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/03/Epson-SureColor-SC-P6500DE-Printer.pdf",
+    "aliases": [
+      "citizen sc-p6500e",
+      "epson sc-p6500e",
+      "epson surecolor sc-p6500e",
+      "epson-sc-p6500e",
+      "p6500e",
+      "sc p6500e",
+      "sc-p6500e",
+      "scp6500e"
+    ]
+  },
+  "sc-p6500e": {
+    "name": "Epson SureColor SC-P6500E",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-sc-p6500de-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/03/Epson-SureColor-SC-P6500DE-Printer.pdf",
+    "aliases": [
+      "citizen sc-p6500e",
+      "epson sc-p6500e",
+      "epson surecolor sc-p6500e",
+      "epson-sc-p6500e",
+      "p6500e",
+      "sc p6500e",
+      "sc-p6500e",
+      "scp6500e"
+    ]
+  },
+  "epson-sc-p6500d": {
+    "name": "Epson SureColor SC-P6500D",
+    "url": "https://www.keplertechllc.com/product/epson-sc-p6500d-large-format-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/02/Epson-SureColor-SC-P6500D-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-p6500d",
+      "epson sc-p6500d",
+      "epson surecolor sc-p6500d",
+      "epson-sc-p6500d",
+      "p6500d",
+      "sc p6500d",
+      "sc-p6500d",
+      "scp6500d"
+    ]
+  },
+  "sc-p6500d": {
+    "name": "Epson SureColor SC-P6500D",
+    "url": "https://www.keplertechllc.com/product/epson-sc-p6500d-large-format-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/02/Epson-SureColor-SC-P6500D-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-p6500d",
+      "epson sc-p6500d",
+      "epson surecolor sc-p6500d",
+      "epson-sc-p6500d",
+      "p6500d",
+      "sc p6500d",
+      "sc-p6500d",
+      "scp6500d"
+    ]
+  },
+  "epson-sc-p6500de": {
+    "name": "Epson SureColor SC-P6500DE",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-sc-p6500de-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/03/Epson-SureColor-SC-P6500DE-Printer.pdf",
+    "aliases": [
+      "citizen sc-p6500de",
+      "epson sc-p6500de",
+      "epson surecolor sc-p6500de",
+      "epson-sc-p6500de",
+      "p6500de",
+      "sc p6500de",
+      "sc-p6500de",
+      "scp6500de"
+    ]
+  },
+  "sc-p6500de": {
+    "name": "Epson SureColor SC-P6500DE",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-sc-p6500de-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/03/Epson-SureColor-SC-P6500DE-Printer.pdf",
+    "aliases": [
+      "citizen sc-p6500de",
+      "epson sc-p6500de",
+      "epson surecolor sc-p6500de",
+      "epson-sc-p6500de",
+      "p6500de",
+      "sc p6500de",
+      "sc-p6500de",
+      "scp6500de"
+    ]
+  },
+  "epson-sc-p7500": {
+    "name": "Epson SureColor SC-P7500",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-sc-p7500-large-format-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2025/09/epson-surecolor-sc-p7500-datasheet-kepler-tech.pdf",
+    "aliases": [
+      "citizen sc-p7500",
+      "epson sc-p7500",
+      "epson surecolor sc-p7500",
+      "epson-sc-p7500",
+      "p7500",
+      "sc p7500",
+      "sc-p7500",
+      "scp7500"
+    ]
+  },
+  "sc-p7500": {
+    "name": "Epson SureColor SC-P7500",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-sc-p7500-large-format-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2025/09/epson-surecolor-sc-p7500-datasheet-kepler-tech.pdf",
+    "aliases": [
+      "citizen sc-p7500",
+      "epson sc-p7500",
+      "epson surecolor sc-p7500",
+      "epson-sc-p7500",
+      "p7500",
+      "sc p7500",
+      "sc-p7500",
+      "scp7500"
+    ]
+  },
+  "epson-sc-p7500-spectro": {
+    "name": "Epson SureColor SC-P7500 Spectro",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-sc-p7500-large-format-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2025/09/epson-surecolor-sc-p7500-datasheet-kepler-tech.pdf",
+    "aliases": [
+      "citizen sc-p7500",
+      "epson sc-p7500",
+      "epson surecolor sc-p7500 spectro",
+      "epson-sc-p7500-spectro",
+      "p7500",
+      "sc p7500",
+      "sc p7500 spectro",
+      "sc-p7500",
+      "sc-p7500-spectro",
+      "scp7500",
+      "scp7500spectro"
+    ]
+  },
+  "sc-p7500-spectro": {
+    "name": "Epson SureColor SC-P7500 Spectro",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-sc-p7500-large-format-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2025/09/epson-surecolor-sc-p7500-datasheet-kepler-tech.pdf",
+    "aliases": [
+      "citizen sc-p7500",
+      "epson sc-p7500",
+      "epson surecolor sc-p7500 spectro",
+      "epson-sc-p7500-spectro",
+      "p7500",
+      "sc p7500",
+      "sc p7500 spectro",
+      "sc-p7500",
+      "sc-p7500-spectro",
+      "scp7500",
+      "scp7500spectro"
+    ]
+  },
+  "epson-sc-p8500d": {
+    "name": "Epson SureColor SC-P8500D",
+    "url": "https://www.keplertechllc.com/product/epson-sc-p8500d-large-format-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/02/Epson-SureColor-SC-P8500D-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-p8500d",
+      "epson sc-p8500d",
+      "epson surecolor sc-p8500d",
+      "epson-sc-p8500d",
+      "p8500d",
+      "sc p8500d",
+      "sc-p8500d",
+      "scp8500d"
+    ]
+  },
+  "sc-p8500d": {
+    "name": "Epson SureColor SC-P8500D",
+    "url": "https://www.keplertechllc.com/product/epson-sc-p8500d-large-format-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/02/Epson-SureColor-SC-P8500D-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-p8500d",
+      "epson sc-p8500d",
+      "epson surecolor sc-p8500d",
+      "epson-sc-p8500d",
+      "p8500d",
+      "sc p8500d",
+      "sc-p8500d",
+      "scp8500d"
+    ]
+  },
+  "epson-sc-p8500dm": {
+    "name": "Epson SureColor SC-P8500DM",
+    "url": "https://www.keplertechllc.com/product/epson-sc-p8500dm-multifuctional-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Epson-SureColor-SC-P9500-Printer.pdf",
+    "aliases": [
+      "citizen sc-p8500dm",
+      "epson sc-p8500dm",
+      "epson surecolor sc-p8500dm",
+      "epson-sc-p8500dm",
+      "p8500dm",
+      "sc p8500dm",
+      "sc-p8500dm",
+      "scp8500dm"
+    ]
+  },
+  "sc-p8500dm": {
+    "name": "Epson SureColor SC-P8500DM",
+    "url": "https://www.keplertechllc.com/product/epson-sc-p8500dm-multifuctional-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Epson-SureColor-SC-P9500-Printer.pdf",
+    "aliases": [
+      "citizen sc-p8500dm",
+      "epson sc-p8500dm",
+      "epson surecolor sc-p8500dm",
+      "epson-sc-p8500dm",
+      "p8500dm",
+      "sc p8500dm",
+      "sc-p8500dm",
+      "scp8500dm"
+    ]
+  },
+  "epson-sc-p9500": {
+    "name": "Epson SureColor SC-P9500",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-p9500-large-format-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Epson-SureColor-SC-P9500-Printer.pdf",
+    "aliases": [
+      "citizen sc-p9500",
+      "epson sc-p9500",
+      "epson surecolor sc-p9500",
+      "epson-sc-p9500",
+      "p9500",
+      "sc p9500",
+      "sc-p9500",
+      "scp9500"
+    ]
+  },
+  "sc-p9500": {
+    "name": "Epson SureColor SC-P9500",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-p9500-large-format-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Epson-SureColor-SC-P9500-Printer.pdf",
+    "aliases": [
+      "citizen sc-p9500",
+      "epson sc-p9500",
+      "epson surecolor sc-p9500",
+      "epson-sc-p9500",
+      "p9500",
+      "sc p9500",
+      "sc-p9500",
+      "scp9500"
+    ]
+  },
+  "epson-sc-p9500-spectro": {
+    "name": "Epson SureColor SC-P9500 Spectro",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-p9500-large-format-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Epson-SureColor-SC-P9500-Printer.pdf",
+    "aliases": [
+      "citizen sc-p9500",
+      "epson sc-p9500",
+      "epson surecolor sc-p9500 spectro",
+      "epson-sc-p9500-spectro",
+      "p9500",
+      "sc p9500",
+      "sc p9500 spectro",
+      "sc-p9500",
+      "sc-p9500-spectro",
+      "scp9500",
+      "scp9500spectro"
+    ]
+  },
+  "sc-p9500-spectro": {
+    "name": "Epson SureColor SC-P9500 Spectro",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-p9500-large-format-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Epson-SureColor-SC-P9500-Printer.pdf",
+    "aliases": [
+      "citizen sc-p9500",
+      "epson sc-p9500",
+      "epson surecolor sc-p9500 spectro",
+      "epson-sc-p9500-spectro",
+      "p9500",
+      "sc p9500",
+      "sc p9500 spectro",
+      "sc-p9500",
+      "sc-p9500-spectro",
+      "scp9500",
+      "scp9500spectro"
+    ]
+  },
+  "epson-sc-p20500": {
+    "name": "Epson SureColor SC-P20500",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-sc-p20500-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/08/Epson-SureColor-SC-P20500-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-p20500",
+      "epson sc-p20500",
+      "epson surecolor sc-p20500",
+      "epson-sc-p20500",
+      "p20500",
+      "sc p20500",
+      "sc-p20500",
+      "scp20500"
+    ]
+  },
+  "sc-p20500": {
+    "name": "Epson SureColor SC-P20500",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-sc-p20500-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2024/08/Epson-SureColor-SC-P20500-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-p20500",
+      "epson sc-p20500",
+      "epson surecolor sc-p20500",
+      "epson-sc-p20500",
+      "p20500",
+      "sc p20500",
+      "sc-p20500",
+      "scp20500"
+    ]
+  },
+  "cz-01": {
+    "name": "Citizen CZ-01",
+    "url": "https://www.keplertechllc.com/product/citizen-cz-01-photo-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Citizen-CZ-01-Photo-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen cz-01",
+      "citizen-cz-01",
+      "cz 01",
+      "cz-01",
+      "cz01",
+      "epson cz-01"
+    ]
+  },
+  "cx-02": {
+    "name": "Citizen CX-02",
+    "url": "https://www.keplertechllc.com/product/citizen-cx-02-photo-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Citizen-CX-02-Photo-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen cx-02",
+      "citizen-cx-02",
+      "cx 02",
+      "cx-02",
+      "cx02",
+      "epson cx-02"
+    ]
+  },
+  "cy-02": {
+    "name": "Citizen CY-02",
+    "url": "https://www.keplertechllc.com/product/citizen-cy-02-photo-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Citizen-CY-02-Photo-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen cy-02",
+      "citizen-cy-02",
+      "cy 02",
+      "cy-02",
+      "cy02",
+      "epson cy-02"
+    ]
+  },
+  "cx-02w": {
+    "name": "Citizen CX-02W",
+    "url": "https://www.keplertechllc.com/product/citizen-cx-02w-large-photo-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Citizen-CX-02W-Large-Format-Photo-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen cx-02w",
+      "citizen-cx-02w",
+      "cx 02w",
+      "cx-02w",
+      "cx02w",
+      "epson cx-02w"
+    ]
+  },
+  "sc-f100": {
+    "name": "Epson SureColor SC-F100 Sublimation Printer",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-sc-f100-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Epson-SureColor-SC-F100-Printer-Datasheet.pdf",
+    "aliases": [
+      "citizen sc-f100",
+      "epson sc-f100",
+      "epson surecolor sc-f100 sublimation printer",
+      "epson-sc-f100",
+      "f100",
+      "sc f100",
+      "sc-f100",
+      "scf100"
+    ]
+  },
+  "sc-f500": {
+    "name": "Epson SureColor SC-F500 Sublimation Printer",
+    "url": "https://www.keplertechllc.com/product/epson-surecolor-sc-f500-dye-sublimation-printer/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2026/04/surecolor-sc-f500-datasheet-kepler.pdf",
+    "aliases": [
+      "citizen sc-f500",
+      "epson sc-f500",
+      "epson surecolor sc-f500 sublimation printer",
+      "epson-sc-f500",
+      "f500",
+      "sc f500",
+      "sc-f500",
+      "scf500"
+    ]
+  },
+  "epson-expression-12000xl-pro": {
+    "name": "Epson Expression 12000XL Pro. Photo Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-expression-12000xl-pro-photo-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-Expression-12000XL-Pro.-Photo-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen expression 12000xl pro",
+      "epson expression 12000xl pro",
+      "epson expression 12000xl pro. photo scanner",
+      "epson-expression-12000xl-pro",
+      "expression 12000xl pro",
+      "expression-12000xl-pro",
+      "expression12000xlpro"
+    ]
+  },
+  "expression-12000xl-pro": {
+    "name": "Epson Expression 12000XL Pro. Photo Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-expression-12000xl-pro-photo-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-Expression-12000XL-Pro.-Photo-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen expression 12000xl pro",
+      "epson expression 12000xl pro",
+      "epson expression 12000xl pro. photo scanner",
+      "epson-expression-12000xl-pro",
+      "expression 12000xl pro",
+      "expression-12000xl-pro",
+      "expression12000xlpro"
+    ]
+  },
+  "epson-expression-12000xl": {
+    "name": "Epson Expression 12000XL Photo Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-expression-12000xl-photo-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-Expression-12000XL-Photo-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen expression 12000xl",
+      "epson expression 12000xl",
+      "epson expression 12000xl photo scanner",
+      "epson-expression-12000xl",
+      "expression 12000xl",
+      "expression-12000xl",
+      "expression12000xl"
+    ]
+  },
+  "expression-12000xl": {
+    "name": "Epson Expression 12000XL Photo Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-expression-12000xl-photo-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-Expression-12000XL-Photo-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen expression 12000xl",
+      "epson expression 12000xl",
+      "epson expression 12000xl photo scanner",
+      "epson-expression-12000xl",
+      "expression 12000xl",
+      "expression-12000xl",
+      "expression12000xl"
+    ]
+  },
+  "epson-workforce-ds-1630": {
+    "name": "Epson WorkForce WF DS-1630 Flatbed Color Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-1630-flatbed-color-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/11/Epson-WorkForce-DS-1630-Flatbed-Color-Document-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-1630",
+      "ds 1630",
+      "ds-1630",
+      "ds1630",
+      "epson ds-1630",
+      "epson workforce wf ds-1630 flatbed color document scanner",
+      "epson-workforce-ds-1630",
+      "workforce ds 1630",
+      "workforce-ds-1630",
+      "workforceds1630"
+    ]
+  },
+  "workforce-ds-1630": {
+    "name": "Epson WorkForce WF DS-1630 Flatbed Color Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-1630-flatbed-color-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/11/Epson-WorkForce-DS-1630-Flatbed-Color-Document-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-1630",
+      "ds 1630",
+      "ds-1630",
+      "ds1630",
+      "epson ds-1630",
+      "epson workforce wf ds-1630 flatbed color document scanner",
+      "epson-workforce-ds-1630",
+      "workforce ds 1630",
+      "workforce-ds-1630",
+      "workforceds1630"
+    ]
+  },
+  "epson-workforce-ds-1660w": {
+    "name": "Epson WorkForce WF DS-1660W Wi-Fi Flatbed Color Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-1660w-wi-fi-flatbed-color-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/11/Epson-WorkForce-DS-1660W-Wi-Fi-flatbed-Color-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-1660w",
+      "ds 1660w",
+      "ds-1660w",
+      "ds1660w",
+      "epson ds-1660w",
+      "epson workforce wf ds-1660w wi-fi flatbed color scanner",
+      "epson-workforce-ds-1660w",
+      "workforce ds 1660w",
+      "workforce-ds-1660w",
+      "workforceds1660w"
+    ]
+  },
+  "workforce-ds-1660w": {
+    "name": "Epson WorkForce WF DS-1660W Wi-Fi Flatbed Color Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-1660w-wi-fi-flatbed-color-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/11/Epson-WorkForce-DS-1660W-Wi-Fi-flatbed-Color-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-1660w",
+      "ds 1660w",
+      "ds-1660w",
+      "ds1660w",
+      "epson ds-1660w",
+      "epson workforce wf ds-1660w wi-fi flatbed color scanner",
+      "epson-workforce-ds-1660w",
+      "workforce ds 1660w",
+      "workforce-ds-1660w",
+      "workforceds1660w"
+    ]
+  },
+  "epson-workforce-ds-6500": {
+    "name": "Epson WorkForce WF DS-6500 Color Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-6500-color-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-6500-Color-Document-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-6500",
+      "ds 6500",
+      "ds-6500",
+      "ds6500",
+      "epson ds-6500",
+      "epson workforce wf ds-6500 color document scanner",
+      "epson-workforce-ds-6500",
+      "workforce ds 6500",
+      "workforce-ds-6500",
+      "workforceds6500"
+    ]
+  },
+  "workforce-ds-6500": {
+    "name": "Epson WorkForce WF DS-6500 Color Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-6500-color-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-6500-Color-Document-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-6500",
+      "ds 6500",
+      "ds-6500",
+      "ds6500",
+      "epson ds-6500",
+      "epson workforce wf ds-6500 color document scanner",
+      "epson-workforce-ds-6500",
+      "workforce ds 6500",
+      "workforce-ds-6500",
+      "workforceds6500"
+    ]
+  },
+  "epson-workforce-ds-6500n": {
+    "name": "Epson WorkForce WF DS-6500N Color Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-6500n-color-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-6500N-Color-Document-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-6500n",
+      "ds 6500n",
+      "ds-6500n",
+      "ds6500n",
+      "epson ds-6500n",
+      "epson workforce wf ds-6500n color document scanner",
+      "epson-workforce-ds-6500n",
+      "workforce ds 6500n",
+      "workforce-ds-6500n",
+      "workforceds6500n"
+    ]
+  },
+  "workforce-ds-6500n": {
+    "name": "Epson WorkForce WF DS-6500N Color Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-6500n-color-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-6500N-Color-Document-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-6500n",
+      "ds 6500n",
+      "ds-6500n",
+      "ds6500n",
+      "epson ds-6500n",
+      "epson workforce wf ds-6500n color document scanner",
+      "epson-workforce-ds-6500n",
+      "workforce ds 6500n",
+      "workforce-ds-6500n",
+      "workforceds6500n"
+    ]
+  },
+  "epson-workforce-ds-7500": {
+    "name": "Epson WorkForce WF DS-7500 Color Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-7500-color-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-7500-Color-Document-Scanner.pdf",
+    "aliases": [
+      "citizen ds-7500",
+      "ds 7500",
+      "ds-7500",
+      "ds7500",
+      "epson ds-7500",
+      "epson workforce wf ds-7500 color document scanner",
+      "epson-workforce-ds-7500",
+      "workforce ds 7500",
+      "workforce-ds-7500",
+      "workforceds7500"
+    ]
+  },
+  "workforce-ds-7500": {
+    "name": "Epson WorkForce WF DS-7500 Color Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-7500-color-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-7500-Color-Document-Scanner.pdf",
+    "aliases": [
+      "citizen ds-7500",
+      "ds 7500",
+      "ds-7500",
+      "ds7500",
+      "epson ds-7500",
+      "epson workforce wf ds-7500 color document scanner",
+      "epson-workforce-ds-7500",
+      "workforce ds 7500",
+      "workforce-ds-7500",
+      "workforceds7500"
+    ]
+  },
+  "epson-workforce-ds-7500n": {
+    "name": "Epson WorkForce WF DS-7500N Color Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-7500n-color-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-7500N-Color-Document-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-7500n",
+      "ds 7500n",
+      "ds-7500n",
+      "ds7500n",
+      "epson ds-7500n",
+      "epson workforce wf ds-7500n color document scanner",
+      "epson-workforce-ds-7500n",
+      "workforce ds 7500n",
+      "workforce-ds-7500n",
+      "workforceds7500n"
+    ]
+  },
+  "workforce-ds-7500n": {
+    "name": "Epson WorkForce WF DS-7500N Color Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-7500n-color-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-7500N-Color-Document-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-7500n",
+      "ds 7500n",
+      "ds-7500n",
+      "ds7500n",
+      "epson ds-7500n",
+      "epson workforce wf ds-7500n color document scanner",
+      "epson-workforce-ds-7500n",
+      "workforce ds 7500n",
+      "workforce-ds-7500n",
+      "workforceds7500n"
+    ]
+  },
+  "epson-workforce-ds-60000": {
+    "name": "Epson WorkForce WF DS-60000 Color Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-60000-color-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-60000-Color-Document-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-60000",
+      "ds 60000",
+      "ds-60000",
+      "ds60000",
+      "epson ds-60000",
+      "epson workforce wf ds-60000 color document scanner",
+      "epson-workforce-ds-60000",
+      "workforce ds 60000",
+      "workforce-ds-60000",
+      "workforceds60000"
+    ]
+  },
+  "workforce-ds-60000": {
+    "name": "Epson WorkForce WF DS-60000 Color Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-60000-color-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-60000-Color-Document-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-60000",
+      "ds 60000",
+      "ds-60000",
+      "ds60000",
+      "epson ds-60000",
+      "epson workforce wf ds-60000 color document scanner",
+      "epson-workforce-ds-60000",
+      "workforce ds 60000",
+      "workforce-ds-60000",
+      "workforceds60000"
+    ]
+  },
+  "epson-workforce-ds-60000n": {
+    "name": "Epson WorkForce WF DS-60000N Color Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-60000n-color-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-60000N-Color-Document-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-60000n",
+      "ds 60000n",
+      "ds-60000n",
+      "ds60000n",
+      "epson ds-60000n",
+      "epson workforce wf ds-60000n color document scanner",
+      "epson-workforce-ds-60000n",
+      "workforce ds 60000n",
+      "workforce-ds-60000n",
+      "workforceds60000n"
+    ]
+  },
+  "workforce-ds-60000n": {
+    "name": "Epson WorkForce WF DS-60000N Color Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-60000n-color-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-60000N-Color-Document-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-60000n",
+      "ds 60000n",
+      "ds-60000n",
+      "ds60000n",
+      "epson ds-60000n",
+      "epson workforce wf ds-60000n color document scanner",
+      "epson-workforce-ds-60000n",
+      "workforce ds 60000n",
+      "workforce-ds-60000n",
+      "workforceds60000n"
+    ]
+  },
+  "epson-workforce-ds-70000": {
+    "name": "Epson WorkForce WF DS-70000 Color Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-70000-color-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-70000-Color-Document-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-70000",
+      "ds 70000",
+      "ds-70000",
+      "ds70000",
+      "epson ds-70000",
+      "epson workforce wf ds-70000 color document scanner",
+      "epson-workforce-ds-70000",
+      "workforce ds 70000",
+      "workforce-ds-70000",
+      "workforceds70000"
+    ]
+  },
+  "workforce-ds-70000": {
+    "name": "Epson WorkForce WF DS-70000 Color Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-70000-color-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-70000-Color-Document-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-70000",
+      "ds 70000",
+      "ds-70000",
+      "ds70000",
+      "epson ds-70000",
+      "epson workforce wf ds-70000 color document scanner",
+      "epson-workforce-ds-70000",
+      "workforce ds 70000",
+      "workforce-ds-70000",
+      "workforceds70000"
+    ]
+  },
+  "epson-workforce-ds-70000n": {
+    "name": "Epson WorkForce WF DS-70000N Color Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-70000n-color-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-70000N-Color-Document-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-70000n",
+      "ds 70000n",
+      "ds-70000n",
+      "ds70000n",
+      "epson ds-70000n",
+      "epson workforce wf ds-70000n color document scanner",
+      "epson-workforce-ds-70000n",
+      "workforce ds 70000n",
+      "workforce-ds-70000n",
+      "workforceds70000n"
+    ]
+  },
+  "workforce-ds-70000n": {
+    "name": "Epson WorkForce WF DS-70000N Color Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-70000n-color-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-70000N-Color-Document-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-70000n",
+      "ds 70000n",
+      "ds-70000n",
+      "ds70000n",
+      "epson ds-70000n",
+      "epson workforce wf ds-70000n color document scanner",
+      "epson-workforce-ds-70000n",
+      "workforce ds 70000n",
+      "workforce-ds-70000n",
+      "workforceds70000n"
+    ]
+  },
+  "epson-workforce-ds-900wn": {
+    "name": "Epson WorkForce DS-900WN High-Speed Network Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-900wn-high-speed-network-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2026/05/workforce-ds-900wn-datasheet-kepler.pdf",
+    "aliases": [
+      "citizen ds-900wn",
+      "ds 900wn",
+      "ds-900wn",
+      "ds900wn",
+      "epson ds-900wn",
+      "epson workforce ds-900wn high-speed network document scanner",
+      "epson-workforce-ds-900wn",
+      "workforce ds 900wn",
+      "workforce-ds-900wn",
+      "workforceds900wn"
+    ]
+  },
+  "workforce-ds-900wn": {
+    "name": "Epson WorkForce DS-900WN High-Speed Network Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-900wn-high-speed-network-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2026/05/workforce-ds-900wn-datasheet-kepler.pdf",
+    "aliases": [
+      "citizen ds-900wn",
+      "ds 900wn",
+      "ds-900wn",
+      "ds900wn",
+      "epson ds-900wn",
+      "epson workforce ds-900wn high-speed network document scanner",
+      "epson-workforce-ds-900wn",
+      "workforce ds 900wn",
+      "workforce-ds-900wn",
+      "workforceds900wn"
+    ]
+  },
+  "epson-workforce-ds-800wn": {
+    "name": "Epson WorkForce DS-800WN Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-800wn-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2026/05/workforce-ds-800wn-datasheet-kepler.pdf",
+    "aliases": [
+      "citizen ds-800wn",
+      "ds 800wn",
+      "ds-800wn",
+      "ds800wn",
+      "epson ds-800wn",
+      "epson workforce ds-800wn document scanner",
+      "epson-workforce-ds-800wn",
+      "workforce ds 800wn",
+      "workforce-ds-800wn",
+      "workforceds800wn"
+    ]
+  },
+  "workforce-ds-800wn": {
+    "name": "Epson WorkForce DS-800WN Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-800wn-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2026/05/workforce-ds-800wn-datasheet-kepler.pdf",
+    "aliases": [
+      "citizen ds-800wn",
+      "ds 800wn",
+      "ds-800wn",
+      "ds800wn",
+      "epson ds-800wn",
+      "epson workforce ds-800wn document scanner",
+      "epson-workforce-ds-800wn",
+      "workforce ds 800wn",
+      "workforce-ds-800wn",
+      "workforceds800wn"
+    ]
+  },
+  "epson-workforce-es-580w": {
+    "name": "Epson WorkForce WF ES-580W Wireless Touchscreen Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-es-580w-wireless-touchscreen-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-ES-580W-Wireless-Touchscreen-Desktop-Document-Scanner.pdf",
+    "aliases": [
+      "citizen es-580w",
+      "epson es-580w",
+      "epson workforce wf es-580w wireless touchscreen document scanner",
+      "epson-workforce-es-580w",
+      "es 580w",
+      "es-580w",
+      "es580w",
+      "workforce es 580w",
+      "workforce-es-580w",
+      "workforcees580w"
+    ]
+  },
+  "workforce-es-580w": {
+    "name": "Epson WorkForce WF ES-580W Wireless Touchscreen Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-es-580w-wireless-touchscreen-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-ES-580W-Wireless-Touchscreen-Desktop-Document-Scanner.pdf",
+    "aliases": [
+      "citizen es-580w",
+      "epson es-580w",
+      "epson workforce wf es-580w wireless touchscreen document scanner",
+      "epson-workforce-es-580w",
+      "es 580w",
+      "es-580w",
+      "es580w",
+      "workforce es 580w",
+      "workforce-es-580w",
+      "workforcees580w"
+    ]
+  },
+  "epson-workforce-es-500wii": {
+    "name": "Epson WorkForce WF ES-500WII Wireless Duplex Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-es-500w-ii-wireless-duplex-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-ES-500W-II-Wireless-Duplex-Desktop-Document-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen es-500wii",
+      "epson es-500wii",
+      "epson workforce wf es-500wii wireless duplex document scanner",
+      "epson-workforce-es-500wii",
+      "es 500wii",
+      "es-500wii",
+      "es500wii",
+      "workforce es 500wii",
+      "workforce-es-500wii",
+      "workforcees500wii"
+    ]
+  },
+  "workforce-es-500wii": {
+    "name": "Epson WorkForce WF ES-500WII Wireless Duplex Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-es-500w-ii-wireless-duplex-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-ES-500W-II-Wireless-Duplex-Desktop-Document-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen es-500wii",
+      "epson es-500wii",
+      "epson workforce wf es-500wii wireless duplex document scanner",
+      "epson-workforce-es-500wii",
+      "es 500wii",
+      "es-500wii",
+      "es500wii",
+      "workforce es 500wii",
+      "workforce-es-500wii",
+      "workforcees500wii"
+    ]
+  },
+  "epson-workforce-ds-970": {
+    "name": "Epson WorkForce WF DS-970 Color Duplex Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-530ii-color-duplex-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-530II-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-970",
+      "ds 970",
+      "ds-970",
+      "ds970",
+      "epson ds-970",
+      "epson workforce wf ds-970 color duplex document scanner",
+      "epson-workforce-ds-970",
+      "workforce ds 970",
+      "workforce-ds-970",
+      "workforceds970"
+    ]
+  },
+  "workforce-ds-970": {
+    "name": "Epson WorkForce WF DS-970 Color Duplex Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-530ii-color-duplex-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-530II-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-970",
+      "ds 970",
+      "ds-970",
+      "ds970",
+      "epson ds-970",
+      "epson workforce wf ds-970 color duplex document scanner",
+      "epson-workforce-ds-970",
+      "workforce ds 970",
+      "workforce-ds-970",
+      "workforceds970"
+    ]
+  },
+  "epson-workforce-ds-870": {
+    "name": "Epson WorkForce WF DS-870 Color Duplex Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-530ii-color-duplex-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-530II-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-870",
+      "ds 870",
+      "ds-870",
+      "ds870",
+      "epson ds-870",
+      "epson workforce wf ds-870 color duplex document scanner",
+      "epson-workforce-ds-870",
+      "workforce ds 870",
+      "workforce-ds-870",
+      "workforceds870"
+    ]
+  },
+  "workforce-ds-870": {
+    "name": "Epson WorkForce WF DS-870 Color Duplex Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-530ii-color-duplex-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-530II-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-870",
+      "ds 870",
+      "ds-870",
+      "ds870",
+      "epson ds-870",
+      "epson workforce wf ds-870 color duplex document scanner",
+      "epson-workforce-ds-870",
+      "workforce ds 870",
+      "workforce-ds-870",
+      "workforceds870"
+    ]
+  },
+  "epson-workforce-ds-790wn": {
+    "name": "Epson WorkForce WF DS-790WN Wireless Color Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-7500n-color-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-7500N-Color-Document-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-790wn",
+      "ds 790wn",
+      "ds-790wn",
+      "ds790wn",
+      "epson ds-790wn",
+      "epson workforce wf ds-790wn wireless color document scanner",
+      "epson-workforce-ds-790wn",
+      "workforce ds 790wn",
+      "workforce-ds-790wn",
+      "workforceds790wn"
+    ]
+  },
+  "workforce-ds-790wn": {
+    "name": "Epson WorkForce WF DS-790WN Wireless Color Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-7500n-color-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-7500N-Color-Document-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-790wn",
+      "ds 790wn",
+      "ds-790wn",
+      "ds790wn",
+      "epson ds-790wn",
+      "epson workforce wf ds-790wn wireless color document scanner",
+      "epson-workforce-ds-790wn",
+      "workforce ds 790wn",
+      "workforce-ds-790wn",
+      "workforceds790wn"
+    ]
+  },
+  "epson-workforce-ds-770ii": {
+    "name": "Epson Workforce WF DS-770 II Color Duplex Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-530ii-color-duplex-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-530II-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-770 ii",
+      "ds 770 ii",
+      "ds-770 ii",
+      "ds770 ii",
+      "epson ds-770 ii",
+      "epson workforce wf ds-770 ii color duplex document scanner",
+      "epson-workforce-ds-770ii",
+      "workforce ds 770ii",
+      "workforce-ds-770ii",
+      "workforceds770ii"
+    ]
+  },
+  "workforce-ds-770ii": {
+    "name": "Epson Workforce WF DS-770 II Color Duplex Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-530ii-color-duplex-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-530II-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-770 ii",
+      "ds 770 ii",
+      "ds-770 ii",
+      "ds770 ii",
+      "epson ds-770 ii",
+      "epson workforce wf ds-770 ii color duplex document scanner",
+      "epson-workforce-ds-770ii",
+      "workforce ds 770ii",
+      "workforce-ds-770ii",
+      "workforceds770ii"
+    ]
+  },
+  "epson-workforce-ds-730n": {
+    "name": "Epson WorkForce WF DS-730N Network Color Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-wf-ds-730n-network-color-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-DS-730N-Network-Color-Document-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-730n",
+      "ds 730n",
+      "ds-730n",
+      "ds730n",
+      "epson ds-730n",
+      "epson workforce wf ds-730n network color document scanner",
+      "epson-workforce-ds-730n",
+      "workforce ds 730n",
+      "workforce-ds-730n",
+      "workforceds730n"
+    ]
+  },
+  "workforce-ds-730n": {
+    "name": "Epson WorkForce WF DS-730N Network Color Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-wf-ds-730n-network-color-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-DS-730N-Network-Color-Document-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-730n",
+      "ds 730n",
+      "ds-730n",
+      "ds730n",
+      "epson ds-730n",
+      "epson workforce wf ds-730n network color document scanner",
+      "epson-workforce-ds-730n",
+      "workforce ds 730n",
+      "workforce-ds-730n",
+      "workforceds730n"
+    ]
+  },
+  "epson-workforce-ds-530ii": {
+    "name": "Epson WorkForce WF DS-530II Color Duplex Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-530ii-color-duplex-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-530II-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-530ii",
+      "ds 530ii",
+      "ds-530ii",
+      "ds530ii",
+      "epson ds-530ii",
+      "epson workforce wf ds-530ii color duplex document scanner",
+      "epson-workforce-ds-530ii",
+      "workforce ds 530ii",
+      "workforce-ds-530ii",
+      "workforceds530ii"
+    ]
+  },
+  "workforce-ds-530ii": {
+    "name": "Epson WorkForce WF DS-530II Color Duplex Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-530ii-color-duplex-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-530II-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-530ii",
+      "ds 530ii",
+      "ds-530ii",
+      "ds530ii",
+      "epson ds-530ii",
+      "epson workforce wf ds-530ii color duplex document scanner",
+      "epson-workforce-ds-530ii",
+      "workforce ds 530ii",
+      "workforce-ds-530ii",
+      "workforceds530ii"
+    ]
+  },
+  "epson-workforce-ds-410": {
+    "name": "Epson WorkForce WF DS-410 Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-410-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-410-Document-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-410",
+      "ds 410",
+      "ds-410",
+      "ds410",
+      "epson ds-410",
+      "epson workforce wf ds-410 document scanner",
+      "epson-workforce-ds-410",
+      "workforce ds 410",
+      "workforce-ds-410",
+      "workforceds410"
+    ]
+  },
+  "workforce-ds-410": {
+    "name": "Epson WorkForce WF DS-410 Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-410-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-410-Document-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-410",
+      "ds 410",
+      "ds-410",
+      "ds410",
+      "epson ds-410",
+      "epson workforce wf ds-410 document scanner",
+      "epson-workforce-ds-410",
+      "workforce ds 410",
+      "workforce-ds-410",
+      "workforceds410"
+    ]
+  },
+  "epson-workforce-ds-30000": {
+    "name": "Epson WorkForce WF DS-30000 Large-Format Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-30000-large-format-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-30000-Large-format-Document-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-30000",
+      "ds 30000",
+      "ds-30000",
+      "ds30000",
+      "epson ds-30000",
+      "epson workforce wf ds-30000 large-format document scanner",
+      "epson-workforce-ds-30000",
+      "workforce ds 30000",
+      "workforce-ds-30000",
+      "workforceds30000"
+    ]
+  },
+  "workforce-ds-30000": {
+    "name": "Epson WorkForce WF DS-30000 Large-Format Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-30000-large-format-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-30000-Large-format-Document-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-30000",
+      "ds 30000",
+      "ds-30000",
+      "ds30000",
+      "epson ds-30000",
+      "epson workforce wf ds-30000 large-format document scanner",
+      "epson-workforce-ds-30000",
+      "workforce ds 30000",
+      "workforce-ds-30000",
+      "workforceds30000"
+    ]
+  },
+  "epson-workforce-ds-32000": {
+    "name": "Epson WorkForce WF DS-32000 Large-Format Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-30000-large-format-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-30000-Large-format-Document-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-32000",
+      "ds 32000",
+      "ds-32000",
+      "ds32000",
+      "epson ds-32000",
+      "epson workforce wf ds-32000 large-format document scanner",
+      "epson-workforce-ds-32000",
+      "workforce ds 32000",
+      "workforce-ds-32000",
+      "workforceds32000"
+    ]
+  },
+  "workforce-ds-32000": {
+    "name": "Epson WorkForce WF DS-32000 Large-Format Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-30000-large-format-document-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-30000-Large-format-Document-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-32000",
+      "ds 32000",
+      "ds-32000",
+      "ds32000",
+      "epson ds-32000",
+      "epson workforce wf ds-32000 large-format document scanner",
+      "epson-workforce-ds-32000",
+      "workforce ds 32000",
+      "workforce-ds-32000",
+      "workforceds32000"
+    ]
+  },
+  "epson-workforce-ds-70": {
+    "name": "Epson WorkForce WF DS-70 Business Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-70-business-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/11/Epson-WorkForce-DS-70-Business-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-70",
+      "ds 70",
+      "ds-70",
+      "ds70",
+      "epson ds-70",
+      "epson workforce wf ds-70 business scanner",
+      "epson-workforce-ds-70",
+      "workforce ds 70",
+      "workforce-ds-70",
+      "workforceds70"
+    ]
+  },
+  "workforce-ds-70": {
+    "name": "Epson WorkForce WF DS-70 Business Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-70-business-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/11/Epson-WorkForce-DS-70-Business-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-70",
+      "ds 70",
+      "ds-70",
+      "ds70",
+      "epson ds-70",
+      "epson workforce wf ds-70 business scanner",
+      "epson-workforce-ds-70",
+      "workforce ds 70",
+      "workforce-ds-70",
+      "workforceds70"
+    ]
+  },
+  "epson-workforce-ds-80w": {
+    "name": "Epson WorkForce WF DS-80W Wireless Portable Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-80w-wireless-portable-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/11/Epson-WorkForce-DS-80W-Wireless-Portable-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-80w",
+      "ds 80w",
+      "ds-80w",
+      "ds80w",
+      "epson ds-80w",
+      "epson workforce wf ds-80w wireless portable scanner",
+      "epson-workforce-ds-80w",
+      "workforce ds 80w",
+      "workforce-ds-80w",
+      "workforceds80w"
+    ]
+  },
+  "workforce-ds-80w": {
+    "name": "Epson WorkForce WF DS-80W Wireless Portable Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-80w-wireless-portable-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/11/Epson-WorkForce-DS-80W-Wireless-Portable-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-80w",
+      "ds 80w",
+      "ds-80w",
+      "ds80w",
+      "epson ds-80w",
+      "epson workforce wf ds-80w wireless portable scanner",
+      "epson-workforce-ds-80w",
+      "workforce ds 80w",
+      "workforce-ds-80w",
+      "workforceds80w"
+    ]
+  },
+  "epson-workforce-ds-310": {
+    "name": "Epson WorkForce WF DS-310 Portable Sheet-fed Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-310-portable-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/11/Epson-WorkForce-DS-310-Portable-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-310",
+      "ds 310",
+      "ds-310",
+      "ds310",
+      "epson ds-310",
+      "epson workforce wf ds-310 portable sheet-fed document scanner",
+      "epson-workforce-ds-310",
+      "workforce ds 310",
+      "workforce-ds-310",
+      "workforceds310"
+    ]
+  },
+  "workforce-ds-310": {
+    "name": "Epson WorkForce WF DS-310 Portable Sheet-fed Document Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-310-portable-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/11/Epson-WorkForce-DS-310-Portable-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-310",
+      "ds 310",
+      "ds-310",
+      "ds310",
+      "epson ds-310",
+      "epson workforce wf ds-310 portable sheet-fed document scanner",
+      "epson-workforce-ds-310",
+      "workforce ds 310",
+      "workforce-ds-310",
+      "workforceds310"
+    ]
+  },
+  "epson-workforce-ds-360w": {
+    "name": "Epson WorkForce WF DS-360W Wi-Fi Portable Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-360w-wi-fi-portable-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-360W-Wi-Fi-Portable-Sheet-fed-Document-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-360w",
+      "ds 360w",
+      "ds-360w",
+      "ds360w",
+      "epson ds-360w",
+      "epson workforce wf ds-360w wi-fi portable scanner",
+      "epson-workforce-ds-360w",
+      "workforce ds 360w",
+      "workforce-ds-360w",
+      "workforceds360w"
+    ]
+  },
+  "workforce-ds-360w": {
+    "name": "Epson WorkForce WF DS-360W Wi-Fi Portable Scanner",
+    "url": "https://www.keplertechllc.com/product/epson-workforce-ds-360w-wi-fi-portable-scanner/",
+    "pdf": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-360W-Wi-Fi-Portable-Sheet-fed-Document-Scanner-Datasheet.pdf",
+    "aliases": [
+      "citizen ds-360w",
+      "ds 360w",
+      "ds-360w",
+      "ds360w",
+      "epson ds-360w",
+      "epson workforce wf ds-360w wi-fi portable scanner",
+      "epson-workforce-ds-360w",
+      "workforce ds 360w",
+      "workforce-ds-360w",
+      "workforceds360w"
+    ]
   }
 }

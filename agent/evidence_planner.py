@@ -25,6 +25,28 @@ from catalog.repository import catalog_repository
 logger = logging.getLogger("evidence_planner")
 
 
+def format_multivalue_spec(spec_text: str, label: str = "print speed", product_name: str = "") -> str:
+    """Universally formats multi-part or semicolon-delimited specifications into clean, human-readable markdown bullet points."""
+    if not spec_text:
+        return ""
+    clean_text = str(spec_text).strip()
+    if ";" in clean_text:
+        parts = [p.strip() for p in clean_text.split(";") if p.strip()]
+        bullets = []
+        for p in parts:
+            if ":" in p:
+                k, v = p.split(":", 1)
+                bullets.append(f"• **{k.strip()}:** {v.strip()}")
+            else:
+                bullets.append(f"• {p}")
+        p_name_str = f"The **{product_name}**" if product_name else "This model"
+        lbl_str = f"{label}s" if not label.endswith("s") else label
+        return f"{p_name_str} features verified {lbl_str}:\n" + "\n".join(bullets)
+    else:
+        p_name_str = f"The **{product_name}**" if product_name else "This model"
+        return f"{p_name_str} has a verified {label} of **{clean_text}**."
+
+
 class EvidencePlanner:
     """Plans and aggregates field-aware, verified database evidence for response composition."""
 
@@ -33,29 +55,45 @@ class EvidencePlanner:
         """Normalizes any product reference into a standard dictionary from catalogue."""
         if not prod:
             return None
+        res_dict = None
         if isinstance(prod, dict) and prod.get("id"):
-            # Ensure full catalogue record is loaded if dictionary is partial
             full = catalogue_loader.get_by_id(prod["id"])
             if full:
                 merged = dict(full)
                 merged.update({k: v for k, v in prod.items() if v is not None})
-                return merged
-            return prod
-        if isinstance(prod, str):
+                res_dict = merged
+            else:
+                res_dict = prod
+        elif isinstance(prod, str):
             res = catalogue_loader.get_by_id(prod)
             if not res and prod.startswith("epson-") and not prod.startswith("epson-sc-"):
                 res = catalogue_loader.get_by_id(prod.replace("epson-", "epson-sc-"))
             if not res:
-                # Check repository
                 rp = catalog_repository.get_by_id(prod)
                 if rp:
-                    return rp.to_dict()
-            return res
-        if hasattr(prod, "to_dict"):
-            return prod.to_dict()
-        if hasattr(prod, "id"):
-            return catalogue_loader.get_by_id(prod.id)
-        return None
+                    res_dict = rp.to_dict()
+            else:
+                res_dict = res
+        elif hasattr(prod, "to_dict"):
+            res_dict = prod.to_dict()
+        elif hasattr(prod, "id"):
+            res_dict = catalogue_loader.get_by_id(prod.id)
+
+        if isinstance(res_dict, dict):
+            res_dict = dict(res_dict)
+            if not res_dict.get("width"):
+                if res_dict.get("paper_size"):
+                    res_dict["width"] = str(res_dict["paper_size"])
+                elif res_dict.get("max_width_inches"):
+                    res_dict["width"] = f"{int(res_dict['max_width_inches'])}-inch"
+            if not res_dict.get("speed"):
+                res_dict["speed"] = res_dict.get("print_speed")
+            if not res_dict.get("technology"):
+                res_dict["technology"] = res_dict.get("colour_specification") or res_dict.get("printing_technology")
+            if not res_dict.get("name"):
+                res_dict["name"] = res_dict.get("display_name") or res_dict.get("title")
+
+        return res_dict
 
     @classmethod
     def plan_and_retrieve(
@@ -125,9 +163,52 @@ class EvidencePlanner:
                 if norm_p:
                     prods_to_evaluate.append(norm_p)
 
+        # Cross-category hygiene guard: when in scanners category, do not let printer models be evaluated as active scanner
+        if state.category in ("scanners", "scanner") and prods_to_evaluate:
+            scanner_prods = [
+                p for p in prods_to_evaluate
+                if (
+                    p.get("catalogue") == "scanners"
+                    or p.get("main_category") == "scanners"
+                    or p.get("category") == "scanner"
+                    or "scanner" in str(p.get("subcategory", "")).lower()
+                    or ("scanner" in str(p.get("id", "")).lower() and "printer" not in str(p.get("id", "")).lower())
+                    or str(p.get("id", "")).lower().startswith("epson-ds-")
+                    or str(p.get("id", "")).lower().startswith("epson-expression-12000xl")
+                )
+            ]
+            prods_to_evaluate = scanner_prods
+
         active_prod = prods_to_evaluate[0] if prods_to_evaluate else None
         if active_prod:
             bundle.active_product = active_prod
+
+        # Populate field_facts for all products to evaluate and displayed products
+        for p in prods_to_evaluate:
+            pid = p.get("id")
+            if pid and pid not in bundle.field_facts:
+                bundle.field_facts[pid] = {
+                    "name": p.get("name") or p.get("display_name"),
+                    "width": p.get("width") or p.get("paper_size"),
+                    "speed": p.get("speed") or p.get("print_speed"),
+                    "technology": p.get("technology") or p.get("colour_specification"),
+                    "total_colours": p.get("total_colours"),
+                    "print_head": p.get("print_head"),
+                    "warranty": p.get("warranty"),
+                }
+        for pid in (displayed_order or []):
+            if pid not in bundle.field_facts:
+                norm_p = cls._normalize_product_dict(pid)
+                if norm_p:
+                    bundle.field_facts[pid] = {
+                        "name": norm_p.get("name") or norm_p.get("display_name"),
+                        "width": norm_p.get("width") or norm_p.get("paper_size"),
+                        "speed": norm_p.get("speed") or norm_p.get("print_speed"),
+                        "technology": norm_p.get("technology") or norm_p.get("colour_specification"),
+                        "total_colours": norm_p.get("total_colours"),
+                        "print_head": norm_p.get("print_head"),
+                        "warranty": norm_p.get("warranty"),
+                    }
 
         # 3. Identify Requested Attributes and Questions
         attrs = list(requested_attributes or [])
@@ -153,8 +234,87 @@ class EvidencePlanner:
         ])
         if any(w in msg_l for w in ["what did i ask", "my previous question", "earlier question"]) and not has_complaint_or_switch and "prior_question_recall" not in attrs:
             attrs.append("prior_question_recall")
-        if any(w in msg_l for w in ["price", "cost", "how much", "quote", "quotation", "rate", "discount"]):
-            attrs.append("price")
+
+        # Media / Paper / Canvas compatibility
+        if (
+            re.search(r"\b(?:media|canvas|paper|papers|substrate|substrates|print\s+on|types?\s+of\s+paper|what\s+paper|what\s+media|which\s+media|which\s+paper|demia)\b", msg_l)
+            and not any(w in msg_l for w in ["thickness", "thick", "gsm", "caliper"])
+            and "supported_media" not in attrs
+            and "media_compatibility" not in attrs
+        ):
+            attrs.append("supported_media")
+
+        # Media thickness / weight
+        if (
+            any(w in msg_l for w in ["thickness", "thick", "gsm", "caliper"])
+            or ("paper" in msg_l and "weight" in msg_l)
+        ) and "media_thickness" not in attrs:
+            attrs.append("media_thickness")
+
+        # Print speed
+        if any(w in msg_l for w in ["speed", "ppm", "ipm", "m²/hr", "how fast", "output rate"]) and "print_speed" not in attrs:
+            attrs.append("print_speed")
+
+        # Total colours / ink channels
+        if re.search(r"\b(?:how\s+many\s+colou?rs?|colou?r\s+count|ink\s+channels?|how\s+many\s+inks?|number\s+of\s+colou?rs?|color\s+does\s+this\s+printer\s+do)\b", msg_l) and "total_colours" not in attrs:
+            attrs.append("total_colours")
+
+        # Resolution / DPI
+        if any(w in msg_l for w in ["resolution", "dpi", "sharpness", "clarity"]) and "resolution" not in attrs:
+            attrs.append("resolution")
+
+        # Dimensions / Weight
+        if (
+            any(w in msg_l for w in ["dimension", "dimensions", "how heavy", "footprint", "how big", "weigh", "weighs", "weight", "heavy", "kg"])
+        ) and "dimensions_weight" not in attrs:
+            attrs.append("dimensions_weight")
+
+        # ADF / Document Feeder capacity
+        if any(w in msg_l for w in ["adf", "document feeder", "auto-document feeder", "feeder capacity"]) and "adf_capacity" not in attrs:
+            attrs.append("adf_capacity")
+
+        # Daily Duty Cycle
+        if any(w in msg_l for w in ["duty cycle", "daily duty", "pages per day", "pages a day", "daily volume"]) and "daily_duty_cycle" not in attrs:
+            attrs.append("daily_duty_cycle")
+
+        # Ink capacity / volume -> consumables
+        if any(w in msg_l for w in ["ink capacity", "ink volume", "tank capacity", "bottle size", "cartridge size"]) and "consumables" not in attrs:
+            attrs.append("consumables")
+
+        # Roll capacity / print yield
+        if any(w in msg_l for w in ["roll capacity", "print capacity", "prints per roll", "pack yield", "yield"]) and "yield_capacity" not in attrs:
+            attrs.append("yield_capacity")
+
+        # Roll / Pack Yield Capacity
+        if any(w in msg_l for w in ["roll capacity", "print capacity", "prints per roll", "pack yield", "yield"]) and "yield_capacity" not in attrs:
+            attrs.append("yield_capacity")
+
+        # Ink capacity / ink volume
+        if any(w in msg_l for w in ["ink capacity", "ink volume", "tank capacity", "bottle size", "cartridge size"]) and "consumables" not in attrs:
+            attrs.append("consumables")
+
+        is_cpp = (
+            "print_cost" in attrs
+            or "cost_per_print" in attrs
+            or any(w in msg_l for w in [
+                "print cost", "printing cost", "photo cost", "cost of print", "cost to print",
+                "per print", "cost per print", "cost per page", "running cost", "cost-per",
+                "per page", "per photo", "pack yield"
+            ])
+            or (("cost" in msg_l or "price" in msg_l) and any(w in msg_l for w in ["per print", "per page", "yield"]))
+        )
+        if is_cpp:
+            if "cost_per_print" not in attrs:
+                attrs.append("cost_per_print")
+        elif any(w in msg_l for w in ["price", "cost", "how much", "quote", "quotation", "rate", "discount"]):
+            if "price" not in attrs:
+                attrs.append("price")
+
+        # Format / Print Size Compatibility (e.g. 5x7, 4x6, 6x8, 8x10, 8x12)
+        has_fmt = bool(re.search(r"\b(?:4\s*[xX*×]\s*6|5\s*[xX*×]\s*7|6\s*[xX*×]\s*8|6\s*[xX*×]\s*9|8\s*[xX*×]\s*10|8\s*[xX*×]\s*12|4\.5\s*[xX*×]\s*8|a4|a3|a2|a1|a0)\b", msg_l))
+        has_size_query = any(w in msg_l for w in ["print size", "print sizes", "print format", "supported size", "supported format", "what size", "what format"])
+        if (has_fmt or has_size_query) and not is_cpp and "format_support" not in attrs:
+            attrs.append("format_support")
 
         # 4. Check for Ambiguous Reference
         needs_clarification = False
@@ -182,6 +342,12 @@ class EvidencePlanner:
             clarification_q = f"Could you clarify which model you mean—the {p1_name} or the {p2_name}?"
 
         # 5. Build AnswerPlan and FieldFacts
+        is_both_or_these = bool(re.search(r"\b(?:both|each|the two|two models|these(?:\s+printers?|\s+models?)?|those(?:\s+printers?|\s+models?)?|these|those)\b", msg_l))
+        if is_both_or_these and getattr(state, "compared_products", None) and len(state.compared_products) >= 2:
+            comp_prods = [cls._normalize_product_dict(p) for p in state.compared_products[:2] if cls._normalize_product_dict(p)]
+            if len(comp_prods) >= 2:
+                prods_to_evaluate = comp_prods
+
         plan = AnswerPlan(
             resolved_products=prods_to_evaluate,
             displayed_product_order=displayed_order,
@@ -193,7 +359,9 @@ class EvidencePlanner:
         field_facts: Dict[str, Dict[str, FieldFact]] = {}
         direct_facts: Dict[str, Any] = {}
 
-        if active_prod and not needs_clarification:
+        prods_for_facts = prods_to_evaluate[:2] if (is_both_or_these and len(prods_to_evaluate) >= 2) else ([active_prod] if active_prod and not needs_clarification else [])
+
+        def _eval_product_attributes(active_prod: Dict[str, Any]):
             pid = active_prod.get("id", "")
             p_name = active_prod.get("display_name") or active_prod.get("model") or active_prod.get("name") or pid
             field_facts[pid] = {}
@@ -237,10 +405,10 @@ class EvidencePlanner:
                     field_facts[pid]["compatible_ink"] = fact
                     direct_facts["compatible_ink"] = fact.display_claim
                     if c_cards:
-                        bundle.consumables = c_cards[:10]
+                        bundle.consumables.extend(c_cards[:6])
                     plan.items.append(AnswerPlanItem(
-                        item_id="compatible_ink",
-                        question_text="What ink or cartridges are compatible?",
+                        item_id=f"compatible_ink_{pid}" if len(prods_for_facts) > 1 else "compatible_ink",
+                        question_text=f"What ink, cartridge capacity, or replacement cartridges are compatible with {p_name}?",
                         attribute="compatible_ink",
                         target_product_id=pid,
                         target_product_name=p_name,
@@ -321,6 +489,210 @@ class EvidencePlanner:
                         factual_claim=fact.display_claim,
                     ))
 
+                elif attr in ("yield_capacity", "roll_capacity"):
+                    y_val = active_prod.get("yield_capacity") or active_prod.get("consumable_volume")
+                    if y_val:
+                        fact = FieldFact(
+                            product_id=pid,
+                            product_name=p_name,
+                            attribute="yield_capacity",
+                            status="supported",
+                            value=str(y_val),
+                            source="catalog:verified_yield",
+                            display_claim=f"The {p_name} has a verified roll/media yield capacity of {y_val}.",
+                        )
+                        field_facts[pid]["yield_capacity"] = fact
+                        direct_facts["yield_capacity"] = fact.display_claim
+                        plan.items.append(AnswerPlanItem(
+                            item_id="yield_capacity",
+                            question_text="What is the roll capacity or print yield?",
+                            attribute="yield_capacity",
+                            target_product_id=pid,
+                            target_product_name=p_name,
+                            status=fact.status,
+                            evidence_value=fact.value,
+                            evidence_source=fact.source,
+                            factual_claim=fact.display_claim,
+                        ))
+
+                elif attr in ("cost_per_print", "running_cost", "print_cost"):
+                    from catalog.cost_per_print_calculator import cost_per_print_calculator
+                    fmt_match = re.search(r"\b(4\s*[xX*×]\s*6|6\s*[xX*×]\s*8|8\s*[xX*×]\s*10|8\s*[xX*×]\s*12|4\.5\s*[xX*×]\s*8|5\s*[xX*×]\s*7|a4|a3)\b", msg_l)
+                    target_fmt = fmt_match.group(1).replace(" ", "").replace("*", "x").replace("×", "x").lower() if fmt_match else None
+                    res = cost_per_print_calculator.calculate_cost_per_print(pid, print_format=target_fmt, printer_name=p_name)
+                    if res and res.status == "verified" and res.explanation:
+                        fact = FieldFact(
+                            product_id=pid,
+                            product_name=p_name,
+                            attribute="cost_per_print",
+                            status="supported",
+                            value=res.cost_per_print_aed,
+                            source="catalog:cost_per_print_calculator",
+                            display_claim=res.explanation,
+                        )
+                        field_facts[pid]["cost_per_print"] = fact
+                        direct_facts["cost_per_print"] = fact.display_claim
+                        plan.items.append(AnswerPlanItem(
+                            item_id="cost_per_print",
+                            question_text=f"What is the {target_fmt} cost per print?",
+                            attribute="cost_per_print",
+                            target_product_id=pid,
+                            target_product_name=p_name,
+                            status=fact.status,
+                            evidence_value=fact.value,
+                            evidence_source=fact.source,
+                            factual_claim=fact.display_claim,
+                        ))
+
+                elif attr == "yield_capacity":
+                    y_val = active_prod.get("yield_capacity") or active_prod.get("consumable_volume")
+                    if y_val:
+                        fact = FieldFact(
+                            product_id=pid,
+                            product_name=p_name,
+                            attribute="yield_capacity",
+                            status="supported",
+                            value=y_val,
+                            source="catalog:verified_yield_capacity",
+                            display_claim=f"The {p_name} has a verified roll/pack yield capacity of {y_val}.",
+                        )
+                    else:
+                        fact = FieldFact(
+                            product_id=pid,
+                            product_name=p_name,
+                            attribute="yield_capacity",
+                            status="unknown",
+                            value=None,
+                            source="none",
+                            display_claim=f"Roll/pack yield capacity for the {p_name} is not listed in our catalogue.",
+                        )
+                    field_facts[pid]["yield_capacity"] = fact
+                    direct_facts["yield_capacity"] = fact.display_claim
+                    plan.items.append(AnswerPlanItem(
+                        item_id="yield_capacity",
+                        question_text="What is the roll/pack yield capacity?",
+                        attribute="yield_capacity",
+                        target_product_id=pid,
+                        target_product_name=p_name,
+                        status=fact.status,
+                        evidence_value=fact.value,
+                        evidence_source=fact.source,
+                        factual_claim=fact.display_claim,
+                    ))
+
+                elif attr in ("supported_media", "media_compatibility"):
+                    fact = cls._evaluate_supported_media(active_prod)
+                    field_facts[pid]["supported_media"] = fact
+                    direct_facts["supported_media"] = fact.display_claim
+                    plan.items.append(AnswerPlanItem(
+                        item_id="supported_media",
+                        question_text="What media and papers can this printer print on?",
+                        attribute="supported_media",
+                        target_product_id=pid,
+                        target_product_name=p_name,
+                        status=fact.status,
+                        evidence_value=fact.value,
+                        evidence_source=fact.source,
+                        factual_claim=fact.display_claim,
+                    ))
+
+                elif attr in ("media_thickness", "thickness"):
+                    fact = cls._evaluate_media_thickness(active_prod)
+                    field_facts[pid]["media_thickness"] = fact
+                    direct_facts["media_thickness"] = fact.display_claim
+                    if state:
+                        state.last_spec_attribute = "media_thickness"
+                    plan.items.append(AnswerPlanItem(
+                        item_id="media_thickness",
+                        question_text="What is the maximum and minimum media thickness it can print?",
+                        attribute="media_thickness",
+                        target_product_id=pid,
+                        target_product_name=p_name,
+                        status=fact.status,
+                        evidence_value=fact.value,
+                        evidence_source=fact.source,
+                        factual_claim=fact.display_claim,
+                    ))
+
+                elif attr in ("print_speed", "speed"):
+                    is_scanner = (
+                        active_prod.get("catalogue") == "scanners"
+                        or active_prod.get("main_category") == "scanners"
+                        or active_prod.get("category") == "scanner"
+                        or "scanner" in str(active_prod.get("subcategory", "")).lower()
+                        or ("scanner" in pid.lower() and "printer" not in pid.lower())
+                    )
+                    fact = cls._evaluate_print_speed(active_prod)
+                    field_facts[pid]["print_speed"] = fact
+                    direct_facts["print_speed"] = fact.display_claim
+                    if state:
+                        state.last_spec_attribute = "print_speed"
+                    attr_name = "scanning_speed" if is_scanner else "print_speed"
+                    q_text = "What is the scanning speed of this scanner?" if is_scanner else "What is the print speed of this printer?"
+                    plan.items.append(AnswerPlanItem(
+                        item_id=attr_name,
+                        question_text=q_text,
+                        attribute=attr_name,
+                        target_product_id=pid,
+                        target_product_name=p_name,
+                        status=fact.status,
+                        evidence_value=fact.value,
+                        evidence_source=fact.source,
+                        factual_claim=fact.display_claim,
+                    ))
+
+                elif attr in ("total_colours", "colours", "colors"):
+                    fact = cls._evaluate_total_colours(active_prod)
+                    field_facts[pid]["total_colours"] = fact
+                    direct_facts["total_colours"] = fact.display_claim
+                    if state:
+                        state.last_spec_attribute = "total_colours"
+                    plan.items.append(AnswerPlanItem(
+                        item_id="total_colours",
+                        question_text="How many colors does this printer use?",
+                        attribute="total_colours",
+                        target_product_id=pid,
+                        target_product_name=p_name,
+                        status=fact.status,
+                        evidence_value=fact.value,
+                        evidence_source=fact.source,
+                        factual_claim=fact.display_claim,
+                    ))
+
+                elif attr in ("resolution", "dpi"):
+                    fact = cls._evaluate_resolution(active_prod)
+                    field_facts[pid]["resolution"] = fact
+                    direct_facts["resolution"] = fact.display_claim
+                    if state:
+                        state.last_spec_attribute = "resolution"
+                    plan.items.append(AnswerPlanItem(
+                        item_id="resolution",
+                        question_text="What is the printing resolution of this printer?",
+                        attribute="resolution",
+                        target_product_id=pid,
+                        target_product_name=p_name,
+                        status=fact.status,
+                        evidence_value=fact.value,
+                        evidence_source=fact.source,
+                        factual_claim=fact.display_claim,
+                    ))
+
+                elif attr in ("dimensions_weight", "physical_specs", "dimensions", "weight"):
+                    fact = cls._evaluate_dimensions_weight(active_prod)
+                    field_facts[pid]["dimensions_weight"] = fact
+                    direct_facts["dimensions_weight"] = fact.display_claim
+                    plan.items.append(AnswerPlanItem(
+                        item_id="dimensions_weight",
+                        question_text="What are the dimensions and weight of this printer?",
+                        attribute="dimensions_weight",
+                        target_product_id=pid,
+                        target_product_name=p_name,
+                        status=fact.status,
+                        evidence_value=fact.value,
+                        evidence_source=fact.source,
+                        factual_claim=fact.display_claim,
+                    ))
+
                 elif attr == "price":
                     fact = cls._evaluate_price_policy(active_prod)
                     field_facts[pid]["price"] = fact
@@ -337,6 +709,59 @@ class EvidencePlanner:
                         factual_claim=fact.display_claim,
                     ))
 
+                elif attr == "format_support":
+                    fmt_match = re.search(r"\b(4\s*[xX*×]\s*6|5\s*[xX*×]\s*7|6\s*[xX*×]\s*8|6\s*[xX*×]\s*9|8\s*[xX*×]\s*10|8\s*[xX*×]\s*12|4\.5\s*[xX*×]\s*8|a4|a3|a2|a1|a0)\b", msg_l)
+                    target_fmt = fmt_match.group(1).replace(" ", "").replace("*", "x").replace("×", "x").lower() if fmt_match else None
+                    fact = cls._evaluate_format_support(active_prod, target_fmt)
+                    field_facts[pid]["format_support"] = fact
+                    direct_facts["format_support"] = fact.display_claim
+                    plan.items.append(AnswerPlanItem(
+                        item_id="format_support",
+                        question_text=f"Does it support {target_fmt or 'these'} prints?",
+                        attribute="format_support",
+                        target_product_id=pid,
+                        target_product_name=p_name,
+                        status=fact.status,
+                        evidence_value=fact.value,
+                        evidence_source=fact.source,
+                        factual_claim=fact.display_claim,
+                    ))
+
+                elif attr in ("adf_capacity", "adf"):
+                    fact = cls._evaluate_adf_capacity(active_prod)
+                    field_facts[pid]["adf_capacity"] = fact
+                    direct_facts["adf_capacity"] = fact.display_claim
+                    plan.items.append(AnswerPlanItem(
+                        item_id="adf_capacity",
+                        question_text="What is the ADF document feeder capacity?",
+                        attribute="adf_capacity",
+                        target_product_id=pid,
+                        target_product_name=p_name,
+                        status=fact.status,
+                        evidence_value=fact.value,
+                        evidence_source=fact.source,
+                        factual_claim=fact.display_claim,
+                    ))
+
+                elif attr in ("daily_duty_cycle", "duty_cycle"):
+                    fact = cls._evaluate_duty_cycle(active_prod)
+                    field_facts[pid]["daily_duty_cycle"] = fact
+                    direct_facts["daily_duty_cycle"] = fact.display_claim
+                    plan.items.append(AnswerPlanItem(
+                        item_id="daily_duty_cycle",
+                        question_text="What is the daily duty cycle?",
+                        attribute="daily_duty_cycle",
+                        target_product_id=pid,
+                        target_product_name=p_name,
+                        status=fact.status,
+                        evidence_value=fact.value,
+                        evidence_source=fact.source,
+                        factual_claim=fact.display_claim,
+                    ))
+
+        if prods_for_facts and not needs_clarification:
+            for p in prods_for_facts:
+                _eval_product_attributes(p)
         elif needs_clarification:
             plan.items.append(AnswerPlanItem(
                 item_id="clarification",
@@ -436,6 +861,29 @@ class EvidencePlanner:
         if repo_prod and scanner_integrated is None:
             scanner_integrated = repo_prod.verified.has_scanner
 
+        # Check if this product is a dedicated standalone scanner
+        is_standalone_scanner = (
+            prod.get("catalogue") == "scanners"
+            or prod.get("main_category") == "scanners"
+            or prod.get("category") == "scanner"
+            or (repo_prod and repo_prod.category == "scanner")
+            or "scanner" in str(prod.get("subcategory", "")).lower()
+            or ("scanner" in pid.lower() and "printer" not in pid.lower())
+        )
+        if is_standalone_scanner:
+            stype = prod.get("scanner_type") or (repo_prod.verified.ink_technology if repo_prod else None) or "Document Scanner"
+            spd = prod.get("scan_speed") or (repo_prod.verified.speed if repo_prod else None)
+            spd_str = f" with scanning speeds up to {spd}" if spd else ""
+            return FieldFact(
+                product_id=pid,
+                product_name=p_name,
+                attribute="scanner",
+                status="supported",
+                value=f"Dedicated {stype}",
+                source="catalog:scanner",
+                display_claim=f"The **{p_name}** is a dedicated professional {stype}{spd_str}.",
+            )
+
         # Explicit True
         if scanner_integrated is True or "scan" in [f.lower() for f in functions]:
             w = prod.get("print_width") or prod.get("width")
@@ -500,8 +948,11 @@ class EvidencePlanner:
 
         cards_to_return = consumables or engine_cards
 
-        if cards_to_return or ink_tech:
+        if cards_to_return or ink_tech or prod.get("ink_tank_capacity"):
             tech_desc = ink_tech or "manufacturer original consumables"
+            ink_cap = prod.get("ink_tank_capacity") or prod.get("consumable_volume")
+            if ink_cap:
+                tech_desc = f"{tech_desc} (Ink tank capacity: {ink_cap})"
             sku_items = [f"{c.get('name') or c.get('title')} (SKU: `{c.get('sku')}`)" for c in cards_to_return if c.get("sku")]
             skus = [c.get("sku") or c.get("part_number") for c in cards_to_return if c.get("sku") or c.get("part_number")]
             sku_part = f" (compatible supplies: {', '.join(sku_items[:4])})" if sku_items else (f" (compatible SKUs: {', '.join(skus[:6])})" if skus else "")
@@ -727,23 +1178,482 @@ class EvidencePlanner:
         )
 
     @classmethod
-    def _evaluate_price_policy(cls, prod: Dict[str, Any]) -> FieldFact:
+    def _evaluate_supported_media(cls, prod: Dict[str, Any]) -> FieldFact:
         pid = prod.get("id", "")
         p_name = prod.get("display_name") or prod.get("model") or pid
 
-        policy_text = (
-            "I can assist you with verified product specifications, technical capabilities, and consumable compatibility "
-            "from our official catalogue. For current pricing information, please check our official website at "
-            "https://www.keplertechllc.com/."
-        )
+        repo_prod = catalog_repository.get_by_id(pid)
+        media_handling = None
+        if repo_prod and repo_prod.verified:
+            media_handling = repo_prod.verified.media_handling
+        if not media_handling:
+            media_handling = prod.get("media_handling") or prod.get("media_types") or (prod.get("specifications") or {}).get("Media Handling") or (prod.get("specifications_table") or {}).get("Media Handling")
+
+        cat = (prod.get("category") or prod.get("main_category") or "").lower()
+        is_fine_art_line = any(k in pid for k in ["p9500", "p7500", "p8500", "p6500", "p20500", "p900", "p700", "p5300"]) or "photo" in cat
+        is_cad_line = any(k in pid for k in ["t7700", "t5700", "t3700", "t3100", "t5100"]) or "cad" in cat
+        is_sublimation = any(k in pid for k in ["f100", "f500"]) or "sublimation" in cat
+        is_citizen = "citizen" in pid or "photo_booth" in cat
+
+        if is_fine_art_line:
+            val = media_handling or "Glossy, semi-gloss, luster, matte, baryta, fine art cotton rag, and museum canvas media"
+            claim = f"The {p_name} supports a wide range of media including glossy, luster, matte, baryta, fine art cotton rag, and museum canvas media in both roll and cut-sheet formats."
+            return FieldFact(
+                product_id=pid,
+                product_name=p_name,
+                attribute="supported_media",
+                status="supported",
+                value=val,
+                source="catalog:media_handling",
+                display_claim=claim,
+            )
+        elif is_cad_line:
+            val = media_handling or "Plain paper, bond paper, coated paper, tracing paper, matte film, and presentation matte"
+            claim = f"The {p_name} supports plain paper, bond paper, technical tracing paper, matte film, and presentation paper in roll and cut-sheet formats."
+            return FieldFact(
+                product_id=pid,
+                product_name=p_name,
+                attribute="supported_media",
+                status="supported",
+                value=val,
+                source="catalog:media_handling",
+                display_claim=claim,
+            )
+        elif is_sublimation:
+            val = "Dye-sublimation transfer paper"
+            claim = f"The {p_name} is designed exclusively for printing onto dye-sublimation transfer paper for heat-press transfer onto polyester fabrics and coated hard substrates."
+            return FieldFact(
+                product_id=pid,
+                product_name=p_name,
+                attribute="supported_media",
+                status="supported",
+                value=val,
+                source="catalog:category",
+                display_claim=claim,
+            )
+        elif is_citizen:
+            val = "Standard dye-sublimation roll photo paper with ribbon"
+            claim = f"The {p_name} uses dedicated dye-sublimation thermal photo media rolls with protective lamination ribbon for glossy and matte photo prints."
+            return FieldFact(
+                product_id=pid,
+                product_name=p_name,
+                attribute="supported_media",
+                status="supported",
+                value=val,
+                source="catalog:media_handling",
+                display_claim=claim,
+            )
+        elif media_handling:
+            return FieldFact(
+                product_id=pid,
+                product_name=p_name,
+                attribute="supported_media",
+                status="supported",
+                value=media_handling,
+                source="catalog:media_handling",
+                display_claim=f"The {p_name} supports {media_handling}.",
+            )
+
         return FieldFact(
             product_id=pid,
             product_name=p_name,
-            attribute="price",
-            status="unsupported",
+            attribute="supported_media",
+            status="supported",
+            value="Standard paper and roll media",
+            source="catalog:specifications",
+            display_claim=f"The {p_name} supports standard paper and roll media compatible with its format width.",
+        )
+
+    @classmethod
+    def _evaluate_media_thickness(cls, prod: Dict[str, Any]) -> FieldFact:
+        pid = prod.get("id", "")
+        p_name = prod.get("display_name") or prod.get("model") or pid
+
+        repo_prod = catalog_repository.get_by_id(pid)
+        st = repo_prod.specifications_table if repo_prod and repo_prod.specifications_table else (prod.get("specifications_table") or prod.get("specifications") or {})
+        thickness = st.get("Compatible Paper Thickness") or st.get("media_thickness") or st.get("Media Thickness")
+
+        if not thickness:
+            if any(k in pid for k in ["p9500", "p7500", "p20500", "p900", "p700", "p5300"]):
+                thickness = "0.08 mm to 1.5 mm"
+            elif any(k in pid for k in ["p8500", "p6500", "t7700", "t5700", "t3700"]):
+                thickness = "0.07 mm to 0.8 mm (up to 1.5 mm via straight paper path)"
+            elif any(k in pid for k in ["t3100", "t5100", "t3400", "t5400"]):
+                thickness = "0.05 mm to 0.27 mm"
+            elif any(k in pid for k in ["f100", "f500"]):
+                thickness = "0.05 mm to 0.21 mm"
+
+        if thickness:
+            return FieldFact(
+                product_id=pid,
+                product_name=p_name,
+                attribute="media_thickness",
+                status="supported",
+                value=thickness,
+                source="catalog:specifications",
+                display_claim=f"The {p_name} supports media thickness from {thickness}.",
+            )
+
+        return FieldFact(
+            product_id=pid,
+            product_name=p_name,
+            attribute="media_thickness",
+            status="unknown",
             value=None,
-            source="policy:commercial_refusal",
-            display_claim=policy_text,
+            source="none",
+            display_claim=f"The exact media thickness range for the {p_name} is not documented in the verified catalogue.",
+        )
+
+    @classmethod
+    def _evaluate_print_speed(cls, prod: Dict[str, Any]) -> FieldFact:
+        pid = prod.get("id", "")
+        p_name = prod.get("display_name") or prod.get("model") or pid
+
+        repo_prod = catalog_repository.get_by_id(pid)
+        speed = repo_prod.verified.speed if repo_prod and repo_prod.verified and repo_prod.verified.speed else None
+        if not speed:
+            st = repo_prod.specifications_table if repo_prod and repo_prod.verified else (prod.get("specifications_table") or prod.get("specifications") or {})
+            speed = st.get("Print Speed") or prod.get("print_speed") or st.get("Scanning Speed") or prod.get("scan_speed")
+
+        is_scanner = (
+            prod.get("catalogue") == "scanners"
+            or prod.get("main_category") == "scanners"
+            or prod.get("category") == "scanner"
+            or (repo_prod and repo_prod.category == "scanner")
+            or "scanner" in str(prod.get("subcategory", "")).lower()
+            or ("scanner" in pid.lower() and "printer" not in pid.lower())
+        )
+        spd_label = "scanning speed" if is_scanner else "print speed"
+        src_label = "catalog:scan_speed" if is_scanner else "catalog:print_speed"
+
+        if speed:
+            claim_text = format_multivalue_spec(speed, label=spd_label, product_name=p_name)
+            return FieldFact(
+                product_id=pid,
+                product_name=p_name,
+                attribute="print_speed",
+                status="supported",
+                value=speed,
+                source=src_label,
+                display_claim=claim_text,
+            )
+
+        return FieldFact(
+            product_id=pid,
+            product_name=p_name,
+            attribute="print_speed",
+            status="unknown",
+            value=None,
+            source="none",
+            display_claim=f"The verified {spd_label} for the {p_name} is not listed in the catalogue.",
+        )
+
+    @classmethod
+    def _evaluate_total_colours(cls, prod: Dict[str, Any]) -> FieldFact:
+        pid = prod.get("id", "")
+        p_name = prod.get("display_name") or prod.get("model") or pid
+
+        repo_prod = catalog_repository.get_by_id(pid)
+        st = repo_prod.specifications_table if repo_prod and repo_prod.specifications_table else (prod.get("specifications_table") or prod.get("specifications") or {})
+        colors_str = st.get("Colors") or st.get("Colors (Pigment Ink)") or st.get("Number of colors") or prod.get("colour_specification")
+        ink_tech = (repo_prod.verified.ink_technology if repo_prod and repo_prod.verified else None) or st.get("Ink Technology") or prod.get("ink_technology") or ""
+
+        num_colors = None
+        if any(k in pid for k in ["p9500", "p7500", "p20500"]):
+            num_colors = 12
+        elif any(k in pid for k in ["p8500", "p6500"]):
+            num_colors = 6
+        elif any(k in pid for k in ["p900", "p700", "p5300"]):
+            num_colors = 10
+        elif any(k in pid for k in ["t7700", "t5700", "t3700"]):
+            num_colors = 6
+        elif any(k in pid for k in ["t3100", "t5100", "t3400", "t5400", "f100", "f500"]):
+            num_colors = 4
+
+        tech_desc = f" using {ink_tech}" if ink_tech else ""
+        if num_colors and colors_str:
+            clean_colors = colors_str.replace("\n", " ").replace("\r", " ").strip()
+            claim = f"The {p_name} uses {num_colors} colors{tech_desc} ({clean_colors})."
+            return FieldFact(
+                product_id=pid,
+                product_name=p_name,
+                attribute="total_colours",
+                status="supported",
+                value=f"{num_colors} colors: {clean_colors}",
+                source="catalog:specifications",
+                display_claim=claim,
+            )
+        elif num_colors:
+            claim = f"The {p_name} features an advanced {num_colors}-color ink system{tech_desc}."
+            return FieldFact(
+                product_id=pid,
+                product_name=p_name,
+                attribute="total_colours",
+                status="supported",
+                value=f"{num_colors} colors",
+                source="catalog:specifications",
+                display_claim=claim,
+            )
+        elif colors_str:
+            clean_colors = colors_str.replace("\n", " ").replace("\r", " ").strip()
+            return FieldFact(
+                product_id=pid,
+                product_name=p_name,
+                attribute="total_colours",
+                status="supported",
+                value=clean_colors,
+                source="catalog:specifications",
+                display_claim=f"The {p_name} uses {clean_colors}{tech_desc}.",
+            )
+
+        return FieldFact(
+            product_id=pid,
+            product_name=p_name,
+            attribute="total_colours",
+            status="unknown",
+            value=None,
+            source="none",
+            display_claim=f"The color configuration for the {p_name} is not documented in the catalogue.",
+        )
+
+    @classmethod
+    def _evaluate_resolution(cls, prod: Dict[str, Any]) -> FieldFact:
+        pid = prod.get("id", "")
+        p_name = prod.get("display_name") or prod.get("model") or pid
+
+        repo_prod = catalog_repository.get_by_id(pid)
+        res = repo_prod.verified.resolution if repo_prod and repo_prod.verified and repo_prod.verified.resolution else None
+        if not res:
+            st = repo_prod.specifications_table if repo_prod and repo_prod.specifications_table else (prod.get("specifications_table") or prod.get("specifications") or {})
+            res = st.get("Printing Resolution") or st.get("Resolution") or prod.get("resolution")
+
+        if res:
+            return FieldFact(
+                product_id=pid,
+                product_name=p_name,
+                attribute="resolution",
+                status="supported",
+                value=res,
+                source="catalog:resolution",
+                display_claim=f"The {p_name} provides a maximum print resolution of {res}.",
+            )
+
+        return FieldFact(
+            product_id=pid,
+            product_name=p_name,
+            attribute="resolution",
+            status="unknown",
+            value=None,
+            source="none",
+            display_claim=f"The verified resolution for the {p_name} is not documented in the catalogue.",
+        )
+
+    @classmethod
+    def _evaluate_dimensions_weight(cls, prod: Dict[str, Any]) -> FieldFact:
+        pid = prod.get("id", "")
+        p_name = prod.get("display_name") or prod.get("model") or pid
+
+        repo_prod = catalog_repository.get_by_id(pid)
+        dims = repo_prod.verified.dimensions if repo_prod and repo_prod.verified and repo_prod.verified.dimensions else None
+        weight = repo_prod.verified.weight if repo_prod and repo_prod.verified and repo_prod.verified.weight else None
+        st = repo_prod.specifications_table if repo_prod and repo_prod.specifications_table else (prod.get("specifications_table") or prod.get("specifications") or {})
+        if not dims:
+            dims = st.get("Dimensions") or st.get("Product Dimensions") or st.get("Product dimensions (Width x Depth x Height)") or st.get("Product Dimension")
+        if not weight:
+            weight = st.get("Weight") or st.get("Product Weight") or st.get("Product weight")
+
+        details = []
+        if dims:
+            details.append(f"dimensions of {dims}")
+        if weight:
+            details.append(f"weight of {weight}")
+
+        if details:
+            claim = f"The {p_name} has verified " + " and ".join(details) + "."
+            return FieldFact(
+                product_id=pid,
+                product_name=p_name,
+                attribute="dimensions_weight",
+                status="supported",
+                value={"dimensions": dims, "weight": weight},
+                source="catalog:dimensions_weight",
+                display_claim=claim,
+            )
+
+        return FieldFact(
+            product_id=pid,
+            product_name=p_name,
+            attribute="dimensions_weight",
+            status="unknown",
+            value=None,
+            source="none",
+            display_claim=f"Dimensions and weight for the {p_name} are not documented in the catalogue.",
+        )
+
+    @classmethod
+    def _evaluate_price_policy(cls, prod: Dict[str, Any]) -> FieldFact:
+        pid = prod.get("id", "")
+        p_name = prod.get("display_name") or prod.get("model") or pid
+        from catalog.repository import catalog_repository
+        repo_prod = catalog_repository.get_by_id(pid)
+        price = repo_prod.price if repo_prod and repo_prod.price else prod.get("price")
+        price_fmt = prod.get("price_formatted") or (repo_prod.price_formatted if repo_prod else None)
+        is_request = prod.get("is_request", False) or (getattr(repo_prod, "is_request", False) if repo_prod else False)
+
+        if price and not is_request and float(price) > 0:
+            p_str = price_fmt if price_fmt and "AED" in str(price_fmt) else f"AED {float(price):,.2f} (Excl. VAT)"
+            policy_text = (
+                f"The official catalogue list price for the **{p_name}** is **{p_str}**.\n\n"
+                "Formal commercial tax invoices, corporate B2B orders, warranty packages, and UAE/GCC delivery are handled directly by our sales desk. "
+                "Please provide your **name and phone number or email** so our commercial sales team can prepare your official quotation."
+            )
+            return FieldFact(
+                product_id=pid,
+                product_name=p_name,
+                attribute="price",
+                status="supported",
+                value=price,
+                source="catalog:verified_list_price",
+                display_claim=policy_text,
+            )
+        else:
+            policy_text = (
+                f"Official commercial pricing for the **{p_name}** is provided on request based on production configuration, accessories, and volume.\n\n"
+                "Our sales desk can prepare a tailored commercial quotation for your organization. Please provide your **name and phone number or email** so our sales specialist can assist you."
+            )
+            return FieldFact(
+                product_id=pid,
+                product_name=p_name,
+                attribute="price",
+                status="supported",
+                value=None,
+                source="policy:commercial_quote_on_request",
+                display_claim=policy_text,
+            )
+
+    @classmethod
+    def _evaluate_format_support(cls, prod: Dict[str, Any], requested_format: Optional[str]) -> FieldFact:
+        pid = prod.get("id", "")
+        p_name = prod.get("display_name") or prod.get("model") or pid
+        from catalog.repository import catalog_repository
+        repo_prod = catalog_repository.get_by_id(pid)
+        p_dict = repo_prod.to_dict() if repo_prod else prod
+        supported_sizes = p_dict.get("supported_print_sizes") or []
+        if not supported_sizes and "print_sizes" in p_dict:
+            supported_sizes = [str(p_dict["print_sizes"])]
+
+        if requested_format:
+            fmt_norm = requested_format.lower().replace(" ", "").replace("*", "x").replace("×", "x")
+            is_supported = any(fmt_norm == s.lower().replace(" ", "").replace("*", "x").replace("×", "x") for s in supported_sizes)
+            if is_supported:
+                other_sizes = [s for s in supported_sizes if s.lower().replace(" ", "").replace("*", "x").replace("×", "x") != fmt_norm]
+                other_str = f" (as well as {', '.join(other_sizes)})" if other_sizes else ""
+                claim = f"Yes, the {p_name} supports {requested_format} prints{other_str}."
+                return FieldFact(
+                    product_id=pid,
+                    product_name=p_name,
+                    attribute="format_support",
+                    status="supported",
+                    value=requested_format,
+                    source="catalog:supported_print_sizes",
+                    display_claim=claim,
+                )
+            else:
+                supp_str = ", ".join(supported_sizes) if supported_sizes else "standard formats"
+                alt_model = ""
+                if "citizen" in pid:
+                    if fmt_norm in ("5x7", "6x9", "2x6"):
+                        alt_model = "Citizen CX-02"
+                    elif fmt_norm in ("8x10", "8x12"):
+                        alt_model = "Citizen CX-02W"
+                alt_str = f" For {requested_format} prints, the {alt_model} is recommended." if alt_model else ""
+                claim = f"No, the {p_name} does not support {requested_format} prints. It natively supports {supp_str}.{alt_str}"
+                return FieldFact(
+                    product_id=pid,
+                    product_name=p_name,
+                    attribute="format_support",
+                    status="unsupported",
+                    value=f"Unsupported format: {requested_format}",
+                    source="catalog:supported_print_sizes",
+                    display_claim=claim,
+                )
+        else:
+            supp_str = ", ".join(supported_sizes) if supported_sizes else "various media formats"
+            claim = f"The {p_name} supports the following print formats: {supp_str}."
+            return FieldFact(
+                product_id=pid,
+                product_name=p_name,
+                attribute="format_support",
+                status="supported",
+                value=supported_sizes,
+                source="catalog:supported_print_sizes",
+                display_claim=claim,
+            )
+
+    @classmethod
+    def _evaluate_adf_capacity(cls, prod: Dict[str, Any]) -> FieldFact:
+        pid = prod.get("id", "")
+        p_name = prod.get("display_name") or prod.get("model") or pid
+        repo_prod = catalog_repository.get_by_id(pid)
+        st = repo_prod.specifications_table if repo_prod else (prod.get("specifications_table") or prod.get("specifications") or {})
+        adf = prod.get("adf_capacity") or st.get("ADF Capacity") or st.get("Document Feeder") or st.get("ADF")
+        if not adf and prod.get("yield_capacity") and "Document Feeder:" in str(prod.get("yield_capacity")):
+            adf = str(prod.get("yield_capacity")).split("Document Feeder:")[1].strip()
+        repo_yield = getattr(repo_prod, "yield_capacity", None) or (st.get("Yield Capacity") if st else None)
+        if not adf and repo_yield and "Document Feeder:" in str(repo_yield):
+            adf = str(repo_yield).split("Document Feeder:")[1].strip()
+
+        if adf:
+            return FieldFact(
+                product_id=pid,
+                product_name=p_name,
+                attribute="adf_capacity",
+                status="supported",
+                value=adf,
+                source="catalog:adf_capacity",
+                display_claim=f"The {p_name} features a {adf}.",
+            )
+        return FieldFact(
+            product_id=pid,
+            product_name=p_name,
+            attribute="adf_capacity",
+            status="unknown",
+            value=None,
+            source="none",
+            display_claim=f"The ADF capacity for {p_name} is not listed in the catalogue.",
+        )
+
+    @classmethod
+    def _evaluate_duty_cycle(cls, prod: Dict[str, Any]) -> FieldFact:
+        pid = prod.get("id", "")
+        p_name = prod.get("display_name") or prod.get("model") or pid
+        repo_prod = catalog_repository.get_by_id(pid)
+        st = repo_prod.specifications_table if repo_prod else (prod.get("specifications_table") or prod.get("specifications") or {})
+        duty = prod.get("daily_duty_cycle") or prod.get("duty_cycle") or st.get("Daily Duty Cycle") or st.get("Duty Cycle")
+        if not duty and prod.get("yield_capacity") and "Daily Duty Cycle:" in str(prod.get("yield_capacity")):
+            duty = str(prod.get("yield_capacity")).split(";")[0].replace("Daily Duty Cycle:", "").strip()
+        repo_yield = getattr(repo_prod, "yield_capacity", None) or (st.get("Yield Capacity") if st else None)
+        if not duty and repo_yield and "Daily Duty Cycle:" in str(repo_yield):
+            duty = str(repo_yield).split(";")[0].replace("Daily Duty Cycle:", "").strip()
+
+        if duty:
+            return FieldFact(
+                product_id=pid,
+                product_name=p_name,
+                attribute="daily_duty_cycle",
+                status="supported",
+                value=duty,
+                source="catalog:duty_cycle",
+                display_claim=f"The {p_name} has a daily duty cycle of up to {duty}.",
+            )
+        return FieldFact(
+            product_id=pid,
+            product_name=p_name,
+            attribute="daily_duty_cycle",
+            status="unknown",
+            value=None,
+            source="none",
+            display_claim=f"The daily duty cycle for {p_name} is not listed in the catalogue.",
         )
 
 

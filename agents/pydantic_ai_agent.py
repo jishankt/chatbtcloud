@@ -35,7 +35,7 @@ logger = logging.getLogger("agent.pydantic_ai")
 # Configuration & Notes file path
 NOTES_FILE = os.path.join(project_root, "data", "notes.txt")
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434/v1")
-DEFAULT_OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:latest")
+DEFAULT_OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:14b")
 
 
 def resolve_available_model(preferred_model: str = "qwen3.5:2b") -> str:
@@ -45,8 +45,12 @@ def resolve_available_model(preferred_model: str = "qwen3.5:2b") -> str:
     """
     import urllib.request
     try:
-        raw_url = OLLAMA_BASE_URL.replace("/v1", "") + "/api/tags"
-        req = urllib.request.Request(raw_url, headers={"User-Agent": "SalesAI-PydanticAI"})
+        raw_url = OLLAMA_BASE_URL.rstrip("/").removesuffix("/v1") + "/api/tags"
+        headers = {"User-Agent": "SalesAI-PydanticAI"}
+        api_key = os.getenv("OLLAMA_API_KEY", "").strip()
+        if api_key:
+            headers["Authorization"] = f"Bearer {api_key}"
+        req = urllib.request.Request(raw_url, headers=headers)
         with urllib.request.urlopen(req, timeout=2.0) as resp:
             data = json.loads(resp.read().decode("utf-8"))
             installed_models = [m.get("name", "") for m in data.get("models", [])]
@@ -75,9 +79,13 @@ def resolve_available_model(preferred_model: str = "qwen3.5:2b") -> str:
 
 ACTIVE_MODEL_NAME = resolve_available_model(os.getenv("PREFERRED_MODEL", "qwen3.5:2b"))
 
+_openai_v1_url = OLLAMA_BASE_URL.rstrip("/")
+if not _openai_v1_url.endswith("/v1"):
+    _openai_v1_url = f"{_openai_v1_url}/v1"
+
 model = OllamaModel(
     ACTIVE_MODEL_NAME,
-    provider=OllamaProvider(base_url=OLLAMA_BASE_URL),
+    provider=OllamaProvider(base_url=_openai_v1_url, api_key=os.getenv("OLLAMA_API_KEY", "").strip() or None),
 )
 
 

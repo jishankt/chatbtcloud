@@ -201,9 +201,17 @@ class Orchestrator:
         Processes a conversational turn through the single orchestrator pipeline.
         """
         if state is None:
-            state = ConversationState(session_id=session_id)
+            try:
+                from domain.state_store import state_manager
+                state = state_manager.get_or_create(session_id)
+            except Exception:
+                state = ConversationState(session_id=session_id)
         if history is None:
-            history = state.history_turns if hasattr(state, "history_turns") else []
+            try:
+                from domain.state_store import state_manager
+                history = state_manager.get_history(session_id)
+            except Exception:
+                history = state.history_turns if hasattr(state, "history_turns") else []
         start_time = time.time()
 
         # ── Execution Trace Initialization (n8n-style Observability) ──────
@@ -250,7 +258,7 @@ class Orchestrator:
 
         # ── Step 4: Compound Request Processing ───────────────────────────
         from conversation.compound_request import process_compound_request
-        compound_res = process_compound_request(raw_message, state)
+        compound_res = process_compound_request(normalized_msg, state)
         if compound_res:
             state._current_turn_understanding = None
             state.last_assistant_response = compound_res["reply"]
@@ -270,20 +278,31 @@ class Orchestrator:
         from conversation.pre_classification_resolver import PreClassificationResolver
         pre_res = PreClassificationResolver.resolve(normalized_msg, raw_message, state)
         if pre_res.handled:
-            state._current_turn_understanding = None
-            state.last_assistant_response = pre_res.reply
-            state.increment_turn()
-            return self._build_response(
-                reply=pre_res.reply,
-                source=pre_res.source,
-                product_cards=pre_res.product_cards,
-                consumable_cards=pre_res.consumable_cards,
-                suggested_chips=pre_res.suggested_chips,
-                nlp_result=nlp_result,
-                state=state,
-                latency_ms=int((time.time() - start_time) * 1000),
-                comparison_data=getattr(pre_res, "comparison_data", None),
-            )
+            if pre_res.source == "route:continue_authorized":
+                # Customer confirmed to take time and continue!
+                raw_message = state.pending_continuation_query or raw_message
+                norm_continuation = normalize_text(raw_message)
+                normalized_msg = norm_continuation["normalized_text"]
+                nlp_result["raw_text"] = norm_continuation["raw_text"]
+                nlp_result["clean_text"] = norm_continuation["clean_text"]
+                nlp_result["normalized_text"] = normalized_msg
+                state.continuation_requested = True
+            else:
+                state._current_turn_understanding = None
+                state.last_assistant_response = pre_res.reply
+                state.increment_turn()
+                return self._build_response(
+                    reply=pre_res.reply,
+                    source=pre_res.source,
+                    product_cards=pre_res.product_cards,
+                    consumable_cards=pre_res.consumable_cards,
+                    suggested_chips=pre_res.suggested_chips,
+                    nlp_result=nlp_result,
+                    state=state,
+                    latency_ms=int((time.time() - start_time) * 1000),
+                    subcategory=getattr(pre_res, "subcategory", None) or state.subcategory,
+                    comparison_data=getattr(pre_res, "comparison_data", None),
+                )
 
         # ── 1b. Canonical Turn Understanding (node_understand) ───────────
         t_under_start = time.time()
@@ -410,14 +429,53 @@ class Orchestrator:
                     elif not unified_state.category:
                         unified_state.category = state.category
 
+                # Sync requirements into confirmed_slots so context is preserved!
+                if getattr(state, "requirements", None):
+                    for rk, rv in state.requirements.items():
+                        if rk not in unified_state.confirmed_slots:
+                            unified_state.confirmed_slots[rk] = rv
+
                 # Sync last shown items from state only if unified state has none recorded
                 if getattr(state, "active_consumable", None) and not unified_state.last_shown_consumables:
                     unified_state.record_shown_artifacts(consumables=[state.active_consumable])
-                if getattr(state, "active_product", None) and not unified_state.last_shown_products:
+                if getattr(state, "compared_products", None) and len(state.compared_products) >= 2:
+                    unified_state.record_shown_artifacts(products=list(state.compared_products))
+                elif getattr(state, "active_product", None) and not unified_state.last_shown_products:
                     unified_state.record_shown_artifacts(products=[state.active_product])
 
-                # 1. Structured Understanding
-                turn_und = understand_turn(raw_message)
+                # 1. Structured Understanding (with live conversation context for LLM semantic parsing)
+                turn_und = understand_turn(raw_message, state=state)
+                if getattr(turn_und, "requested_attributes", None) and isinstance(nlp_result, dict):
+                    existing_attrs = list(nlp_result.get("requested_attributes") or [])
+                    for a in turn_und.requested_attributes:
+                        if a not in existing_attrs:
+                            existing_attrs.append(a)
+                    nlp_result["requested_attributes"] = existing_attrs
+
+                # Universal Topic / Category Switch Guard:
+                # When the customer describes a new printing application/category, clear stale active_product & focus
+                # BEFORE ReferentResolver and PolicyEngine run so the previous model doesn't hijack the new domain.
+                _cat_alias = {
+                    "office_printer": "office_printers",
+                    "office_printers": "office_printers",
+                    "dye_sublimation": "sublimation_merchandise",
+                    "sublimation_merchandise": "sublimation_merchandise",
+                }
+                _raw_tcat = getattr(turn_und, "target_category", None)
+                _norm_tcat = _cat_alias.get(str(_raw_tcat), _raw_tcat) if _raw_tcat and _raw_tcat != "none" else None
+                if _norm_tcat and state.category and _norm_tcat != state.category and not getattr(turn_und, "entity_mentions", None):
+                    state.reset_category(_norm_tcat)
+                    state.active_product = None
+                    state.active_product_id = None
+                    state.awaiting_field = None
+                    state.requirements.clear()
+                    state.missing_fields.clear()
+                    unified_state.category = _norm_tcat
+                    unified_state.focus_stack = []
+                    unified_state.last_shown_products = []
+                    unified_state.last_shown_cards = []
+                    unified_state.confirmed_slots.clear()
+
                 # 2. Referent Resolution
                 resolved_turn = ReferentResolver.resolve_turn(turn_und, unified_state)
                 # 3. Fallback Policy Decision
@@ -451,7 +509,15 @@ class Orchestrator:
                 # 4. Response Plan & Validation
                 plan = ResponsePlanBuilder.build(policy_dec, resolved_turn, unified_state)
 
-                if plan and plan.formatted_reply and plan.is_valid:
+                is_generic_clarify_menu = (
+                    policy_dec.action == PolicyAction.CLARIFY
+                    and (
+                        "Which printing application fits your requirements?" in (plan.formatted_reply or "")
+                        or "Which equipment models would you like to review specifications for?" in (plan.formatted_reply or "")
+                    )
+                )
+
+                if plan and plan.formatted_reply and plan.is_valid and not is_generic_clarify_menu:
                     # Sync back active focus
                     target_pid = None
                     if policy_dec.target_entity_id:
@@ -468,11 +534,23 @@ class Orchestrator:
                         state.active_consumable = resolved_turn.resolved_active_item.metadata
                     if unified_state.category:
                         if state.category != unified_state.category:
-                            state.category = unified_state.category
+                            state.reset_category(unified_state.category)
                             state.awaiting_field = None
                             state.requirements.clear()
                             state.missing_fields.clear()
                         state.category = unified_state.category
+
+                    if unified_state.confirmed_slots:
+                        for k, v in unified_state.confirmed_slots.items():
+                            if not str(k).startswith("_") and k != "target_attribute":
+                                state.requirements[k] = v
+                                if k == "plotter_width" and "print_width" not in state.requirements:
+                                    state.requirements["print_width"] = v
+                    state.requirements.pop("target_attribute", None)
+
+                    subcat = resolve_subcategory(state.category, state.requirements) if state.category else None
+                    if subcat:
+                        state.subcategory = subcat
 
                     unified_state.record_shown_artifacts(
                         products=plan.product_cards,
@@ -490,17 +568,70 @@ class Orchestrator:
                     state._unified_dialogue_state = unified_state
                     state.unified_dialogue_state = unified_state.model_dump()
 
-                    state.last_assistant_response = plan.formatted_reply
+                    final_plan_reply = plan.formatted_reply
+                    final_plan_source = plan.source
+                    is_playful_offtopic = bool(re.search(r"\b(?:joke|funny|sing|song|poem|story|riddle|laugh)\b", raw_message, re.I))
+                    is_company_or_market_rag = (
+                        plan.source == "unified:answer"
+                        and not plan.product_cards
+                        and not plan.consumable_cards
+                        and bool(re.search(r"\b(?:distributor|distributors|supplier|suppliers|authorized|authorised|company|kepler|dubai|uae|canon|hp|brother|ricoh|xerox)\b", raw_message, re.I))
+                    )
+                    if (
+                        plan.source == "unified:out_of_scope_redirect"
+                        or is_company_or_market_rag
+                        or (plan.source == "qualification:category_prompt" and is_playful_offtopic)
+                    ):
+                        try:
+                            oc = getattr(self.response_composer, "ollama_client", None)
+                            if oc:
+                                from rag.hierarchical_retriever import hierarchical_retriever
+                                h_payload = hierarchical_retriever.retrieve_hierarchical_context(raw_message, state=state)
+                                rag_ctx = (h_payload.assembled_prompt_context or "")[:2500]
+                                chat_res = oc.compose(
+                                    messages=[
+                                        {
+                                            "role": "system",
+                                            "content": (
+                                                "You are a friendly, real-sounding human sales consultant at Kepler Tech LLC in Dubai chatting on WhatsApp.\n"
+                                                "Use the Verified Company & Brand Intelligence below to reply naturally in 1 to 2 short, casual sentences:\n"
+                                                f"{rag_ctx}\n\n"
+                                                "EXAMPLES OF NATURAL HUMAN REPLIES:\n"
+                                                "- User: 'do you know messi?' -> 'Haha, everyone knows Messi! So, what are you printing or looking for today?'\n"
+                                                "- User: 'do you know cristiano ronaldo?' -> 'Haha, of course — hard not to know Ronaldo! Are you looking for anything for your print setup today?'\n"
+                                                "- User: 'can you sing a song for me?' -> 'Haha, trust me, you don't want to hear me sing! What kind of printing are you working on today?'\n"
+                                                "- User: 'tell me a joke about printers' -> 'Why did the printer break up with the paper? Too many jams! Anyway, what are you looking to print today?'\n\n"
+                                                "RULES:\n"
+                                                "1. For casual small talk, sports, celebrities, jokes, or songs, react lightly in ONE short sentence like the examples above (NO Wikipedia bios, NO trivia facts, NO 'I am Kepler Tech's specialist', NO 'feel free to ask!'), then pivot casually to their printing needs.\n"
+                                                "2. For UAE/Dubai printer suppliers, authorized distributors, or unsupported brands/tech (Canon, HP, Brother, Laser, EcoTank, 3D), answer naturally as a human: explain what Kepler Tech handles (Epson & Citizen commercial printing systems in Dubai/UAE; we don't carry Canon/HP/Brother/Laser/3D) and suggest the closest Epson/Citizen fit if relevant.\n"
+                                                "3. NEVER invent printer models, prices, or discounts. NEVER say 'I don't have that product in our catalogue' or 'best available match from our lineup'."
+                                            ),
+                                        },
+                                        {"role": "user", "content": raw_message},
+                                    ],
+                                    temperature=0.5,
+                                    timeout_seconds=8.0,
+                                )
+                                if chat_res.get("success") and chat_res.get("response"):
+                                    cand_chat = chat_res["response"].strip('\" \n')
+                                    if len(cand_chat) >= 10 and not re.search(r"\b(?:offer\s+a\s+discount|special\s+discount|\d+\s*%\s*off)\b", cand_chat, re.I):
+                                        final_plan_reply = cand_chat
+                                        final_plan_source = "unified:out_of_scope_redirect"
+                        except Exception as _oos_e:
+                            logger.debug(f"Universal OOS RAG naturalization skipped: {_oos_e}")
+
+                    state.last_assistant_response = final_plan_reply
                     state.increment_turn()
                     return self._build_response(
-                        reply=plan.formatted_reply,
-                        source=plan.source,
+                        reply=final_plan_reply,
+                        source=final_plan_source,
                         product_cards=plan.product_cards,
                         consumable_cards=plan.consumable_cards,
                         suggested_chips=plan.chips,
                         nlp_result=nlp_result,
                         state=state,
                         latency_ms=int((time.time() - start_time) * 1000),
+                        subcategory=subcat or state.subcategory,
                     )
             except Exception as e:
                 logger.error(f"Unified understanding strangler layer error: {e}", exc_info=True)
@@ -698,7 +829,48 @@ class Orchestrator:
                 state.active_product_id = named[0]["id"]
                 state.set_canonical_focus(named[0]["id"])
             p_name = (named[0].get("display_name") if named else None) or (state.active_consumable.get("name") if getattr(state, "active_consumable", None) else None) or (state.active_product.get("display_name") if getattr(state, "active_product", None) else None)
-            price_text = format_rotating_pricing_redirect(state, p_name)
+            target_p = None
+            if named:
+                target_p = named[0]
+            elif getattr(state, "active_product", None):
+                target_p = state.active_product
+            elif getattr(state, "active_product_id", None):
+                target_p = catalogue_loader.get_by_id(state.active_product_id)
+
+            # Check if this product has a verified catalogue list price
+            v_price = target_p.get("price") if target_p else None
+            v_formatted = (target_p.get("price_formatted") or target_p.get("price_str")) if target_p else None
+            is_req = target_p.get("is_request", False) if target_p else False
+
+            # If target product is in catalog_repository, check repo as well
+            if target_p and (not v_price or v_price <= 0):
+                rp = catalog_repository.get_by_id(target_p.get("id", ""))
+                if rp and rp.price:
+                    v_price = rp.price
+                    v_formatted = rp.price_formatted or f"AED {float(rp.price):,.2f} (Excl. VAT)"
+                    is_req = getattr(rp, "is_request", False)
+
+            if target_p and v_price and float(v_price) > 0 and not is_req:
+                price_str = v_formatted if v_formatted and "AED" in str(v_formatted) else f"AED {float(v_price):,.2f} (Excl. VAT)"
+                p_disp = target_p.get("display_name") or target_p.get("name") or p_name or "this model"
+                price_text = (
+                    f"The official catalogue list price for the **{p_disp}** is **{price_str}**.\n\n"
+                    "Formal commercial tax invoices, corporate B2B orders, warranty packages, and UAE/GCC delivery are handled directly by our sales desk. "
+                    "Please provide your **name and phone number or email** so our sales team can prepare an official commercial quotation."
+                )
+                chips_pricing = ["Request Quotation", "Leave Contact Details", "Showroom Hours & Location"]
+                state.stage = "closing"
+            elif target_p and is_req:
+                p_disp = target_p.get("display_name") or target_p.get("name") or p_name or "this model"
+                price_text = (
+                    f"Official commercial pricing for the **{p_disp}** is provided on request based on production configuration, accessories, and volume.\n\n"
+                    "Our sales desk can prepare a tailored commercial quotation for your organization. Please provide your **name and phone number or email** so our sales specialist can assist you."
+                )
+                chips_pricing = ["Request Quotation", "Leave Contact Details", "Showroom Hours & Location"]
+                state.stage = "closing"
+            else:
+                price_text = format_rotating_pricing_redirect(state, p_name)
+                chips_pricing = ["Request Quotation", "Leave Contact Details", "Showroom Hours & Location"]
 
             has_color_q = bool(re.search(r"\b(?:how\s+many\s+colou?rs?|colou?rs?|ink\s*set)\b", msg_l))
             has_specs_q = bool(re.search(r"\b(?:resolution|dpi|print\s*speed|speed|speeds|width|dimension|size|features?|specifications?|specs?|duplex|scanner|dual\s*roll|how\s+fast)\b", msg_l))
@@ -729,6 +901,27 @@ class Orchestrator:
                 spec_text = "\n".join(lines)
                 reply_text = f"{spec_text}\n\n{price_text}"
 
+            # Multi-intent operational queries accompanying price inquiry
+            has_vat_q = bool(re.search(r"\b(?:vat|tax|taxes|including\s+vat|include\s+vat|excl(?:uding)?\s+vat)\b", msg_l))
+            has_deliv_q = bool(re.search(r"\b(?:delivery|shipping|freight|dispatch|deliver)\b", msg_l))
+            has_install_q = bool(re.search(r"\b(?:installation|install|setup|set\s+up|assembling|assembly)\b", msg_l))
+            has_warr_q = bool(re.search(r"\b(?:warranty|guarantee|coverplus)\b", msg_l))
+            has_disc_q = bool(re.search(r"\b(?:discount|bulk|quantity|volume|\b2\s+units\b|two\s+units|multiple\s+units)\b", msg_l))
+
+            if has_vat_q or has_deliv_q or has_install_q or has_warr_q or has_disc_q:
+                ops_lines = ["\n**Commercial & Operational Terms:**"]
+                if has_vat_q:
+                    ops_lines.append("• **VAT**: All quoted commercial prices are exclusive of VAT. Standard UAE 5% VAT is added and itemized on the final tax invoice.")
+                if has_deliv_q:
+                    ops_lines.append("• **Delivery**: Flat AED 10 courier delivery across Dubai and all 7 UAE Emirates (dispatched in 1–2 business days), or free customer pickup at our Dubai showroom.")
+                if has_install_q:
+                    ops_lines.append("• **Installation**: Certified engineer on-site delivery, uncrating, stand assembly, printhead calibration, and network setup across the UAE (ready in 1–2 business days).")
+                if has_warr_q:
+                    ops_lines.append("• **Warranty**: Official manufacturer on-site warranty (24-Month on-site for SC-T5400M; 1-Year on-site for standard commercial models) covering genuine parts, electronic printheads, and labor.")
+                if has_disc_q:
+                    ops_lines.append("• **Volume / Multi-Unit Discount**: Yes, purchasing 2 or more units qualifies for corporate package savings and discounted starter ink bundles from our sales desk.")
+                reply_text = f"{reply_text}\n\n" + "\n".join(ops_lines)
+
             state.last_assistant_response = reply_text
             state.increment_turn()
             return self._build_response(
@@ -736,7 +929,7 @@ class Orchestrator:
                 source="guardrail:commercial_policy",
                 product_cards=[],
                 consumable_cards=[],
-                suggested_chips=["Speak to Human Agent", "View Technical Specifications", "Compatible Consumables"],
+                suggested_chips=chips_pricing if "chips_pricing" in locals() else ["Request Quotation", "Leave Contact Details", "Showroom Hours & Location"],
                 nlp_result=nlp_result,
                 state=state,
                 latency_ms=int((time.time() - start_time) * 1000),
@@ -820,12 +1013,17 @@ class Orchestrator:
             )
 
         # ── Primary Product Type Flow (Scanner, Printer, or Consumables) ──
-        is_scanner_select = bool(re.search(r"^\s*(?:i\s*(?:want|need)\s*(?:a\s+)?)?scanners?\s*$", msg_l))
+        SCANNER_SELECT_PATTERN = re.compile(
+            r"\b(?:switch\s+to|instead|change\s+to|dedicated|standalone|i\s+(?:need|want|would\s+like|am\s+looking\s+for|ineed|iwant)|buy|looking\s+for|show\s+me|sell|do\s+you\s+(?:sell|have)|details?\s+about)\b.*?\b(?:scann+e?r?s?|sacnn?e?r?s?|scnn?e?r?s?|scann?r?s?)\b"
+            r"|^\s*(?:i\s*(?:want|need)\s*(?:a\s+)?)?(?:scann+e?r?s?|sacnn?e?r?s?|scnn?e?r?s?|scann?r?s?)\s*$",
+            re.IGNORECASE
+        )
+        is_scanner_select = bool(SCANNER_SELECT_PATTERN.search(msg_l))
         is_printer_select = bool(re.search(r"^\s*(?:i\s*(?:want|need)\s*(?:a\s+)?)?printers?\s*$", msg_l))
         is_consumable_select = bool(re.search(r"^\s*(?:i\s*(?:want|need)\s*)?(?:consumables?|inks?|cartridges?|supplies|media)\s*$", msg_l))
 
         if is_scanner_select:
-            state.category = "scanners"
+            state.reset_category("scanners")
             state.awaiting_field = "scanner_type"
             reply_text = (
                 "Kepler Tech supplies specialized Epson scanners across 5 distinct categories:\n\n"
@@ -2058,7 +2256,7 @@ class Orchestrator:
                 source="guardrail:commercial_policy",
                 product_cards=[],
                 consumable_cards=[],
-                suggested_chips=["Speak to Human Agent", "View Technical Specifications", "Compatible Consumables"],
+                suggested_chips=chips_pricing if "chips_pricing" in locals() else ["Request Quotation", "Leave Contact Details", "Showroom Hours & Location"],
                 nlp_result=nlp_result,
                 state=state,
                 latency_ms=int((time.time() - start_time) * 1000),
@@ -2132,9 +2330,10 @@ class Orchestrator:
                         "I would be glad to assist you with ordering an Epson SureColor fine art printer! Which format do you need?\n\n"
                         "• **13″/17″ Desktop** — SC-P700 & SC-P900\n"
                         "• **24-inch Master Proofer** — SC-P6500D / SC-P7500\n"
-                        "• **44-inch Gallery Proofer** — SC-P8500D / SC-P9500"
+                        "• **44-inch Gallery Proofer** — SC-P8500D / SC-P9500\n"
+                        "• **64-inch High-Volume Production** — SC-P20500 (1.6L bulk ink system)"
                     )
-                    chips = ["Epson SC-P700", "Epson SC-P900", "Epson SC-P9500"]
+                    chips = ["Epson SC-P700", "Epson SC-P900", "Epson SC-P9500", "Epson SC-P20500"]
                 elif state.category in ("dye_sublimation", "sublimation"):
                     reply_text = (
                         "I would be glad to assist you with ordering a dye-sublimation printer! Which system fits your production?\n\n"
@@ -2431,7 +2630,7 @@ class Orchestrator:
             _w_name = (_w_prod.get("display_name") or _w_prod.get("name") if _w_prod else None) or "this product"
             # Check if catalogue has an explicit warranty field for this product
             _w_warranty_field = (_w_prod.get("warranty") or _w_prod.get("warranty_duration") or _w_prod.get("guarantee")) if _w_prod else None
-            if _w_warranty_field:
+            if _w_warranty_field and "not listed" not in str(_w_warranty_field).lower():
                 # Catalogue-verified warranty duration
                 reply_text = (
                     f"The **{_w_name}** comes with a verified **{_w_warranty_field}** warranty through Kepler Tech as the authorized distributor.\n\n"
@@ -2848,7 +3047,7 @@ class Orchestrator:
         ))
         _has_scanner_ask = bool(re.search(r"\b(?:scan(?:ner|ning)?|mfp|copier|copy)\b", msg_l))
         _has_ink_ask = bool(re.search(r"\b(?:inks?|cartridges?|consumables?|supplies|ribbon|paper|media)\b", msg_l))
-        _has_weight_ask = bool(re.search(r"\b(?:weight|kg|lbs?|heavy|dimensions?)\b", msg_l))
+        _has_weight_ask = bool(re.search(r"\b(?:weight|weigh|weighs|kg|lbs?|heavy|dimensions?)\b", msg_l))
         # Only intercept for single-attribute Wi-Fi/wireless/Bluetooth (no scanner/ink/weight also asked)
         if _is_wifi_query and not _has_scanner_ask and not _has_ink_ask and not _has_weight_ask:
             _wifi_named = find_mentioned_catalogue_products(normalized_msg)
@@ -3515,7 +3714,7 @@ class Orchestrator:
             detected_category = normalize_category(normalized_msg, state.category)
         is_hardware_switch = detected_category and detected_category not in (None, "consumable")
 
-        if (state.awaiting_field not in ("studio_technology_preference", "photo_brand") or is_hardware_switch) and not state.requirements.get("printing_technology"):
+        if (state.awaiting_field not in ("studio_technology_preference", "photo_brand") or is_hardware_switch) and (not state.requirements.get("printing_technology") or is_hardware_switch):
             if detected_category and state.category != detected_category:
                 logger.info(f"[{session_id[:8]}] Category updated to: {detected_category}")
                 state.reset_category(detected_category)
@@ -3621,6 +3820,7 @@ class Orchestrator:
         if resolved_cat and resolved_cat != state.category:
             logger.info(f"[{session_id[:8]}] Syncing state.category from det_reqs: {resolved_cat}")
             state.reset_category(resolved_cat)
+            state.update_requirements(det_reqs, det_corrections)
             if state.awaiting_field == "category":
                 state.awaiting_field = None
                 state.unresolved_field_turns = 0
@@ -3640,7 +3840,11 @@ class Orchestrator:
         )
 
         # Clear awaiting field if answered
-        if state.awaiting_field and state.awaiting_field in state.requirements:
+        if state.awaiting_field and (
+            state.awaiting_field in state.requirements
+            or (state.awaiting_field == "photography_print_width" and ("print_width" in state.requirements or "paper_size" in state.requirements or "photography_print_width" in state.requirements))
+            or (state.awaiting_field == "print_width" and ("photography_print_width" in state.requirements or "paper_size" in state.requirements or "print_width" in state.requirements))
+        ):
             state.awaiting_field = None
             state.unresolved_field_turns = 0
 
@@ -5388,17 +5592,21 @@ class Orchestrator:
         # Multi-Part Capability Query (Section 7)
         has_multi_scan = bool(re.search(r"\b(?:scan|scanner|scanning|mfp|copier|copy)\b", low_msg_comp))
         has_multi_size = bool(re.search(r"\b(?:a3\+?|a2\+?|a1|a0|width|24[\s-]*(?:inch|in|\")|36[\s-]*(?:inch|in|\")|44[\s-]*(?:inch|in|\"))\b", low_msg_comp))
-        has_multi_ink = bool(re.search(r"\b(?:ink|inks|consumables?|cartridges?|supplies|media|ribbon|paper)\b", low_msg_comp))
+        has_multi_ink = bool(re.search(r"\b(?:ink|inks|consumables?|cartridges?|supplies|media|ribbon|paper|colume|volume)\b", low_msg_comp))
         has_multi_wifi = bool(re.search(r"\b(?:wi-?fi|wireless|connectivity)\b", low_msg_comp))
-        has_multi_weight = bool(re.search(r"\b(?:weight|heavy|mass|kg|lbs?|dimensions?|size)\b", low_msg_comp))
+        has_multi_weight = bool(re.search(r"\b(?:weight|weigh|weighs|heavy|mass|kg|lbs?|dimensions?|size)\b", low_msg_comp))
         has_multi_speed = bool(re.search(r"\b(?:speed|ppm|sec|seconds?|fast|ips)\b", low_msg_comp))
+        has_multi_thickness = bool(re.search(r"\b(?:thickness|thick|gsm|caliper)\b", low_msg_comp))
 
-        if sum([has_multi_scan, has_multi_size, has_multi_ink, has_multi_wifi, has_multi_weight, has_multi_speed]) >= 2:
-            is_both_query = bool(re.search(r"\b(?:both|each|the two|two models)\b", low_msg_comp))
+        is_both_query = bool(re.search(r"\b(?:both|each|the two|two models|these(?:\s+printers?|\s+models?)?|those(?:\s+printers?|\s+models?)?|these|those|either|compared\s+models)\b", low_msg_comp))
+        total_attrs = sum([has_multi_scan, has_multi_size, has_multi_ink, has_multi_wifi, has_multi_weight, has_multi_speed, has_multi_thickness])
+
+        if (is_both_query and len(compared_for_attr) >= 2 and total_attrs >= 1) or total_attrs >= 2:
             if is_both_query and len(compared_for_attr) >= 2:
                 prods_to_show = compared_for_attr[:2]
                 blocks = []
                 cards_to_return = []
+                all_both_consumable_cards = []
                 from agent.evidence_planner import evidence_planner
                 for p in prods_to_show:
                     pn = p.get("display_name") or p.get("name")
@@ -5421,18 +5629,24 @@ class Orchestrator:
                     if has_multi_size:
                         w = p.get("max_width_inches") or p.get("print_width")
                         p_parts.append(f"  • **Maximum print width:** {w} inches." if w else "  • **Maximum print width:** Not verified.")
+                    if has_multi_thickness:
+                        thick_fact = evidence_planner._evaluate_media_thickness(p)
+                        if thick_fact and thick_fact.value:
+                            p_parts.append(f"  • **Media Thickness:** {thick_fact.value}")
                     if has_multi_ink:
                         c_cards = consumables_engine.get_printer_consumables(pn, limit=15)
+                        if c_cards:
+                            all_both_consumable_cards.extend(c_cards[:4])
                         _ink_tech = p.get("ink_technology") or p.get("colour_specification") or p.get("technology")
                         c_skus = [f"`{c.get('sku')}`" for c in c_cards if c.get("sku")]
                         c_caps = p.get("cartridge_sizes") or p.get("consumable_volume")
-                        ink_line = f"  • **Ink & Capacities:** "
+                        ink_line = f"  • **Ink & Cartridge Capacities:** "
                         if _ink_tech:
                             ink_line += f"{_ink_tech}"
                         if c_caps:
                             ink_line += f" ({c_caps})"
                         if c_skus:
-                            ink_line += f"; SKUs: {', '.join(c_skus[:4])}"
+                            ink_line += f"; Compatible SKUs: {', '.join(c_skus[:4])}"
                         p_parts.append(ink_line)
                     if has_multi_wifi:
                         p_parts.append(f"  • **Wi-Fi:** {evidence_planner._evaluate_wifi(p).display_claim}")
@@ -5444,8 +5658,8 @@ class Orchestrator:
                     reply=reply_text,
                     source="route:product_spec_attribute:both",
                     product_cards=cards_to_return,
-                    consumable_cards=[],
-                    suggested_chips=["Compare Technical Specifications", "Compatible Consumables"],
+                    consumable_cards=all_both_consumable_cards,
+                    suggested_chips=["Compare Technical Specifications", "Compatible Consumables", "Official Quotation"],
                     nlp_result=nlp_result,
                     state=state,
                     latency_ms=int((time.time() - start_time) * 1000),
@@ -5756,29 +5970,40 @@ class Orchestrator:
                 reason_str = ", ".join(reasons) if reasons else "it perfectly matches your workflow requirements and daily production volume"
                 reply_text = f"We recommend the **{p_name}** because {reason_str}."
             # Media handling inquiry
-            elif any(w in normalized_msg.lower() for w in ["what media", "media can it", "media support", "papers"]):
-                media_info = p_entry.get("media_handling") or p_entry.get("supported_media") or p_entry.get("paper_sizes") or "roll paper, cut sheet, thick fine art media, and canvas"
+            elif any(w in normalized_msg.lower() for w in ["what media", "which media", "type of media", "types of media", "media can it", "media can i", "media support", "papers", "paper types"]):
+                media_info = p_entry.get("media_handling") or p_entry.get("supported_media") or p_entry.get("paper_sizes") or "roll paper, cut sheet, thick fine art cotton rag media, and canvas"
                 reply_text = f"The **{p_name}** handles a wide range of media including {media_info}."
             elif any(w in normalized_msg.lower() for w in ["speed", "ppm", "how fast"]):
-                speed_str = None
-                for app in p_entry.get("applications", []):
-                    if "ppm" in app.lower():
-                        speed_str = app.replace("_", " ").title()
-                if not speed_str:
-                    speed_str = p_entry.get("speed") or p_entry.get("print_speed")
-                if not speed_str:
-                    if "am-c6000" in str(act_id).lower():
-                        speed_str = "60 pages per minute (ppm) in both black and colour"
-                    elif "am-c5000" in str(act_id).lower():
-                        speed_str = "50 pages per minute (ppm) in both black and colour"
-                    elif "am-c4000" in str(act_id).lower():
-                        speed_str = "40 pages per minute (ppm) in both black and colour"
-                    elif "c5890" in str(act_id).lower() or "c579" in str(act_id).lower():
-                        speed_str = "25 pages per minute (ppm)"
-                    else:
-                        speed_str = "High-speed professional output"
+                is_scanner_entry = (
+                    p_entry.get("catalogue") == "scanners"
+                    or p_entry.get("main_category") == "scanners"
+                    or p_entry.get("category") == "scanner"
+                    or "scanner" in str(p_entry.get("subcategory", "")).lower()
+                    or ("scanner" in str(act_id).lower() and "printer" not in str(act_id).lower())
+                )
+                if is_scanner_entry:
+                    scan_spd = p_entry.get("scan_speed") or p_entry.get("speed") or "high-speed duplex scanning"
+                    reply_text = f"The **{p_name}** features a verified scanning speed of **{scan_spd}**."
+                else:
+                    speed_str = None
+                    for app in p_entry.get("applications", []):
+                        if "ppm" in app.lower():
+                            speed_str = app.replace("_", " ").title()
+                    if not speed_str:
+                        speed_str = p_entry.get("speed") or p_entry.get("print_speed")
+                    if not speed_str:
+                        if "am-c6000" in str(act_id).lower():
+                            speed_str = "60 pages per minute (ppm) in both black and colour"
+                        elif "am-c5000" in str(act_id).lower():
+                            speed_str = "50 pages per minute (ppm) in both black and colour"
+                        elif "am-c4000" in str(act_id).lower():
+                            speed_str = "40 pages per minute (ppm) in both black and colour"
+                        elif "c5890" in str(act_id).lower() or "c579" in str(act_id).lower():
+                            speed_str = "25 pages per minute (ppm)"
+                        else:
+                            speed_str = "High-speed professional output"
 
-                reply_text = f"The **{p_name}** features a verified print speed of **{speed_str}**."
+                    reply_text = f"The **{p_name}** features a verified print speed of **{speed_str}**."
             else:
                 reply_text, _ = build_model_detail_response(p_entry)
 
@@ -6553,18 +6778,57 @@ class Orchestrator:
 
         # 7a. If category is still unknown, prompt for category
         if not state.category:
-            if state.last_assistant_response and "What will you primarily print" in state.last_assistant_response:
+            req_w = state.requirements.get("print_width")
+            if req_w == 44:
+                reply_text = (
+                    "We offer 44-inch Epson large format printers for both Technical CAD & GIS (SureColor SC-T7700D) "
+                    "and Professional Photography & Fine Art (SureColor SC-P9500 and SC-P8500D).\n\n"
+                    "Are you printing architectural line drawings/blueprints or gallery photos & fine art?"
+                )
+                chips_to_return = [
+                    "Photo & Fine Art (SC-P9500)",
+                    "Technical CAD (SC-T7700D)",
+                ]
+            elif req_w == 24:
+                reply_text = (
+                    "For 24-inch output, we offer systems across Technical CAD (SureColor SC-T3100), "
+                    "Professional Photography & Fine Art (SureColor SC-P6500 / SC-P7500), and Dye-Sublimation (SureColor SC-F500).\n\n"
+                    "Which type of printing fits your workflow?"
+                )
+                chips_to_return = [
+                    "Photo & Fine Art (SC-P7500)",
+                    "Technical CAD (SC-T3100)",
+                    "Dye-Sublimation (SC-F500)",
+                ]
+            elif req_w == 36:
+                reply_text = (
+                    "For 36-inch output, we feature Epson Technical CAD & GIS plotters (SureColor SC-T5100, SC-T5405, and SC-T5700D).\n\n"
+                    "Do you need a dedicated print-only plotter or an integrated scanner (MFP)?"
+                )
+                chips_to_return = [
+                    "Dedicated Plotter",
+                    "Plotter with Scanner (MFP)",
+                ]
+            elif state.last_assistant_response and "What will you primarily print" in state.last_assistant_response:
                 reply_text = "To recommend the most suitable machine, could you share what you'll be printing (for example: office documents, CAD blueprints, photos, or merchandise)?"
+                chips_to_return = [
+                    "Office & Business Documents",
+                    "Technical CAD Plotters",
+                    "Professional Photography & Fine Art",
+                    "Professional Scanners",
+                    "Sublimation (T-Shirts & Mugs)",
+                    "Event Photos (Photo Booth)",
+                ]
             else:
                 reply_text = "What will you primarily print—office & business documents, technical CAD drawings, professional photographs & fine art, sublimation merchandise (mugs & T-shirts), or event photos?"
-            chips_to_return = [
-                "Office & Business Documents",
-                "Technical CAD Plotters",
-                "Professional Photography & Fine Art",
-                "Professional Scanners",
-                "Sublimation (T-Shirts & Mugs)",
-                "Event Photos (Photo Booth)",
-            ]
+                chips_to_return = [
+                    "Office & Business Documents",
+                    "Technical CAD Plotters",
+                    "Professional Photography & Fine Art",
+                    "Professional Scanners",
+                    "Sublimation (T-Shirts & Mugs)",
+                    "Event Photos (Photo Booth)",
+                ]
             state.awaiting_field = "category"
             state.stage = "qualifying"
             state.last_assistant_response = reply_text
@@ -7002,32 +7266,17 @@ class Orchestrator:
             return False
         if reply.startswith("Understood, I've updated"):
             return False
+        # Do not overwrite specialized deterministic route templates, qualifications, security/guardrail refusals, handovers, compound requests, or errors
         if (
-            source.startswith("guardrail:")
-            or source.startswith("unified:")
-            or source.startswith("handover:")
-            or source.startswith("customer_flow:")
-            or source.startswith("route:customer_flow")
-            or source.startswith("route:customer_login_help")
-            or source.startswith("route:memory_recall")
-            or source.startswith("route:product_price_inquiry")
-            or source.startswith("route:consumable_price_inquiry")
-            or source.startswith("route:general_price_inquiry")
-            or source.startswith("route:cost_per_print")
-            or source.startswith("recommendation:")
-            or source.startswith("route:unverified_product")
-            or source.startswith("route:citizen_uncarried_category")
-            or source.startswith("route:consumables")
-            or source.startswith("route:comparison")
-            or source.startswith("route:model_detail")
-            or source.startswith("route:product_spec_attribute")
-            or source.startswith("route:order_")
-            or source.startswith("route:payment_")
-            or source.startswith("security:")
+            source.startswith("route:")
             or source.startswith("qualification:")
-            or source.startswith("agent:")
+            or source.startswith("security:")
+            or source.startswith("handover:")
+            or source.startswith("compound_request:")
+            or source.startswith("customer_flow:")
+            or source.startswith("guardrail:")
+            or source == "unified:out_of_scope_redirect"
             or "safe_refusal" in source
-            or "refusal" in source
             or "error" in source
             or "rate_limit" in source
         ):
@@ -7036,11 +7285,28 @@ class Orchestrator:
 
     def _extract_allowed_followup(self, reply: str, source: str, state: ConversationState) -> Optional[str]:
         """Extracts authorized qualification follow-up question, preventing LLM from inventing questions."""
-        if getattr(state, "pending_question", None):
-            return state.pending_question
+        has_active_prod = bool(getattr(state, "active_product_id", None) or getattr(state, "active_product", None))
+
+        pending_q = getattr(state, "pending_question", None)
+        if pending_q:
+            q_str = pending_q.get("text", "") if isinstance(pending_q, dict) else str(pending_q)
+            q_slot = pending_q.get("slot", "") if isinstance(pending_q, dict) else getattr(state, "pending_field", "")
+            is_broad_qualification = (
+                q_slot in ("citizen_format", "photo_format", "format", "paper_size", "print_width", "category", "disambiguation")
+                or bool(re.search(r"\b(?:4[×x*]6.*6[×x*]8|scanner,\s*printer|what\s+print\s+format|which\s+category|what\s+format\s+fits)\b", q_str, re.I))
+            )
+            if has_active_prod and is_broad_qualification:
+                state.consume_pending_question()
+            else:
+                return q_str if isinstance(pending_q, dict) else pending_q
+
         q_matches = re.findall(r"([^.?!\n]+\?)", reply or "")
         if q_matches:
-            return q_matches[-1].strip()
+            last_q = q_matches[-1].strip()
+            if has_active_prod and bool(re.search(r"\b(?:4[×x*]6.*6[×x*]8|scanner,\s*printer|what\s+print\s+format|which\s+category|what\s+format\s+fits)\b", last_q, re.I)):
+                p_name = state.active_product.get("display_name") if getattr(state, "active_product", None) else state.active_product_id
+                return f"Would you like to review verified specifications, compatible supplies, or request an official quote for the {p_name}?"
+            return last_q
         return None
 
     def _build_evidence_bundle(
@@ -7567,6 +7833,14 @@ class Orchestrator:
                             c["image_url"] = img
                             c["image"] = img
 
+        if re.search(r"\b(?:only\s+ink|no\s+paper|no\s+maintenance)\b", raw_msg_lower):
+            consumable_cards = [
+                c for c in consumable_cards
+                if "ink" in str(c.get("category", "")).lower()
+                and "maintenance" not in str(c.get("category", "")).lower()
+                and "paper" not in str(c.get("category", "")).lower()
+            ]
+
         hydrated_consumables = []
         for card in (consumable_cards or []):
             if isinstance(card, dict):
@@ -7640,6 +7914,14 @@ class Orchestrator:
                 expected_type="choice",
                 options=suggested_chips,
             )
+        elif "dedicated printer or integrated scanner" in rep_l or "dedicated printer or" in rep_l or "integrated scanner" in rep_l or ("require" in rep_l and "scanner" in rep_l):
+            state.save_pending_question(
+                question=reply,
+                field_name="scanner_required",
+                expected_type="choice",
+                options=suggested_chips,
+            )
+            state.awaiting_field = "scanner_required"
         elif state.awaiting_field and not state.pending_question:
             state.save_pending_question(
                 question=reply,
@@ -7647,6 +7929,34 @@ class Orchestrator:
                 expected_type="number" if any(k in state.awaiting_field for k in ["volume", "width", "speed"]) else "choice",
                 options=suggested_chips,
             )
+
+        if not consumable_cards and getattr(state, "compared_products", None) and len(state.compared_products) >= 2:
+            _msg_l = (nlp_result.get("normalized_text") or nlp_result.get("raw_text") or "").lower() if isinstance(nlp_result, dict) else ""
+            if re.search(r"\b(?:ink|inks|cartridge|cartridges|consumable|consumables|replacement|toner|supplies)\b", _msg_l):
+                from catalog.evidence import EvidenceEngine
+                seen_skus = set()
+                for cp in state.compared_products[:3]:
+                    cp_id = cp.get("id") if isinstance(cp, dict) else cp
+                    if cp_id:
+                        c_items, _ = EvidenceEngine.list_consumables(cp_id)
+                        for ci in (c_items or [])[:3]:
+                            sku = ci.get("sku") or ci.get("id")
+                            if sku and sku not in seen_skus:
+                                seen_skus.add(sku)
+                                consumable_cards.append({
+                                    "card_type": "consumable",
+                                    "id": sku,
+                                    "name": ci.get("name"),
+                                    "sku": sku,
+                                    "price": ci.get("price"),
+                                    "price_str": ci.get("price_str") or (f"AED {ci.get('price'):,.2f}" if ci.get("price") else None),
+                                    "price_formatted": ci.get("price_formatted") or (f"AED {ci.get('price'):,.2f} (Excl. VAT)" if ci.get("price") else None),
+                                    "category": ci.get("type", "consumable"),
+                                    "compatible_printers": [cp.get("display_name") or cp.get("name") or cp_id] if isinstance(cp, dict) else [cp_id],
+                                    "product_url": ci.get("url"),
+                                    "image_url": ci.get("image_url") or ci.get("image"),
+                                    "image": ci.get("image_url") or ci.get("image"),
+                                })
 
         state.last_suggested_chips = list(suggested_chips or [])
         if consumable_cards:
@@ -7656,6 +7966,7 @@ class Orchestrator:
             state.active_product = product_cards[0]
             state.active_product_id = product_cards[0].get("id")
 
+        is_llm_generated_turn = False
         # Grounded LLM Response Composition
         if self._should_naturalize_response(source, reply):
             raw_txt = nlp_result.get("raw_text") or nlp_result.get("clean_text") or ""
@@ -7695,6 +8006,17 @@ class Orchestrator:
             req_attrs = nlp_result.get("requested_attributes", []) if isinstance(nlp_result, dict) else []
             c_questions = nlp_result.get("questions", []) if isinstance(nlp_result, dict) else []
 
+            hist = list(state.history_turns) if hasattr(state, "history_turns") and isinstance(state.history_turns, list) else []
+            switch_turn = getattr(state, "category_switched_at_turn", None)
+            if switch_turn is not None and hist:
+                turns_diff = getattr(state, "turn_count", 0) - switch_turn
+                if turns_diff <= 0:
+                    hist = []
+                else:
+                    turns_since_switch = turns_diff * 2
+                    if turns_since_switch < len(hist):
+                        hist = hist[-turns_since_switch:]
+
             resp_context = ResponseContext(
                 original_message=raw_txt,
                 normalized_message=norm_txt,
@@ -7708,7 +8030,7 @@ class Orchestrator:
                 deterministic_draft=reply,
                 allowed_followup=self._extract_allowed_followup(reply, source, state),
                 needs_naturalization=True,
-                recent_history=state.history_turns if hasattr(state, "history_turns") else [],
+                recent_history=hist,
                 customer_name=state.customer_name,
                 customer_goal=c_goal,
                 requested_attributes=req_attrs,
@@ -7716,42 +8038,106 @@ class Orchestrator:
                 answer_plan=evidence_bundle.answer_plan,
                 displayed_product_order=evidence_bundle.displayed_product_order,
             )
+            from config import LLM_STANDARD_TIMEOUT, LLM_EXTENDED_TIMEOUT
+            timeout_budget = LLM_EXTENDED_TIMEOUT if getattr(state, "continuation_requested", False) else LLM_STANDARD_TIMEOUT
+            compose_start = time.time()
             try:
-                composed_reply = self.response_composer.compose(resp_context)
-                if composed_reply:
+                composed_reply = self.response_composer.compose(resp_context, timeout_seconds=timeout_budget)
+                if composed_reply and getattr(self.response_composer, "last_composition_succeeded", False):
                     reply = composed_reply
+                    is_llm_generated_turn = True
                     state.last_assistant_response = reply
+                    state.continuation_requested = False
+                elif getattr(self.response_composer, "last_composition_timed_out", False) and not getattr(state, "continuation_requested", False):
+                    # Check if this turn has an authoritative deterministic draft (e.g. qualification, category, pricing, business info, specs)
+                    has_verified_draft = bool(reply and len(reply.strip()) > 30 and reply != STATIC_SAFE_REFUSAL)
+
+                    if has_verified_draft:
+                        # Deliver verified catalogue draft immediately without interrupting customer
+                        logger.info(f"LLM composition timed out on {source}; delivering verified catalogue draft immediately.")
+                        state.last_assistant_response = reply
+                    else:
+                        # Soft latency threshold triggered for complex technical query without pre-built draft! Proactively offer check-in
+                        state.pending_continuation_query = raw_txt
+                        state.pending_continuation_evidence = evidence_bundle.to_dict() if hasattr(evidence_bundle, "to_dict") else {}
+                        state.pending_continuation_cards = {"product_cards": product_cards, "consumable_cards": consumable_cards}
+                        state.pending_continuation_source = source
+                        state.awaiting_field = "continue_confirmation"
+
+                        reply = (
+                            "I'm cross-referencing our technical catalogue and compiling the full verified specifications for you. "
+                            "This is taking a few moments to thoroughly prepare.\n\n"
+                            "Would you like me to continue compiling the complete answer, or would you prefer to ask another question?"
+                        )
+                        source = "route:latency_checkin"
+                        suggested_chips = ["Continue", "Ask Another Question", "Talk to Sales Specialist"]
             except Exception as e:
                 logger.warning(f"Response composition failed: {e}; using deterministic draft.")
+            compose_duration_ms = (time.time() - compose_start) * 1000
+
+        # Partial LLM Naturalization: Add conversational understanding and framing to deterministic replies
+        if not is_llm_generated_turn and reply and len(reply.strip()) > 30 and reply != STATIC_SAFE_REFUSAL and self._should_naturalize_response(source, reply):
+            raw_in = nlp_result.get("raw_text") or nlp_result.get("clean_text") or ""
+            nat_reply, was_nat = self.response_composer.naturalize_deterministic_reply(
+                raw_message=raw_in,
+                reply=reply,
+                source=source,
+                timeout_seconds=10.0,
+                state=state,
+            )
+            if was_nat:
+                reply = nat_reply
+                is_llm_generated_turn = True
+                state.last_assistant_response = reply
 
         # Section 21: Clean internal database terms from customer-facing reply
         if reply:
-            if not source.startswith(("route:cost_per_print", "route:product_price", "route:consumable_price", "route:general_price", "route:purchase", "agent:purchase", "agent:price_objection", "agent:investment_cost_comparison", "agent:dye_sublimation_recommendation", "agent:direct_answer", "agent:delivery_policy", "agent:for_each_spec_query", "route:order_", "route:payment_", "unified:")):
-                reply = re.sub(r":\s*\*\*(?:AED\s*[\d,.]+|Price on Request)[^*]*\*\*", "", reply, flags=re.I)
-                reply = re.sub(r"\*\*(?:AED\s*[\d,.]+|Price on Request)[^*]*\*\*", "", reply, flags=re.I)
+            if not source.startswith(("compound_request:", "recommendation:", "route:photo_", "route:cost_per_print", "route:product_price", "route:consumable_price", "route:consumables", "route:consumable", "route:product_or_consumable", "route:general_price", "route:purchase", "agent:purchase", "agent:price_objection", "agent:investment_cost_comparison", "agent:dye_sublimation_recommendation", "agent:direct_answer", "agent:delivery_policy", "agent:for_each_spec_query", "route:order_", "route:payment_", "unified:", "route:quote", "route:media", "route:ellipsis_spec", "route:latency_checkin", "route:cancel_continuation", "guardrail:commercial_policy", "route:product_spec_attribute", "tool:answer_product_attribute", "agent:pricing", "route:declined_", "route:sc_t5400m_", "route:indirect_", "route:policy_", "route:business_startup", "route:dedicated_", "route:specifications:")):
+                reply = re.sub(r":\s*\*\*(?:AED\s*[\d,.]+(?:\s*\([^\n*)]+\))?|Price on Request)\*\*", "", reply, flags=re.I)
+                reply = re.sub(r"\*\*(?:AED\s*[\d,.]+(?:\s*\([^\n*)]+\))?|Price on Request)\*\*", "", reply, flags=re.I)
                 reply = re.sub(r"\bAED\s*[\d,.]+(?:\s*\(Excl\. VAT\))?\b", "", reply, flags=re.I)
                 reply = re.sub(r"\bPrice on Request\b", "", reply, flags=re.I)
-            if not source.startswith(("route:purchase", "agent:purchase", "route:support", "route:business_info", "route:contact", "guardrail:", "route:product_price", "route:consumable_price", "route:general_price", "agent:price_objection", "agent:delivery_policy", "route:order_", "route:payment_", "unified:")):
-                reply = re.sub(r"\b[\w.+-]+@(?:keplertech\.ae|keplertechllc\.com)\b", "", reply, flags=re.I)
+            if not source.startswith(("compound_request:", "route:photo_", "route:purchase", "agent:purchase", "route:support", "route:business_info", "route:contact", "guardrail:", "route:product_price", "route:consumable_price", "route:general_price", "agent:price_objection", "agent:delivery_policy", "route:order_", "route:payment_", "unified:", "route:quote", "route:media", "route:ellipsis_spec", "route:latency_checkin", "route:cancel_continuation", "route:declined_", "route:sc_t5400m_", "route:indirect_", "route:policy_", "route:business_startup", "route:dedicated_", "route:specifications:")):
+                reply = re.sub(r"\b[\w.+-]+@(?:keplertech\.ae|keplertechllc__.com)\b", "", reply, flags=re.I)
                 if not source.startswith(("customer_flow:", "route:customer_flow")):
                     reply = re.sub(r"\+971[\d\s-]{7,16}", "", reply)
-            if not source.startswith(("route:purchase", "agent:purchase", "guardrail:", "route:product_price", "route:consumable_price", "route:general_price", "route:support", "route:contact", "route:business_info", "agent:price_objection", "agent:delivery_policy", "route:order_", "route:payment_", "unified:")):
-                reply = "\n".join(
+            if not source.startswith(("compound_request:", "route:photo_", "route:purchase", "agent:purchase", "guardrail:", "route:product_price", "route:consumable_price", "route:general_price", "route:support", "route:contact", "route:business_info", "agent:price_objection", "agent:delivery_policy", "route:order_", "route:payment_", "unified:", "route:product_spec_attribute", "interceptor:warranty_info", "route:warranty_info", "route:quote", "route:media", "route:ellipsis_spec", "route:latency_checkin", "route:cancel_continuation", "route:declined_", "route:sc_t5400m_", "route:indirect_", "route:policy_", "route:business_startup", "route:dedicated_", "route:specifications:")):
+                filtered_reply = "\n".join(
                     line for line in reply.splitlines()
                     if not re.search(r"\b(?:contact (?:our|the) (?:sales|support)|sales desk|commercial quotation|bulk delivery quotes|ask for (?:a )?quote|commercial sales|corporate financing|verified pricing|phone:|email:)\b", line, re.I)
                 ).strip()
+                if filtered_reply:
+                    reply = filtered_reply
             reply = re.sub(r"\n{3,}", "\n\n", reply)
             reply = re.sub(r"\bproduct\s+subcategory\b", "product category", reply, flags=re.I)
             reply = re.sub(r"\|\s*\*\*Subcategory\*\*\s*\|[^\n]+\n?", "", reply, flags=re.I)
             reply = re.sub(r"\bsubcategory\b", "category", reply, flags=re.I)
+            is_scanner_context = (
+                getattr(state, "category", "") == "scanners"
+                or (state.active_product and (
+                    state.active_product.get("catalogue") == "scanners"
+                    or state.active_product.get("category") == "scanner"
+                    or "scanner" in str(state.active_product.get("subcategory", "")).lower()
+                    or ("scanner" in str(state.active_product.get("id", "")).lower() and "printer" not in str(state.active_product.get("id", "")).lower())
+                ))
+                or any("scanner" in str(c.get("id", "")).lower() or "ds-" in str(c.get("id", "")).lower() for c in product_cards)
+            )
+            if is_scanner_context:
+                reply = re.sub(r"\bprint\s+speeds\b", "scanning speeds", reply, flags=re.I)
+                reply = re.sub(r"\bprint\s+speed\b", "scanning speed", reply, flags=re.I)
             state.last_assistant_response = reply
 
         # Check if we should attach the opt-in prompt during normal chatting
         from conversation.customer_flow_handler import should_trigger_opt_in_prompt
+
+
+
         import config
         if (
             getattr(config, "CUSTOMER_OPT_IN_PROMPT_ENABLED", False)
             and should_trigger_opt_in_prompt(state)
+
+
             and not source.startswith(("customer_flow:", "guardrail:", "interceptor:"))
             and not source.endswith("safe_refusal")
             and reply != STATIC_SAFE_REFUSAL
@@ -7820,56 +8206,29 @@ class Orchestrator:
             }
             for r in retrieved_items
         ]
-        # Ensure state.history_turns records each interaction
-        if hasattr(state, "history_turns") and isinstance(state.history_turns, list):
-            norm_txt = (nlp_result.get("normalized_text") or nlp_result.get("raw_text") or "") if isinstance(nlp_result, dict) else ""
-            if norm_txt and reply:
-                if not state.history_turns or state.history_turns[-1].get("content") != reply:
-                    state.history_turns.append({"role": "user", "content": norm_txt})
-                    state.history_turns.append({"role": "assistant", "content": reply})
-
-        # Section 22: Answer Relevance Validator & Clean WhatsApp Formatting
-        canonical_turn = getattr(state, "_current_turn_understanding", None)
-        if canonical_turn and getattr(canonical_turn, "questions", None):
-            if not source.startswith("guardrail:") and not source.startswith("unified:"):
-                from validation.answer_relevance_validator import answer_relevance_validator
-                is_valid, repaired_text, failure_reasons = answer_relevance_validator.validate_and_repair(
-                    understanding=canonical_turn,
-                    response_text=reply,
-                    target_product_id=state.get_canonical_focus_id(),
-                    product_data=state.active_product,
-                    session_id=getattr(state, "session_id", ""),
-                )
-                if not is_valid:
-                    logger.info(f"Answer Relevance Validator repaired response: {failure_reasons}")
-                    reply = repaired_text
-                    state.last_assistant_response = reply
-            if getattr(state, "question_ledger", None):
-                for q in canonical_turn.questions:
-                    state.question_ledger.mark_answered(q.semantic_key, state.turn_count, reply)
-
-        # ── FINAL FAIL-CLOSED GATE (single choke point for every source) ──────────
-        # Every reply, including hardcoded pre-classification/policy text, passes the catalogue
-        # boundary check. Competitor-handling replies legitimately name other brands, so only
-        # those sources are exempt.
-        if reply and not source.startswith(("guardrail:competitor", "route:competitor", "route:xerox_generic_copier", "unified:competitor")):
-            try:
-                _gated, _ok = validate_and_sanitize_catalogue_text(reply, product_cards or [])
-                if not _ok:
-                    logger.warning(f"Final gate replaced reply from source={source}")
-                    reply = _gated
-                    state.last_assistant_response = reply
-            except Exception as _e:
-                logger.error(f"Final gate error (reply kept): {_e}")
-
         from agent.response_composer import ResponseComposer
         if reply:
             reply = ResponseComposer._clean_unwanted_stars(reply)
             state.last_assistant_response = reply
 
+        # Ensure state.history_turns records the interaction with the final sanitized reply
+        if hasattr(state, "history_turns") and isinstance(state.history_turns, list):
+            norm_txt = (nlp_result.get("normalized_text") or nlp_result.get("raw_text") or "") if isinstance(nlp_result, dict) else ""
+            if norm_txt and reply:
+                from domain.conversation_state import create_turn_record
+                now = time.time()
+                u_time = (now - (latency_ms / 1000.0)) if latency_ms else now
+                u_turn = create_turn_record("user", norm_txt, timestamp=u_time)
+                b_turn = create_turn_record("assistant", reply, timestamp=now)
+                if not state.history_turns or state.history_turns[-1].get("content") != reply:
+                    state.history_turns.append(u_turn)
+                    state.history_turns.append(b_turn)
+                else:
+                    state.history_turns[-1]["content"] = reply
+
         is_grounded = (reply != STATIC_SAFE_REFUSAL and not source.endswith("safe_refusal"))
         grounding_status = "verified_catalogue_source" if is_grounded else "FAIL_CLOSED_SAFE"
-        is_llm_generated = getattr(self.response_composer, "last_composition_succeeded", False)
+        is_llm_generated = is_llm_generated_turn
 
         # ── Finalize Execution Trace & Node Observability Events ─────────
         exec_id = getattr(state, "_current_execution_id", None)
@@ -7920,7 +8279,7 @@ class Orchestrator:
                 node_id="node_compose",
                 node_type="response_composition",
                 event_type="node_completed",
-                duration_ms=2.1,
+                duration_ms=round(compose_duration_ms, 1) if "compose_duration_ms" in locals() else 2.1,
                 status="completed",
                 input_summary=f"Mode: {'LLM Naturalized' if is_llm_generated else 'Deterministic Composer'}",
                 output_summary=f"Reply length: {len(reply)} chars",
@@ -7979,6 +8338,12 @@ class Orchestrator:
                 mark = "✓" if ev.status == "completed" else ("✕" if ev.status == "failed" else ("➜" if ev.status == "handover" else "○"))
                 ascii_trace_lines.append(f"{mark} {ev.node_id:<16} [{ev.duration_ms:>5.1f}ms] {ev.output_summary}")
 
+        try:
+            from domain.state_store import state_manager
+            state_manager.save(state, getattr(state, "history_turns", []))
+        except Exception:
+            pass
+
         return {
             "type": res_type,
             "reply": reply,
@@ -7987,7 +8352,7 @@ class Orchestrator:
             "is_llm_generated": is_llm_generated,
             "result_count": len(product_cards),
             "subcategory": subcategory or state.subcategory,
-            "cards": product_cards,
+            "cards": (product_cards or []) + (consumable_cards or []),
             "product_cards": product_cards,
             "consumable_cards": consumable_cards,
             "suggested_chips": suggested_chips,

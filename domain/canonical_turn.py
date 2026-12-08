@@ -204,15 +204,24 @@ def extract_canonical_turn(
     sw_clause = re.search(r"\b(?:forget|never\s*mind|instead\s*of)\s+[^,.]+[,\s]+(.*)", msg_l)
     target_text = sw_clause.group(1).strip() if sw_clause else msg_l
 
-    if re.search(r"\b(?:cad|blueprints?|architectural|engineering|drawing\s*plotter|large\s*format\s*technical|wide\s*format\s*cad|plotter|plan\s*printing)\b", target_text) and has_switch_cue:
+    if re.search(r"\b(?:scanners?|document\s*scanners?|flatbed\s*scanners?|photo\s*scanners?|film\s*scanners?|hybrid\s*scanners?)\b", target_text) and has_switch_cue and not re.search(r"\b(?:with\s+a?\s*scanner|scanner\s+built\s*in|integrated\s*scanner|printer\s+with\s+scanner)\b", target_text):
+        corrections["category"] = "scanners"
+        if state and getattr(state, "category", None) not in ("scanners", "scanner"):
+            corrections["reset_requirements"] = True
+    elif re.search(r"\b(?:cad|blueprints?|architectural|engineering|drawing\s*plotter|large\s*format\s*technical|wide\s*format\s*cad|plotter|plan\s*printing)\b", target_text) and has_switch_cue:
         corrections["category"] = "technical_large_format"
         corrections["application"] = "cad_drawings"
         if state and getattr(state, "category", None) and state.category not in ("technical_large_format", "technical_cad"):
             corrections["reset_requirements"] = True
-    elif re.search(r"\b(?:photo|events?|weddings?|photo\s*booth|party\s*booth|studio\s*photo|portable\s*printer)\b", target_text) and has_switch_cue:
+    elif re.search(r"\b(?:citizen|photo\s*booth|party\s*booth|event\s*photos?|instant\s*photos?)\b", target_text) and has_switch_cue and not re.search(r"\b(?:scann?er(?:s|es)?|scanning|scan)\b", target_text):
         corrections["category"] = "citizen_photo"
         corrections["application"] = "wedding"
         if state and getattr(state, "category", None) and state.category != "citizen_photo":
+            corrections["reset_requirements"] = True
+    elif re.search(r"\b(?:photo\s*printers?|fine\s*art|gallery|photography)\b", target_text) and has_switch_cue and not re.search(r"\b(?:scann?er(?:s|es)?|scanning|scan)\b", target_text):
+        corrections["category"] = "photography_large_format"
+        corrections["application"] = "photo"
+        if state and getattr(state, "category", None) and state.category != "photography_large_format":
             corrections["reset_requirements"] = True
     elif re.search(r"\b(?:dye[-\s]*sublimation|sublimation|mugs|t[-\s]*shirts?)\b", target_text) and has_switch_cue:
         corrections["category"] = "dye_sublimation"
@@ -221,10 +230,6 @@ def extract_canonical_turn(
     elif re.search(r"\b(?:office\s*(?:printer|multifunction|mfp)|office\s*use)\b", target_text) and has_switch_cue and not re.search(r"\b(?:24|36|44|64)\s*(?:inch|in|\"|'')\b", target_text):
         corrections["category"] = "office_printer"
         if state and getattr(state, "category", None) and state.category != "office_printer":
-            corrections["reset_requirements"] = True
-    elif re.search(r"\b(?:scanners?|document\s*scanners?|flatbed\s*scanners?)\b", target_text) and has_switch_cue:
-        corrections["category"] = "scanner"
-        if state and getattr(state, "category", None) and state.category != "scanner":
             corrections["reset_requirements"] = True
     elif re.search(r"\b(?:labels?|label\s*printers?|stickers?|printer\s*sticker|sticker\s*printer|barcode\s*labels?|colour\s*labels?|color\s*labels?|colorworks)\b", target_text):
         corrections["category"] = "label_printer"
@@ -296,7 +301,25 @@ def extract_canonical_turn(
             "warranty"
         ),
         (
-            r"\b(?:(?:which|what).*?\b(?:inks?|media|ribbon|consumables?)|ink\b|inks\b|cartridges?|tanks?|refill(?:able)?|bottles?|ribbon|inks?\s*included|consumables?|how\s*many\s*inks?|ink\s*col(?:ou)?rs?|number\s*of\s*col(?:ou)?rs?)\b",
+            r"\b(?:(?:what|which|types?\s+of)\s+(?:paper|papers|media|substrates?)(?!\s*sizes?)|print\s+(?:on|in|with)\s+(?:canvas|fine\s*art|paper|media|cotton|rag|board|film)|can\s+(?:this|the\s+printer|it)\s+print\s+(?:on|in|with)|demia|canvas\s+and\s+fine\s*art|fine\s*art\s*papers?|what\s+can\s+(?:it|this)\s+print\s+on)\b",
+            "supported_media",
+            "supported media and paper types",
+            "supported_media"
+        ),
+        (
+            r"\b(?:thickness|thick|gsm|caliper|maximum\s+and\s+minimum\s+thickness|min(?:imum)?\s+and\s+max(?:imum)?\s+thickness|paper\s+thickness|media\s+thickness|at\s+what\s+thickness)\b",
+            "media_thickness",
+            "media thickness range",
+            "media_thickness"
+        ),
+        (
+            r"\b(?:how\s+many\s+colou?rs?|colou?r\s+count|ink\s+channels?|how\s+many\s+inks?|number\s+of\s+colou?rs?|color\s+does\s+this\s+printer\s+do)\b",
+            "total_colours",
+            "total colors and ink channels",
+            "total_colours"
+        ),
+        (
+            r"\b(?:(?:which|what).*?\b(?:inks?|media|ribbon|consumables?)|ink\b|inks\b|cartridges?|tanks?|refill(?:able)?|bottles?|ribbon|inks?\s*included|consumables?)\b",
             "ink_compatibility",
             "ink and consumable compatibility",
             "ink_compatibility"
@@ -318,6 +341,18 @@ def extract_canonical_turn(
             "physical_specs",
             "stand and mounting configuration",
             "physical_specs"
+        ),
+        (
+            r"\b(?:duty\s*cycles?|monthly\s*duty|recommended\s*duty|maximum\s*duty|max\s*duty|monthly\s*volume|workload|monthly\s*capacity)\b",
+            "duty_cycle",
+            "duty cycle and recommended monthly volume",
+            "duty_cycle"
+        ),
+        (
+            r"\b(?:how\s+(?:does|do)\s+(?:it|this|that|they)\s+match|how\s+(?:is\s+)?it\s+match(?:ing)?|why\s+did\s+you\s+(?:suggest|recommend)|why\s+this\s+printer|why\s+this\s+model|is\s+this\s+really\s+(?:suitable|enough|too\s+much|excessive)|how\s+does\s+it\s+fit)\b",
+            "volume_match",
+            "explanation of recommendation and duty cycle match",
+            "volume_match"
         ),
     ]
 
@@ -517,9 +552,12 @@ def extract_canonical_turn(
         state and getattr(state, "category", "") in ("scanner", "scanners")
         and not re.search(r"\b(?:printers?|plotters?|citizen|cx-02|f100|f500|am-c|c5000)\b", msg_l)
     ):
-        changed_requirements["category"] = "scanner"
-        mentioned_categories.append("scanner")
-    elif re.search(r"\b(?:photo(?:\s*booth)?|event|wedding|studio|portrait|kiosk|citizen)\b", msg_l) or (state and getattr(state, "category", "") == "citizen_photo" and re.search(r"\b(?:on[\s-]*site|onsite|studio|portraits?|portable|events?|wedding|weddings?|photo\s*booth|photobooth|kiosk)\b", msg_l)):
+        changed_requirements["category"] = "scanners"
+        mentioned_categories.append("scanners")
+    elif (
+        re.search(r"\b(?:photo\s*booth|photobooth|event\s*photos?|instant\s*photos?|citizen)\b", msg_l)
+        or (state and getattr(state, "category", "") == "citizen_photo" and re.search(r"\b(?:on[\s-]*site|onsite|studio|portraits?|portable|events?|wedding|weddings?|photo\s*booth|photobooth|kiosk)\b", msg_l))
+    ) and not re.search(r"\b(?:scann?er(?:s|es)?|scanning|scan)\b", msg_l):
         changed_requirements["category"] = "citizen_photo"
         mentioned_categories.append("citizen_photo")
         if re.search(r"\b(?:on[\s-]*site|onsite|studio|portraits?|photo\s*studio)\b", msg_l):
@@ -528,6 +566,10 @@ def extract_canonical_turn(
             changed_requirements["application"] = "photo_booth"
         elif re.search(r"\b(?:portable|event|events|wedding|weddings|kiosk)\b", msg_l):
             changed_requirements["application"] = "wedding"
+    elif re.search(r"\b(?:fine\s*art|gallery|photo\s*printers?|photography)\b", msg_l) and not re.search(r"\b(?:scann?er(?:s|es)?|scanning|scan)\b", msg_l):
+        changed_requirements["category"] = "photography_large_format"
+        mentioned_categories.append("photography_large_format")
+        changed_requirements["application"] = "photo"
     elif re.search(r"\b(?:cad|gis|aec|blueprint|blueprints|engineering|technical\s*drawings?)\b", msg_l):
         changed_requirements["category"] = "technical_large_format"
         mentioned_categories.append("technical_large_format")
@@ -543,23 +585,23 @@ def extract_canonical_turn(
 
     # Sizes (checked in descending order: 44/B0 > 36/A0 > 24/A1 > 17/A2 > 13/A3)
     size_target_text = target_text if sw_clause else msg_l
-    if re.search(r"\b(?:44[\s-]*(?:inch|in|\")|44|b0)\b", size_target_text):
+    if re.search(r"\b(?:44[\s-]*(?:inch|in|\"|'{1,2})?|b0)(?:\b|(?=['\"]))", size_target_text):
         changed_requirements["print_size"] = CIStr("B0")
         changed_requirements["paper_size"] = CIStr("B0")
         changed_requirements["print_width"] = 44
-    elif re.search(r"\b(?:36[\s-]*(?:inch|in|\")|36|a0)\b", size_target_text):
+    elif re.search(r"\b(?:36[\s-]*(?:inch|in|\"|'{1,2})?|a0)(?:\b|(?=['\"]))", size_target_text):
         changed_requirements["print_size"] = CIStr("A0")
         changed_requirements["paper_size"] = CIStr("A0")
         changed_requirements["print_width"] = 36
-    elif re.search(r"\b(?:24[\s-]*(?:inch|in|\")|24|a1)\b", size_target_text):
+    elif re.search(r"\b(?:24[\s-]*(?:inch|in|\"|'{1,2})?|a1)(?:\b|(?=['\"]))", size_target_text):
         changed_requirements["print_size"] = CIStr("A1")
         changed_requirements["paper_size"] = CIStr("A1")
         changed_requirements["print_width"] = 24
-    elif re.search(r"\b(?:17[\s-]*(?:inch|in|\")|17|a2)\b", size_target_text):
+    elif re.search(r"\b(?:17[\s-]*(?:inch|in|\"|'{1,2})?|a2)(?:\b|(?=['\"]))", size_target_text):
         changed_requirements["print_size"] = CIStr("A2")
         changed_requirements["paper_size"] = CIStr("A2")
         changed_requirements["print_width"] = 17
-    elif re.search(r"\b(?:13[\s-]*(?:inch|in|\")|13|a3\+?)\b", size_target_text):
+    elif re.search(r"\b(?:13[\s-]*(?:inch|in|\"|'{1,2})?|a3\+?)(?:\b|(?=['\"]))", size_target_text):
         changed_requirements["print_size"] = CIStr("A3")
         changed_requirements["paper_size"] = CIStr("A3")
         changed_requirements["print_width"] = 13

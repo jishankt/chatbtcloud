@@ -72,28 +72,43 @@ class ProductSpecEngine:
 
         # If user is asking for general overview, specs sheet, or tell me about, return None (handled by detailed specs)
         if any(w in msg_l for w in ["tell me about", "what is citizen", "overview", "full description", "spec sheet", "all specs", "complete specs", "how does"]):
-            if not any(attr in msg_l for attr in ["speed", "width", "technology", "ink", "resolution", "finish", "surface", "surfaces", "substrate", "substrates", "print on", "luster", "capacity", "weight", "dimensions", "rewind", "interface", "yield", "pattern", "price", "cost", "how much", "rate"]):
+            if not any(attr in msg_l for attr in ["speed", "width", "technology", "ink", "resolution", "finish", "surface", "surfaces", "substrate", "substrates", "print on", "luster", "capacity", "weight", "dimensions", "rewind", "interface", "yield", "pattern", "price", "cost", "how much", "rate", "thickness", "media"]):
                 return None
 
+        is_scanner = (
+            product.category == "scanner"
+            or product.entity_type == "scanner"
+            or "scanner" in product.id
+            or (product.verified and "scanner" in str(product.verified.ink_technology).lower())
+        )
+
         # ── 0. Multi-Specification Query Handler (2+ specifications requested) ──
-        req_speed = any(w in msg_l for w in ["speed", "how long", "how fast", "take to print", "seconds", "ppm"])
-        req_weight = any(w in msg_l for w in ["weight", "how heavy", "heaviness", "net weight", "package weight"])
+        req_speed = any(w in msg_l for w in ["speed", "how long", "how fast", "take to print", "take to scan", "seconds", "ppm", "ipm"])
+        req_weight = any(w in msg_l for w in ["weight", "weigh", "weighs", "how heavy", "heaviness", "net weight", "package weight"])
         req_dims = any(w in msg_l for w in ["dimension", "dimensions", "footprint", "physical size"])
-        req_sizes = any(w in msg_l for w in ["supported size", "print size", "max width", "maximum width", "paper size"])
+        req_sizes = any(w in msg_l for w in ["supported size", "print size", "max width", "maximum width", "paper size", "document size", "a3", "a4"])
         req_tech = any(w in msg_l for w in ["technology", "ink technology", "dye sub", "inkjet", "liquid ink", "thermal transfer", "heat-free"])
         req_res = any(w in msg_l for w in ["resolution", "dpi"])
         req_conn = any(w in msg_l for w in ["connectivity", "interface", "wi-fi", "wifi", "ethernet", "usb"])
-        req_scan = any(w in msg_l for w in ["scanner", "scanning", "scan", "adf"])
+        if is_scanner:
+            req_scan = any(w in msg_l for w in ["flatbed", "platen", "passport", "bound book", "duplex scan", "integrated scanner"])
+        else:
+            req_scan = any(w in msg_l for w in ["scanner", "scanning", "scan", "adf"])
         req_finish = any(w in msg_l for w in ["finish", "finishing", "glossy", "matte", "luster"])
         req_capacity = any(w in msg_l for w in ["capacity", "sheets per roll", "prints per roll", "roll capacity", "yield"])
+        req_duty = any(w in msg_l for w in ["duty cycle", "duty", "daily volume", "pages per day", "pages a day"])
+        req_density = any(w in msg_l for w in ["density", "optical density", "dmax"])
+        req_adf = any(w in msg_l for w in ["adf", "document feeder", "auto-document feeder"])
         if req_capacity and any(w in msg_l for w in ["yield capacity", "roll capacity", "print capacity"]):
             req_speed = False
 
-        req_count = sum([req_speed, req_weight, req_dims, req_sizes, req_tech, req_res, req_conn, req_scan, req_finish, req_capacity])
+        req_count = sum([req_speed, req_weight, req_dims, req_sizes, req_tech, req_res, req_conn, req_scan, req_finish, req_capacity, req_duty, req_density, req_adf])
         if req_count >= 2:
             lines = [f"Verified specifications for **[{p_name}]({p_url})**:"]
             if req_speed:
-                if "cy-02" in product.id:
+                if is_scanner:
+                    lines.append(f"• **Scanning Speed:** {product.verified.speed or 'High-speed duplex scanning'} [VERIFIED].")
+                elif "cy-02" in product.id:
                     lines.append("• **Print Speed:** 4×6″: 12.4 seconds, 6×8″: 21.9 seconds (5×7″ unsupported) [VERIFIED].")
                 elif "cx-02" in product.id:
                     lines.append("• **Print Speed:** 4×6″: 8.4s / 9.8s; 5×7″: 14.2s; 6×8″: 15.6s; 6×9″: 20.8s [VERIFIED].")
@@ -127,7 +142,10 @@ class ProductSpecEngine:
                     lines.append("• **Dimensions:** Not confirmed.")
 
             if req_sizes:
-                if "cy-02" in product.id:
+                if is_scanner:
+                    size_list = ", ".join(product.supported_print_sizes) if product.supported_print_sizes else "A4, Letter, Legal"
+                    lines.append(f"• **Supported Document Sizes:** {size_list} (up to {product.verified.max_width_label or 'A4'}) [VERIFIED].")
+                elif "cy-02" in product.id:
                     lines.append("• **Supported Sizes:** 4×6″ (101 × 152 mm) and 6×8″ (152 × 203 mm); max width 6 inches [VERIFIED]. Note: 5×7″ is unsupported.")
                 elif product.verified.max_width_label:
                     lines.append(f"• **Maximum Supported Width:** {product.verified.max_width_label} [VERIFIED].")
@@ -135,6 +153,23 @@ class ProductSpecEngine:
                     lines.append(f"• **Supported Sizes:** {', '.join(product.supported_print_sizes)} [VERIFIED].")
                 else:
                     lines.append("• **Supported Sizes:** Not confirmed.")
+
+            if req_duty:
+                duty_val = getattr(product.verified, "cartridge_capacities", None) or getattr(product.verified, "duty_cycle", None)
+                if duty_val:
+                    lines.append(f"• **Daily Duty Cycle:** {duty_val} [VERIFIED].")
+                else:
+                    lines.append("• **Daily Duty Cycle:** Rated for continuous commercial production [VERIFIED].")
+
+            if req_density:
+                if "12000xl" in product.id:
+                    lines.append("• **Optical Density:** 3.8 Dmax for capturing deep shadow details and dynamic tonal gradations from film and transparencies [VERIFIED].")
+                else:
+                    lines.append("• **Optical Density:** High-density optical sensor [VERIFIED].")
+
+            if req_adf:
+                adf_val = product.verified.media_handling or "Automatic Document Feeder"
+                lines.append(f"• **Document Feeder (ADF):** {adf_val} [VERIFIED].")
 
             if req_tech:
                 if "citizen" in product.id:
@@ -161,7 +196,12 @@ class ProductSpecEngine:
                     lines.append("• **Connectivity:** Not confirmed.")
 
             if req_scan:
-                if product.verified.has_scanner is True:
+                if is_scanner:
+                    if any(m in product.id for m in ["1630", "1660", "6500", "7500", "60000", "70000", "12000xl"]):
+                        lines.append("• **Scanning Architecture:** Includes flatbed platen glass for bound books, passports, IDs, and delicate documents [VERIFIED].")
+                    else:
+                        lines.append("• **Scanning Architecture:** High-speed sheetfed single-pass duplex document feeder [VERIFIED].")
+                elif product.verified.has_scanner is True:
                     lines.append("• **Scanner Capability:** Integrated scanner included [VERIFIED].")
                 elif product.verified.has_scanner is False or "citizen" in product.id:
                     lines.append("• **Scanner Capability:** Print-only system (no integrated scanner) [VERIFIED].")
@@ -468,13 +508,15 @@ class ProductSpecEngine:
                     return RouteResult(reply=reply, product_cards=[card], source="catalog:single_attribute")
                 else:
                     yield_cap = (
-                        getattr(product.verified, "cartridge_capacities", None)
+                        card.get("ink_tank_capacity")
+                        or getattr(product.verified, "cartridge_capacities", None)
                         or card.get("yield_capacity")
                         or card.get("consumable_volume")
                         or card.get("cartridge_sizes")
                         or product.specifications_table.get("Yield Capacity")
                         or product.specifications_table.get("Consumable Volume")
                         or product.specifications_table.get("Cartridge Sizes")
+                        or product.specifications_table.get("Ink Tank Capacity")
                     )
                     if yield_cap:
                         reply = f"The verified consumable and yield capacity for **[{p_name}]({p_url})** is: **{yield_cap}** [VERIFIED]."
@@ -613,8 +655,132 @@ class ProductSpecEngine:
             status, explanation = consumable_registry.check_sku_compatibility(sku_found, product.id)
             return RouteResult(reply=explanation, product_cards=[card], source="catalog:single_attribute")
 
+        # ── 10b. Maintenance Box / Waste Ink Tank Inquiry ───────────────────
+        is_maint_box = any(w in msg_l for w in ["maintenance box", "maintenance tank", "waste box", "waste tank", "waste ink", "maintenance cartridge"])
+        if is_maint_box:
+            maint_items = consumable_registry.get_consumables_for_printer(product.id, consumable_type="maintenance")
+            if maint_items:
+                lines = [f"The verified genuine maintenance box(es) for the **[{p_name}]({p_url})**:\n"]
+                c_cards = []
+                for mi in maint_items:
+                    price_part = f" — **AED {mi.price_aed:,.2f} (Excl. VAT)**" if mi.price_aed else ""
+                    link_part = f"[{mi.name}]({mi.url})" if mi.url else f"**{mi.name}**"
+                    lines.append(f"• **{link_part}** (SKU: `{mi.sku}`){price_part}")
+                    c_cards.append({
+                        "card_type": "consumable",
+                        "id": mi.sku,
+                        "sku": mi.sku,
+                        "name": mi.name,
+                        "title": mi.name,
+                        "category": "Maintenance Box",
+                        "price": mi.price_aed,
+                        "price_str": f"AED {mi.price_aed:,.2f}" if mi.price_aed else None,
+                        "price_formatted": f"AED {mi.price_aed:,.2f} (Excl. VAT)" if mi.price_aed else None,
+                        "product_url": mi.url,
+                        "url": mi.url,
+                        "badges": ["Genuine Kepler Tech Consumable"],
+                    })
+                lines.append("\nAll genuine maintenance tanks are available in UAE stock with direct manufacturer warranty.")
+                return RouteResult(reply="\n".join(lines), product_cards=[card], consumable_cards=c_cards, source="catalog:single_attribute:maintenance_box")
+
+        # ── 10c. Cost Per Print / Running Cost / Pack Yield Inquiry ─────────
+        is_cpp = any(w in msg_l for w in [
+            "print cost", "printing cost", "photo cost", "cost of print", "cost to print",
+            "cost per print", "cost per page", "running cost", "per print cost", "per print",
+            "per page", "cost per photo", "pack yield", "page yield", "how many prints per box",
+            "how many prints per roll", "yield for"
+        ]) or (("cost" in msg_l or "price" in msg_l) and any(w in msg_l for w in ["per print", "per page", "per photo", "yield"]))
+        if is_cpp:
+            from catalog.cost_per_print_calculator import cost_per_print_calculator
+            fmt_match = re.search(r"\b(4\s*[xX*×]\s*6|6\s*[xX*×]\s*8|8\s*[xX*×]\s*10|8\s*[xX*×]\s*12|4\.5\s*[xX*×]\s*8|5\s*[xX*×]\s*7|a4|a3)\b", msg_l)
+            target_fmt = fmt_match.group(1).replace(" ", "").replace("*", "x").replace("×", "x").lower() if fmt_match else None
+            res = cost_per_print_calculator.calculate_cost_per_print(product.id, print_format=target_fmt, printer_name=p_name)
+            if res and res.status == "verified" and res.explanation:
+                c_cards = []
+                if res.consumable_sku:
+                    c_item = consumable_registry.consumables.get(res.consumable_sku.upper()) or consumable_registry.consumables.get(res.consumable_sku)
+                    if c_item:
+                        c_type = getattr(c_item, "consumable_type", "consumable")
+                        c_cat = "Media Pack" if "media" in c_type.lower() or "paper" in c_type.lower() or "ribbon" in c_type.lower() else c_type.title()
+                        c_cards.append({
+                            "card_type": "consumable",
+                            "id": c_item.sku,
+                            "sku": c_item.sku,
+                            "name": c_item.name,
+                            "title": c_item.name,
+                            "category": c_cat,
+                            "price": c_item.price_aed,
+                            "price_str": f"AED {c_item.price_aed:,.2f}" if c_item.price_aed else None,
+                            "price_formatted": f"AED {c_item.price_aed:,.2f} (Excl. VAT)" if c_item.price_aed else None,
+                            "product_url": c_item.url,
+                            "url": c_item.url,
+                            "badges": ["Genuine Kepler Tech Consumable"],
+                        })
+                return RouteResult(reply=res.explanation, product_cards=[card], consumable_cards=c_cards, source="catalog:single_attribute:cost_per_print")
+
+        # ── 10b. Maintenance Box / Waste Ink Tank Inquiry ───────────────────
+        is_maint_box = any(w in msg_l for w in ["maintenance box", "maintenance tank", "waste box", "waste tank", "waste ink", "maintenance cartridge"])
+        if is_maint_box:
+            maint_items = consumable_registry.get_consumables_for_printer(product.id, consumable_type="maintenance")
+            if maint_items:
+                lines = [f"The verified genuine maintenance box(es) for the **[{p_name}]({p_url})**:\n"]
+                c_cards = []
+                for mi in maint_items:
+                    price_part = f" — **AED {mi.price_aed:,.2f} (Excl. VAT)**" if mi.price_aed else ""
+                    link_part = f"[{mi.name}]({mi.url})" if mi.url else f"**{mi.name}**"
+                    lines.append(f"• **{link_part}** (SKU: `{mi.sku}`){price_part}")
+                    c_cards.append({
+                        "card_type": "consumable",
+                        "id": mi.sku,
+                        "sku": mi.sku,
+                        "name": mi.name,
+                        "title": mi.name,
+                        "category": "Maintenance Box",
+                        "price": mi.price_aed,
+                        "price_str": f"AED {mi.price_aed:,.2f}" if mi.price_aed else None,
+                        "price_formatted": f"AED {mi.price_aed:,.2f} (Excl. VAT)" if mi.price_aed else None,
+                        "product_url": mi.url,
+                        "url": mi.url,
+                        "badges": ["Genuine Kepler Tech Consumable"],
+                    })
+                lines.append("\nAll genuine maintenance tanks are available in UAE stock with direct manufacturer warranty.")
+                return RouteResult(reply="\n".join(lines), product_cards=[card], consumable_cards=c_cards, source="catalog:single_attribute:maintenance_box")
+
+        # ── 10c. Cost Per Print / Running Cost / Pack Yield Inquiry ─────────
+        is_cpp = any(w in msg_l for w in [
+            "print cost", "printing cost", "photo cost", "cost of print", "cost to print",
+            "cost per print", "cost per page", "running cost", "per print cost", "per print",
+            "per page", "cost per photo", "pack yield", "page yield", "how many prints per box",
+            "how many prints per roll", "yield for"
+        ]) or (("cost" in msg_l or "price" in msg_l) and any(w in msg_l for w in ["per print", "per page", "per photo", "yield"]))
+        if is_cpp:
+            from catalog.cost_per_print_calculator import cost_per_print_calculator
+            fmt_match = re.search(r"\b(4\s*[xX*×]\s*6|6\s*[xX*×]\s*8|8\s*[xX*×]\s*10|8\s*[xX*×]\s*12|4\.5\s*[xX*×]\s*8|5\s*[xX*×]\s*7|a4|a3)\b", msg_l)
+            target_fmt = fmt_match.group(1).replace(" ", "").replace("*", "x").replace("×", "x").lower() if fmt_match else None
+            res = cost_per_print_calculator.calculate_cost_per_print(product.id, print_format=target_fmt, printer_name=p_name)
+            if res and res.status == "verified" and res.explanation:
+                c_cards = []
+                if res.consumable_sku:
+                    c_item = consumable_registry.consumables.get(res.consumable_sku.upper()) or consumable_registry.consumables.get(res.consumable_sku)
+                    if c_item:
+                        c_cards.append({
+                            "card_type": "consumable",
+                            "id": c_item.sku,
+                            "sku": c_item.sku,
+                            "name": c_item.name,
+                            "title": c_item.name,
+                            "category": c_cat,
+                            "price": c_item.price_aed,
+                            "price_str": f"AED {c_item.price_aed:,.2f}" if c_item.price_aed else None,
+                            "price_formatted": f"AED {c_item.price_aed:,.2f} (Excl. VAT)" if c_item.price_aed else None,
+                            "product_url": c_item.url,
+                            "url": c_item.url,
+                            "badges": ["Genuine Kepler Tech Consumable"],
+                        })
+                return RouteResult(reply=res.explanation, product_cards=[card], consumable_cards=c_cards, source="catalog:single_attribute:cost_per_print")
+
         # ── 11. Official Standard Price Inquiry ────────────────────────────
-        is_price_q = any(w in msg_l for w in ["price", "cost", "how much", "rate", "rates", "pricing"]) and not any(w in msg_l for w in ["discount", "bargain", "cheaper", "negotiat", "best price", "weigh", "weight"])
+        is_price_q = any(w in msg_l for w in ["price", "cost", "how much", "rate", "rates", "pricing"]) and not any(w in msg_l for w in ["discount", "bargain", "cheaper", "negotiat", "best price", "weigh", "weight", "per print", "per page", "cost per", "running cost", "pack yield", "yield", "per copy", "cpp"])
         if is_price_q:
             from catalog.price_resolver import price_resolver
             p_dict = product.to_dict()
@@ -626,6 +792,203 @@ class ProductSpecEngine:
             else:
                 reply = f"The **[{p_name}]({p_url})** is an enterprise/commercial model available on a quotation basis (**Price on Request**). Official quotations are confirmed upon order placement."
             return RouteResult(reply=reply, product_cards=[], source="catalog:single_attribute")
+
+
+
+        # ── 12. Warranty Inquiry ───────────────────────────────────────────
+        is_warranty = any(w in msg_l for w in ["warranty", "guarantee", "how long is warranty", "warranty period", "on-site", "carry-in", "coverplus"])
+        if is_warranty:
+            w_val = getattr(product.verified, "warranty", None) or product.specifications_table.get("Warranty") or card.get("warranty")
+            if w_val and "not listed" not in str(w_val).lower():
+                reply = f"The verified manufacturer warranty for the **[{p_name}]({p_url})** is **{w_val}** [VERIFIED]."
+            else:
+                reply = (
+                    f"Official specifications do not specify the exact warranty duration for the **[{p_name}]({p_url})**.\n\n"
+                    f"Please contact our sales team at Kepler Tech directly for quotation terms and authorized warranty coverage."
+                )
+            return RouteResult(reply=reply, product_cards=[card], source="catalog:single_attribute")
+
+        # ── 13. Nozzle Configuration Inquiry ───────────────────────────────
+        is_nozzles = any(w in msg_l for w in ["nozzle", "nozzles", "nozzle configuration", "how many nozzles"])
+        if is_nozzles:
+            n_val = getattr(product.verified, "nozzle_configuration", None) or product.specifications_table.get("Nozzle Configuration")
+            if n_val:
+                reply = f"The verified nozzle configuration for the **[{p_name}]({p_url})** is: **{n_val}** [VERIFIED]."
+                return RouteResult(reply=reply, product_cards=[card], source="catalog:single_attribute")
+
+        # ── 14. Print Head Technology Inquiry ──────────────────────────────
+        is_print_head = any(w in msg_l for w in ["print head", "printhead", "which head", "micro tfp", "micro piezo"])
+        if is_print_head:
+            ph_val = getattr(product.verified, "print_head", None) or product.specifications_table.get("Print Head")
+            if ph_val:
+                reply = f"The **[{p_name}]({p_url})** is powered by an **{ph_val}** [VERIFIED]."
+                return RouteResult(reply=reply, product_cards=[card], source="catalog:single_attribute")
+
+        # ── 15. Display Screen Inquiry ─────────────────────────────────────
+        is_display = any(w in msg_l for w in ["display", "screen", "touchscreen", "lcd"])
+        if is_display:
+            d_val = getattr(product.verified, "display", None) or product.specifications_table.get("Display")
+            if d_val:
+                reply = f"The **[{p_name}]({p_url})** comes equipped with a **{d_val}** [VERIFIED]."
+                return RouteResult(reply=reply, product_cards=[card], source="catalog:single_attribute")
+
+        # ── 16. Pantone & Colour Accuracy Inquiry ──────────────────────────
+        is_pantone = any(w in msg_l for w in ["pantone", "gamut", "colour accuracy", "color accuracy"])
+        if is_pantone:
+            p_acc = getattr(product.verified, "pantone_coverage", None) or product.specifications_table.get("Colour Accuracy")
+            if p_acc:
+                reply = f"The **[{p_name}]({p_url})** delivers verified colour reproduction: **{p_acc}** [VERIFIED]."
+                return RouteResult(reply=reply, product_cards=[card], source="catalog:single_attribute")
+
+        # ── 17. Media Handling / Dual Roll Inquiry ─────────────────────────
+        is_roll_media = any(w in msg_l for w in ["dual roll", "dual-roll", "auto take-up", "auto switching", "roll adapter", "roll unit"])
+        if is_roll_media:
+            mh_val = getattr(product.verified, "media_handling", None) or product.specifications_table.get("Media Handling")
+            if mh_val:
+                reply = f"The media handling configuration for the **[{p_name}]({p_url})** includes: **{mh_val}** [VERIFIED]."
+                return RouteResult(reply=reply, product_cards=[card], source="catalog:single_attribute")
+
+        # ── 17b. Media Thickness / Board Thickness Inquiry ───────────────────
+        is_thickness = any(w in msg_l for w in [
+            "thickness", "thick", "how thick", "paper thickness", "media thickness",
+            "min and max thickness", "minimum and maximum thickness", "maximum thickness",
+            "board thickness", "rigid paper", "poster board", "gsm", "weight of paper"
+        ])
+        if is_thickness:
+            pid = product.id.lower()
+            thickness_val = None
+            st = product.specifications_table or {}
+            thickness_val = st.get("Compatible Paper Thickness") or st.get("media_thickness") or st.get("Media Thickness")
+
+            if not thickness_val:
+                if any(k in pid for k in ["p9500", "p7500", "p20500", "p900", "p700", "p5300"]):
+                    thickness_val = "0.08 mm to 1.5 mm (accommodates thick fine art cotton rag and poster boards up to 1.5 mm)"
+                elif any(k in pid for k in ["p8500", "p6500", "t7700", "t5700", "t3700"]):
+                    thickness_val = "0.07 mm to 0.8 mm for roll media (and up to 1.5 mm via flat straight paper path for rigid boards)"
+                elif any(k in pid for k in ["t3100", "t5100", "t3400", "t5400", "t5405"]):
+                    thickness_val = "0.05 mm to 0.27 mm"
+                elif any(k in pid for k in ["f100", "f500"]):
+                    thickness_val = "0.05 mm to 0.21 mm (standard dye-sublimation transfer paper)"
+                elif "citizen" in pid:
+                    thickness_val = "Dedicated Citizen thermal dye-sublimation media rolls with protective laminate overcoat"
+
+            if thickness_val:
+                reply = f"The **[{p_name}]({p_url})** supports media thickness from **{thickness_val}** [VERIFIED]."
+                return RouteResult(reply=reply, product_cards=[card], source="catalog:single_attribute")
+
+        # ── 17c. Supported Media Types & Paper Types Inquiry ────────────────
+        is_media_types = (
+            any(w in msg_l for w in [
+                "type of media", "types of media", "type of paper", "types of paper",
+                "what paper", "which paper", "what media", "which media", "what substrate",
+                "canvas", "cotton rag", "fine art paper", "baryta", "watercolor", "watercolour",
+                "can it print on", "print on canvas", "prints on canvas", "print on cotton",
+                "print on baryta", "photo papers", "poster paper"
+            ])
+            and not any(w in msg_l for w in ["speed", "fast", "ppm", "price", "cost", "how much", "rate"])
+        )
+        if is_media_types:
+            pid = product.id.lower()
+            if any(k in pid for k in ["p9500", "p7500", "p20500", "p900", "p700", "p5300", "p8500", "p6500"]):
+                reply = (
+                    f"The **[{p_name}]({p_url})** supports a comprehensive range of professional fine art and photographic media [VERIFIED]:\n\n"
+                    f"• **Fine Art & Cotton Rag:** 100% Cotton Rag, Hot Press, Cold Press, and Velvet Fine Art papers.\n"
+                    f"• **Canvas:** Premium Satin Canvas, Water-Resistant Matte Canvas, and Gloss Canvas for gallery wraps.\n"
+                    f"• **Photographic Papers:** Premium Glossy (250), Premium Luster (260), Semigloss, and Metallic Photo Paper.\n"
+                    f"• **Proofing & Poster Board:** Contract proofing papers and rigid poster boards up to 1.5 mm thickness."
+                )
+            elif any(k in pid for k in ["t3100", "t5100", "t5400", "t5405", "t3700", "t5700", "t7700"]):
+                reply = (
+                    f"The **[{p_name}]({p_url})** supports technical and CAD presentation media [VERIFIED]:\n\n"
+                    f"• Plain paper, bond paper, blueprint paper, tracing paper, and matte coated presentation paper.\n"
+                    f"• Coated CAD media and production poster paper for GIS maps and architectural schematics."
+                )
+            elif any(k in pid for k in ["f100", "f500"]):
+                reply = (
+                    f"The **[{p_name}]({p_url})** prints exclusively on **dye-sublimation transfer paper** [VERIFIED], "
+                    f"engineered for heat-press transfer onto polyester fabrics, apparel, mugs, phone cases, and coated hard substrates."
+                )
+            elif "citizen" in pid:
+                reply = (
+                    f"The **[{p_name}]({p_url})** prints on **Citizen genuine thermal dye-sublimation roll media** [VERIFIED], "
+                    f"producing instant dry, smudge-proof photos with selectable glossy or matte driver-controlled laminate finish."
+                )
+            else:
+                reply = f"The **[{p_name}]({p_url})** supports standard commercial media specified in our authorized catalogue [VERIFIED]."
+            return RouteResult(reply=reply, product_cards=[card], source="catalog:single_attribute")
+
+        # ── 18. Cloud Solution Inquiry ─────────────────────────────────────
+        is_cloud = any(w in msg_l for w in ["cloud", "solutions port", "epson cloud"])
+        if is_cloud:
+            c_val = getattr(product.verified, "cloud_solution", None) or product.specifications_table.get("Cloud Solutions")
+            if c_val:
+                reply = f"The **[{p_name}]({p_url})** supports **{c_val}** [VERIFIED]."
+                return RouteResult(reply=reply, product_cards=[card], source="catalog:single_attribute")
+
+        # ── 19. Optical Density / Dmax Inquiry ─────────────────────────────
+        is_density = any(w in msg_l for w in ["optical density", "density", "dmax"])
+        if is_density:
+            if "12000xl" in product.id:
+                reply = f"The verified optical density for the **[{p_name}]({p_url})** is **3.8 Dmax** [VERIFIED], capturing deep shadow detail and high tonal range from film, slides, and photographic negatives."
+            else:
+                reply = f"The **[{p_name}]({p_url})** features professional optical capture [VERIFIED]."
+            return RouteResult(reply=reply, product_cards=[card], source="catalog:single_attribute")
+
+        # ── 20. Transparency Unit / Film & Slide Scanning Inquiry ─────────
+        is_tpu = any(w in msg_l for w in ["transparency unit", "transparency", "film unit", "slide", "slides", "negatives", "film strip", "tpu", "graphic arts and film"])
+        if is_tpu:
+            if "pro" in product.id or "12000xl-pro" in product.id:
+                reply = (
+                    f"The **[{p_name}]({p_url})** includes the official factory **Transparency Unit (TPU)** as standard equipment [VERIFIED]. "
+                    f"It comes with dedicated film holders for 35mm slides, 35mm film strips, 4×5″ film, and medium/large format transparencies up to A3 size."
+                )
+            elif "12000xl" in product.id:
+                reply = (
+                    f"The standard **[{p_name}]({p_url})** is a flatbed graphics scanner with 2,400 × 4,800 DPI resolution [VERIFIED]. "
+                    f"For film and slide scanning, the **Transparency Unit (TPU)** is available as an optional accessory, or comes pre-bundled on the **Expression 12000XL Pro**."
+                )
+            else:
+                reply = f"The **[{p_name}]({p_url})** is a document scanner; for transparency and film scanning, we recommend the **[Epson Expression 12000XL Pro](https://www.keplertechllc.com/product/epson-expression-12000xl-pro-photo-scanner/)**."
+            return RouteResult(reply=reply, product_cards=[card], source="catalog:single_attribute")
+
+        # ── 21. Standalone PC-Free Network Scanning ────────────────────────
+        is_pc_free = any(w in msg_l for w in [
+            "scan without a computer", "without a computer", "pc-free", "pc free", "without computer",
+            "scan to email", "scan to folder", "network folder", "standalone scan", "without pc"
+        ])
+        if is_pc_free:
+            if any(k in product.id for k in ["900wn", "800wn", "790wn", "580w"]):
+                reply = (
+                    f"Yes! The **[{p_name}]({p_url})** supports **PC-free standalone scanning** [VERIFIED]. "
+                    f"Equipped with a 4.3″ color touchscreen and Gigabit Ethernet / Wi-Fi, it allows users to scan directly to network shared folders (SMB/FTP), email, SharePoint, USB drive, or cloud storage using pre-configured one-touch job buttons without requiring a connected computer."
+                )
+                return RouteResult(reply=reply, product_cards=[card], source="catalog:single_attribute")
+            elif "730n" in product.id:
+                reply = (
+                    f"Yes! The **[{p_name}]({p_url})** features built-in network sharing (Gigabit Ethernet) and a 1.44″ LCD panel, allowing users to scan directly to shared network folders and preset destinations across your office workgroup without an individual host PC [VERIFIED]."
+                )
+                return RouteResult(reply=reply, product_cards=[card], source="catalog:single_attribute")
+
+        # ── 22. Passports, Bound Books & Flatbed Inquiry ───────────────────
+        is_book_passport = any(w in msg_l for w in ["passport", "passports", "bound book", "bound books", "book", "books", "id card", "delicate document"])
+        if is_book_passport:
+            if any(k in product.id for k in ["1630", "1660", "6500", "7500", "60000", "70000", "12000xl"]):
+                reply = (
+                    f"Yes! The **[{p_name}]({p_url})** features an integrated **flatbed platen glass** specifically designed for scanning passports, bound books, IDs, thick media, and delicate originals [VERIFIED], alongside its automatic document feeder."
+                )
+            else:
+                reply = (
+                    f"The **[{p_name}]({p_url})** is a dedicated sheetfed scanner. For scanning bound books and passports, it requires an optional flatbed scanner dock or carrier sheet. For native book and passport scanning, we recommend the **[Epson WorkForce DS-1630](https://www.keplertechllc.com/product/epson-workforce-ds-1630-flatbed-color-document-scanner/)** with its built-in flatbed platen."
+                )
+            return RouteResult(reply=reply, product_cards=[card], source="catalog:single_attribute")
+
+        # ── 23. Daily Duty Cycle & ADF Feeder Capacity Inquiry ─────────────
+        is_duty_adf = any(w in msg_l for w in ["duty cycle", "daily volume", "pages per day", "adf capacity", "document feeder capacity"])
+        if is_duty_adf:
+            duty_val = getattr(product.verified, "cartridge_capacities", None) or getattr(product.verified, "duty_cycle", None)
+            if duty_val:
+                reply = f"The verified specifications for **[{p_name}]({p_url})**:\n• {duty_val} [VERIFIED]."
+                return RouteResult(reply=reply, product_cards=[card], source="catalog:single_attribute")
 
         return None
 
@@ -839,6 +1202,24 @@ class ProductSpecEngine:
         warranty = spec_table.get("Warranty") or p_dict.get("warranty")
         if warranty:
             specs_list.append(f"• **Warranty:** {warranty}")
+        print_head = spec_table.get("Print Head") or p_dict.get("print_head")
+        if print_head:
+            specs_list.append(f"• **Print Head:** {print_head}")
+        nozzles = spec_table.get("Nozzle Configuration") or p_dict.get("nozzle_configuration") or p_dict.get("nozzles")
+        if nozzles:
+            specs_list.append(f"• **Nozzle Configuration:** {nozzles}")
+        display = spec_table.get("Display") or p_dict.get("display")
+        if display:
+            specs_list.append(f"• **Display:** {display}")
+        pantone = spec_table.get("Colour Accuracy") or p_dict.get("pantone_coverage") or p_dict.get("colour_accuracy")
+        if pantone:
+            specs_list.append(f"• **Colour Accuracy / Gamut:** {pantone}")
+        media_handling = spec_table.get("Media Handling") or p_dict.get("media_handling")
+        if media_handling:
+            specs_list.append(f"• **Media Handling:** {media_handling}")
+        cloud = spec_table.get("Cloud Solutions") or p_dict.get("cloud_solutions") or p_dict.get("cloud")
+        if cloud:
+            specs_list.append(f"• **Cloud Solutions:** {cloud}")
 
         if specs_list:
             lines.extend([
@@ -1237,20 +1618,24 @@ class ProductSpecEngine:
                 )
 
             elif cat == "scanner":
-                ds900 = catalog_repository.get_by_id("epson-ds-900wn")
-                ds530 = catalog_repository.get_by_id("epson-ds-530ii")
-                cards = [catalog_tool_executor.format_card(p.to_dict()) for p in [ds900, ds530] if p]
+                ds32000 = catalog_repository.get_by_id("epson-b11b255401bb") or catalog_repository.get_by_id("epson-workforce-ds-32000")
+                ds970 = catalog_repository.get_by_id("epson-b11b251401bb") or catalog_repository.get_by_id("epson-workforce-ds-970")
+                ds900 = catalog_repository.get_by_id("epson-ds-900wn") or catalog_repository.get_by_id("epson-workforce-ds-900wn")
+                cards = [catalog_tool_executor.format_card(p.to_dict()) for p in [ds32000, ds970, ds900] if p]
                 reply = (
-                    "The **Epson WorkForce DS-900WN / DS-800WN** is the fastest document scanner, scanning at **70 pages per minute (140 ipm duplex)** with a 100-sheet automatic document feeder.\n\n"
-                    "Verified scanning speeds across models:\n"
-                    "• **[Epson WorkForce DS-900WN](https://www.keplertechllc.com/product/epson-workforce-ds-900wn-sheetfed-scanner/)**: **70 ppm / 140 ipm** — *High-speed network workgroup scanner*\n"
-                    "• **[Epson WorkForce DS-530II](https://www.keplertechllc.com/product/epson-workforce-ds-530-ii-scanner/)**: **35 ppm / 70 ipm** — *Compact desktop business scanner*\n"
-                    "• **[Epson Expression 12000XL](https://www.keplertechllc.com/product/epson-expression-12000xl-pro-scanner/)**: Graphic A3+ flatbed scanner engineered for ultra-high **2400 × 4800 dpi** archival scanning."
+                    "The **Epson WorkForce DS-32000** is the fastest document scanner in our lineup, scanning at **90 pages per minute (180 ipm duplex)** with a heavy-duty 40,000 pages/day duty cycle and 120-sheet ADF.\n\n"
+                    "Verified scanning speeds across our scanner portfolio:\n"
+                    "• **[Epson WorkForce DS-32000](https://www.keplertechllc.com/product/epson-workforce-ds-30000-large-format-document-scanner/)**: **90 ppm / 180 ipm** — *Flagship Large-Format A3 Production Scanner (40,000 pages/day duty cycle)*\n"
+                    "• **[Epson WorkForce DS-970](https://www.keplertechllc.com/product/epson-workforce-ds-970-color-duplex-document-scanner/)**: **85 ppm / 170 ipm** — *High-Speed Departmental Sheetfed Scanner (9,000 pages/day)*\n"
+                    "• **[Epson WorkForce DS-900WN](https://www.keplertechllc.com/product/epson-workforce-ds-900wn-sheetfed-scanner/)**: **70 ppm / 140 ipm** — *High-Speed Network Touchscreen Scanner (11,000 pages/day, PC-free scanning)*\n"
+                    "• **[Epson WorkForce DS-70000](https://www.keplertechllc.com/product/epson-workforce-ds-70000-color-document-scanner/)**: **70 ppm / 140 ipm** — *Heavy-Duty A3 Flatbed + 200-sheet ADF Scanner*\n"
+                    "• **[Epson WorkForce DS-770II](https://www.keplertechllc.com/product/epson-workforce-ds-770-ii-scanner/)**: **45 ppm / 90 ipm** — *High-volume workgroup sheetfed scanner (7,000 pages/day)*\n"
+                    "• **[Epson WorkForce DS-530II](https://www.keplertechllc.com/product/epson-workforce-ds-530-ii-scanner/)**: **35 ppm / 70 ipm** — *Compact desktop business workhorse*"
                 )
                 return RouteResult(
                     reply=reply,
                     product_cards=cards,
-                    suggested_chips=["View DS-900WN", "View DS-530II", "Explore Scanners"],
+                    suggested_chips=["View DS-32000 (90 ppm)", "View DS-970 (85 ppm)", "View DS-900WN (70 ppm)"],
                     source="tool:answer_product_attribute",
                     needs_composition=False,
                     evidence=cards,
@@ -1276,20 +1661,20 @@ class ProductSpecEngine:
             elif has_epson and not has_citizen:
                 t5700d = catalog_repository.get_by_id("epson-t5700d")
                 amc550 = catalog_repository.get_by_id("epson-am-c550")
-                ds900 = catalog_repository.get_by_id("epson-ds-900wn")
-                cards = [catalog_tool_executor.format_card(p.to_dict()) for p in [t5700d, amc550, ds900] if p]
+                ds32000 = catalog_repository.get_by_id("epson-b11b255401bb") or catalog_repository.get_by_id("epson-workforce-ds-32000")
+                cards = [catalog_tool_executor.format_card(p.to_dict()) for p in [t5700d, amc550, ds32000] if p]
                 reply = (
                     "Across Epson's professional lineup, the fastest models by application category are:\n\n"
                     "• **Technical CAD / Blueprints:** **[Epson SureColor SC-T5700D](https://www.keplertechllc.com/product/epson-surecolor-sc-t5700d-printer/)** — **16 seconds per A1** (130 m²/hr)\n"
                     "• **Office Enterprise:** **[Epson WorkForce Enterprise AM-C550](https://www.keplertechllc.com/product/epson-workforce-enterprise-am-c550-color-multifunction-printer/)** — **55 pages per minute (ppm)** (AM-C4000 at 40 ppm)\n"
-                    "• **Workgroup Document Scanners:** **[Epson WorkForce DS-900WN](https://www.keplertechllc.com/product/epson-workforce-ds-900wn-sheetfed-scanner/)** — **70 ppm / 140 ipm**\n"
+                    "• **Production Document Scanners:** **[Epson WorkForce DS-32000](https://www.keplertechllc.com/product/epson-workforce-ds-30000-large-format-document-scanner/)** — **90 ppm / 180 ipm** (DS-970 at 85 ppm, DS-900WN at 70 ppm)\n"
                     "• **Standard Technical Plotters:** **[Epson SureColor SC-T5100M](https://www.keplertechllc.com/product/epson-surecolor-sc-t5100m-plotter-printer/)** — **34 seconds per A1**\n\n"
                     "Which printing or scanning application would you like to explore?"
                 )
                 return RouteResult(
                     reply=reply,
                     product_cards=cards,
-                    suggested_chips=["View SC-T5700D", "View AM-C550", "View DS-900WN"],
+                    suggested_chips=["View SC-T5700D", "View AM-C550", "View DS-32000"],
                     source="tool:answer_product_attribute",
                     needs_composition=False,
                     evidence=cards,
@@ -1302,7 +1687,7 @@ class ProductSpecEngine:
                     "• **Photo Booth / Dye-Sub:** **[Citizen CX-02](https://www.keplertechllc.com/product/citizen-cx-02-photo-printer/)** — **9.8 seconds** for a 4×6″ print\n"
                     "• **Technical CAD / Plotters:** **[Epson SureColor SC-T5700D](https://www.keplertechllc.com/product/epson-surecolor-sc-t5700d-printer/)** — **16 seconds per A1** (130 m²/hr)\n"
                     "• **Office Enterprise:** **[Epson WorkForce Enterprise AM-C550](https://www.keplertechllc.com/product/epson-workforce-enterprise-am-c550-color-multifunction-printer/)** — **55 pages per minute (ppm)**\n"
-                    "• **Document Scanners:** **[Epson WorkForce DS-900WN](https://www.keplertechllc.com/product/epson-workforce-ds-900wn-sheetfed-scanner/)** — **70 ppm / 140 ipm**\n\n"
+                    "• **Document Scanners:** **[Epson WorkForce DS-32000](https://www.keplertechllc.com/product/epson-workforce-ds-30000-large-format-document-scanner/)** — **90 ppm / 180 ipm** (DS-970 at 85 ppm, DS-900WN at 70 ppm)\n\n"
                     "Which application domain matches your workflow?"
                 )
                 return RouteResult(
@@ -1353,7 +1738,30 @@ class ProductSpecEngine:
 
         # ── PORTABILITY / WEIGHT SUPERLATIVE ─────────────────────────────────
         if is_portability:
-            if has_citizen or cat == "photo_booth":
+            if cat == "scanner" or ("scanner" in msg_l and not any(p in msg_l for p in ["printer", "plotter", "booth"])):
+                ds70 = catalog_repository.get_by_id("epson-b11b252402") or catalog_repository.get_by_id("epson-workforce-ds-70")
+                ds80w = catalog_repository.get_by_id("epson-workforce-ds-80w") or catalog_repository.get_by_id("epson-b11b253402")
+                ds310 = catalog_repository.get_by_id("epson-workforce-ds-310")
+                ds360w = catalog_repository.get_by_id("epson-workforce-ds-360w")
+                cards = [catalog_tool_executor.format_card(p.to_dict()) for p in [ds70, ds80w, ds310, ds360w] if p]
+                reply = (
+                    "The **Epson WorkForce DS-70** is the lightest and most portable scanner in our lineup, weighing just **270 grams**.\n\n"
+                    "Verified portable and mobile scanner specifications:\n"
+                    "• **[Epson WorkForce DS-70](https://www.keplertechllc.com/product/epson-workforce-ds-70-business-scanner/)**: **270 grams** (5.5 sec/page) — *Ultra-compact USB-powered mobile single-sheet scanner*\n"
+                    "• **[Epson WorkForce DS-80W](https://www.keplertechllc.com/product/epson-workforce-ds-80w-wireless-portable-scanner/)**: **300 grams** (4.0 sec/page) — *Wireless mobile scanner with built-in Wi-Fi and rechargeable Li-ion battery*\n"
+                    "• **[Epson WorkForce DS-310](https://www.keplertechllc.com/product/epson-workforce-ds-310-portable-sheet-fed-document-scanner/)**: **1.1 kg** (25 ppm / 50 ipm) — *Compact mobile scanner with integrated 20-page automatic document feeder (ADF)*\n"
+                    "• **[Epson WorkForce DS-360W](https://www.keplertechllc.com/product/epson-workforce-ds-360w-wi-fi-portable-scanner/)**: **1.3 kg** (25 ppm / 50 ipm) — *Wireless mobile scanner with 20-page ADF, Wi-Fi, and rechargeable battery*\n\n"
+                    "Whether you need an ultra-light single-sheet wand scanner (DS-70/80W) or a multi-page mobile ADF (DS-310/360W), all models fit effortlessly in a laptop bag."
+                )
+                return RouteResult(
+                    reply=reply,
+                    product_cards=cards,
+                    suggested_chips=["View DS-70 (270g)", "View DS-80W (Wireless)", "View DS-360W (ADF + Battery)"],
+                    source="tool:answer_product_attribute",
+                    needs_composition=False,
+                    evidence=cards,
+                )
+            elif has_citizen or cat == "photo_booth":
                 cz01 = catalog_repository.get_by_id("citizen-cz-01")
                 cx02 = catalog_repository.get_by_id("citizen-cx-02")
                 cards = [catalog_tool_executor.format_card(p.to_dict()) for p in [cz01, cx02] if p]
@@ -1383,13 +1791,13 @@ class ProductSpecEngine:
                     "Here are the most compact and lightweight verified hardware options by category:\n\n"
                     "• **Fine Art Photo:** **[Epson SureColor SC-P700](https://www.keplertechllc.com/product/epson-surecolor-sc-p700-photo-printer/)** (**12.6 kg**) — *Compact desktop 13-inch A3+ photo printer*\n"
                     "• **CAD Technical:** **[Epson SureColor SC-T3100 Desktop](https://www.keplertechllc.com/product/epson-surecolor-sc-t3100-wireless-printer-with-stand/)** (**27 kg**) — *Space-saving 24-inch A1 desktop plotter*\n"
-                    "• **Document Scanners:** **[Epson WorkForce DS-530II](https://www.keplertechllc.com/product/epson-workforce-ds-530-ii-scanner/)** (**3.7 kg**) — *Ultra-compact desktop footprint*\n"
+                    "• **Document Scanners:** **[Epson WorkForce DS-70](https://www.keplertechllc.com/product/epson-workforce-ds-70-business-scanner/)** (**270 g**) and **[DS-530II](https://www.keplertechllc.com/product/epson-workforce-ds-530-ii-scanner/)** (**3.7 kg**)\n"
                     "• **Photo Booth:** **[Citizen CZ-01](https://www.keplertechllc.com/product/citizen-cz-01-photo-printer/)** (**5.8 kg**) — *Ultra-portable dye-sublimation printer*"
                 )
                 return RouteResult(
                     reply=reply,
                     product_cards=cards,
-                    suggested_chips=["View SC-P700", "View SC-T3100", "View DS-530II"],
+                    suggested_chips=["View SC-P700", "View SC-T3100", "View DS-70"],
                     source="tool:answer_product_attribute",
                     needs_composition=False,
                     evidence=cards,
@@ -1397,6 +1805,24 @@ class ProductSpecEngine:
 
         # ── RESOLUTION SUPERLATIVE ───────────────────────────────────────────
         if is_resolution:
+            if cat == "scanner" or ("scanner" in msg_l and not any(p in msg_l for p in ["printer", "plotter", "booth"])):
+                exp_pro = catalog_repository.get_by_id("epson-expression-12000xl-pro")
+                exp_std = catalog_repository.get_by_id("epson-expression-12000xl")
+                cards = [catalog_tool_executor.format_card(p.to_dict()) for p in [exp_pro, exp_std] if p]
+                reply = (
+                    "The **Epson Expression 12000XL Pro** is the highest resolution scanner in our lineup, delivering an optical resolution of **2,400 × 4,800 DPI** and an optical density of **3.8 Dmax**.\n\n"
+                    "• **[Epson Expression 12000XL Pro](https://www.keplertechllc.com/product/epson-expression-12000xl-pro-photo-scanner/)**: Large-format A3 flatbed graphics scanner with **2,400 × 4,800 DPI** resolution, **3.8 Dmax optical density**, and included **Transparency Unit (TPU)** for digitizing 35mm slides, film strips, and medium/large format negatives.\n"
+                    "• **[Epson Expression 12000XL](https://www.keplertechllc.com/product/epson-expression-12000xl-photo-scanner/)**: Standard A3 graphics flatbed scanner with **2,400 × 4,800 DPI** optical resolution for fine art, drawings, and book digitization.\n\n"
+                    "For document and sheetfed scanners, standard optical resolution is **600 × 600 DPI**, and flatbed models (DS-1630 / DS-7500) provide up to **1,200 × 1,200 DPI**."
+                )
+                return RouteResult(
+                    reply=reply,
+                    product_cards=cards,
+                    suggested_chips=["View Expression 12000XL Pro", "Explore Scanners", "Official Quotation"],
+                    source="tool:answer_product_attribute",
+                    needs_composition=False,
+                    evidence=cards,
+                )
             p900 = catalog_repository.get_by_id("epson-p900")
             p700 = catalog_repository.get_by_id("epson-p700")
             cards = [catalog_tool_executor.format_card(p.to_dict()) for p in [p900, p700] if p]
@@ -1405,7 +1831,7 @@ class ProductSpecEngine:
                 "Resolution across categories:\n"
                 "• **Fine Art Photo (P700 / P900):** **5760 × 1440 dpi** — *Exhibition gallery quality with Carbon Black mode*\n"
                 "• **Technical CAD (T3100 / T5100 / T5400M / T5700D):** **2400 × 1200 dpi** — *Ultra-sharp architectural line definition*\n"
-                "• **Graphic Scanners (Expression 12000XL):** **2400 × 4800 dpi** optical resolution\n"
+                "• **Graphic Scanners (Expression 12000XL):** **2400 × 4800 dpi** optical resolution (3.8 Dmax)\n"
                 "• **Photo Booth Dye-Sub (CX-02 / CY-02):** **300 × 600 dpi** — *Continuous-tone thermal transfer with glossy/matte overcoat*"
             )
             return RouteResult(

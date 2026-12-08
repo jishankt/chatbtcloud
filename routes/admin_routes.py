@@ -20,9 +20,8 @@ DB_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "conversations.d
 
 
 def _conn():
-    conn = sqlite3.connect(DB_PATH, timeout=10.0)
-    conn.row_factory = sqlite3.Row
-    return conn
+    from persistence.db_pool import SQLiteConnectionPool
+    return SQLiteConnectionPool.get_connection(DB_PATH, timeout=10.0)
 
 
 admin_bp = Blueprint("admin", __name__)
@@ -180,6 +179,70 @@ def admin_sessions():
         return jsonify({"success": False, "error": str(e)}), 500
 
 
+def _enrich_turn_timestamps(history: list, created_at: float, updated_at: float) -> list:
+    """
+    Ensures every message turn (both customer input and bot/agent output) has
+    accurate, human-readable, and ISO timestamps. Interpolates smoothly for
+    historical records that lacked per-turn timestamps.
+    """
+    if not isinstance(history, list) or not history:
+        return []
+
+    total = len(history)
+    start_ts = float(created_at or time.time())
+    end_ts = float(updated_at or start_ts)
+    if end_ts < start_ts:
+        end_ts = start_ts
+
+    delta = (end_ts - start_ts) / max(1, total - 1) if total > 1 and end_ts > start_ts else 4.0
+
+    from datetime import datetime, timezone
+    try:
+        from zoneinfo import ZoneInfo
+        dubai_tz = ZoneInfo("Asia/Dubai")
+    except Exception:
+        dubai_tz = None
+
+    enriched = []
+    for idx, turn in enumerate(history):
+        t = dict(turn) if isinstance(turn, dict) else {"role": "unknown", "content": str(turn)}
+        ts = t.get("timestamp")
+        if ts is None and t.get("created_at"):
+            try:
+                if isinstance(t["created_at"], (int, float)):
+                    ts = float(t["created_at"])
+                elif isinstance(t["created_at"], str):
+                    clean = t["created_at"].replace("Z", "+00:00")
+                    ts = datetime.fromisoformat(clean).timestamp()
+            except Exception:
+                ts = None
+
+        if ts is None:
+            ts = start_ts + (idx * delta)
+
+        ts = round(float(ts), 3)
+        t["timestamp"] = ts
+
+        dt_utc = datetime.fromtimestamp(ts, tz=timezone.utc)
+        if not t.get("created_at"):
+            t["created_at"] = dt_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+        if dubai_tz:
+            dt_dubai = datetime.fromtimestamp(ts, tz=dubai_tz)
+            if not t.get("time"):
+                t["time"] = dt_dubai.strftime("%I:%M:%S %p GST")
+            if not t.get("date_time"):
+                t["date_time"] = dt_dubai.strftime("%Y-%m-%d %I:%M:%S %p GST")
+        else:
+            if not t.get("time"):
+                t["time"] = dt_utc.strftime("%I:%M:%S %p UTC")
+            if not t.get("date_time"):
+                t["date_time"] = dt_utc.strftime("%Y-%m-%d %I:%M:%S %p UTC")
+
+        enriched.append(t)
+    return enriched
+
+
 # ── API: Session Detail (full chat history) ──────────────────────────────────
 @admin_bp.route("/api/admin/sessions/<session_id>")
 def admin_session_detail(session_id: str):
@@ -211,6 +274,11 @@ def admin_session_detail(session_id: str):
         created_str = row["created"]
         updated_str = row["updated"]
 
+        from domain.state_store import state_manager
+        mem_history = state_manager.get_history(session_id)
+        raw_history = mem_history if (mem_history and len(mem_history) >= len(history)) else history
+        enriched_history = _enrich_turn_timestamps(raw_history, row["created_at"], row["updated_at"])
+
         return jsonify({
             "success": True,
             "session_id": row["session_id"],
@@ -222,7 +290,7 @@ def admin_session_detail(session_id: str):
             "created_iso": (created_str.replace(" ", "T") + "Z") if created_str else None,
             "updated_iso": (updated_str.replace(" ", "T") + "Z") if updated_str else None,
             "state": state,
-            "history": history,
+            "history": enriched_history,
             "leads": [dict(l) for l in leads],
         })
     except Exception as e:
@@ -459,6 +527,23 @@ def live_desk_poll():
 
     try:
         poll_data = state_manager.get_poll_data(session_id=session_id, last_count=last_count)
+        if poll_data.get("new_messages"):
+            now_ts = time.time()
+            enriched_new = []
+            for m in poll_data["new_messages"]:
+                if not m.get("timestamp"):
+                    from domain.conversation_state import create_turn_record
+                    m = create_turn_record(
+                        role=m.get("role", "assistant"),
+                        content=m.get("content", ""),
+                        timestamp=now_ts,
+                        sender=m.get("sender"),
+                        agent_name=m.get("agent_name"),
+                        id=m.get("id"),
+                    )
+                enriched_new.append(m)
+            poll_data["new_messages"] = enriched_new
+
         state = state_manager.get_or_create(session_id)
 
         # Build Copilot Suggestion

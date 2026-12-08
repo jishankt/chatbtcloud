@@ -19,6 +19,9 @@ def find_mentioned_catalogue_products(text: str) -> List[Dict[str, Any]]:
         return []
 
     text_lower = text.lower()
+    # Normalize letter-O model typos (e.g. "cy o2" -> "cy 02", "cx o2" -> "cx 02", "f1oo" -> "f100")
+    text_lower = re.sub(r"\b(cx|cy|cz|sc|wf|am|em|f|p|t)[\s\-_]*o(\d)\b", r"\1 0\2", text_lower)
+    text_lower = re.sub(r"\b(cx|cy|cz|sc|wf|am|em|f|p|t)[\s\-_]*oo\b", r"\1 00", text_lower)
     all_products = catalogue_loader.get_all()
     matched = []
 
@@ -62,10 +65,23 @@ def find_mentioned_catalogue_products(text: str) -> List[Dict[str, Any]]:
             re.escape(fam),
             re.escape(fam_clean),
         ]
+        # Extract bare model digits (e.g. 9500 from sc-p9500, 8500 from sc-p8500d, 3100 from sc-t3100, 3700 from sc-t3700d)
+        m_dig = re.search(r"\d{3,5}", fam_clean)
+        if m_dig:
+            d_str = m_dig.group(0)
+            if len(d_str) >= 4 or d_str in ("878", "879", "800", "550", "400"):
+                patterns.append(d_str)
 
         found = False
+        t_norm = re.sub(r"(\d+),(\d+)", r"\1\2", text_lower)
         for pat in patterns:
-            if len(pat) >= 4 and re.search(rf"\b{pat}\b", text_lower):
+            if len(pat) >= 3 and re.search(rf"\b{pat}\b", t_norm):
+                if pat.isdigit():
+                    # Guard against matching page volume or currency figures as product models
+                    qty_pattern = rf"(?:\b(?:print(?:ing)?|scan(?:ning)?|digitiz(?:e|ing)|around|approx|(?<!how\s)(?<!what\s)about|budget\s+of|budget|aed|cost\s+of|under|within|volume\s+of)\s+)?\b{re.escape(pat)}\b(?:\s*(?:to\s*\d+\s*)?(?:mono\s+|colour\s+|color\s+)?(?:documents?|docs?|pages?|prints?|sheets?|copies|aed|dirhams?|per\s+(?:day|month|week|year|hour)|a\s+day|daily|per\s+month|monthly|\/day|\/month))?"
+                    qty_match = re.search(qty_pattern, t_norm)
+                    if qty_match and qty_match.group(0).strip() != pat:
+                        continue
                 found = True
                 break
 

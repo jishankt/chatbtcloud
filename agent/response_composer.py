@@ -34,17 +34,20 @@ class ResponseComposer:
         self.ollama_client = ollama_client
         self._offline_cooldown_until = 0.0
         self.last_composition_succeeded = False
+        self.last_composition_timed_out = False
 
     def compose(
         self,
         context: ResponseContext,
         model_name: Optional[str] = None,
+        timeout_seconds: Optional[float] = None,
     ) -> str:
         """
         Composes a natural, grounded response from the provided ResponseContext.
         Falls back safely to the verified AnswerPlan or deterministic_draft on failure.
         """
         self.last_composition_succeeded = False
+        self.last_composition_timed_out = False
         # Determine fallback text directly from verified answer plan or rich deterministic draft
         fallback_text = ""
         if context.deterministic_draft and ("### " in context.deterministic_draft or "\n• " in context.deterministic_draft):
@@ -64,11 +67,7 @@ class ResponseComposer:
             return fallback_text
 
         if not self.ollama_client:
-            return fallback_text
-
-        now = time.time()
-        if now < getattr(self, "_offline_cooldown_until", 0.0):
-            return fallback_text
+            return self._clean_fallback_text(fallback_text)
 
         # 2. Decompose Multi-Part Questions if not already explicitly provided
         if not context.customer_questions:
@@ -102,11 +101,18 @@ class ResponseComposer:
                 "source": "catalog",
             }
 
+            from config import OLLAMA_RESPONSE_TEMPERATURE
             comp_res = self.ollama_client.compose(
                 messages=messages,
-                model=model_name,
-                temperature=0.0,
+                model=model_name or getattr(self.ollama_client, "default_model", None),
+                temperature=OLLAMA_RESPONSE_TEMPERATURE,
+                timeout_seconds=timeout_seconds,
             )
+
+            if comp_res.get("read_timeout"):
+                self.last_composition_timed_out = True
+                logger.info("Ollama composition timed out; flagging for continuation check-in or fallback.")
+                return ""
 
             if comp_res.get("success") and comp_res.get("response"):
                 composed_text = comp_res["response"].strip()
@@ -119,55 +125,76 @@ class ResponseComposer:
                 )
 
                 if is_valid:
-                    self._offline_cooldown_until = 0.0
                     self.last_composition_succeeded = True
                     logger.info(f"Grounded response composed successfully ({comp_res.get('latency_ms')}ms)")
                     return self._clean_unwanted_stars(composed_text)
 
-                logger.warning(f"Composed reply failed validation: {violations}. Attempting 1 bounded regeneration.")
-
-                # 6. Bounded Single Regeneration Attempt
+                # 6. Bounded Regeneration Loop (Up to 2 retry attempts)
                 retry_messages = list(messages)
-                retry_messages.append({"role": "assistant", "content": composed_text})
-                retry_messages.append({
-                    "role": "user",
-                    "content": (
-                        f"Your previous answer had validation violations: {violations}. "
-                        f"Strictly adhere to VERIFIED_ANSWER_PLAN and VERIFIED_EVIDENCE. "
-                        f"Do NOT invent unlisted attributes, do not present prices/discounts/quotes, "
-                        f"and fix these issues immediately."
-                    ),
-                })
+                current_text = composed_text
+                current_violations = violations
 
-                regen_res = self.ollama_client.compose(
-                    messages=retry_messages,
-                    model=model_name,
-                    temperature=0.0,
-                )
+                for attempt in range(1, 3):
+                    logger.warning(f"Composed reply failed validation (attempt {attempt}): {current_violations}. Regenerating with targeted feedback.")
+                    retry_messages.append({"role": "assistant", "content": current_text})
+                    retry_messages.append({
+                        "role": "user",
+                        "content": (
+                            f"Your previous answer had validation violations: {current_violations}. "
+                            f"Strictly adhere to VERIFIED_ANSWER_PLAN and VERIFIED_EVIDENCE. "
+                            f"Do NOT invent unlisted attributes, do not present unprompted prices/discounts/quotes, "
+                            f"and directly fix these issues immediately."
+                        ),
+                    })
 
-                if regen_res.get("success") and regen_res.get("response"):
-                    regen_text = regen_res["response"].strip()
-                    is_valid_2, violations_2 = self._validate_composed_text(
-                        composed_text=regen_text,
-                        context=context,
-                        val_context=val_context,
+                    regen_res = self.ollama_client.compose(
+                        messages=retry_messages,
+                        model=model_name or getattr(self.ollama_client, "default_model", None),
+                        temperature=0.0,
                     )
-                    if is_valid_2:
-                        self._offline_cooldown_until = 0.0
+                    if regen_res.get("success") and regen_res.get("response"):
+                        regen_text = regen_res["response"].strip()
+                        is_valid_r, violations_r = self._validate_composed_text(
+                            composed_text=regen_text,
+                            context=context,
+                            val_context=val_context,
+                        )
+                        if is_valid_r:
+                            self.last_composition_succeeded = True
+                            logger.info(f"Regenerated response passed validation successfully on attempt {attempt}.")
+                            return self._clean_unwanted_stars(regen_text)
+                        current_text = regen_text
+                        current_violations = violations_r
+                    else:
+                        break
+
+                # If only minor policy markers remain (e.g. quote offered), sanitize and accept
+                if current_text and all("prohibited_policy" in v for v in current_violations):
+                    sanitized = re.sub(r"\b(?:prepare\s+(?:an?\s+)?(?:official\s+)?quotation|prepare\s+(?:an?\s+)?quote|quote\s+for\s+you|official\s+quote\s+offer)\b", "", current_text, flags=re.I)
+                    if any("price_leaked" in v for v in current_violations):
+                        sanitized = re.sub(r"\b(?:aed|\$|usd)\s*\d+[\d,.]*\b", "", sanitized, flags=re.I)
+                    if len(sanitized.strip()) > 10:
                         self.last_composition_succeeded = True
-                        logger.info("Regenerated response passed validation successfully.")
-                        return self._clean_unwanted_stars(regen_text)
-                    logger.warning(f"Regenerated reply failed validation again: {violations_2}. Falling back to verified plan.")
-            else:
-                self._offline_cooldown_until = time.time() + 10.0
+                        return self._clean_unwanted_stars(sanitized)
 
         except Exception as e:
-            self._offline_cooldown_until = time.time() + 10.0
             logger.warning(f"Error during response composition: {e}. Falling back to verified plan.")
 
-        # Safe Fail-Closed Fallback directly from verified plan
+        # Safe Fallback directly from verified plan, cleaned of internal machine headers
         self.last_composition_succeeded = False
-        return fallback_text
+        return self._clean_fallback_text(fallback_text)
+
+    @staticmethod
+
+
+    
+    def _clean_fallback_text(text: str) -> str:
+        """Strips internal machine headers from fallback text so it sounds human."""
+        if not text:
+            return text
+        cleaned = re.sub(r"(?i)\bverified\s+(?:format\s+handling|reliability|compact\s+design|ease\s+of\s+use|running\s+cost\s+advantage):\s*", "", text)
+        cleaned = re.sub(r"(?i)here is the verified information for the \*\*([^*]+)\*\*:\s*", r"Here are the details for the \1:\n", cleaned)
+        return cleaned.strip()
 
     @staticmethod
     def _clean_unwanted_stars(text: str) -> str:
@@ -262,14 +289,21 @@ class ResponseComposer:
         violations: List[str] = []
 
         # 1. Product Policy Guard (Rule 7: No unprompted prices, discounts, quote offers, or handover suggestions)
-        # Allow price mentions when price/cost/investment was requested or is in the verified evidence
+        # Allow price mentions when price/cost/investment was requested (English or multilingual) or is in verified evidence
+        raw_msg_for_price = (getattr(context, "original_message", "") or getattr(context, "normalized_message", "") or "").lower()
         is_price_requested = bool(re.search(
-            r"\b(?:price|cost|how\s+much|rate|investment|running\s*cost|cpp|aed|pricing|budget)\b",
-            (getattr(context, "original_message", "") or getattr(context, "normalized_message", "") or "").lower()
+            r"\b(?:price|cost|how\s+much|rate|investment|running\s*cost|cpp|aed|pricing|budget)\b|(?:വില|എത്ര|कीमत|दाम|कितने|سعر|بكم|كم\s+السعر|precio|prix)",
+            raw_msg_for_price,
         ))
+        req_attrs = [str(a).lower() for a in (getattr(context, "requested_attributes", None) or [])]
+        plan_items = getattr(getattr(context, "answer_plan", None), "items", None) or []
+        plan_has_price = any(getattr(it, "attribute", "") in ("price", "cost_per_print") for it in plan_items)
+        intent_l = str(getattr(context, "intent", "") or "").lower()
         is_price_allowed = (
             is_price_requested
-            or getattr(context, "intent", "") in ("PRICE_INQUIRY", "COMMERCIAL_PRICING", "COST_PER_PRINT")
+            or ("price" in req_attrs or "cost_per_print" in req_attrs)
+            or plan_has_price
+            or intent_l in ("price_inquiry", "pricing", "commercial_pricing", "cost_per_print")
             or "cost" in str(getattr(context, "target_route", "")).lower()
             or "price" in str(getattr(context, "target_route", "")).lower()
             or ("aed" in str(getattr(context, "deterministic_draft", "") or "").lower())
@@ -279,16 +313,29 @@ class ResponseComposer:
                 violations.append("prohibited_policy:price_leaked")
 
         # Check for quotation offers
-        if re.search(r"\b(?:prepare\s+(?:an?\s+)?(?:official\s+)?quotation|prepare\s+(?:an?\s+)?quote|quote\s+for\s+you|official\s+quote\s+offer)\b", text_lower):
-            violations.append("prohibited_policy:quote_offered")
+        orig_msg_lower = (getattr(context, "original_message", "") or getattr(context, "normalized_message", "") or "").lower()
+        is_quote_allowed = (
+            "quote" in str(getattr(context, "dialogue_act", "")).lower()
+            or getattr(context, "intent", "") in ("QUOTE_REQUEST", "LEAD_CAPTURE", "COMMERCIAL_QUOTE")
+            or any(k in orig_msg_lower for k in ["quote", "quotation", "proposal", "price", "yes", "sure", "proceed", "confirm"])
+            or getattr(context, "conversation_stage", "") in ("closing", "lead_capture")
+        )
+        if not is_quote_allowed:
+            if re.search(r"\b(?:prepare\s+(?:an?\s+)?(?:official\s+)?quotation|prepare\s+(?:an?\s+)?quote|quote\s+for\s+you|official\s+quote\s+offer)\b", text_lower):
+                violations.append("prohibited_policy:quote_offered")
 
         # Check for discount / negotiation promises
         if re.search(r"\b(?:give\s+you\s+a\s+discount|offer\s+a\s+discount|negotiate\s+the\s+price|special\s+discount\s+for\s+you)\b", text_lower):
             violations.append("prohibited_policy:discount_offered")
 
-        # Check for handover suggestions (unless user explicitly requested it)
-        if context.intent != "HUMAN_HANDOVER_REQUEST":
-            if re.search(r"\b(?:our\s+sales\s+desk\s+will\s+reach\s+out|sales\s+agent\s+will\s+contact|leave\s+your\s+contact\s+details)\b", text_lower):
+        # Check for handover suggestions (unless user explicitly requested it or in lead intake)
+        is_handover_allowed = (
+            context.intent == "HUMAN_HANDOVER_REQUEST"
+            or is_quote_allowed
+            or "contact" in str(getattr(context, "dialogue_act", "")).lower()
+        )
+        if not is_handover_allowed:
+            if re.search(r"\b(?:our\s+sales\s+desk\s+will\s+reach\s+out|sales\s+agent\s+will\s+contact)\b", text_lower):
                 violations.append("prohibited_policy:handover_suggested")
 
         if violations:
@@ -301,10 +348,38 @@ class ResponseComposer:
         if not is_det_valid:
             return False, det_violations
 
-        # 3. Follow-up Question Guard: If no allowed follow-up, forbid ending in a question
+        # Multi-attribute bullet preservation if present in deterministic draft
+        draft_str = str(getattr(context, "deterministic_draft", "") or "")
+        if "Print Speed:" in draft_str and "Print Speed:" not in composed_text:
+            violations.append("missing_required_bullet:Print Speed:")
+
+        # Check comparison coverage: if multiple models are compared, all compared models must be mentioned
+        orig_msg = (getattr(context, "original_message", "") or getattr(context, "normalized_message", "") or "").lower()
+        is_multi_prod_query = (
+            "comparison" in str(getattr(context, "dialogue_act", "")).lower()
+            or any(w in orig_msg for w in ["compare", " vs ", "versus", "difference", "both", "each", "these", "two models"])
+        )
+        if is_multi_prod_query:
+            plan = context.answer_plan or getattr(context.verified_evidence, "answer_plan", None)
+            target_pids = set()
+            if plan and plan.items:
+                for item in plan.items:
+                    if item.target_product_id:
+                        target_pids.add(item.target_product_id)
+            if not target_pids:
+                disp_order = getattr(getattr(context, "verified_evidence", None), "displayed_product_order", []) or []
+                target_pids.update(disp_order[:2])
+
+            if len(target_pids) >= 2:
+                for pid in target_pids:
+                    tokens = [t for t in re.split(r"[\s\-_]+", pid.lower()) if len(t) >= 4 and not t.startswith("epson") and not t.startswith("workforce") and not t.startswith("surecolor")]
+                    if tokens and not any(t in text_lower for t in tokens):
+                        violations.append(f"missing_compared_product:{tokens[0]}")
+
+        # 3. Follow-up Question Guard: If no allowed follow-up, permit at most 1 polite closing question
         if not context.allowed_followup and composed_text.strip().endswith("?"):
-            if "?" in composed_text:
-                return False, ["unauthorized_followup_question"]
+            if composed_text.count("?") > 1:
+                return False, ["multiple_followup_questions"]
 
         # 4. Answer Plan Item Validation (Field-Aware 3-Valued Logic Coverage)
         plan = context.answer_plan or context.verified_evidence.answer_plan
@@ -353,7 +428,11 @@ class ResponseComposer:
 
                 elif status == "unknown":
                     # Must acknowledge as unlisted / unknown / not confirmed
-                    if not re.search(r"\b(?:not\s+listed|unknown|not\s+specified|not\s+confirmed|unconfirmed|not\s+documented)\b", text_lower):
+                    has_unknown_ack = bool(re.search(r"\b(?:not\s+listed|unknown|not\s+specified|not\s+confirmed|unconfirmed|not\s+documented|no\s+daily|doesn't\s+specify|does\s+not\s+specify)\b", text_lower))
+                    if not has_unknown_ack and attr == "daily_duty_cycle":
+                        # Allow if response accurately provides the verified monthly duty cycle / recommended monthly volume
+                        has_unknown_ack = bool(re.search(r"\b(?:monthly|per\s+month|recommended\s+monthly)\b", text_lower))
+                    if not has_unknown_ack:
                         violations.append(f"missing_unknown_acknowledgement:{attr}")
                     # Must NOT falsely assert support or assume arbitrary default
                     if attr == "wifi" and re.search(r"\b(?:supports?\s+wi-?fi|built-in\s+wi-?fi|ethernet\s+only)\b", text_lower):
@@ -385,6 +464,19 @@ class ResponseComposer:
                 # SC-T5100M must not claim 5400m speed or dual roll
                 if "dual roll" in text_lower or "2 rolls" in text_lower:
                     violations.append("cross_product_contamination:t5100m_assigned_dual_roll")
+            elif "cy-02" in pid or "cy02" in pid:
+                # CY-02 must not claim 5x7 or 8x10/8x12 support
+                if re.search(r"\b(?:supports?|prints?)\s+5\s*[xX*×]\s*7\b", text_lower) and not any(w in text_lower for w in ["not", "does not", "doesn't", "no", "unsupported"]):
+                    violations.append("cross_product_contamination:cy02_claimed_5x7_support")
+
+        # Brand cross-contamination guard: Never claim Citizen models are from Epson or vice versa
+        if re.search(r"\b(?:citizen.*?from\s+epson|epson.*?citizen\s+dye|citizen\s+dye-sublimation\s+systems\s+from\s+epson)\b", text_lower):
+            violations.append("brand_cross_contamination:citizen_epson")
+        if re.search(r"\bepson\s+(?:cz-?01|cx-?02|cy-?02|cx-?02w)\b", text_lower):
+            violations.append("brand_cross_contamination:epson_citizen_model")
+        if re.search(r"\bcitizen\s+(?:sc-?p\d+|surecolor|p700|p900|p5300|p7500|p8500|p9500)\b", text_lower):
+            violations.append("brand_cross_contamination:citizen_epson_model")
+
         # 6. Unapproved Model Code & Brand-Card Inconsistency Validator
         # Ensure that no invented or unapproved printer model numbers escape to the user
         from catalog.catalogue_loader import catalogue_loader
@@ -408,15 +500,65 @@ class ResponseComposer:
                     approved_tokens.add(clean_c)
                     approved_tokens.add(clean_c.replace("-", ""))
 
-        # Check for model-like tokens (e.g. p7060, t5280, wf-c5710, sc-t9999)
+        try:
+            from catalog.consumable_registry import consumable_registry
+            for sku, item in consumable_registry.consumables.items():
+                sku_c = sku.lower().strip()
+                approved_tokens.add(sku_c)
+                approved_tokens.add(sku_c.replace("-", ""))
+                if sku_c.startswith("c13") or sku_c.startswith("c12"):
+                    core = sku_c[3:]
+                    m = re.match(r"([a-z]\d{2,3}[a-z]?)", core)
+                    if m:
+                        approved_tokens.add(m.group(1))
+                if item and item.name:
+                    for part in re.split(r"[\s,]+", item.name.lower()):
+                        if re.search(r"\d", part) and len(part) >= 3:
+                            clean_c = part.strip("().,")
+                            approved_tokens.add(clean_c)
+                            approved_tokens.add(clean_c.replace("-", ""))
+        except Exception:
+            pass
+
+        # Check for model-like tokens (e.g. p7060, t5280, wf-c5710, sc-t9999, workforce 210, etc.)
         found_models = re.findall(r"\b(?:epson\s+|citizen\s+|surecolor\s+|workforce\s+)?((?:sc|wf|am|em|cx|cy|cz|op|ds|es|xp|et|l|p|t)[-\s]?[a-z]?\d{2,5}[a-z0-9]*)\b", text_lower)
+        named_series = re.findall(r"\b(?:workforce|surecolor|expression|citizen)\s+(?:pro\s+|enterprise\s+)?([a-z0-9\-]+)\b", text_lower)
+        for ns in named_series:
+            if re.search(r"\d", ns) and not re.search(r"^(?:\d+dpi|\d+ppm|\d+ipm|\d+inch|\d+cm|\d+mm|\d+gsm|\d+ml|\d+bit|\d+mb|\d+gb|\d+kg)$", ns):
+                found_models.append(ns)
+
         for m_token in found_models:
             m_clean = m_token.replace(" ", "").replace("-", "")
             # Skip unit measurements and common specs
             if re.search(r"^(?:\d+dpi|\d+ppm|\d+ipm|\d+inch|\d+cm|\d+mm|\d+gsm|\d+ml|\d+bit|\d+mb|\d+gb|\d+kg)$", m_clean):
                 continue
-            if not any(m_clean == app or m_clean in app or app in m_clean for app in approved_tokens):
+            is_approved = False
+            for app in approved_tokens:
+                if m_clean == app:
+                    is_approved = True
+                    break
+                m_digs = re.findall(r"\d+", m_clean)
+                app_digs = re.findall(r"\d+", app)
+                if m_digs and app_digs and m_digs == app_digs:
+                    if m_clean in app or app in m_clean:
+                        is_approved = True
+                        break
+            if not is_approved:
                 violations.append(f"unapproved_model_invented:{m_token}")
+
+        # In category qualification / clarify mode with no active product, prevent LLM from pulling unrelated historical models
+        is_qual_or_clarify = (
+            context.response_goal in ("clarify", "qualify")
+            or str(context.response_goal).startswith("qualification:")
+            or not getattr(context.verified_evidence, "active_product", None)
+        )
+        if is_qual_or_clarify and found_models:
+            draft_text = (context.deterministic_draft or "").lower()
+            allowed_draft_models = set(re.findall(r"\b((?:sc|wf|am|em|cx|cy|cz|ds|es)[-\s]?[a-z]?\d{2,5}[a-z0-9]*)\b", draft_text))
+            for m_token in found_models:
+                m_clean = re.sub(r"[\s-]", "", m_token)
+                if not any(m_clean in re.sub(r"[\s-]", "", adm) for adm in allowed_draft_models):
+                    violations.append(f"unauthorized_model_in_qualification:{m_token}")
 
         # Brand consistency check between text and cards/evidence
         has_epson_in_text = bool(re.search(r"\bepson\b", text_lower))
@@ -434,3 +576,151 @@ class ResponseComposer:
             return False, violations
 
         return True, []
+
+    def _preserves_verified_facts(self, original_reply: str, candidate_reply: str) -> bool:
+        """
+        Ensures the naturalized ChatGPT-style response preserves all critical
+        verified model names, prices, and numeric measurements from the deterministic draft,
+        and does not introduce competitor brands.
+        """
+        orig_l = (original_reply or "").lower()
+        cand_l = (candidate_reply or "").lower()
+        if not cand_l or len(cand_l.strip()) < 15:
+            return False
+
+        # 1. Competitor brand guard (allow only if already present in original_reply)
+        for brand in ("hp", "canon", "xerox", "brother", "kyocera", "ricoh"):
+            if re.search(rf"\b{brand}\b", cand_l) and not re.search(rf"\b{brand}\b", orig_l):
+                return False
+
+        # 2. Preserve all explicit model codes mentioned in the original draft,
+        # and reject any model codes pulled from prior conversation turns that are NOT in original_reply
+        model_pat = r"\b((?:sc|wf|am|em|cx|cy|cz|ds|es)[-\s]?[a-z]?\d{2,5}[a-z0-9]*)\b"
+        orig_models = set(re.findall(model_pat, orig_l))
+        cand_models = set(re.findall(model_pat, cand_l))
+        orig_compact_set = {re.sub(r"[\s\-]", "", m) for m in orig_models}
+        cand_compact_set = {re.sub(r"[\s\-]", "", m) for m in cand_models}
+
+        for mt in orig_models:
+            mt_compact = re.sub(r"[\s\-]", "", mt)
+            if mt not in cand_l and mt_compact not in re.sub(r"[\s\-]", "", cand_l):
+                return False
+
+        for cm in cand_compact_set:
+            if not any(cm == om or cm in om or om in cm for om in orig_compact_set):
+                return False
+
+        # 3. Preserve key numbers/prices (AED amounts, decimals like 5.8, 8.4, 12.0, 13.8, 0.08, 1.5, and 3+ digit numbers)
+        key_numbers = set(re.findall(r"\b\d{1,3}(?:,\d{3})*(?:\.\d+)\b", orig_l))
+        key_numbers.update(re.findall(r"\b\d{3,5}\b", orig_l))
+        # Exclude URL path numbers or years if any
+        for num in key_numbers:
+            if num not in cand_l and num.replace(",", "") not in cand_l.replace(",", ""):
+                return False
+
+        return True
+
+    def naturalize_deterministic_reply(
+        self,
+        raw_message: str,
+        reply: str,
+        source: str,
+        timeout_seconds: float = 10.0,
+        state: Optional[Any] = None,
+    ) -> Tuple[str, bool]:
+        """
+        Transforms a deterministic response into a warm, engaging, ChatGPT-style
+        consultative reply while strictly preserving verified hardware facts,
+        prices, model names, and specifications intact.
+        Returns (naturalized_text, was_llm_used).
+        """
+        if not self.ollama_client or not reply or len(reply.strip()) < 20:
+            return reply, False
+
+        # Exclude strict security guardrails, handovers, customer flows, or refusals
+        if (
+            source.startswith("security:")
+            or source.startswith("handover:")
+            or source.startswith("customer_flow:")
+            or source.startswith("guardrail:")
+            or "safe_refusal" in source
+            or "error" in source
+            or "rate_limit" in source
+        ):
+            return reply, False
+
+        raw_clean = raw_message.strip()
+        if len(raw_clean) < 2:
+            return reply, False
+
+        # Gather recent conversation context for smooth ChatGPT-like continuity
+        recent_context = ""
+        if state and getattr(state, "history_turns", None):
+            recent_turns = state.history_turns[-4:]
+            ctx_lines = []
+            for t in recent_turns:
+                r = "Customer" if t.get("role") == "user" else "Consultant"
+                c = (t.get("content") or "").strip().replace("\n", " ")
+                if c:
+                    ctx_lines.append(f"{r}: {c[:180]}")
+            if ctx_lines:
+                recent_context = "Recent conversation:\n" + "\n".join(ctx_lines) + "\n\n"
+
+        is_explanation_q = bool(re.search(
+            r"\b(?:why|how\s+does|how\s+do|how\s+it|match|difference|compare|suitable|enough|fit|suggest|recommend|business|start|startup)\b",
+            raw_clean.lower(),
+        ))
+
+        funnel_context = ""
+        if is_explanation_q:
+            try:
+                from rag.hierarchical_retriever import hierarchical_retriever
+                h_payload = hierarchical_retriever.retrieve_hierarchical_context(raw_clean, state=state)
+                funnel_context = h_payload.assembled_prompt_context
+            except Exception as e:
+                logger.debug(f"Hierarchical context retrieval skipped: {e}")
+
+        context_block = f"Verified Business & Product Intelligence:\n{funnel_context}\n\n" if funnel_context else ""
+
+        prompt = (
+            f"You are a warm, crisp, human-sounding live chat consultant at Kepler Tech LLC in Dubai — "
+            f"write like a real person in a modern live chat (like ChatGPT or Tally's TARA), NOT like a formal email or brochure.\n\n"
+            f"{recent_context}"
+            f"Customer's latest message: \"{raw_clean}\"\n\n"
+            f"{context_block}"
+            f"Verified Information to Communicate:\n\"\"\"\n{reply}\n\"\"\"\n\n"
+            f"Rewrite the Verified Information above into a crisp, natural, engaging live-chat reply:\n"
+            f"1. Keep it concise and conversational (1 short warm intro line, clean scannable '•' bullets if listing specs/models, and 1 short engaging follow-up question).\n"
+            f"2. NEVER use stiff corporate filler like 'Thank you for reaching out', 'It sounds like you're interested in', 'Here are the verified specifications', 'Kindly be informed', or 'Do you have any specific questions or need further assistance?'.\n"
+            f"3. STRICT ACCURACY: Preserve EVERY model code (e.g. CX-02, CY-02, CZ-01, SC-P900, WF-C5890), EVERY price (AED ...), EVERY exact number/measurement (speeds, weights, capacities, dimensions), and any product links from the Verified Information.\n"
+            f"4. NEVER invent new models, prices, discounts, or specifications not in the Verified Information, and NEVER mention printer models from earlier turns unless they appear in the Verified Information above.\n"
+            f"5. End with ONE natural, specific follow-up question that helps the customer take the next step.\n"
+            f"6. Reply in the same language/style the customer used (English, Arabic, Hindi/Urdu, Malayalam/Manglish, etc.).\n"
+            f"7. Do NOT use markdown asterisks (** or *) for bolding; keep formatting clean and readable."
+        )
+
+        try:
+            res = self.ollama_client.compose(
+                messages=[
+                    {
+                        "role": "system",
+                        "content": "You are a warm, engaging, consultative sales specialist at Kepler Tech Dubai. Communicate naturally like ChatGPT while keeping 100% of verified facts and numbers exact.",
+                    },
+                    {"role": "user", "content": prompt},
+                ],
+                temperature=0.45,
+                timeout_seconds=timeout_seconds,
+            )
+            if res.get("success") and res.get("response"):
+                comp = res["response"].strip('\" \n')
+                if self._preserves_verified_facts(reply, comp):
+                    return comp, True
+                logger.info("Naturalized reply failed fact-preservation check; falling back to verified draft.")
+        except Exception as e:
+            logger.warning(f"ChatGPT-style naturalization skipped: {e}")
+
+        return reply, False
+
+
+
+

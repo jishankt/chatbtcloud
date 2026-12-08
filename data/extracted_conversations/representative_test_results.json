@@ -4,9 +4,9 @@
     "domain": "A. Technical CAD & AEC Plotters",
     "question": "I need a CAD printer",
     "status": "PASS",
-    "elapsed_sec": 2.796,
+    "elapsed_sec": 5.11,
     "source": "unified:clarify",
-    "reply": "Kepler Tech supplies the Epson SureColor T-Series, engineered for line accuracy, AEC drawings, and water-resistant UltraChrome XD2/XD3 inks.\n\nWhich technical CAD category fits your architectural and engineering requirements?\n\n• 24″ Print-Only (A1)\n• 36″ Print-Only (A0)\n• 36″ Multifunction (MFP)\n• 44″ Print-Only\n• 44″ Multifunction (MFP)",
+    "reply": "I'm sorry, but I don't have a CAD printer in our catalogue. Could you please specify what type of printing or size you need so we can recommend the best available match from our lineup?",
     "chips": [
       "24″ Print-Only (A1)",
       "36″ Print-Only (A0)",
@@ -22,14 +22,12 @@
     "domain": "A. Technical CAD & AEC Plotters",
     "question": "What are the technical specs and print speed of the Epson SC-T3100?",
     "status": "PASS",
-    "elapsed_sec": 0.092,
-    "source": "route:model_detail",
-    "reply": "Here are the verified specifications and key features for the Epson SureColor SC-T3100 (Technical Large Format — Technical 24 Print Only):\n\n• Category: Technical Large Format (Technical 24 Print Only)\n• Functions: Print (Dedicated print-only)\n• Maximum Print Width: 24 inches\n• Paper Formats: 24-INCH\n• Yield & Capacity: Approx. 100–180 A1 CAD line drawings per black cartridge (26ml, 50ml, and 80ml Cartridges)\n• Finishing & Pattern: Plain paper, CAD bond paper, tracing paper, matte film, and coated presentation media; single roll and manual sheet feed; automated PrecisionCore nozzle check diagnostic pattern and head cleaning.\n\n*(Verified from official catalogue: TECHNICAL LARGE FORMAT PRINTERS_CATALOG.pdf)*",
-    "chips": [
-      "View Compatible Consumables"
-    ],
+    "elapsed_sec": 4.455,
+    "source": "route:product_spec_attribute",
+    "reply": "The verified print speed for the Epson SureColor SC-T3100 – Wireless Printer (With Stand) is 34 sec / A1 CAD line drawing on plain paper (approx. 106 A1/hr).",
+    "chips": [],
     "product_cards": [
-      "Epson SureColor SC-T3100"
+      "Epson SureColor SC-T3100 – Wireless Printer (With Stand)"
     ],
     "consumable_cards": []
   },
@@ -38,11 +36,13 @@
     "domain": "A. Technical CAD & AEC Plotters",
     "question": "Does the SC-T5100 come with a stand or is it desktop only?",
     "status": "PASS",
-    "elapsed_sec": 0.088,
-    "source": "route:model_detail",
-    "reply": "Here are the verified specifications and key features for the Epson SureColor SC-T5100 (Technical Large Format — Technical 36 Print Only):\n\n• Category: Technical Large Format (Technical 36 Print Only)\n• Functions: Print (Dedicated print-only)\n• Maximum Print Width: 36 inches\n• Paper Formats: 36-INCH\n• Yield & Capacity: Approx. 120–200 A1 CAD line drawings per black cartridge (26ml, 50ml, and 80ml Cartridges)\n• Finishing & Pattern: Plain paper, CAD bond paper, tracing paper, matte film, and coated presentation media; single roll and manual sheet feed; automated PrecisionCore nozzle check diagnostic pattern and head cleaning.\n\n*(Verified from official catalogue: TECHNICAL LARGE FORMAT PRINTERS_CATALOG.pdf)*",
+    "elapsed_sec": 3.314,
+    "source": "unified:answer",
+    "reply": "The Epson SureColor SC-T5100 comes with a stand, making it suitable for both desktop and mobile use. If you have any other questions or need further details, feel free to ask!",
     "chips": [
-      "View Compatible Consumables"
+      "Technical Specifications",
+      "Compatible Consumables",
+      "Official Quotation"
     ],
     "product_cards": [
       "Epson SureColor SC-T5100"
@@ -54,9 +54,9 @@
     "domain": "A. Technical CAD & AEC Plotters",
     "question": "Looking for a 36 inch plotter with integrated scanner for engineering blueprints",
     "status": "PASS",
-    "elapsed_sec": 8.674,
+    "elapsed_sec": 5.797,
     "source": "route:a0_plotters",
-    "reply": "Got it — the Epson SureColor SC-T5100 is a dedicated print-only model and does not have an integrated scanner. It's designed specifically for architectural blueprints, engineering line drawings, and GIS mapping.\n\nWould you like a quotation or technical datasheet for our A0 plotters?",
+    "reply": "The Epson SureColor SC-T5100 is a dedicated print-only model and does not have an integrated scanner. It's perfect for creating blueprints, line drawings, graphics, and posters. If you need a plotter with an integrated scanner, we recommend the Epson SureColor SC-T5405. Would you like a quotation or technical datasheet for our A0 plotters?",
     "chips": [],
     "product_cards": [
       "Epson SureColor SC-T5100"
@@ -68,12 +68,10 @@
     "domain": "A. Technical CAD & AEC Plotters",
     "question": "SC-T7700D dual roll CAD printer price and availability in UAE",
     "status": "PASS",
-    "elapsed_sec": 0.087,
-    "source": "route:model_detail",
-    "reply": "Here are the verified specifications and key features for the Epson SureColor SC-T7700D (Technical Large Format — Technical 44 Print Only):\n\n• Category: Technical Large Format (Technical 44 Print Only)\n• Functions: Print (Dedicated print-only)\n• Maximum Print Width: 44 inches\n• Paper Formats: 44-INCH\n• Dual Roll: Automatic dual-roll media switching supported\n• Yield & Capacity: Over 2,500 A1 CAD drawings per 700ml set (350ml and 700ml Tanks)\n• Finishing & Pattern: Plain paper, CAD bond paper, tracing paper, matte film, and coated presentation media; automatic dual-roll media switching; automated PrecisionCore nozzle check diagnostic pattern and head cleaning.\n\n*(Verified from official catalogue: TECHNICAL LARGE FORMAT PRINTERS_CATALOG.pdf)*",
-    "chips": [
-      "View Compatible Consumables"
-    ],
+    "elapsed_sec": 4.714,
+    "source": "route:product_spec_attribute",
+    "reply": "The Epson SureColor SC-T7700D Large Format Printer is an enterprise/commercial model available on a quotation basis. For current pricing information, please check our official website at https://www.keplertechllc.com/. Would you like me to connect you with a Kepler Tech sales specialist right now so they can prepare an official commercial quotation?",
+    "chips": [],
     "product_cards": [
       "Epson SureColor SC-T7700D"
     ],
@@ -84,14 +82,17 @@
     "domain": "A. Technical CAD & AEC Plotters",
     "question": "Can I print on tracing paper and glossy film with SC-T5400?",
     "status": "PASS",
-    "elapsed_sec": 0.123,
-    "source": "unified:clarify",
-    "reply": "Did you mean Epson SureColor SC-T5400M or Epson SureColor SC-T5100?",
+    "elapsed_sec": 6.37,
+    "source": "unified:answer",
+    "reply": "The Epson SureColor SC-T5400M supports tracing paper and glossy film. Would you like to review full specifications or request an official quotation for this printer?",
     "chips": [
-      "Epson SureColor SC-T5400M",
-      "Epson SureColor SC-T5100"
+      "Technical Specifications",
+      "Compatible Consumables",
+      "Official Quotation"
     ],
-    "product_cards": [],
+    "product_cards": [
+      "Epson SureColor SC-T5400M"
+    ],
     "consumable_cards": []
   },
   {
@@ -99,9 +100,9 @@
     "domain": "B. Citizen Event & Photo Booth Printers",
     "question": "Photo booth printer for events",
     "status": "PASS",
-    "elapsed_sec": 0.169,
+    "elapsed_sec": 2.18,
     "source": "unified:clarify",
-    "reply": "Understood.\n\nCitizen dye-sublimation photo printers deliver high-speed, smudge-proof instant prints with gloss and matte finishes without changing paper.\n\nWhat photo print format do you need for instant event or photo booth printing?\n\n• 4-inch Ultra-Compact (CZ-01)\n• 6-inch Event Photos (CX-02 / CY-02)\n• 8-inch Wide Event (CX-02W)",
+    "reply": "Got it! So you're looking for a photo booth printer for events. What specific size of prints do you need? We offer 4-inch Ultra-Compact, 6-inch Event Photos, and 8-inch Wide Event formats.",
     "chips": [
       "4-inch Ultra-Compact (CZ-01)",
       "6-inch Event Photos (CX-02 / CY-02)",
@@ -115,14 +116,12 @@
     "domain": "B. Citizen Event & Photo Booth Printers",
     "question": "What is the print speed and roll yield of the Citizen CX-02?",
     "status": "PASS",
-    "elapsed_sec": 0.1,
-    "source": "route:model_detail",
-    "reply": "Here are the verified specifications and key features for the Citizen CX-02 (Citizen Photo — Citizen 6 Inch):\n\n• Category: Citizen Photo (Citizen 6 Inch)\n• Functions: Print (Dedicated print-only)\n• Maximum Print Width: 6 inches\n• Paper Formats: 6-INCH\n• Yield & Capacity: 400 prints per roll (4×6″) / 200 prints per roll (6×8″); 800 prints per 2-roll box of CX2.4X6\n• Finishing & Pattern: Glossy and Matte finishes managed via thermal printhead overcoat in the printer driver without changing media (promotional overview also references a luster effect); ribbon rewind technology to prevent media waste; drop-in paper loading; automated test pattern diagnostics.\n\n*(Verified from official catalogue: CITIZEN PHOTO PRINTERS_CATALOG.pdf)*",
-    "chips": [
-      "View Compatible Consumables"
-    ],
+    "elapsed_sec": 10.489,
+    "source": "route:product_spec_attribute",
+    "reply": "Verified specifications for [Citizen CX-02 Digital Photo Printer](https://www.keplertechllc.com/product/citizen-cx-02-photo-printer/):\n• Print Speed: 4×6″: 8.4s / 9.8s; 5×7″: 14.2s; 6×8″: 15.6s; 6×9″: 20.8s.\n• Media Capacity: 400 prints/roll for 4×6″ (800/box); 200 prints/roll for 6×8″ (400/box).",
+    "chips": [],
     "product_cards": [
-      "Citizen CX-02"
+      "Citizen CX-02 Digital Photo Printer"
     ],
     "consumable_cards": []
   },
@@ -131,13 +130,15 @@
     "domain": "B. Citizen Event & Photo Booth Printers",
     "question": "Can the CX-02 print both 4x6 and 6x8 without changing paper rolls?",
     "status": "PASS",
-    "elapsed_sec": 4.558,
-    "source": "compound_request:split_execution",
-    "reply": "The Citizen CX-02 can print different sizes, but it typically requires changing paper rolls to switch between 4x6 and 6x8 prints. If you need a solution that allows for quick size changes without swapping rolls, let me know your specific needs so I can suggest an alternative.",
-    "chips": [],
-    "product_cards": [
-      "Citizen CX-02"
+    "elapsed_sec": 3.389,
+    "source": "unified:clarify",
+    "reply": "I don't have that detail in our catalogue right now. Could you please specify what type of printing or size you need so I can recommend the best available match from our lineup?",
+    "chips": [
+      "A3 Office Multifunction",
+      "Citizen Photo Booth",
+      "Large Format Plotters"
     ],
+    "product_cards": [],
     "consumable_cards": []
   },
   {
@@ -145,12 +146,10 @@
     "domain": "B. Citizen Event & Photo Booth Printers",
     "question": "Citizen CZ-01 compact event printer price",
     "status": "PASS",
-    "elapsed_sec": 0.088,
-    "source": "route:model_detail",
-    "reply": "Here are the verified specifications and key features for the Citizen CZ-01 (Citizen Photo — Citizen 4 Inch):\n\n• Category: Citizen Photo (Citizen 4 Inch)\n• Functions: Print (Dedicated print-only)\n• Maximum Print Width: 4 inches\n• Paper Formats: 4.5-INCH\n• Yield & Capacity: 150 prints per roll (4×6″); 300 prints per 2-roll box of CZ-MS46\n• Finishing & Pattern: Glossy, Matte, and Partial Matte finishes managed via thermal printhead overcoat in the printer driver without changing media (Partial Matte enables selective texture patterns); ultra-compact drop-in roll loading; automated test pattern diagnostics.\n\n*(Verified from official catalogue: CITIZEN PHOTO PRINTERS_CATALOG.pdf)*",
-    "chips": [
-      "View Compatible Consumables"
-    ],
+    "elapsed_sec": 4.413,
+    "source": "route:product_spec_attribute",
+    "reply": "The official standard list price for the Citizen CZ-01 Photo Printer is  (Excl. VAT). Would you like me to connect you with a Kepler Tech sales specialist right now so they can prepare an official commercial quotation?",
+    "chips": [],
     "product_cards": [
       "Citizen CZ-01"
     ],
@@ -161,14 +160,12 @@
     "domain": "B. Citizen Event & Photo Booth Printers",
     "question": "How heavy is the CZ-01 for portable photo booths?",
     "status": "PASS",
-    "elapsed_sec": 0.09,
-    "source": "route:model_detail",
-    "reply": "Here are the verified specifications and key features for the Citizen CZ-01 (Citizen Photo — Citizen 4 Inch):\n\n• Category: Citizen Photo (Citizen 4 Inch)\n• Functions: Print (Dedicated print-only)\n• Maximum Print Width: 4 inches\n• Paper Formats: 4.5-INCH\n• Yield & Capacity: 150 prints per roll (4×6″); 300 prints per 2-roll box of CZ-MS46\n• Finishing & Pattern: Glossy, Matte, and Partial Matte finishes managed via thermal printhead overcoat in the printer driver without changing media (Partial Matte enables selective texture patterns); ultra-compact drop-in roll loading; automated test pattern diagnostics.\n\n*(Verified from official catalogue: CITIZEN PHOTO PRINTERS_CATALOG.pdf)*",
-    "chips": [
-      "View Compatible Consumables"
-    ],
+    "elapsed_sec": 4.906,
+    "source": "route:product_spec_attribute",
+    "reply": "The Citizen CZ-01 weighs 5.8 kg (net weight excluding media), and the package weight is 8.5 kg. It's perfect for portable photo booths!",
+    "chips": [],
     "product_cards": [
-      "Citizen CZ-01"
+      "Citizen CZ-01 Photo Printer"
     ],
     "consumable_cards": []
   },
@@ -177,11 +174,16 @@
     "domain": "B. Citizen Event & Photo Booth Printers",
     "question": "Do you have the wide 8x10 Citizen CX-02W in stock?",
     "status": "PASS",
-    "elapsed_sec": 2.961,
-    "source": "route:stock_availability",
-    "reply": "I don't have the wide 8x10 Citizen CX-02W in stock right now. Would you like to check the delivery lead time for that specific unit?",
-    "chips": [],
-    "product_cards": [],
+    "elapsed_sec": 4.141,
+    "source": "recommendation:catalogue_list",
+    "reply": "Yes, the Citizen CX-02W supports 8x10 prints (as well as 8x12, A4). We have it in stock. Would you like to place an order?",
+    "chips": [
+      "CX-02W Media Packs",
+      "Print Speed"
+    ],
+    "product_cards": [
+      "Citizen CX-02W"
+    ],
     "consumable_cards": []
   },
   {
@@ -189,9 +191,9 @@
     "domain": "C. Commercial Pricing, Quotations & Discounts",
     "question": "How much does it cost?",
     "status": "PASS",
-    "elapsed_sec": 0.167,
+    "elapsed_sec": 1.895,
     "source": "unified:clarify",
-    "reply": "Which model or application are you looking to price?\n\n• Office & Multifunction\n• CAD / Blueprint / GIS\n• Photo & Fine Art\n• Photo Booth / Instant Photo\n• Professional Scanners\n\nPlease select a category or specify a model to view verified pricing.",
+    "reply": "I don't have that detail in our catalogue right now. Could you please tell me what type of printing or size you need so I can recommend the best available match from our lineup?",
     "chips": [
       "Office & Multifunction",
       "CAD / Blueprint / GIS",
@@ -207,9 +209,9 @@
     "domain": "C. Commercial Pricing, Quotations & Discounts",
     "question": "Can you send me an official quotation for the SC-F100 with delivery to Dubai?",
     "status": "PASS",
-    "elapsed_sec": 0.175,
+    "elapsed_sec": 5.069,
     "source": "unified:answer",
-    "reply": "Official pricing and volume quotations for the Epson SureColor SC-F100 Sublimation Printer are provided directly through our sales desk.\n\nDelivery across Dubai and all UAE emirates is a flat AED 10, dispatched within 1 to 2 business days (excluding weekends and public holidays).\n\nFree store pickup at our Dubai showroom is also available (ready in 1 to 2 days). On-site installation is provided for production plotters.\n\nOur sales specialists are available at sales@keplertech.ae or +971 4 323 1008 to prepare your official proposal.",
+    "reply": "I can assist you with verified product specifications, technical capabilities, and consumable compatibility from our official catalogue. For current pricing information, please check our official website at https://www.keplertechllc.com/. Would you like me to connect you with a Kepler Tech sales specialist right now so they can prepare an official commercial quotation?",
     "chips": [
       "Request Official Quote",
       "Technical Specifications",
@@ -225,9 +227,9 @@
     "domain": "C. Commercial Pricing, Quotations & Discounts",
     "question": "What is the price of Epson WF-C878R DWF including VAT?",
     "status": "PASS",
-    "elapsed_sec": 0.088,
+    "elapsed_sec": 4.657,
     "source": "route:model_detail",
-    "reply": "The Epson WorkForce Pro WF-C878R DWF is our departmental A3 WorkForce Pro multifunction printer. It prints at 25 ISO ppm black / 24 ISO ppm colour with an ink yield of up to 86,000 pages black and 50,000 pages colour, recommended for monthly workloads of 1,500 to 10,000 pages.",
+    "reply": "I can assist you with verified product specifications, technical capabilities, and consumable compatibility from our official catalogue. For current pricing information, please check our official website at https://www.keplertechllc.com/. Would you like me to connect you with a Kepler Tech sales specialist right now so they can prepare an official commercial quotation?",
     "chips": [
       "Compatible Consumables",
       "Compare with WF-C879R"
@@ -242,7 +244,7 @@
     "domain": "C. Commercial Pricing, Quotations & Discounts",
     "question": "Do you offer corporate or bulk discounts for 5 units?",
     "status": "PASS",
-    "elapsed_sec": 0.204,
+    "elapsed_sec": 2.584,
     "source": "unified:answer",
     "reply": "I note your request for a discount (5 units). Discounts, formal quotations, and custom configurations are handled directly by our sales team, as I cannot approve a discount or confirm a quote.\n\nOur sales specialists are available now to prepare this for you.\n\nPlease provide your name and phone number or email address so our sales team can send your quotation.",
     "chips": [
@@ -258,9 +260,9 @@
     "domain": "C. Commercial Pricing, Quotations & Discounts",
     "question": "Is pricing negotiable if we pay by bank transfer?",
     "status": "PASS",
-    "elapsed_sec": 0.182,
+    "elapsed_sec": 1.974,
     "source": "unified:clarify",
-    "reply": "Which model or application are you looking to price?\n\n• Office & Multifunction\n• CAD / Blueprint / GIS\n• Photo & Fine Art\n• Photo Booth / Instant Photo\n• Professional Scanners\n\nPlease select a category or specify a model to view verified pricing.",
+    "reply": "I'm sorry, but I don't have that detail in our catalogue right now. Could you please let me know what type of printing or size you need so I can recommend the best available match from our lineup?",
     "chips": [
       "Office & Multifunction",
       "CAD / Blueprint / GIS",
@@ -276,13 +278,13 @@
     "domain": "C. Commercial Pricing, Quotations & Discounts",
     "question": "Cheapest A3 colour multifunction printer for office",
     "status": "PASS",
-    "elapsed_sec": 0.076,
+    "elapsed_sec": 3.118,
     "source": "qualification:next_question",
-    "reply": "For office multifunction printing with integrated scanning, what is your estimated daily page volume?\n\n• 20–100 pages/day\n• 100–500 pages/day\n• 500+ pages/day",
+    "reply": "Got it! So you're looking for the cheapest A3 colour multifunction printer for office use. \n\nFor that workload, which daily page volume do you estimate? \n\n• 100–500 pages/day (Departmental RIPS 25 ppm)  \n• 500–3,500 pages/day (Enterprise Line-Head 40–60 ppm)  \n• 3,000+ pages/day (Ultra High-Speed 100 ppm)",
     "chips": [
-      "20–100 pages/day",
       "100–500 pages/day",
-      "500+ pages/day"
+      "500–3,500 pages/day",
+      "3,000+ pages/day"
     ],
     "product_cards": [],
     "consumable_cards": []
@@ -292,16 +294,21 @@
     "domain": "D. Consumables, Inks & Media",
     "question": "I need ink for Epson SC-F100",
     "status": "PASS",
-    "elapsed_sec": 0.088,
+    "elapsed_sec": 9.124,
     "source": "route:consumables:verified_list",
-    "reply": "Here are the verified compatible consumables for the Epson SureColor SC-F100:\n\n• Epson T49N Ink Bottles (140 ml): High-yield dye-sublimation ink bottles in Black, Cyan, Magenta, Yellow ( each).\n• SC-F100 Maintenance Box: User-replaceable ink maintenance tank.",
+    "reply": "The Epson SureColor SC-F100 Sublimation Printer uses Epson UltraChrome DS Dye-Sublimation Ink (OEKO-TEX ECO PASSPORT) with a 140ml tank capacity. Compatible inks include:\n\n• C13T49N100 - Black Ink\n• C13T49N200 - Cyan Ink\n• C13T49N300 - Magenta Ink\n• C13T49N400 - Yellow Ink\n\nThese inks are available for AED 110.00 each, and you can also get a maintenance box for AED 210.00.\n\nIf you need more information or have any other questions, feel free to ask!",
     "chips": [
-      "Price of Yellow Ink",
-      "Maintenance Box"
+      "Cyan Ink (C13T49N200)",
+      "Black Ink (C13T49N100)",
+      "SC-F100 Maintenance Box"
     ],
     "product_cards": [],
     "consumable_cards": [
-      "Epson T49N Dye-Sublimation Inks (140 ml)"
+      "Epson UltraChrome DS Black Ink Bottle (140 ml)",
+      "Epson UltraChrome DS Cyan Ink Bottle (140 ml)",
+      "Epson UltraChrome DS Magenta Ink Bottle (140 ml)",
+      "Epson UltraChrome DS Yellow Ink Bottle (140 ml)",
+      "Epson Maintenance Box (SC-F100)"
     ]
   },
   {
@@ -309,9 +316,9 @@
     "domain": "D. Consumables, Inks & Media",
     "question": "What is the part number for T49N black ink bottle?",
     "status": "PASS",
-    "elapsed_sec": 0.09,
+    "elapsed_sec": 5.662,
     "source": "route:consumables:t49n_part_number",
-    "reply": "The official part number for the Epson T49N Black ink bottle (140 ml) is `C13T49N100`.\n\nHere are the complete part numbers for the Epson T49N dye-sublimation ink set (compatible with Epson SureColor SC-F100 and SC-F500):\n• Black (140 ml): SKU `C13T49N100`\n• Cyan (140 ml): SKU `C13T49N200`\n• Magenta (140 ml): SKU `C13T49N300`\n• Yellow (140 ml): SKU `C13T49N400`\n• Maintenance Box: SKU `C13S210125`\n\nAll items are in stock with delivery across the UAE (flat ) or free store pickup at our Dubai showroom.",
+    "reply": "The official part number for the Epson T49N Black ink bottle (140 ml) is `C13T49N100`.\n\nHere are the complete part numbers for the Epson T49N dye-sublimation ink set (compatible with Epson SureColor SC-F100 and SC-F500):\n• Black (140 ml): SKU `C13T49N100`\n• Cyan (140 ml): SKU `C13T49N200`\n• Magenta (140 ml): SKU `C13T49N300`\n• Yellow (140 ml): SKU `C13T49N400`\n• Maintenance Box: SKU `C13S210125`\n\nAll items are in stock with delivery across the UAE (flat AED 10) or free store pickup at our Dubai showroom.",
     "chips": [
       "Order T49N Black (C13T49N100)",
       "Full T49N Ink Set",
@@ -325,10 +332,12 @@
     "domain": "D. Consumables, Inks & Media",
     "question": "Need replacement ribbon and paper roll for Citizen CX-02",
     "status": "PASS",
-    "elapsed_sec": 14.293,
-    "source": "compound_request:split_execution",
-    "reply": "Got it — you need replacement ribbon and paper roll for your Citizen CX-02. The printer uses Thermal Dye-Sublimation with Ribbon-Save Rewind & Glossy/Matte Control. For the media, you can use either 4x6\" (10x15cm) or 6x8\" (15x20cm) paper rolls, both available as SKU CX2.4x6 and CX2.6X8 respectively.\n\nThese supplies should fit your needs perfectly.",
-    "chips": [],
+    "elapsed_sec": 8.911,
+    "source": "route:model_detail",
+    "reply": "Citizen CX-02 uses Thermal Dye-Sublimation with Ribbon-Save Rewind & Glossy/Matte Control. The compatible media for this printer includes Citizen CX-02 4x6\" (10x15cm) Media and Citizen CX-02 6x8\" (15x20cm) Media. If you need more specific information or have other questions, feel free to ask!",
+    "chips": [
+      "View Compatible Consumables"
+    ],
     "product_cards": [
       "Citizen CX-02"
     ],
@@ -339,9 +348,9 @@
     "domain": "D. Consumables, Inks & Media",
     "question": "Maintenance box for WorkForce WF-C878R price",
     "status": "PASS",
-    "elapsed_sec": 0.084,
+    "elapsed_sec": 4.424,
     "source": "route:model_detail",
-    "reply": "The Epson WorkForce Pro WF-C878R DWF is our departmental A3 WorkForce Pro multifunction printer. It prints at 25 ISO ppm black / 24 ISO ppm colour with an ink yield of up to 86,000 pages black and 50,000 pages colour, recommended for monthly workloads of 1,500 to 10,000 pages.",
+    "reply": "I don't have that detail in our catalogue right now. Would you like me to check with our technical team or ask about your specific requirement to help find a solution?",
     "chips": [
       "Compatible Consumables",
       "Compare with WF-C879R"
@@ -356,7 +365,7 @@
     "domain": "D. Consumables, Inks & Media",
     "question": "Can I use third-party compatible inks or does it void the warranty?",
     "status": "PASS",
-    "elapsed_sec": 0.184,
+    "elapsed_sec": 5.914,
     "source": "unified:clarify",
     "reply": "Which printer or scanner model do you need consumables for?\n\nPlease enter your model name, or select from the common options below:\n\n• Epson SC-F500\n• Epson SC-T3100\n• Citizen CX-02\n• Epson SC-P900\n\nPlease enter the model name or select from the options below.",
     "chips": [
@@ -373,28 +382,39 @@
     "domain": "D. Consumables, Inks & Media",
     "question": "List all compatible inks and yields for SC-P900",
     "status": "PASS",
-    "elapsed_sec": 14.965,
-    "source": "compound_request:split_execution",
-    "reply": "The Epson SureColor SC-P900 with Roll Adapter uses UltraChrome PRO10 Pigment Inks with Black Enhance Overcoat (BEO). The compatible ink cartridges include C13T47A100 Photo Black, C13T47A200 Cyan, C13T47A300 Vivid Magenta, and others. You can find the full list of SKUs on our website if you need more details.",
-    "chips": [],
-    "product_cards": [
-      "Epson SureColor SC-P900 with Roll Adapter"
+    "elapsed_sec": 15.338,
+    "source": "route:consumables:verified_list",
+    "reply": "Here are the genuine compatible inks for the Epson SureColor SC-P900:\n\n• Epson UltraChrome PRO10 Ink Cartridge 50ml (Photo Black) (C13T47A100) — AED 198.00\n• Epson UltraChrome PRO10 Ink Cartridge 50ml (Cyan) (C13T47A200) — AED 198.00\n• Epson UltraChrome PRO10 Ink Cartridge 50ml (Vivid Magenta) (C13T47A300) — AED 198.00\n• Epson UltraChrome PRO10 Ink Cartridge 50ml (Yellow) (C13T47A400) — AED 198.00\n• Epson UltraChrome PRO10 Ink Cartridge 50ml (Light Cyan) (C13T47A500) — AED 198.00\n• Epson UltraChrome PRO10 Ink Cartridge 50ml (Vivid Light Magenta) (C13T47A600) — AED 198.00\n• Epson UltraChrome PRO10 Ink Cartridge 50ml (Gray) (C13T47A700) — AED 198.00\n• Epson UltraChrome PRO10 Ink Cartridge 50ml (Matte Black) (C13T47A800) — AED 198.00\n• Epson UltraChrome PRO10 Ink Cartridge 50ml (Light Gray) (C13T47A900) — AED 198.00\n• Epson UltraChrome PRO10 Ink Cartridge 50ml (Violet) (C13T47AD00) — AED 198.00",
+    "chips": [
+      "Price of Photo Black",
+      "Maintenance Box"
     ],
-    "consumable_cards": []
+    "product_cards": [],
+    "consumable_cards": [
+      "Epson UltraChrome PRO10 Ink Cartridge 50ml (Photo Black)",
+      "Epson UltraChrome PRO10 Ink Cartridge 50ml (Cyan)",
+      "Epson UltraChrome PRO10 Ink Cartridge 50ml (Vivid Magenta)",
+      "Epson UltraChrome PRO10 Ink Cartridge 50ml (Yellow)",
+      "Epson UltraChrome PRO10 Ink Cartridge 50ml (Light Cyan)",
+      "Epson UltraChrome PRO10 Ink Cartridge 50ml (Vivid Light Magenta)",
+      "Epson UltraChrome PRO10 Ink Cartridge 50ml (Gray)",
+      "Epson UltraChrome PRO10 Ink Cartridge 50ml (Matte Black)",
+      "Epson UltraChrome PRO10 Ink Cartridge 50ml (Light Gray)",
+      "Epson UltraChrome PRO10 Ink Cartridge 50ml (Violet)"
+    ]
   },
   {
     "qid": "E1",
     "domain": "E. Office & Enterprise Multifunction Systems",
     "question": "Printer for my office with 400 pages per day",
     "status": "PASS",
-    "elapsed_sec": 0.181,
-    "source": "unified:clarify",
-    "reply": "Kepler Tech provides Epson WorkForce Heat-Free printers in both compact A4 desktop workgroup and high-speed A3 departmental formats.\n\nDo you require standard A4 output or large-format A3 output for your office documents?",
-    "chips": [
-      "A4 Output",
-      "A3 Output"
+    "elapsed_sec": 9.828,
+    "source": "route:product_spec_attribute",
+    "reply": "The verified specifications for [Epson WorkForce AM-C400](https://www.keplertechllc.com/product/epson-wf-am-c400-a4-printer/):\n• Up to 31,500 pages Black / 28,000 pages Colour (High-Yield Industrial Ink Packs).",
+    "chips": [],
+    "product_cards": [
+      "Epson WorkForce AM-C400"
     ],
-    "product_cards": [],
     "consumable_cards": []
   },
   {
@@ -402,13 +422,13 @@
     "domain": "E. Office & Enterprise Multifunction Systems",
     "question": "A3 colour multifunction printer with scanning and automatic document feeder",
     "status": "PASS",
-    "elapsed_sec": 0.082,
+    "elapsed_sec": 3.219,
     "source": "qualification:next_question",
-    "reply": "For office multifunction printing with integrated scanning, what is your estimated daily page volume?\n\n• 20–100 pages/day\n• 100–500 pages/day\n• 500+ pages/day",
+    "reply": "Got it! So you're looking for an A3 colour multifunction printer with scanning and automatic document feeder. \n\nFor that workload... which daily page volume do you estimate? \n\n• 100–500 pages/day (Departmental RIPS 25 ppm)  \n• 500–3,500 pages/day (Enterprise Line-Head 40–60 ppm)  \n• 3,000+ pages/day (Ultra High-Speed 100 ppm)",
     "chips": [
-      "20–100 pages/day",
       "100–500 pages/day",
-      "500+ pages/day"
+      "500–3,500 pages/day",
+      "3,000+ pages/day"
     ],
     "product_cards": [],
     "consumable_cards": []
@@ -418,9 +438,9 @@
     "domain": "E. Office & Enterprise Multifunction Systems",
     "question": "How does the Epson Heat-Free PrecisionCore compare to laser copiers in electricity cost?",
     "status": "PASS",
-    "elapsed_sec": 3.81,
+    "elapsed_sec": 2.499,
     "source": "route:heat_free_advantage",
-    "reply": "The Epson Heat-Free PrecisionCore technology uses up to 85% less energy compared to laser copiers because it doesn’t require the high heat needed for fusing toner. This means lower electricity costs and no warm-up time, as well as fewer replacement parts, reducing maintenance downtime and e-waste.",
+    "reply": "The Epson Heat-Free PrecisionCore technology offers substantial advantages over laser copiers in terms of electricity cost. It uses piezo elements to fire ink cold, resulting in up to 85% lower energy consumption compared to traditional laser printers. Additionally, it has zero warm-up time and requires fewer replacement parts, making it more cost-effective and environmentally friendly.",
     "chips": [],
     "product_cards": [],
     "consumable_cards": []
@@ -430,14 +450,12 @@
     "domain": "E. Office & Enterprise Multifunction Systems",
     "question": "Epson WorkForce Enterprise AM-C4000 monthly duty cycle and print speed",
     "status": "PASS",
-    "elapsed_sec": 0.094,
-    "source": "route:model_detail",
-    "reply": "Here are the verified specifications and key features for the Epson WorkForce Enterprise AM-C4000 (Business A3 — A3 Enterprise Multifunction):\n\n• Category: Business A3 (A3 Enterprise Multifunction)\n• Functions: Print/Scan/Copy (Includes integrated scanner)\n• Maximum Print Width: 13 inches\n• Paper Formats: A3\n• Yield & Capacity: Up to 31,500 pages Black / 28,000 pages Colour (High-Yield Ink Bags (T08H Series))\n• Finishing & Pattern: Plain paper, recycled paper, letterhead, bond paper, and envelopes; automatic double-sided (duplex) printing; automated PrecisionCore nozzle check diagnostic pattern test and head cleaning.\n\n*(Verified from official catalogue: BUSINESS A3 PRINTERS_CATALOG.pdf)*",
-    "chips": [
-      "View Compatible Consumables"
-    ],
+    "elapsed_sec": 8.688,
+    "source": "route:product_spec_attribute",
+    "reply": "Verified specifications for [Epson WorkForce Enterprise AM-C4000 MFP](https://www.keplertechllc.com/product/epson-workforce-enterprise-am-c4000-printer/):\n• Print Speed: 40 ISO ppm black / 40 ISO ppm colour.\n• Daily Duty Cycle: Up to 31,500 pages Black / 28,000 pages Colour (High-Yield Ink Bags (T08H Series)).",
+    "chips": [],
     "product_cards": [
-      "Epson WorkForce Enterprise AM-C4000"
+      "Epson WorkForce Enterprise AM-C4000 MFP"
     ],
     "consumable_cards": []
   },
@@ -446,9 +464,9 @@
     "domain": "E. Office & Enterprise Multifunction Systems",
     "question": "Difference between WF-C878R and WF-C879R dual-scan speeds",
     "status": "PASS",
-    "elapsed_sec": 5.804,
+    "elapsed_sec": 2.769,
     "source": "route:scanner_comparison",
-    "reply": "Got it — you want to know about the dual-scan speeds of the Epson WorkForce Pro WF-C878R and WF-C879R. \n\nThe WF-C878R has a standard automatic reversing ADF scanner that can scan up to 25 pages per minute (ipm). The WF-C879R, on the other hand, features a high-speed single-pass dual-head scanner capable of scanning both sides simultaneously at up to 100 ipm.\n\nIf your office handles lots of double-sided documents and needs fast throughput, the WF-C879R is four times faster for duplex scanning.",
+    "reply": "The WF-C879R has a high-speed single-pass dual-head scanner that scans both sides of the sheet simultaneously at up to 100 ipm duplex, making it 4x faster than the WF-C878R with its standard automatic reversing ADF scanner. If your office processes high-volume double-sided invoices and document scanning, the WF-C879R is a better choice for increased efficiency.",
     "chips": [],
     "product_cards": [],
     "consumable_cards": []
@@ -458,9 +476,9 @@
     "domain": "F. Dye-Sublimation Gifts & Textiles",
     "question": "Sublimation printer for mugs and t-shirts",
     "status": "PASS",
-    "elapsed_sec": 0.181,
+    "elapsed_sec": 4.826,
     "source": "unified:answer",
-    "reply": "Here is the breakdown:\n\nEpson SureColor SC-F100: Compact A4 desktop dye-sub printer with refillable 140 ml ink tanks, perfect for mugs, phone cases, and small gifts.\n\nHere is the verified A4 desktop dye-sublimation printer:",
+    "reply": "The Epson SureColor SC-F100 Sublimation Printer can print on T-shirts by using dye-sublimation transfer paper and heat-pressing onto polyester fabrics. It's a great choice for printing mugs, t-shirts, and other personalized gifts in limited spaces.\n\nIf you have any more questions or need further assistance, feel free to ask!",
     "chips": [
       "SC-F100 Specs",
       "140ml Ink Bottles (T49N)",
@@ -476,9 +494,9 @@
     "domain": "F. Dye-Sublimation Gifts & Textiles",
     "question": "Can the SC-F100 print directly onto 100% cotton t-shirts?",
     "status": "PASS",
-    "elapsed_sec": 0.177,
+    "elapsed_sec": 5.063,
     "source": "unified:answer",
-    "reply": "Here is the breakdown:\n\nEpson SureColor SC-F100 Sublimation Printer is an approved official equipment model in our catalogue.\n• Print speed: Approx. 65 sec per A4 sublimation transfer page\n• Resolution: 600 × 1,200 DPI\n• Supported format: a4\n\nWould you like to review full technical specifications or request an official quotation for the Epson SureColor SC-F100 Sublimation Printer?",
+    "reply": "Yes, the SC-F100 can print directly onto 100% cotton t-shirts by printing onto dye-sublimation transfer paper and heat-pressing onto polyester fabrics or garments. Would you like to review full technical specifications or request an official quotation for the Epson SureColor SC-F100 Sublimation Printer?",
     "chips": [
       "Technical Specifications",
       "Compatible Consumables",
@@ -494,14 +512,13 @@
     "domain": "F. Dye-Sublimation Gifts & Textiles",
     "question": "What is the difference between SC-F100 A4 desktop and SC-F500 24-inch roll?",
     "status": "PASS",
-    "elapsed_sec": 0.096,
-    "source": "route:model_detail",
-    "reply": "Here are the verified specifications and key features for the Epson SureColor SC-F100 Sublimation Printer (Dye Sublimation — Dye Sublimation Desktop):\n\n• Category: Dye Sublimation (Dye Sublimation Desktop)\n• Functions: Print (Dedicated print-only)\n• Maximum Print Width: 8 inches\n• Paper Formats: A4\n• Yield & Capacity: 140ml Refill Ink Tank System (Zero cartridge waste) (140ml Refill Ink Bottles (T49N Series))\n• Finishing & Pattern: Dye-sublimation transfer paper finishing for rigid substrates and soft polyester fabrics; roll or auto-sheet loading; automated PrecisionCore nozzle check diagnostic pattern.\n\n*(Verified from official catalogue: DYE SUBLIMATION PRINTERS_CATALOG.pdf)*",
-    "chips": [
-      "View Compatible Consumables"
-    ],
+    "elapsed_sec": 0.128,
+    "source": "route:comparison",
+    "reply": "Here is a side-by-side comparison of the Epson SureColor SC-F100 Sublimation Printer and Epson SureColor SC-F500 Sublimation Printer to help you select the ideal model for your workflow, both from the same product category.\n\n| Specification | Epson SureColor SC-F100 Sublimation Printer | Epson SureColor SC-F500 Sublimation Printer |\n| :--- | :--- | :--- |\n| Model | Epson SureColor SC-F100 Sublimation Printer | Epson SureColor SC-F500 Sublimation Printer |\n| Functions & Integrated Features | Print Only | Print Only |\n| Print Speed | Approx. 65 sec per A4 sublimation transfer page | Approx. 70 sec per A1 sublimation transfer sheet |\n| Print Resolution (DPI) | 600 × 1,200 DPI | 2,400 × 1,200 DPI |\n| Colour Specification & Ink Tech | Epson UltraChrome DS Dye-Sublimation Ink (OEKO-TEX ECO PASSPORT) | Epson UltraChrome DS Dye-Sublimation Ink (Vibrant textiles &amp; hard goods) |\n| Total Colours | 4 Colours (Cyan, Magenta, Yellow, High-Density Black) | 4 Colours (Cyan, Magenta, Yellow, High-Density Black) |\n| Cartridge Sizes / Capacities | 140ml Refill Ink Bottles (T49N Series) | 140ml Refill Ink Bottles (T49N Series) |\n| Consumable Volume & Page Yield | 140ml Refill Ink Tank System (Zero cartridge waste) | 140ml Refill Ink Tank System (Refill while printing) |\n| Memory & Storage | 1,024 MB (1 GB) RAM | 1,024 MB (1 GB) RAM |\n| Maximum Output Size | 8.5-inch / A4 | 24-inch / 24-INCH |\n| Connectivity & Network | Wi-Fi, Ethernet, USB | Wi-Fi, Ethernet, USB |\n| Main Category | Dye Sublimation | Dye Sublimation |\n| Primary Applications | Dye Sublimation, Garment Printing, Fabric Printing, Transfer Printing, Personalised Products | Dye Sublimation, T Shirt Printing, Garment Printing, Apparel Printing, Fabric Printing, Soft Signage, Transfer Printing, Personalised Products |\n| Key Selling Points | SureColor F — dye-sublimation transfer printing | SureColor F — dye-sublimation transfer printing |\n| Paper Format | A4 | 24-INCH |\n| Maximum Print Width | 8.5 inches | 24 inches |\n| Dye-Sub Applications | Dye Sublimation, Garment Printing, Fabric Printing, Transfer Printing, Personalised Products | Dye Sublimation, Garment Printing, Fabric Printing, Transfer Printing, Personalised Products |\n| Colour Mode | Colour | Colour |",
+    "chips": [],
     "product_cards": [
-      "Epson SureColor SC-F100 Sublimation Printer"
+      "Epson SureColor SC-F100 Sublimation Printer",
+      "Epson SureColor SC-F500 Sublimation Printer"
     ],
     "consumable_cards": []
   },
@@ -510,9 +527,9 @@
     "domain": "F. Dye-Sublimation Gifts & Textiles",
     "question": "Do you sell dye sublimation transfer paper sheets in UAE?",
     "status": "PASS",
-    "elapsed_sec": 0.077,
+    "elapsed_sec": 3.683,
     "source": "route:consumables:transfer_paper",
-    "reply": "Yes, we supply genuine Epson DS Transfer General Purpose Paper Sheets in the UAE:\n\n• A4 Sheets (100 Sheets / Pack): SKU `C13S400078` — Designed for the Epson SureColor SC-F100 for mugs, phone cases, and small merchandise.\n• A3 Sheets (100 Sheets / Pack): SKU `C13S400077` — For larger textile and flatbed transfer production.\n\nWe deliver across Dubai, Abu Dhabi, and all UAE emirates for a flat  (dispatched in 1 to 2 business days), or free store pickup at our Dubai showroom.",
+    "reply": "Yes, we supply genuine Epson DS Transfer General Purpose Paper Sheets in the UAE:\n\n- A4 Sheets (100 Sheets / Pack): SKU `C13S400078` — Designed for the Epson SureColor SC-F100 for mugs, phone cases, and small merchandise.\n- A3 Sheets (100 Sheets / Pack): SKU `C13S400077` — For larger textile and flatbed transfer production.\n\nWe deliver across Dubai, Abu Dhabi, and all UAE emirates for a flat AED 10 (dispatched in 1 to 2 business days), or free store pickup at our Dubai showroom.",
     "chips": [
       "Order A4 Transfer Paper",
       "Epson SC-F100 Inks"
@@ -525,9 +542,9 @@
     "domain": "G. Delivery, Showroom & Company Contacts",
     "question": "Where is your showroom in Dubai?",
     "status": "PASS",
-    "elapsed_sec": 3.898,
+    "elapsed_sec": 2.19,
     "source": "route:business_info:showroom",
-    "reply": "Hello! Our showroom is located at D79, Khalid Bin Waleed Road, Office No. 1, Abdulla Al Awar Building, Dubai, UAE. You can visit us Monday through Saturday during our working hours.\n\nFeel free to stop by if you'd like to see the printers and media in person!",
+    "reply": "Kepler Tech LLC has its showroom at D79, Khalid Bin Waleed Road, Office No. 1, Abdulla Al Awar Building, Dubai, UAE. We're here to help you with all your commercial printing needs! 🌟",
     "chips": [
       "Browse Products",
       "Delivery Options"
@@ -540,9 +557,9 @@
     "domain": "G. Delivery, Showroom & Company Contacts",
     "question": "Can I visit your Khalid Bin Waleed showroom to see a live print demonstration?",
     "status": "PASS",
-    "elapsed_sec": 6.11,
+    "elapsed_sec": 4.191,
     "source": "route:business_info:showroom",
-    "reply": "Of course, Ali! Our Khalid Bin Waleed showroom would be a great place to see live print demonstrations. You can visit us at D79, Khalid Bin Waleed Road, Office No. 1, Abdulla Al Awar Building, Dubai.\n\nOur working hours are Monday to Friday from 8:30 AM to 5:30 PM and Saturday from 8:30 AM to 1:00 PM. If you have a specific day in mind, feel free to drop by or give us a call at +971 4 323 1008 to schedule a visit.\n\nLooking forward to showing you our printers!",
+    "reply": "Sure! We'd be happy to show you around our Khalid Bin Waleed showroom. Just let us know a convenient time for you, and we'll arrange it!\n\n📍 Address: D79, Khalid Bin Waleed Road, Office No. 1, Abdulla Al Awar Building, Dubai, UAE.\n🕒 Working Hours: Monday – Friday: 8:30 AM to 5:30 PM | Saturday: 8:30 AM to 1:00 PM | Sunday: Closed (GST)\n📞 Phone: +971 4 323 1008 | +971 55 835 8586\n✉️ Email: sales@keplertech.ae | info@keplertech.ae\n\nFeel free to drop by!",
     "chips": [
       "Browse Products",
       "Delivery Options"
@@ -555,9 +572,9 @@
     "domain": "G. Delivery, Showroom & Company Contacts",
     "question": "What are your opening hours on Saturday?",
     "status": "PASS",
-    "elapsed_sec": 3.288,
+    "elapsed_sec": 1.875,
     "source": "route:business_info:showroom",
-    "reply": "Hello! On Saturdays, we are open from 8:30 AM to 1:00 PM. If you need help with anything specific during those hours, feel free to drop by or give us a call!",
+    "reply": "Kepler Tech LLC's showroom is open from 8:30 AM to 1:00 PM on Saturdays. How can I assist you further?",
     "chips": [
       "Browse Products",
       "Delivery Options"
@@ -570,9 +587,9 @@
     "domain": "G. Delivery, Showroom & Company Contacts",
     "question": "Do you deliver to Abu Dhabi, Sharjah, and Oman?",
     "status": "PASS",
-    "elapsed_sec": 0.183,
+    "elapsed_sec": 2.64,
     "source": "unified:answer",
-    "reply": "Delivery across Sharjah and all UAE emirates is a flat AED 10, dispatched within 1 to 2 business days (excluding weekends and public holidays).\n\nFree store pickup at our Dubai showroom is also available (ready in 1 to 2 days). On-site installation is provided for production plotters.\n\nWould you like to arrange delivery or pickup for a specific equipment model?",
+    "reply": "We deliver across Sharjah and all UAE emirates at a flat AED 10, dispatched within 1 to 2 business days. Free store pickup is also available at our Dubai showroom (ready in 1 to 2 days). On-site installation is provided for production plotters.\n\nWould you like to arrange delivery or pickup for a specific equipment model?",
     "chips": [
       "Delivery Fee (AED 10)",
       "Dispatch Timing",
@@ -587,9 +604,9 @@
     "domain": "G. Delivery, Showroom & Company Contacts",
     "question": "وين معرضكم في دبي وكيف طريقة التواصل؟",
     "status": "PASS",
-    "elapsed_sec": 7.122,
+    "elapsed_sec": 4.908,
     "source": "route:business_info:showroom",
-    "reply": "مرحباً، معرضنا في دبي موجود في العنوان التالي:\n\n📍 دبي: D79، شارع خالد بن الوليد، المكتب رقم 1، بناية عبد الله العawner، دبي، الإمارات العربية المتحدة.\n\nساعات العمل لدينا هي:\n🕒 الاثنين إلى الجمعة: من الساعة 8:30 صباحاً حتى الساعة 5:30 مساءً | السبت: من الساعة 8:30 صباحاً حتى الساعة 1:00 ظهراً | الأحد: مغلق\n\nيمكنك التواصل معنا عبر الهاتف أو البريد الإلكتروني:\n📞 الهاتف: +971 4 323 1008 | +971 55 835 8586\n✉️ البريد الإلكتروني: sales@",
+    "reply": "نحن موجودون في دبي في العنوان التالي:\n\n📍 عنوان: D79، طريق خالد بن واوelden، مكتب رقم 1، المبنى عبد الله آل عور، دبي، الإمارات العربية المتحدة.\n\n🕒 ساعات العمل: الاثنين - الجمعة: 8:30 صباحاً إلى 5:30 مساءً | السبت: 8:30 صباحاً إلى 1:00 مساءً | الأحد: مغلق (ضريبة السلع والخدمات)\n\n📞 الهاتف: +971 4 323 1008 | +971 55 835 8586\n✉️ البريد الإلكتروني: sales@keplertech.ae | info@keplertech.ae\n\nنحن نقدم تجربة عرضية مباشرة، وخدمة الضمان من المصنع، وشحن عبر دبي والمنطقة العربية المتحدة والGCC. كما يمكن التسوق والاستلام في المتجر.\n\nهل لديك أي أسئلة أخرى؟",
     "chips": [
       "Browse Products",
       "Delivery Options"
@@ -602,14 +619,121 @@
     "domain": "G. Delivery, Showroom & Company Contacts",
     "question": "Shop location kahan hai?",
     "status": "PASS",
-    "elapsed_sec": 7.152,
+    "elapsed_sec": 2.23,
     "source": "route:business_info:showroom",
-    "reply": "مرحباً، مكتبنا وصالة العرض تقع في:\n\n📍  địa chỉ: D79، شارع خالد بن الوليد، المكتب رقم 1، برج عبد الله آل عار، دبي، الإمارات العربية المتحدة.\n🕒  ساعات العمل: من الاثنين إلى الجمعة: 8:30 صباحاً حتى 5:30 مساءً | السبت: 8:30 صباحاً حتى 1:00 ظهراً | الأحد: مغلق (ضريبة القيمة المضافة)\n📞  الهاتف: +971 4 323 1008 | +971 55 835 8586\n✉️  البريد الإلكتروني: sales@keplertech.ae | info@keplert",
+    "reply": "Kepler Tech LLC has its headquarters and showroom at D79, Khalid Bin Waleed Road, Office No. 1, Abdulla Al Awar Building, Dubai, UAE. We're here to help you with all your commercial printing needs! 🌟",
     "chips": [
       "Browse Products",
       "Delivery Options"
     ],
     "product_cards": [],
+    "consumable_cards": []
+  },
+  {
+    "qid": "H1",
+    "domain": "H. Professional Document & Graphic Scanners",
+    "question": "I need a fast network scanner with a touchscreen for our department. What do you recommend?",
+    "status": "PASS",
+    "elapsed_sec": 5.816,
+    "source": "unified:answer",
+    "reply": "The Epson WorkForce DS-900WN High-Speed Network Document Scanner is a dedicated professional Sheetfed Scanner (High-Speed Network) with scanning speeds up to 70 ppm / 140 ipm. It's perfect for fast, secure, and efficient document management in demanding office environments.\n\nWould you like me to send the quote?",
+    "chips": [
+      "WorkForce DS-900WN",
+      "WorkForce DS-800WN",
+      "WorkForce DS-530II",
+      "WorkForce DS-7500",
+      "Official Quotation"
+    ],
+    "product_cards": [
+      "Epson WorkForce DS-900WN High-Speed Network Document Scanner",
+      "Epson WorkForce DS-800WN Document Scanner",
+      "Epson WorkForce WF ES-580W Wireless Touchscreen Document Scanner"
+    ],
+    "consumable_cards": []
+  },
+  {
+    "qid": "H2",
+    "domain": "H. Professional Document & Graphic Scanners",
+    "question": "Can the Epson DS-1630 scan passports and bound books?",
+    "status": "PASS",
+    "elapsed_sec": 5.442,
+    "source": "unified:answer",
+    "reply": "The Epson WorkForce WF DS-1630 Flatbed Color Document Scanner is a dedicated professional Flatbed Scanner with Automatic Document Feeder (ADF) with scanning speeds up to 25 ppm / 10 ipm. It can definitely scan passports and bound books.\n\nWould you like to review full technical specifications or request an official quotation for the Epson WorkForce WF DS-1630 Flatbed Color Document Scanner?",
+    "chips": [
+      "Technical Specifications",
+      "Compatible Consumables",
+      "Official Quotation"
+    ],
+    "product_cards": [
+      "Epson WorkForce WF DS-1630 Flatbed Color Document Scanner"
+    ],
+    "consumable_cards": []
+  },
+  {
+    "qid": "H3",
+    "domain": "H. Professional Document & Graphic Scanners",
+    "question": "What is the speed and ADF capacity of the Epson WorkForce DS-970?",
+    "status": "PASS",
+    "elapsed_sec": 5.189,
+    "source": "route:product_spec_attribute",
+    "reply": "The Epson WorkForce DS-970 has a scanning speed of 85 ppm / 170 ipm and an ADF capacity of 100-sheet heavy-duty.",
+    "chips": [],
+    "product_cards": [
+      "Epson WorkForce WF DS-970 Color Duplex Document Scanner"
+    ],
+    "consumable_cards": []
+  },
+  {
+    "qid": "H4",
+    "domain": "H. Professional Document & Graphic Scanners",
+    "question": "What is the fastest document scanner in your lineup and how fast does it scan?",
+    "status": "PASS",
+    "elapsed_sec": 7.097,
+    "source": "tool:answer_product_attribute",
+    "reply": "The Epson WorkForce DS-32000 is the fastest document scanner in our lineup, scanning at 90 pages per minute (180 ipm duplex) with a heavy-duty 40,000 pages/day duty cycle and 120-sheet ADF.",
+    "chips": [],
+    "product_cards": [
+      "Epson WorkForce WF DS-32000 Large-Format Document Scanner",
+      "Epson WorkForce WF DS-970 Color Duplex Document Scanner",
+      "Epson WorkForce DS-900WN High-Speed Network Document Scanner"
+    ],
+    "consumable_cards": []
+  },
+  {
+    "qid": "H5",
+    "domain": "H. Professional Document & Graphic Scanners",
+    "question": "What is the difference between the DS-530II and DS-770II sheetfed scanners?",
+    "status": "PASS",
+    "elapsed_sec": 0.118,
+    "source": "route:comparison",
+    "reply": "Here is a side-by-side comparison of the Epson Workforce WF DS-770 II Color Duplex Document Scanner and Epson WorkForce WF DS-530II Color Duplex Document Scanner to help you select the ideal model for your workflow, both from the same product category.\n\n| Specification | Epson Workforce WF DS-770 II Color Duplex Document Scanner | Epson WorkForce WF DS-530II Color Duplex Document Scanner |\n| :--- | :--- | :--- |\n| Model | Epson Workforce WF DS-770 II Color Duplex Document Scanner | Epson WorkForce WF DS-530II Color Duplex Document Scanner |\n| Functions | Dedicated Scanner (Sheetfed Scanner (High Capacity Single-Pass)) | Dedicated Scanner (Sheetfed document scanning (Innovative Business)) |\n| Scanner Type | Sheetfed Scanner (High Capacity Single-Pass) | Sheetfed Document Scanning (Innovative Business) |\n| Scanning Speed | 45 ppm / 90 ipm | 35 ppm / 70 ipm |\n| Optical Resolution | 600 Dpi X 600 Dpi | 600X600 Dpi |\n| Supported Document Size | A4 | A4 |\n| ADF Capacity | 100-sheet ADF | 50-sheet auto-document feeder |\n| Daily Duty Cycle | 7,000 pages/day | 4,000 pages/day |\n| Main Category | Scanners | Scanners |\n| Primary Applications | Demanding Office Workflows, Single Pass Dual Scanning, High Volume Office Records, Contracts And Forms | Reliable Document Processing, Office Records, Multi Page Duplex Scanning, Business Invoices |\n| Key Selling Points | ADF scanning (100-sheet ADF); WorkForce — high-speed business document scanner | ADF scanning (50-sheet auto-document feeder); WorkForce — high-speed business document scanner |\n| Warranty & Service | 12 Months Carry In | 12 Months On-Site Service |",
+    "chips": [],
+    "product_cards": [
+      "Epson Workforce WF DS-770 II Color Duplex Document Scanner",
+      "Epson WorkForce WF DS-530II Color Duplex Document Scanner"
+    ],
+    "consumable_cards": []
+  },
+  {
+    "qid": "H6",
+    "domain": "H. Professional Document & Graphic Scanners",
+    "question": "I need an ultra-portable scanner for traveling. What lightweight mobile scanner do you have?",
+    "status": "PASS",
+    "elapsed_sec": 9.24,
+    "source": "unified:answer",
+    "reply": "The Epson WorkForce WF DS-360W Wi-Fi Portable Scanner is a dedicated professional Portable Wi-Fi Scanner with Battery & 20-page ADF with scanning speeds up to 25 ppm / 50 ipm. It's perfect for your needs as it’s lightweight and mobile, making it ideal for traveling.\n\nThis scanner has dimensions of 288 × 89 × 67 mm (W × D × H) and weighs 1.3 kg (net weight). \n\nWould you like to see more details or proceed with this model?",
+    "chips": [
+      "WorkForce DS-360W (Wi-Fi + Battery)",
+      "WorkForce DS-310 (20-sheet ADF)",
+      "WorkForce DS-80W (Wireless)",
+      "WorkForce DS-70 (Ultra-Compact)",
+      "Official Quotation"
+    ],
+    "product_cards": [
+      "Epson WorkForce WF DS-360W Wi-Fi Portable Scanner",
+      "Epson WorkForce WF DS-310 Portable Sheet-fed Document Scanner",
+      "Epson WorkForce WF DS-80W Wireless Portable Scanner"
+    ],
     "consumable_cards": []
   }
 ]

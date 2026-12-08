@@ -220,8 +220,8 @@ class TestVerifiedPrintersAndConsumables(unittest.TestCase):
         t2 = self.orchestrator.process_turn("What is the weight and supported print sizes for the CY-02?", state=state)
         reply2 = t2.get("reply", "")
         self.assertIn("13.8 kg", reply2)
-        self.assertIn("4×6", reply2)
-        self.assertIn("6×8", reply2)
+        self.assertTrue("4×6" in reply2 or "4x6" in reply2)
+        self.assertTrue("6×8" in reply2 or "6x8" in reply2)
         self.assertNotIn("5×7", reply2.split("Note")[0])
 
         # Turn 3: Ask for CY-02 cost per print
@@ -248,7 +248,7 @@ class TestVerifiedPrintersAndConsumables(unittest.TestCase):
         t6 = self.orchestrator.process_turn("Can either of those print 8x12 photos? Does the CX-02W handle that?", state=state)
         reply6 = t6.get("reply", "")
         self.assertTrue("CX-02W" in reply6 or "cx-02w" in reply6.lower())
-        self.assertIn("8×12", reply6)
+        self.assertTrue("8×12" in reply6 or "8x12" in reply6)
 
         # Turn 7: Check CX-02W pack yield and per print cost
         t7 = self.orchestrator.process_turn("What is the per print cost and pack yield for 8x12 on the CX-02W?", state=state)
@@ -305,6 +305,46 @@ class TestVerifiedPrintersAndConsumables(unittest.TestCase):
             self.assertNotIn(url.lower(), printer_urls, f"SKU {sku} URL must not be circular to hardware printer")
             cat = str(prod.get("category", "")).strip()
             self.assertTrue(len(cat) > 0, f"SKU {sku} must have a category")
+
+    def test_epson_photo_consumables_compatibility(self):
+        """Validates cross-model compatibility and isolation for Epson SureColor Photo Printers."""
+        # 1. SC-P700 vs SC-P900 ink interchangeability
+        r1 = self.orchestrator.process_turn("Can I use SC-P900 ink cartridges in the SC-P700?", state=ConversationState(session_id="epson-cons-1"))
+        reply1 = r1.get("reply", "")
+        self.assertTrue("no" in reply1.lower() or "not interchangeable" in reply1.lower() or "incompatible" in reply1.lower())
+        self.assertIn("25ml", reply1)
+        self.assertIn("50ml", reply1)
+        self.assertIn("C12C935711", reply1)
+
+        # 2. SC-P7500 vs SC-P9500 ink compatibility
+        r2 = self.orchestrator.process_turn("Can I use the same ink cartridges in the Epson SC-P7500 and SC-P9500?", state=ConversationState(session_id="epson-cons-2"))
+        reply2 = r2.get("reply", "")
+        self.assertTrue("yes" in reply2.lower() or "compatible" in reply2.lower() or "same ink cartridges" in reply2.lower())
+        self.assertTrue("pro12" in reply2.lower() or "ultrachrome" in reply2.lower())
+
+        # 3. SC-P6500 vs SC-P8500 ink compatibility
+        r3 = self.orchestrator.process_turn("Are the ink cartridges for SC-P6500 compatible with SC-P8500?", state=ConversationState(session_id="epson-cons-3"))
+        reply3 = r3.get("reply", "")
+        self.assertTrue("yes" in reply3.lower() or "compatible" in reply3.lower())
+        self.assertTrue("pro6" in reply3.lower() or "ultrachrome" in reply3.lower())
+
+        # 4. SC-P9500 vs SC-P20500 ink non-interchangeability
+        r4 = self.orchestrator.process_turn("Can the SC-P20500 use SC-P9500 ink cartridges?", state=ConversationState(session_id="epson-cons-4"))
+        reply4 = r4.get("reply", "")
+        self.assertTrue("no" in reply4.lower() or "cannot" in reply4.lower() or "incompatible" in reply4.lower())
+        self.assertTrue("1.6" in reply4 or "bulk" in reply4.lower() or "packs" in reply4.lower())
+
+        # 5. SC-P8500D maintenance box
+        r5 = self.orchestrator.process_turn("Which maintenance box is compatible with Epson SC-P8500D?", state=ConversationState(session_id="epson-cons-5"))
+        reply5 = r5.get("reply", "")
+        cards5 = r5.get("consumable_cards", [])
+        self.assertTrue("C13S210115" in reply5 or any(c.get("sku") == "C13S210115" for c in cards5))
+
+        # 6. SC-P5300 200ml inks
+        r6 = self.orchestrator.process_turn("What ink cartridges does the Epson SC-P5300 use?", state=ConversationState(session_id="epson-cons-6"))
+        reply6 = r6.get("reply", "")
+        cards6 = r6.get("consumable_cards", [])
+        self.assertTrue("200ml" in reply6 or "PRO10" in reply6 or any("C13T55W" in (c.get("sku") or "") for c in cards6))
 
 
 if __name__ == "__main__":

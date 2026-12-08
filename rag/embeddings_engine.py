@@ -13,7 +13,7 @@ from typing import List, Dict, Any, Optional, Tuple
 import numpy as np
 import requests
 
-from config import OLLAMA_BASE_URL, EMBEDDING_MODEL, USE_NEURAL_EMBEDDINGS
+from config import OLLAMA_BASE_URL, OLLAMA_API_KEY, EMBEDDING_MODEL, USE_NEURAL_EMBEDDINGS
 
 logger = logging.getLogger("rag.embeddings")
 
@@ -35,6 +35,8 @@ class EmbeddingsEngine:
         self.embeddings: Optional[np.ndarray] = None  # shape: (N, D)
         self.doc_ids: List[str] = []
         self.session = requests.Session()
+        if OLLAMA_API_KEY:
+            self.session.headers["Authorization"] = f"Bearer {OLLAMA_API_KEY}"
         self._is_available: Optional[bool] = None
 
     def is_available(self) -> bool:

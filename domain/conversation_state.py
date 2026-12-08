@@ -39,6 +39,55 @@ class CanonicalProductFocus:
         )
 
 
+def create_turn_record(
+    role: str,
+    content: str,
+    timestamp: Optional[float] = None,
+    sender: Optional[str] = None,
+    **extra
+) -> Dict[str, Any]:
+    """
+    Creates a canonical, timestamped conversation turn record for both
+    customer input and assistant/specialist output.
+    """
+    import time
+    from datetime import datetime, timezone
+    ts = float(timestamp if timestamp is not None else time.time())
+    dt_utc = datetime.fromtimestamp(ts, tz=timezone.utc)
+    iso_str = dt_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    try:
+        from zoneinfo import ZoneInfo
+        dubai_tz = ZoneInfo("Asia/Dubai")
+        dt_dubai = datetime.fromtimestamp(ts, tz=dubai_tz)
+        time_str = dt_dubai.strftime("%I:%M:%S %p GST")
+        date_time_str = dt_dubai.strftime("%Y-%m-%d %I:%M:%S %p GST")
+    except Exception:
+        time_str = dt_utc.strftime("%I:%M:%S %p UTC")
+        date_time_str = dt_utc.strftime("%Y-%m-%d %I:%M:%S %p UTC")
+
+    record: Dict[str, Any] = {
+        "role": role,
+        "content": content,
+        "timestamp": round(ts, 3),
+        "created_at": iso_str,
+        "time": time_str,
+        "date_time": date_time_str,
+    }
+    if sender:
+        record["sender"] = sender
+    elif role == "user":
+        record["sender"] = "user"
+    elif role == "assistant":
+        record["sender"] = "bot"
+
+    for k, v in extra.items():
+        if v is not None:
+            record[k] = v
+
+    return record
+
+
 @dataclass
 class ConversationState:
     """Complete conversation state that preserves customer memory and qualification requirements."""
@@ -96,6 +145,15 @@ class ConversationState:
     requested_ink_color: Optional[str] = None
     active_consumable: Optional[Dict[str, Any]] = None
     active_consumables: List[Dict[str, Any]] = field(default_factory=list)
+    last_spec_attribute: Optional[str] = None
+    last_offered_action: Optional[str] = None
+
+    # ── Long-running Turn Continuation Ledger ────────────────────────────
+    pending_continuation_query: Optional[str] = None
+    pending_continuation_evidence: Optional[Dict[str, Any]] = None
+    pending_continuation_cards: Optional[Dict[str, Any]] = None
+    pending_continuation_source: Optional[str] = None
+    continuation_requested: bool = False
 
     # ── Operational ──────────────────────────────────────────────────────
     awaiting_field: Optional[str] = None
@@ -105,6 +163,7 @@ class ConversationState:
     history_turns: List[Dict[str, Any]] = field(default_factory=list)
     turn_count: int = 0
     state_version: int = 3
+    category_switched_at_turn: Optional[int] = None
     # ── Template Variety Control ─────────────────────────────────────────
     last_opener_index: Optional[int] = None
     last_pricing_index: Optional[int] = None
@@ -143,6 +202,12 @@ class ConversationState:
                 self.active_product = p_obj
         except Exception:
             pass
+
+        # Clear obsolete qualification/disambiguation questions once model focus is set
+        if self.pending_question:
+            p_slot = getattr(self, "pending_field", None) or (self.pending_question.get("slot") if isinstance(self.pending_question, dict) else None)
+            if p_slot in ("citizen_format", "photo_format", "format", "paper_size", "print_width", "category", "disambiguation"):
+                self.consume_pending_question()
         return focus
 
     def get_canonical_focus_id(self) -> Optional[str]:
@@ -157,8 +222,11 @@ class ConversationState:
         7. candidate_products[0]["id"]
         8. displayed_product_ids[0]
         """
-        if self.canonical_focus and self.canonical_focus.product_id:
-            return self.canonical_focus.product_id
+        if self.canonical_focus:
+            if hasattr(self.canonical_focus, "product_id") and self.canonical_focus.product_id:
+                return self.canonical_focus.product_id
+            elif isinstance(self.canonical_focus, dict) and self.canonical_focus.get("product_id"):
+                return self.canonical_focus["product_id"]
         if self.last_explicit_product_id:
             return self.last_explicit_product_id
         if self.active_product_id:
@@ -197,7 +265,11 @@ class ConversationState:
             "preferred_language": self.preferred_language,
             "customer_behavior": self.customer_behavior,
             "customer_goal": self.customer_goal,
-            "canonical_focus": self.canonical_focus.to_dict() if self.canonical_focus else None,
+            "canonical_focus": (
+                self.canonical_focus.to_dict()
+                if hasattr(self.canonical_focus, "to_dict")
+                else ({"product_id": str(self.canonical_focus)} if self.canonical_focus else None)
+            ),
             "question_ledger": ql_data,
             "goal_manager": gm_data,
             "stage": self.stage,
@@ -230,6 +302,8 @@ class ConversationState:
             "requested_ink_color": self.requested_ink_color,
             "active_consumable": self.active_consumable,
             "active_consumables": self.active_consumables,
+            "last_spec_attribute": self.last_spec_attribute,
+            "last_offered_action": self.last_offered_action,
             "awaiting_field": self.awaiting_field,
             "pending_disambiguation_model": self.pending_disambiguation_model,
             "unresolved_field_turns": self.unresolved_field_turns,
@@ -237,6 +311,7 @@ class ConversationState:
             "history_turns": self.history_turns,
             "turn_count": self.turn_count or len(self.history_turns),
             "state_version": self.state_version,
+            "category_switched_at_turn": self.category_switched_at_turn,
             "human_agent_active": self.human_agent_active,
             "human_agent_id": self.human_agent_id,
             "human_agent_name": self.human_agent_name,
@@ -248,6 +323,11 @@ class ConversationState:
             "pending_agent_messages": self.pending_agent_messages,
             "unified_dialogue_state": self.unified_dialogue_state,
             "shown_entities": self.shown_entities,
+            "pending_continuation_query": self.pending_continuation_query,
+            "pending_continuation_evidence": self.pending_continuation_evidence,
+            "pending_continuation_cards": self.pending_continuation_cards,
+            "pending_continuation_source": self.pending_continuation_source,
+            "continuation_requested": self.continuation_requested,
         }
 
     @classmethod
@@ -308,6 +388,8 @@ class ConversationState:
             requested_ink_color=data.get("requested_ink_color"),
             active_consumable=data.get("active_consumable"),
             active_consumables=data.get("active_consumables", []),
+            last_spec_attribute=data.get("last_spec_attribute"),
+            last_offered_action=data.get("last_offered_action"),
             awaiting_field=data.get("awaiting_field"),
             pending_disambiguation_model=data.get("pending_disambiguation_model"),
             unresolved_field_turns=data.get("unresolved_field_turns", 0),
@@ -315,6 +397,7 @@ class ConversationState:
             history_turns=data.get("history_turns", []),
             turn_count=data.get("turn_count", 0),
             state_version=data.get("state_version", 3),
+            category_switched_at_turn=data.get("category_switched_at_turn"),
             human_agent_active=bool(data.get("human_agent_active", False)),
             human_agent_id=data.get("human_agent_id"),
             human_agent_name=data.get("human_agent_name"),
@@ -326,6 +409,11 @@ class ConversationState:
             pending_agent_messages=data.get("pending_agent_messages", []),
             unified_dialogue_state=data.get("unified_dialogue_state"),
             shown_entities=data.get("shown_entities", []),
+            pending_continuation_query=data.get("pending_continuation_query"),
+            pending_continuation_evidence=data.get("pending_continuation_evidence"),
+            pending_continuation_cards=data.get("pending_continuation_cards"),
+            pending_continuation_source=data.get("pending_continuation_source"),
+            continuation_requested=bool(data.get("continuation_requested", False)),
         )
 
     # ── State Mutations ──────────────────────────────────────────────────
@@ -390,7 +478,7 @@ class ConversationState:
                 "spectro", "spectro_required", "scanner_required", "scan_required", "category"
             ],
             "citizen_photo": [
-                "print_size", "print_sizes", "ribbon_rewind", "portable", "category"
+                "print_size", "print_sizes", "ribbon_rewind", "portable", "citizen_format", "citizen_capacity", "photo_booth", "category"
             ],
             "dye_sublimation": [
                 "application", "t_shirt", "mug", "apparel", "category"
@@ -401,11 +489,46 @@ class ConversationState:
         }
 
         # Clear dependent slots
-        if old_cat in dependent_slots:
+        if old_cat is None:
+            pass  # Initial category assignment from None; preserve extracted turn requirements
+        elif old_cat in dependent_slots:
             for s in dependent_slots[old_cat]:
                 self.requirements.pop(s, None)
         else:
             self.requirements.clear()
+
+        # Always clear brand/model-specific slots on any category change
+        for s in ("product_line", "target_model", "quote_product", "brand", "photo_brand"):
+            self.requirements.pop(s, None)
+
+        # Enforce strict cross-domain slot hygiene on any category switch
+        if new_category != "office_printer":
+            for s in ("daily_volume", "exact_daily_volume", "monthly_volume", "exact_monthly_volume", "duplex", "functions", "speed_priority"):
+                self.requirements.pop(s, None)
+        if new_category not in ("technical_large_format", "scanners"):
+            for s in ("scanner_required", "scan_required"):
+                self.requirements.pop(s, None)
+        if new_category != "technical_large_format":
+            self.requirements.pop("cad_precision", None)
+        if new_category not in ("technical_large_format", "photography_large_format"):
+            for s in ("print_width", "dual_roll", "dual_roll_required", "spectro", "spectro_required"):
+                self.requirements.pop(s, None)
+        if new_category != "citizen_photo":
+            for s in ("portable", "ribbon_rewind", "citizen_format", "citizen_capacity", "photo_booth"):
+                self.requirements.pop(s, None)
+        if new_category == "citizen_photo":
+            self.requirements["brand"] = "Citizen"
+            self.requirements["product_line"] = "citizen"
+        elif new_category in ("photography_large_format", "technical_large_format", "dye_sublimation", "office_printer", "scanners"):
+            self.requirements["brand"] = "Epson"
+            if new_category == "photography_large_format":
+                self.requirements["photo_brand"] = "epson"
+        if new_category != "dye_sublimation":
+            for s in ("t_shirt", "mug", "apparel"):
+                self.requirements.pop(s, None)
+        if new_category != "scanners":
+            for s in ("scanner_type", "scan_type", "scanner_intent"):
+                self.requirements.pop(s, None)
 
         self.category = new_category
         if new_category:
@@ -422,11 +545,20 @@ class ConversationState:
         self.compared_product_ids = []
         self.active_product = None
         self.active_product_id = None
+        self.last_explicit_product_id = None
+        self.canonical_focus = None
+        self.selected_product_id = None
         self.active_printer_for_consumables = None
+        self.requested_ink_color = None
+        self.active_consumable = None
+        self.active_consumables = []
+        self.missing_fields = []
         self.awaiting_field = None
         self.pending_question = None
         self.pending_field = None
         self.unresolved_field_turns = 0
+        if old_cat != new_category:
+            self.category_switched_at_turn = self.turn_count
 
         if getattr(self, "question_ledger", None):
             self.question_ledger.invalidate_for_topic_switch()
@@ -557,6 +689,7 @@ class ConversationState:
         if isinstance(question, dict):
             self.pending_question = question
             self.pending_field = question.get("slot") or field_name
+            self.awaiting_field = self.pending_field
         else:
             self.pending_question = {
                 "text": str(question),
@@ -566,11 +699,13 @@ class ConversationState:
                 "options": options or [],
             }
             self.pending_field = field_name
+            self.awaiting_field = field_name
 
     def consume_pending_question(self) -> Optional[Any]:
         q = self.pending_question
         self.pending_question = None
         self.pending_field = None
+        self.awaiting_field = None
         return q
 
     def record_frustration(self):
@@ -578,6 +713,19 @@ class ConversationState:
 
     def increment_turn(self):
         self.turn_count += 1
+
+    def append_turn(
+        self,
+        role: str,
+        content: str,
+        timestamp: Optional[float] = None,
+        sender: Optional[str] = None,
+        **extra
+    ) -> Dict[str, Any]:
+        """Appends a timestamped turn record to history_turns and increments turn count."""
+        turn = create_turn_record(role=role, content=content, timestamp=timestamp, sender=sender, **extra)
+        self.history_turns.append(turn)
+        return turn
 
     def format_requirements_summary(self) -> str:
         """Returns a natural, concise summary of all currently gathered requirements."""

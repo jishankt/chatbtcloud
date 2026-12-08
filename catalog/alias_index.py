@@ -122,6 +122,24 @@ class AliasIndex:
             if sc_core_match:
                 variants.add(sc_core_match.group(0))
 
+            # Bare digit model numbers (e.g. "9500", "8500", "7500", "6500", "5300", "3100", "3700", "5100", "5400", "7700", "20500", "5890")
+            num_match = re.search(r"(\d{3,5})", clean)
+            if num_match:
+                digits = num_match.group(1)
+                if len(digits) >= 4 or digits in ("878", "879", "800", "550", "400"):
+                    variants.add(digits)
+                    variants.add(f"how about {digits}")
+                    variants.add(f"what about {digits}")
+
+            # Base model number without trailing single/double letters (e.g. p8500 from p8500d/p8500dm, t7700 from t7700d/t7700dl)
+            sc_num_match = re.search(r"([ftp]\d{3,5})[a-z]{1,3}$", compact)
+            if sc_num_match:
+                base_code = sc_num_match.group(1)
+                variants.add(base_code)
+                variants.add(f"sc-{base_code}")
+                variants.add(f"sc {base_code}")
+                variants.add(f"sc{base_code}")
+
             # Citizen models: "cz01", "cx02", "cy02", "cx02w", "cz-01", "cx-02", "cy-02", "cx-02w"
             cit_match = re.search(r"c[xyz]\d{2}[a-z]?", compact)
             if cit_match:
@@ -142,6 +160,7 @@ class AliasIndex:
     def build_index(self):
         """Indexes every catalogue product with auto-generated variants."""
         self.exact_alias_to_product.clear()
+        self.alias_to_products = {}
         self.short_aliases.clear()
 
         products = catalogue_loader.get_all()
@@ -166,6 +185,10 @@ class AliasIndex:
                     continue
                 # Store alias
                 self.exact_alias_to_product[alias] = p
+                if alias not in self.alias_to_products:
+                    self.alias_to_products[alias] = []
+                if p["id"] not in [x["id"] for x in self.alias_to_products[alias]]:
+                    self.alias_to_products[alias].append(p)
                 if len(alias) <= 8 and not " " in alias:
                     self.short_aliases.add(alias)
 
@@ -180,39 +203,93 @@ class AliasIndex:
         cleaned = re.sub(r"[^a-z0-9\s\-_/]", "", text.lower()).strip()
         tokens = cleaned.split()
 
+        def _is_quantity_or_metric_number(num_str: str, full_text: str) -> bool:
+            if not num_str.isdigit():
+                return False
+            # Normalize commas in numbers e.g. 5,000 -> 5000
+            t_norm = re.sub(r"(\d+),(\d+)", r"\1\2", full_text.lower())
+            # Check if this number in text is associated with volume, pages, docs, price, budget
+            pattern = rf"(?:\b(?:print(?:ing)?|scan(?:ning)?|digitiz(?:e|ing)|around|approx|about|budget\s+of|budget|aed|cost\s+of|under|within|volume\s+of)\s+)?\b{re.escape(num_str)}\b(?:\s*(?:to\s*\d+\s*)?(?:mono\s+|colour\s+|color\s+)?(?:documents?|docs?|pages?|prints?|sheets?|copies|aed|dirhams?|per\s+(?:day|month|week|year|hour)|a\s+day|daily|per\s+month|monthly|\/day|\/month))?"
+            match = re.search(pattern, t_norm)
+            if match:
+                m_str = match.group(0).strip()
+                if m_str != num_str:
+                    return True
+            return False
+
+        def _match_alias(key: str) -> Optional[AliasMatch]:
+            if key.isdigit() and len(tokens) > 2 and (_is_quantity_or_metric_number(key, cleaned) or _is_quantity_or_metric_number(key, text)):
+                return None
+            if hasattr(self, "alias_to_products") and key in self.alias_to_products:
+                prods = self.alias_to_products[key]
+                if len(prods) == 1:
+                    return AliasMatch(
+                        match_type="exact",
+                        product=prods[0],
+                        alias_matched=key,
+                    )
+                else:
+                    norm_key = re.sub(r"[^a-z0-9]", "-", key)
+                    clean_core = norm_key.replace("epson-", "").replace("citizen-", "").replace("sc-", "")
+                    exact_id_matches = [
+                        p for p in prods
+                        if p.get("id", "") == f"epson-{norm_key}"
+                        or p.get("id", "") == f"epson-sc-{clean_core}"
+                        or p.get("id", "") == f"citizen-{clean_core}"
+                        or p.get("id", "") == norm_key
+                        or p.get("id", "") == clean_core
+                    ]
+                    if len(exact_id_matches) == 1:
+                        return AliasMatch(
+                            match_type="exact",
+                            product=exact_id_matches[0],
+                            alias_matched=key,
+                        )
+                    base_unconfigured = [
+                        p for p in prods
+                        if (not p.get("configuration") or p.get("configuration") == "Standard")
+                        and "-roll" not in p.get("id", "") and "-spectro" not in p.get("id", "")
+                    ]
+                    if len(base_unconfigured) == 1:
+                        return AliasMatch(
+                            match_type="exact",
+                            product=base_unconfigured[0],
+                            alias_matched=key,
+                        )
+                    return AliasMatch(
+                        match_type="candidates",
+                        candidates=prods,
+                        alias_matched=key,
+                    )
+            elif key in self.exact_alias_to_product:
+                return AliasMatch(
+                    match_type="exact",
+                    product=self.exact_alias_to_product[key],
+                    alias_matched=key,
+                )
+            return None
+
         # 1. Exact match on whole cleaned string
-        if cleaned in self.exact_alias_to_product:
-            return AliasMatch(
-                match_type="exact",
-                product=self.exact_alias_to_product[cleaned],
-                alias_matched=cleaned,
-            )
+        m = _match_alias(cleaned)
+        if m:
+            return m
 
         compact_all = re.sub(r"[\s\-_/]", "", cleaned)
-        if compact_all in self.exact_alias_to_product:
-            return AliasMatch(
-                match_type="exact",
-                product=self.exact_alias_to_product[compact_all],
-                alias_matched=compact_all,
-            )
+        m = _match_alias(compact_all)
+        if m:
+            return m
 
         # 2. Exact match on multi-token phrases or single tokens (longest first)
         for n in range(min(4, len(tokens)), 0, -1):
             for i in range(len(tokens) - n + 1):
                 phrase = " ".join(tokens[i:i+n])
-                if phrase in self.exact_alias_to_product:
-                    return AliasMatch(
-                        match_type="exact",
-                        product=self.exact_alias_to_product[phrase],
-                        alias_matched=phrase,
-                    )
+                m = _match_alias(phrase)
+                if m:
+                    return m
                 compact_phrase = re.sub(r"[\s\-_/]", "", phrase)
-                if compact_phrase in self.exact_alias_to_product:
-                    return AliasMatch(
-                        match_type="exact",
-                        product=self.exact_alias_to_product[compact_phrase],
-                        alias_matched=compact_phrase,
-                    )
+                m = _match_alias(compact_phrase)
+                if m:
+                    return m
 
         # 3. Fuzzy candidate search for model-like tokens (length >= 4, contains digits or citizen/surecolor prefixes)
         # Check tokens like "cz02", "c878", "f100", etc.
@@ -225,6 +302,20 @@ class AliasIndex:
                 for alias, prod in self.exact_alias_to_product.items():
                     # Only check compact aliases of comparable length
                     if abs(len(alias) - len(compact_t)) <= 2 and any(c.isdigit() for c in alias):
+                        # Ensure digit sequences match or are very close (do NOT match 8500 to 7500)
+                        t_digits = re.findall(r"\d+", compact_t)
+                        a_digits = re.findall(r"\d+", alias)
+                        if t_digits and a_digits and t_digits != a_digits:
+                            if any(len(d) >= 3 for d in t_digits) and any(len(d) >= 3 for d in a_digits):
+                                continue
+
+                        # Never cross-match between distinct series prefix letters (e.g. p vs f, t vs p, c vs m)
+                        t_alphas = "".join(re.findall(r"[a-z]+", compact_t))
+                        a_alphas = "".join(re.findall(r"[a-z]+", alias))
+                        if t_alphas and a_alphas and t_alphas != a_alphas:
+                            if len(t_alphas) == 1 or len(a_alphas) == 1 or t_alphas[0] != a_alphas[0]:
+                                continue
+
                         dist = _levenshtein(compact_t, alias)
                         if dist <= 2:
                             # Calculate affix overlap

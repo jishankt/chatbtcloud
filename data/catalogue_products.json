@@ -65,11 +65,14 @@
     "weight": "18.7 kg (net printer weight excluding inks)",
     "dimensions": "425 × 535 × 357 mm (W × D × H)",
     "price": 1656.0,
-    "price_formatted": "AED 1,656.00",
+    "price_formatted": "AED 1,656.00 (Excl. VAT)",
     "price_str": "AED 1,656.00",
     "vat_note": "(Excl. VAT)",
     "currency": "AED",
-    "is_request": false
+    "is_request": false,
+    "description": "Epson WorkForce Pro WF-C5890 DWF Printer is the ultimate office printer engineered for businesses of all sizes. This business inkjet printer offers a cost-effective and eco-friendly alternative to traditional laser models, significantly reducing printing expenses and environmental impact while boosting efficiency with minimal downtime. Designed as a multifunctional printer, it supports print, copy, scan, and fax operations, making it a top contender among the best inkjet printers in its class. With seamless connectivity via Bluetooth, Ethernet, WiFi, and USB, the workforce pro wf c5890 is tailored to meet diverse enterprise needs and deliver superior performance at a printing speed of 25 ppm for both monochrome and color outputs.\nPrinter Functions: Print, Copy, Scan and Fax (all-in-one)\nType: Inkjet\nConnectivity: Bluetooth, Ethernet, WiFi and USB\nPrinting Speed (ISO): 25 ppm mono, 25 ppm color\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Epson-WorkFOrce-Wf-C5890-Printer-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Epson-WorkFOrce-Wf-C5890-Printer-Datasheet.pdf"
   },
   {
     "id": "epson-em-c800",
@@ -140,7 +143,10 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "The Epson WorkForce Pro EM-C800 is a high-performance A4 multifunction printer built for modern businesses that demand speed, efficiency, and reliability. With print speeds up to 25 ISO ppm (black/color), auto 2-sided printing, and a 50-page ADF, this compact device ensures maximum productivity. Powered by PrecisionCore® Heat-Free technology, the EM-C800 office printer delivers vivid image quality with low energy consumption. Its Replaceable Ink Pack System provides ultra-high yield up to 50,000 black and 20,000 color pages, making it a cost-effective choice for high-volume offices.\nPrecisionCore® Heat-Free technology\n25 ISO ppm (black/color) printing speed\nAuto 2-sided printing, duplex scanning, and faxing\nReplaceable Ink Pack System with extra high-capacity packs\nRecommended monthly volume: 2,500 – 10,000 pages\nDURABrite® Ultra fast-drying pigment ink\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2025/08/workforce-pro-em-c800rdwf-printer-datasheet-1.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2025/08/workforce-pro-em-c800rdwf-printer-datasheet-1.pdf"
   },
   {
     "id": "epson-am-c400",
@@ -204,7 +210,10 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "The Epson WorkForce AM-C400 A4 Multifunctional Printer is a compact, energy-efficient A4 multifunction printer designed to boost workplace productivity. As an advanced Epson business printer, it delivers fast FPOT, high print speeds, and reliable performance, making it a fast office printer suited for demanding workflows. This office multifunction printer functions as a professional office printer with a scanner, offering seamless operation in modern work environments. With its space-saving design, it stands out as a compact office printer and a dependable multifunctional printer for everyday business needs.\nA4 Multifunctional Printer\nPrint Speed of 40 ISO PPM\nFirst Page Out Time (FPOT) 6.4 sec.\nEpson DURABrite® Pro Ink\nPrecisionCore Heat-Free Technology\nUser-Friendly 10.1″ Color Touchscreen\nENERGY STAR® qualified\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2025/01/Epson-WF-AM-C400-Printer-Datasheet-.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2025/01/Epson-WF-AM-C400-Printer-Datasheet-.pdf"
   },
   {
     "id": "epson-am-c550",
@@ -264,11 +273,14 @@
     "weight": "31.6 kg (net printer weight)",
     "dimensions": "465 × 517 × 477 mm (W × D × H)",
     "price": 9000.0,
-    "price_formatted": "AED 9,000.00",
+    "price_formatted": "AED 9,000.00 (Excl. VAT)",
     "price_str": "AED 9,000.00",
     "vat_note": "(Excl. VAT)",
     "currency": "AED",
-    "is_request": false
+    "is_request": false,
+    "description": "The Epson WorkForce AM-C550 A4 Color Multifunction Printer is a compact, energy-efficient MFP and photocopier designed to enhance productivity. With fast FPOT, high print speeds, and dependable performance, it delivers outstanding results for demanding workflows. Ideal for modern businesses, it seamlessly blends innovation and efficiency to manage all your printing and photocopying needs with ease.\nA4 Multifunctional Printer\nPrint Speed (ISO): 55 ppm\nScanning speed: 50 ipm/100 ipm (simplex/duplex)\nPrecisionCore Heat-Free Technology\nUser-Friendly 10.1″ Color Touchscreen\nENERGY STAR® qualified\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2025/01/Epson-WorkForce-AM-C550-A4-Color-Multifunction-Printer.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2025/01/Epson-WorkForce-AM-C550-A4-Color-Multifunction-Printer.pdf"
   },
   {
     "id": "epson-wf-c878r-dwf",
@@ -331,11 +343,14 @@
     "weight": "59.7 kg (net printer weight excluding ink packs)",
     "dimensions": "621 × 652 × 641 mm (W × D × H)",
     "price": 6500.0,
-    "price_formatted": "AED 6,500.00",
+    "price_formatted": "AED 6,500.00 (Excl. VAT)",
     "price_str": "AED 6,500.00",
     "vat_note": "(Excl. VAT)",
     "currency": "AED",
-    "is_request": false
+    "is_request": false,
+    "description": "The Epson WorkForce Pro WF-C878R color multifunction printer is a high-performance printer suitable for busy workgroups. It is powered by PrecisionCore Heat-Free Technology, which helps it produce professional-quality prints at fast speeds. It also has a large paper capacity and the ability to scan and print double-sided documents automatically, which can help increase efficiency in the workplace. In addition, it is designed to be energy-efficient and has a long-lasting Replaceable Ink Pack System, which means it can go longer between interventions and has lower operating costs. Overall, it is a great choice for a busy workgroups in need of a reliable and efficient color multifunction printer.\nProduct Data Sheet\nProduct Enquiry",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2024/06/Epson-WF-C878R-Multifunctional-Printer-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2024/06/Epson-WF-C878R-Multifunctional-Printer-Datasheet.pdf"
   },
   {
     "id": "epson-wf-c879r-dwf",
@@ -402,11 +417,14 @@
     "weight": "75.6 kg (net printer weight excluding ink packs)",
     "dimensions": "621 × 751 × 711 mm (W × D × H)",
     "price": 7600.0,
-    "price_formatted": "AED 7,600.00",
+    "price_formatted": "AED 7,600.00 (Excl. VAT)",
     "price_str": "AED 7,600.00",
     "vat_note": "(Excl. VAT)",
     "currency": "AED",
-    "is_request": false
+    "is_request": false,
+    "description": "The Epson WorkForce Pro WF-C879R is a powerful Epson business inkjet printer designed to deliver high-volume, cost-efficient, and eco-friendly performance for modern offices. With Epson’s advanced Replaceable Ink Pack System (RIPS), the Epson WF C879R can print up to 86,000 pages in mono and 50,000 pages in color without frequent ink changes, reducing downtime and improving productivity. Engineered for reliability, the Epson C879R minimizes user intervention, lowers energy usage, and helps businesses cut down on printing waste. This versatile multi-function printer combines printing, copying, scanning, and faxing capabilities, making it an ideal choice for companies seeking office printers that balance performance with sustainability. From automatic 2-sided printing to flexible media handling, the WorkForce Pro WF C879R provides everything a growing business needs. Whether you’re running a small office or a large enterprise, this ultra-reliable inkjet printer is the perfect solution for efficiency, convenience, and long-term savings.\nHigh-Volume Printing\nCost-Efficient\nEco-Friendly Design\nMulti-Function Capability\nAutomatic 2-Sided Printing\nVersatile Media Support\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2024/06/Epson-WF-C879R-Multifunction-Printer-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2024/06/Epson-WF-C879R-Multifunction-Printer-Datasheet.pdf"
   },
   {
     "id": "epson-am-c4000",
@@ -472,7 +490,10 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "The Epson WorkForce Enterprise AM C4000 is a powerful inkjet printer and photocopier machine built for high-speed, eco-friendly business printing. With PrecisionCore Heat-Free technology, advanced cloud and mobile connectivity, and robust finishing options, this enterprise printing solution is perfect for businesses that demand speed, quality, and sustainability. Experience uninterrupted productivity and professional output with the Epson AM C4000 multifunction Epson Inkjet Printer.\nDesigned to meet the evolving needs of modern offices, the Epson AM C4000 offers a compact footprint without compromising on performance. Whether you’re handling large print volumes, scanning critical documents, or ensuring secure access across departments, this Workforce Enterprise AM C4000 printer delivers reliability and precision at every step.\n40 ISO ppm print speed with Heat-Free PrecisionCore technology\nHigh-resolution output at 600 x 2400 dpi\nLarge 5,150-sheet paper capacity for uninterrupted printing\nDual-head, single-pass duplex scanning up to 120 IPM\nSecure enterprise printing with Epson Print Admin\nProfessional finishing options, including stapling and booklet making\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/06/Epson-WorkForce-Enterprise-WF-AM-C4000-Printer-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/06/Epson-WorkForce-Enterprise-WF-AM-C4000-Printer-Datasheet.pdf"
   },
   {
     "id": "epson-am-c5000",
@@ -538,7 +559,10 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson WorkForce Enterprise AM-C5000 is a next-generation business printer that combines high-speed performance with energy efficiency, making it an ideal office printer for modern workplaces. Designed with a compact size and customizable modular design, this advanced photocopier machine adapts easily to different office needs while ensuring productivity and flexibility. As one of Epson’s most reliable inkjet printers, the Epson AM-C5000 delivers professional-quality prints at lower operational costs, reinforcing its reputation among top printers for businesses. With innovative technology for effortless installation, smooth integration, and hassle-free maintenance, the Epson WorkForce Enterprise AM-C5000 stands out as a powerful solution for organizations seeking reliability and efficiency in their printing environment.\nColor Multifunctional Business Printer\nPrint speed of 50 ISO ppm† (black/color)\nPrecisionCore Heat-Free 4-color (CMYK)\nMaximum Print Resolution 600 x 2400 dpi\nENERGY STAR® Qualified\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/06/Epson-WorkForce-Enterprise-WF-AM-C5000-Printer-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/06/Epson-WorkForce-Enterprise-WF-AM-C5000-Printer-Datasheet.pdf"
   },
   {
     "id": "epson-am-c6000",
@@ -604,7 +628,10 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson WorkForce Enterprise AM-C6000 is a powerful Epson Enterprise Printer designed for the contemporary workspace, delivering swift performance while consuming minimal energy. As a multifunction business printer, this Epson all-in-one printer combines a compact footprint with a flexible, modular design that adapts easily to specific office requirements. Built to function as a reliable high-volume office printer, it ensures effortless installation, low maintenance, and consistent productivity, making it an ideal office printer for demanding business environments.\nMultifunctional Business Printer\nPrecisionCore Heat-Free 4-color (CMYK)\nPrint speed of 60 ISO ppm (black/color)\nENERGY STAR® Qualified\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2024/09/Epson-WF-AM-C6000-Printer-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2024/09/Epson-WF-AM-C6000-Printer-Datasheet.pdf"
   },
   {
     "id": "epson-wf-c21000-d4tw",
@@ -670,7 +697,10 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "The Epson WorkForce Enterprise WF-C21000 D4TW Multi-Function Printer is designed for demanding business environments that require fast, reliable, and high-volume output. As a high-speed multifunction printer, it delivers print speeds of up to 100 pages per minute, making it an efficient business multifunction printer for continuous workloads. Built for extreme performance, the Epson WorkForce Enterprise WF-C21000 prints up to 100,000 monochrome or 50,000 color pages without replacing supplies, establishing it as a dependable high-volume printing printer. With low maintenance, excellent image quality, and automatic duplex support, the Epson WF-C21000 functions as a duplex printing and scanning printer and one of the best office printers for high-volume printing.\nDesigned for high-volume enterprise printing\nDuplex printing and scanning support\nPrecisionCore heat-free inkjet technology\nLow maintenance with ultra-high ink yield\nSecure, professional-grade office performance\nUp to 100 pages per minute high-speed output\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Epson-WorkForce-WF-C21000-Multi-Function-Printer-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Epson-WorkForce-WF-C21000-Multi-Function-Printer-Datasheet.pdf"
   },
   {
     "id": "epson-sc-t3100",
@@ -739,11 +769,14 @@
     "weight": "38 kg (with stand) / 27 kg (desktop without stand)",
     "dimensions": "970 × 696 × 913 mm (with stand) / 970 × 505 × 230 mm (without stand)",
     "price": 3880.0,
-    "price_formatted": "AED 3,880.00",
+    "price_formatted": "AED 3,880.00 (Excl. VAT)",
     "price_str": "AED 3,880.00",
     "vat_note": "(Excl. VAT)",
     "currency": "AED",
-    "is_request": false
+    "is_request": false,
+    "description": "Epson SureColor SC-T3100 – Wireless Printer is a professional technical large format printer designed to deliver precise and reliable output for detailed technical and CAD drawings. This Epson SureColor SC T3100 plotter printer empowers users to produce high-accuracy prints up to 24 inches, making it an ideal large-format plotter printer for architectural, engineering, and design applications. The SC T3100 is tailored for users seeking a cost-effective Epson technical printer with professional performance, functioning efficiently as a CAD plotter printer and wireless printer for modern workflows. Whether you’re an architect, student, engineer, or part of an advertising agency, this large-format printer ensures consistent, high-detail results from a dependable CAD printer built for everyday use.\n24-Inch Technical and CAD Printer\nWireless Large Format Printer\nPrint technical, architectural, and engineering drawings\nColors (Pigment): Black, Cyan, Yellow, Magenta\nWarranty: 12 months On-site service\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/08/Epson-SureColor-SC-T3100-Printer-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/08/Epson-SureColor-SC-T3100-Printer-Datasheet.pdf"
   },
   {
     "id": "epson-sc-t3700e",
@@ -819,7 +852,10 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson SureColor SC-T5700D Printer is a next-generation large format printer designed for speed, precision, and versatility. This advanced Epson SureColor SC T5700D combines the power of a technical printer with the reliability of an Epson plotter printer, delivering seamless output for drawings, schematics, posters, and more. With support for PCs, mobile devices, and USB sources, this plotter printer ensures smooth connectivity while safeguarding confidential documents through enhanced security features. Compact yet powerful, it’s the ideal solution for professional environments that demand high-quality, efficient, and secure printing.\n36-Inch Technical Printer\nAdobe PostScript 3 enabled\nPrinting Resolution: 2,400 x 1,200 DPI\nIdeal for drawings, schematics, posters, POS, and POP\nWarranty: 24 months On-site service\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-Sure-Color-SC-T5700D-Printer-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-Sure-Color-SC-T5700D-Printer-Datasheet.pdf"
   },
   {
     "id": "epson-sc-t3700d",
@@ -895,7 +931,10 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson SureColor SC-T5700D Printer is a next-generation large format printer designed for speed, precision, and versatility. This advanced Epson SureColor SC T5700D combines the power of a technical printer with the reliability of an Epson plotter printer, delivering seamless output for drawings, schematics, posters, and more. With support for PCs, mobile devices, and USB sources, this plotter printer ensures smooth connectivity while safeguarding confidential documents through enhanced security features. Compact yet powerful, it’s the ideal solution for professional environments that demand high-quality, efficient, and secure printing.\n36-Inch Technical Printer\nAdobe PostScript 3 enabled\nPrinting Resolution: 2,400 x 1,200 DPI\nIdeal for drawings, schematics, posters, POS, and POP\nWarranty: 24 months On-site service\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-Sure-Color-SC-T5700D-Printer-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-Sure-Color-SC-T5700D-Printer-Datasheet.pdf"
   },
   {
     "id": "epson-sc-t3700de",
@@ -971,7 +1010,10 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson SureColor SC-T5700D Printer is a next-generation large format printer designed for speed, precision, and versatility. This advanced Epson SureColor SC T5700D combines the power of a technical printer with the reliability of an Epson plotter printer, delivering seamless output for drawings, schematics, posters, and more. With support for PCs, mobile devices, and USB sources, this plotter printer ensures smooth connectivity while safeguarding confidential documents through enhanced security features. Compact yet powerful, it’s the ideal solution for professional environments that demand high-quality, efficient, and secure printing.\n36-Inch Technical Printer\nAdobe PostScript 3 enabled\nPrinting Resolution: 2,400 x 1,200 DPI\nIdeal for drawings, schematics, posters, POS, and POP\nWarranty: 24 months On-site service\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-Sure-Color-SC-T5700D-Printer-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-Sure-Color-SC-T5700D-Printer-Datasheet.pdf"
   },
   {
     "id": "epson-sc-t5100",
@@ -1042,12 +1084,15 @@
     ],
     "weight": "46 kg (with stand) / 33 kg (desktop without stand)",
     "dimensions": "1,268 × 696 × 913 mm (with stand) / 1,268 × 505 × 230 mm (without stand)",
-    "price": 9700.0,
-    "price_formatted": "AED 9,700.00",
-    "price_str": "AED 9,700.00",
+    "price": 6700.0,
+    "price_formatted": "AED 6,700.00 (Excl. VAT)",
+    "price_str": "AED 6,700.00",
     "vat_note": "(Excl. VAT)",
     "currency": "AED",
-    "is_request": false
+    "is_request": false,
+    "description": "Epson SureColor SC-T5100 Plotter Printer  is a powerful large format printer engineered to deliver both performance and precision. Designed as a professional technical printer, the Epson SC-T5100 combines impressive speed with a sleek, space-saving design. Perfect for creating blueprints, line drawings, graphics, and posters, this Epson large format printer ensures precise line placement and superior output. With its integrated wireless connectivity, the Epson SureColor T5100 makes it easy to send print jobs directly from smart devices. Whether you need a plotter printer for architectural designs, engineering projects, or creative posters, the SureColor SC-T5100 guarantees speed, accuracy, and clarity in every print—because with this Epson printer, the details truly do matter.\nLarge-format technical printer\nSleek and user-friendly, compact design\nAdvanced PrecisionCoreTM printhead\nExceptional speed and print quality\nWarranty: 12 months On-site service\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/08/Epson-SureColor-SC-T5100-Printer-datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/08/Epson-SureColor-SC-T5100-Printer-datasheet.pdf"
   },
   {
     "id": "epson-sc-t5405",
@@ -1124,7 +1169,10 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson SureColor SC T5405 is a cutting-edge 36-inch wireless large format printer designed for professional use. As a high-precision technical printer, it is ideal for producing top-notch CAD designs, architectural and engineering drawings, as well as high-visibility posters. This versatile Epson plotter printer seamlessly caters to diverse needs, from detailed office documents to striking point-of-purchase signage for retailers and event organizers. With the advanced capabilities of the Epson SC T5405, businesses benefit from the performance of a reliable Epson wireless printer built for speed, accuracy, and durability.\nProfessional Technical Printer (36-inch)\nHigh-capacity Ink Cartridges (110ml, 350ml and 700ml)\n4-Colour Pigment UltraChrome XD2 Inks\nFirst Page Out: 22 Seconds\n(In both Color & Monochrome)\nNozzle Configuration: 800 Nozzles Black, 800 Nozzles per Color\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Epson-SureColor-SC-T5405-Wireless-Printer-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Epson-SureColor-SC-T5405-Wireless-Printer-Datasheet.pdf"
   },
   {
     "id": "epson-sc-t5700d",
@@ -1202,7 +1250,10 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson SureColor SC-T5700D Printer is a next-generation large format printer designed for speed, precision, and versatility. This advanced Epson SureColor SC T5700D combines the power of a technical printer with the reliability of an Epson plotter printer, delivering seamless output for drawings, schematics, posters, and more. With support for PCs, mobile devices, and USB sources, this plotter printer ensures smooth connectivity while safeguarding confidential documents through enhanced security features. Compact yet powerful, it’s the ideal solution for professional environments that demand high-quality, efficient, and secure printing.\n36-Inch Technical Printer\nAdobe PostScript 3 enabled\nPrinting Resolution: 2,400 x 1,200 DPI\nIdeal for drawings, schematics, posters, POS, and POP\nWarranty: 24 months On-site service\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-Sure-Color-SC-T5700D-Printer-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-Sure-Color-SC-T5700D-Printer-Datasheet.pdf"
   },
   {
     "id": "epson-sc-t5100m",
@@ -1279,7 +1330,10 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "The Epson SureColor SC-T5100M is a compact and affordable 36-inch large-format 3-in-1 printer (Print, Scan & Copy) designed for technical drawings, CAD, GIS, posters, and office documents. With an integrated 600 dpi scanner, pigment inks, and secure connectivity, it delivers accurate, reliable results in a space-saving design—ideal for offices, architects, engineers, and retail environments.\nLarge-format technical printer\nSleek and user-friendly, compact design\nAdvanced PrecisionCoreTM printhead\nExceptional speed and print quality\nFlexible Media Support\nIntegrated 600 dpi Scanner\nWarranty: 12 months On-site service\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2026/01/Epson-SureColor-SC-T5100M-MFP-Brochure.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2026/01/Epson-SureColor-SC-T5100M-MFP-Brochure.pdf"
   },
   {
     "id": "epson-sc-t5400m",
@@ -1358,7 +1412,10 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson SureColor SC T5400M printer is a powerful multifunction plotter printer designed for professionals who need precision and reliability. With its 36-inch wide format printing capabilities and integrated scanner, this Epson plotter printer is ideal for CAD, GIS, architectural, and engineering projects. Combining advanced features with a user-friendly interface, the Epson wide format printer ensures seamless operation from start to finish. Its large-capacity ink cartridges support high-volume workflows, delivering cost efficiency and uninterrupted productivity. Compact, versatile, and competitively priced, the SC-T5400M stands out as a trusted CAD drawing printer and professional multifunction technical printer for businesses of all sizes.\nMultifunctional Plotter Printer\nUpto 36-inch large format printing\n110/350 ml printer ink cartridges\nUnique Nozzle Verification Technology (NVT) – To prevent misprints\nFor CAD, GIS, architectural or engineering technical drawings\n24-Month On-Site Warranty\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2024/04/Epson-SC-T5400M-MFP-Technical-Printer-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2024/04/Epson-SC-T5400M-MFP-Technical-Printer-Datasheet.pdf"
   },
   {
     "id": "epson-sc-t5700dm",
@@ -1437,7 +1494,10 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson SureColor SC-T5700D Printer is a next-generation large format printer designed for speed, precision, and versatility. This advanced Epson SureColor SC T5700D combines the power of a technical printer with the reliability of an Epson plotter printer, delivering seamless output for drawings, schematics, posters, and more. With support for PCs, mobile devices, and USB sources, this plotter printer ensures smooth connectivity while safeguarding confidential documents through enhanced security features. Compact yet powerful, it’s the ideal solution for professional environments that demand high-quality, efficient, and secure printing.\n36-Inch Technical Printer\nAdobe PostScript 3 enabled\nPrinting Resolution: 2,400 x 1,200 DPI\nIdeal for drawings, schematics, posters, POS, and POP\nWarranty: 24 months On-site service\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-Sure-Color-SC-T5700D-Printer-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-Sure-Color-SC-T5700D-Printer-Datasheet.pdf"
   },
   {
     "id": "epson-sc-t7700d",
@@ -1516,7 +1576,10 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "The Epson SureColor SC-T7700D Printer is a powerful and reliable Epson technical printer designed to meet the demands of modern professional workplaces. Engineered as a high-performance Epson plotter printer, the Epson SC T7700D features a sleek, compact design that fits seamlessly into offices, studios, and production environments. Functioning efficiently as an Epson large-format plotter, this large-format poster printer is ideal for businesses that require accurate, high-quality color drawings and posters in moderate to high print volumes. With integrated high-speed hardware-based PostScript®, the SC-T7700D ensures fast processing, precise output, and consistent performance, making it a dependable solution for professional large-format printing needs.\n44-inch Technical printer\n6-colour printer with 350/700ml ink cartridges\nPrinting Resolution: 2,400 x 1,200 DPI\nApplication: Architectural, Engineering and Construction (AEC) CAD prints, or POS posters\nWarranty: 24 months On-site service\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-SureColor-SC-T7700D-Printer-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-SureColor-SC-T7700D-Printer-Datasheet.pdf"
   },
   {
     "id": "epson-sc-t7700dl",
@@ -1588,7 +1651,10 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Introducing the Epson SC-T7700DL Printer, a cutting-edge large format 44-inch technical printer designed for high print volume commercial applications. Featuring a 6-color integrated ink pack system, this powerhouse delivers stunning precision. Its dual-roll capability ensures seamless productivity, automatically switching rolls for uninterrupted printing. Elevate your printing experience with Epson’s latest innovation.\n44 – Inch Large Format Printer\nHigh printing speeds up to 130 m2/hr.\n1.6L UltraChrome XD3 Ink Packs\nColors: Photo Black, Matte Black, Cyan, Yellow, Magenta, Red\nNozzle Configuration: 1,600 Nozzles per Color\nAutomatic Media Switching\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-SureColor-SC-T7700DL-Printer-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-SureColor-SC-T7700DL-Printer-Datasheet.pdf"
   },
   {
     "id": "epson-sc-t7700dm",
@@ -1668,7 +1734,10 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "The Epson SureColor SC-T7700DM Multifunction Printer is a cutting-edge 44-inch large-format technical printer designed for high-precision technical printing. This Epson SC T7700DM printer is a highly secure, compact multifunction printer that combines print, scan, and copy capabilities, making it an ideal technical printer for demanding workflows. Built as a powerful   CAD plotter printer, the SC T7700DM delivers exceptional scanning performance, smart productivity features, and reliable output for commercial environments. As an Epson professional printer, it offers outstanding efficiency, accuracy, and ease of use for engineering, architectural, and design professionals. Elevate your productivity with the Epson SureColor SC T7700DM, a dependable commercial plotter printer engineered for precision-driven tasks.\nAll-in-One Functions Print, Scan, and Copy\n44-inch large format technical printer\n6-Color UltraChrome XD3 all-pigment inks\nAutomatic media loading and dual-roll capabilities\nOther Features: Touchscreen, Bluetooth, Direct print from USB, Driver Preview, Scan Preview, Auto Take-Up Reel, Nozzle Verification Technology\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-SureColor-SC-T7700DM-Multi-function-Printer-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2024/01/Epson-SureColor-SC-T7700DM-Multi-function-Printer-Datasheet.pdf"
   },
   {
     "id": "epson-sc-p700",
@@ -1686,19 +1755,16 @@
       "print"
     ],
     "applications": [
-      "fine_art",
-      "photography",
-      "gallery_prints",
-      "studio_portraits"
+      "fine art photography",
+      "portfolio printing",
+      "compact studio"
     ],
     "supported_print_sizes": [
-      "13-inch",
+      "13\"",
       "A3+",
       "A3",
       "A4",
-      "4x6",
-      "5x7",
-      "8x10"
+      "Letter"
     ],
     "scanner_integrated": false,
     "dual_roll": false,
@@ -1714,7 +1780,7 @@
     "print_speed": "Approx. 90 sec for 8×10″ / 150 sec for 13×19″ (Premium Glossy Photo Paper)",
     "dpi": "5,760 × 1,440 DPI",
     "memory": "1,024 MB (1 GB) RAM",
-    "total_colours": "10 Colours (Photo Black, Matte Black, Cyan, Vivid Magenta, Yellow, Light Cyan, Vivid Light Magenta, Gray, Light Gray, Violet)",
+    "total_colours": 10,
     "colour_specification": "UltraChrome PRO10 Pigment Inks with Black Enhance Overcoat (BEO)",
     "cartridge_sizes": "25ml Individual Ink Cartridges",
     "consumable_volume": "Zero black-switch ink waste (dedicated Photo/Matte channels)",
@@ -1740,11 +1806,48 @@
     "weight": "12.6 kg (net weight excluding inks); package weight: 16.0 kg",
     "dimensions": "515 × 368 × 185 mm (storage) / 515 × 769 × 420 mm (operating)",
     "price": 3400.0,
-    "price_formatted": "AED 3,400.00",
+    "price_formatted": "AED 3,400.00 (Excl. VAT)",
     "price_str": "AED 3,400.00",
     "vat_note": "(Excl. VAT)",
     "currency": "AED",
-    "is_request": false
+    "is_request": false,
+    "description": "For design-conscious photographers. 13-inch photo printer (up to A3+) with UltraChrome Pro10 ink, 10 colors: Photo Black, Matte Black, Cyan, Light Cyan, Yellow, Vivid Magenta, Vivid Light Magenta, Violet, Grey, Light Grey, 180 nozzles black and 180 nozzles per color, and 12-month carry-in warranty (not on-site).",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Epson-SureColor-SC-P700-13-Photo-Printer-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Epson-SureColor-SC-P700-13-Photo-Printer-Datasheet.pdf",
+    "size_category": "17-inch and smaller",
+    "size_label": "13-inch (up to A3+)",
+    "target_users": "Design-conscious photographers",
+    "ink": "UltraChrome Pro10",
+    "ink_set": "UltraChrome Pro10 (10 colors: Photo Black, Matte Black, Cyan, Light Cyan, Yellow, Vivid Magenta, Vivid Light Magenta, Violet, Grey, Light Grey)",
+    "colors": [
+      "Photo Black",
+      "Matte Black",
+      "Cyan",
+      "Light Cyan",
+      "Yellow",
+      "Vivid Magenta",
+      "Vivid Light Magenta",
+      "Violet",
+      "Grey",
+      "Light Grey"
+    ],
+    "nozzles": "180 black, 180 per color",
+    "nozzle_configuration": "180 Nozzles Black, 180 Nozzles per Color",
+    "warranty": "12-month carry-in (not on-site)",
+    "print_head": "Epson Micro Piezo",
+    "resolution": "5,760 × 1,440 DPI",
+    "paper_formats": [
+      "13\"",
+      "A3+",
+      "A3",
+      "A4",
+      "Letter"
+    ],
+    "specifications_table": {
+      "Warranty": "12-month carry-in (not on-site)",
+      "Print Head": "Epson Micro Piezo",
+      "Nozzle Configuration": "180 Nozzles Black, 180 Nozzles per Color"
+    }
   },
   {
     "id": "epson-sc-p900",
@@ -1762,18 +1865,17 @@
       "print"
     ],
     "applications": [
-      "fine_art",
-      "professional_photography",
-      "exhibition_prints"
+      "fine art photography",
+      "artist exhibitions",
+      "creative studio work"
     ],
     "supported_print_sizes": [
-      "17-inch",
+      "A2+",
       "A2",
       "A3+",
       "A3",
       "A4",
-      "8x10",
-      "8x12"
+      "Letter"
     ],
     "scanner_integrated": false,
     "dual_roll": false,
@@ -1789,7 +1891,7 @@
     "print_speed": "Approx. 90 sec for 8×10″ / 150 sec for 13×19″ / 280 sec for 17×22″ (Premium Glossy Photo Paper)",
     "dpi": "5,760 × 1,440 DPI",
     "memory": "1,024 MB (1 GB) RAM",
-    "total_colours": "10 Colours (Photo Black, Matte Black, Cyan, Vivid Magenta, Yellow, Light Cyan, Vivid Light Magenta, Gray, Light Gray, Violet)",
+    "total_colours": 10,
     "colour_specification": "UltraChrome PRO10 Pigment Inks with Black Enhance Overcoat (BEO)",
     "cartridge_sizes": "50ml Individual Ink Cartridges",
     "consumable_volume": "Zero black-switch ink waste (dedicated Photo/Matte channels)",
@@ -1815,11 +1917,34 @@
     "weight": "16.0 kg (net weight excluding inks); package weight: 21.0 kg",
     "dimensions": "615 × 368 × 199 mm (storage) / 615 × 905 × 520 mm (operating)",
     "price": 4880.0,
-    "price_formatted": "AED 4,880.00",
+    "price_formatted": "AED 4,880.00 (Excl. VAT)",
     "price_str": "AED 4,880.00",
     "vat_note": "(Excl. VAT)",
     "currency": "AED",
-    "is_request": false
+    "is_request": false,
+    "description": "For design-conscious professional photographers and artists. Supports media up to A2+, equipped with Epson Micro Piezo print head, UltraChrome Pro10 ink, 5760 x 1440 dpi resolution, and 12-month on-site warranty.",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2025/07/Epson-SureColor-P900-Photo-Printer-Datasheet_Updated.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2025/07/Epson-SureColor-P900-Photo-Printer-Datasheet_Updated.pdf",
+    "size_category": "17-inch and smaller",
+    "size_label": "17-inch (up to A2+)",
+    "target_users": "Design-conscious professional photographers and artists",
+    "print_head": "Epson Micro Piezo",
+    "ink": "UltraChrome Pro10",
+    "ink_set": "UltraChrome Pro10 (10 colors)",
+    "resolution": "5760 x 1440 dpi",
+    "paper_formats": [
+      "A2+",
+      "A2",
+      "A3+",
+      "A3",
+      "A4",
+      "Letter"
+    ],
+    "warranty": "12-month on-site",
+    "specifications_table": {
+      "Warranty": "12-month on-site",
+      "Print Head": "Epson Micro Piezo"
+    }
   },
   {
     "id": "epson-sc-p900-roll",
@@ -1837,9 +1962,9 @@
       "print"
     ],
     "applications": [
-      "fine_art",
-      "panoramic_prints",
-      "roll_media_photography"
+      "panoramic photo prints",
+      "fine art photography",
+      "creative studios"
     ],
     "supported_print_sizes": [
       "17-inch",
@@ -1863,7 +1988,7 @@
     "print_speed": "Approx. 90 sec for 8×10″ / 150 sec for 13×19″ / 280 sec for 17×22″ (Premium Glossy Photo Paper)",
     "dpi": "5,760 × 1,440 DPI",
     "memory": "1,024 MB (1 GB) RAM",
-    "total_colours": "10 Colours (Photo Black, Matte Black, Cyan, Vivid Magenta, Yellow, Light Cyan, Vivid Light Magenta, Gray, Light Gray, Violet)",
+    "total_colours": 10,
     "colour_specification": "UltraChrome PRO10 Pigment Inks with Black Enhance Overcoat (BEO)",
     "cartridge_sizes": "50ml Individual Ink Cartridges",
     "consumable_volume": "Continuous panoramic and banner roll photo yield",
@@ -1888,12 +2013,31 @@
     ],
     "weight": "16.0 kg (base printer) / approx. 18.5 kg (with roll paper unit)",
     "dimensions": "615 × 368 × 199 mm (storage) / 615 × 905 × 520 mm (operating)",
-    "price": 5320.0,
-    "price_formatted": "AED 5,320.00",
-    "price_str": "AED 5,320.00",
+    "price": 4880.0,
+    "price_formatted": "AED 4,880.00 (Excl. VAT)",
+    "price_str": "AED 4,880.00",
     "vat_note": "(Excl. VAT)",
     "currency": "AED",
-    "is_request": false
+    "is_request": false,
+    "description": "For design-conscious professional photographers and artists. Features 4.3-inch LCD optical touchscreen, Epson Micro Piezo print head, 5760 x 1440 dpi resolution, UltraChrome Pro10 ink, included roll adapter unit, and 12-month on-site warranty.",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2025/07/Epson-SureColor-P900-Photo-Printer-Datasheet_Updated.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2025/07/Epson-SureColor-P900-Photo-Printer-Datasheet_Updated.pdf",
+    "size_category": "17-inch and smaller",
+    "size_label": "17-inch (up to A2+)",
+    "target_users": "Design-conscious professional photographers and artists",
+    "display": "4.3-inch LCD optical touchscreen",
+    "print_head": "Epson Micro Piezo",
+    "ink": "UltraChrome Pro10",
+    "ink_set": "UltraChrome Pro10 (10 colors)",
+    "resolution": "5760 x 1440 dpi",
+    "media_handling": "Roll adapter unit included",
+    "warranty": "12-month on-site",
+    "specifications_table": {
+      "Warranty": "12-month on-site",
+      "Print Head": "Epson Micro Piezo",
+      "Display": "4.3-inch LCD optical touchscreen",
+      "Media Handling": "Roll adapter unit included"
+    }
   },
   {
     "id": "epson-sc-p5300",
@@ -1911,9 +2055,10 @@
       "print"
     ],
     "applications": [
-      "pro_studio_photography",
-      "fine_art",
-      "commercial_proofing"
+      "professional photography",
+      "fine-art users",
+      "design agencies",
+      "photo retail stores"
     ],
     "supported_print_sizes": [
       "17-inch",
@@ -1936,7 +2081,7 @@
     "print_speed": "Approx. 66 sec for 8×10″ on Premium Glossy Photo Paper",
     "dpi": "5,760 × 1,440 DPI",
     "memory": "1,024 MB (1 GB) RAM",
-    "total_colours": "10 Colours (Photo Black, Matte Black, Cyan, Vivid Magenta, Yellow, Light Cyan, Vivid Light Magenta, Gray, Light Gray, Violet)",
+    "total_colours": 10,
     "colour_specification": "UltraChrome PRO10 Inks with Carbon Black mode & Violet channel",
     "cartridge_sizes": "200ml High-Capacity Cartridges",
     "consumable_volume": "High D-Max archival proofing & gallery photographic yield",
@@ -1965,7 +2110,22 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Flexible printer for professional photographers, fine-art users, design agencies and photo retail stores. Tabletop, Wi-Fi-enabled 17-inch printer with Epson UltraChrome Pro10 ink, integrated roll unit, automatic cutting system, production cassette, and 12-month on-site warranty.",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2024/02/Epson-SureColor-SC-P5300-Printer-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2024/02/Epson-SureColor-SC-P5300-Printer-Datasheet.pdf",
+    "size_category": "17-inch and smaller",
+    "size_label": "17-inch large format (tabletop)",
+    "type": "Tabletop, Wi-Fi-enabled",
+    "ink": "Epson UltraChrome Pro10",
+    "ink_set": "Epson UltraChrome Pro10 (10 colors)",
+    "media_handling": "Integrated roll unit, automatic cutting system, production cassette",
+    "warranty": "12-month on-site",
+    "resolution": "5,760 × 1,440 DPI",
+    "specifications_table": {
+      "Warranty": "12-month on-site",
+      "Media Handling": "Integrated roll unit, automatic cutting system, production cassette"
+    }
   },
   {
     "id": "epson-sc-p6500e",
@@ -1983,9 +2143,9 @@
       "print"
     ],
     "applications": [
-      "commercial_photo",
-      "retail_printing",
-      "posters"
+      "commercial photography",
+      "posters",
+      "retail graphics"
     ],
     "supported_print_sizes": [
       "24-inch",
@@ -2005,10 +2165,10 @@
     "catalogue_verified": true,
     "active": true,
     "product_line": "surecolor_p",
-    "print_speed": "High-speed production fine art printing up to 18 m²/hr",
+    "print_speed": "Up to 18 m²/hr in photo quality",
     "dpi": "2,400 × 1,200 DPI",
     "memory": "4,096 MB (4 GB) RAM + Optional 960 GB SSD",
-    "total_colours": "6 Colours (Photo Black, Matte Black, Cyan, Magenta, Yellow, Gray)",
+    "total_colours": 6,
     "colour_specification": "UltraChrome PRO6 Aqueous Pigment Ink with Dedicated Gray",
     "cartridge_sizes": "350ml and 700ml Tanks",
     "consumable_volume": "Over 2,000 m² high-capacity commercial photo and poster output",
@@ -2041,7 +2201,22 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Compact, stylish 24-inch commercial photo and poster printer with outstanding image quality. Powered by PrecisionCore Micro TFP print head, 6 colors, speeds up to 18 m²/hr in photo quality, and Epson Cloud Solutions PORT.",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2024/03/Epson-SureColor-SC-P6500DE-Printer.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2024/03/Epson-SureColor-SC-P6500DE-Printer.pdf",
+    "size_category": "24-inch",
+    "size_label": "24-inch large format",
+    "print_head": "PrecisionCore Micro TFP",
+    "colors": 6,
+    "speed": "Up to 18 m²/hr in photo quality",
+    "cloud": "Epson Cloud Solutions PORT",
+    "cloud_solutions": "Epson Cloud Solutions PORT",
+    "resolution": "2,400 × 1,200 DPI",
+    "specifications_table": {
+      "Print Head": "PrecisionCore Micro TFP",
+      "Cloud Solutions": "Epson Cloud Solutions PORT"
+    }
   },
   {
     "id": "epson-sc-p6500d",
@@ -2059,9 +2234,9 @@
       "print"
     ],
     "applications": [
-      "commercial_photo",
-      "dual_roll_photo",
-      "posters"
+      "commercial photography",
+      "posters",
+      "retail graphics"
     ],
     "supported_print_sizes": [
       "24-inch",
@@ -2081,10 +2256,10 @@
     "catalogue_verified": true,
     "active": true,
     "product_line": "surecolor_p",
-    "print_speed": "High-speed production fine art printing up to 18 m²/hr",
+    "print_speed": "Up to 18 m²/hr in photo quality",
     "dpi": "2,400 × 1,200 DPI",
     "memory": "4,096 MB (4 GB) RAM + Optional 960 GB SSD",
-    "total_colours": "6 Colours (Photo Black, Matte Black, Cyan, Magenta, Yellow, Gray)",
+    "total_colours": 6,
     "colour_specification": "UltraChrome PRO6 Aqueous Pigment Ink with Dedicated Gray",
     "cartridge_sizes": "350ml and 700ml Tanks",
     "consumable_volume": "Continuous dual-roll commercial photo & poster production",
@@ -2117,7 +2292,28 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "24-inch dual roll, compact and stylish commercial photo and poster printer. Features PrecisionCore Micro TFP print head, speeds up to 18 m²/hr in photo quality, 6-colour UltraChrome Pro6 pigment ink set, Epson Cloud Solutions PORT, and 12-month on-site warranty.",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2024/02/Epson-SureColor-SC-P6500D-Printer-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2024/02/Epson-SureColor-SC-P6500D-Printer-Datasheet.pdf",
+    "size_category": "24-inch",
+    "size_label": "24-inch large format",
+    "print_head": "PrecisionCore Micro TFP",
+    "speed": "Up to 18 m²/hr in photo quality",
+    "ink": "6-colour UltraChrome Pro6 pigment ink set",
+    "ink_set": "6-colour UltraChrome Pro6 pigment ink set",
+    "colors": 6,
+    "cloud": "Epson Cloud Solutions PORT",
+    "cloud_solutions": "Epson Cloud Solutions PORT",
+    "media_handling": "Dual roll",
+    "warranty": "12-month on-site",
+    "resolution": "2,400 × 1,200 DPI",
+    "specifications_table": {
+      "Warranty": "12-month on-site",
+      "Print Head": "PrecisionCore Micro TFP",
+      "Media Handling": "Dual roll",
+      "Cloud Solutions": "Epson Cloud Solutions PORT"
+    }
   },
   {
     "id": "epson-sc-p6500de",
@@ -2135,9 +2331,9 @@
       "print"
     ],
     "applications": [
-      "commercial_photo",
-      "postscript_photo",
-      "dual_roll"
+      "commercial photography",
+      "posters",
+      "retail graphics"
     ],
     "supported_print_sizes": [
       "24-inch",
@@ -2157,10 +2353,10 @@
     "catalogue_verified": true,
     "active": true,
     "product_line": "surecolor_p",
-    "print_speed": "High-speed production fine art printing up to 18 m²/hr",
+    "print_speed": "Up to 18 m²/hr in photo quality",
     "dpi": "2,400 × 1,200 DPI",
     "memory": "4,096 MB (4 GB) RAM + Optional 960 GB SSD",
-    "total_colours": "6 Colours (Photo Black, Matte Black, Cyan, Magenta, Yellow, Gray)",
+    "total_colours": 6,
     "colour_specification": "UltraChrome PRO6 Aqueous Pigment Ink with Dedicated Gray",
     "cartridge_sizes": "350ml and 700ml Tanks",
     "consumable_volume": "Dual-roll high-capacity photographic production yield",
@@ -2193,7 +2389,26 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "24-inch dual roll, compact and stylish commercial photo and poster printer. Features PrecisionCore Micro TFP print head, 6 colors, speeds up to 18 m²/hr in photo quality, dual roll, Epson Cloud Solutions PORT.",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2024/03/Epson-SureColor-SC-P6500DE-Printer.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2024/03/Epson-SureColor-SC-P6500DE-Printer.pdf",
+    "size_category": "24-inch",
+    "size_label": "24-inch large format",
+    "print_head": "PrecisionCore Micro TFP",
+    "colors": 6,
+    "speed": "Up to 18 m²/hr in photo quality",
+    "cloud": "Epson Cloud Solutions PORT",
+    "cloud_solutions": "Epson Cloud Solutions PORT",
+    "media_handling": "Dual roll",
+    "warranty": "Not listed (contact sales team for terms)",
+    "resolution": "2,400 × 1,200 DPI",
+    "specifications_table": {
+      "Warranty": "Not listed (contact sales team for terms)",
+      "Print Head": "PrecisionCore Micro TFP",
+      "Media Handling": "Dual roll",
+      "Cloud Solutions": "Epson Cloud Solutions PORT"
+    }
   },
   {
     "id": "epson-sc-p7500",
@@ -2211,16 +2426,24 @@
       "print"
     ],
     "applications": [
-      "fine_art",
-      "gallery_exhibition",
-      "colour_critical_proofing"
+      "professional photography",
+      "fine art reproduction",
+      "colour proofing"
     ],
     "supported_print_sizes": [
-      "24-inch",
       "A1",
       "A2",
+      "A2+",
+      "A2++",
+      "A3+",
+      "A3++",
       "A3",
-      "A4"
+      "A4",
+      "17\"",
+      "24\"",
+      "B2",
+      "B3",
+      "B4"
     ],
     "scanner_integrated": false,
     "dual_roll": false,
@@ -2234,9 +2457,9 @@
     "active": true,
     "product_line": "surecolor_p",
     "print_speed": "Fine art 24″ photo output: up to 12.5 m²/hr",
-    "dpi": "2,400 × 1,200 DPI",
+    "dpi": "1,200 × 2,400 DPI",
     "memory": "2,048 MB (2 GB) RAM + Optional 320 GB HDD",
-    "total_colours": "12 Colours (Photo Black, Matte Black, Cyan, Light Cyan, Vivid Magenta, Vivid Light Magenta, Yellow, Gray, Light Gray, Orange, Green, Violet)",
+    "total_colours": 12,
     "colour_specification": "UltraChrome PRO12 All-Pigment Inks with K3 Technology (99% Pantone)",
     "cartridge_sizes": "350ml and 700ml Individual Ink Cartridges",
     "consumable_volume": "Exhibition contract proofing and gallery photographic yield",
@@ -2281,7 +2504,38 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson’s first 12-colour large-format printer, with its widest ever colour gamut (99% Pantone coverage). Powered by PrecisionCore Micro TFP print head, 1,200 x 2,400 DPI resolution, supporting paper formats A1, A2, A2+, A2++, A3+, A3++, A3, A4, 17\", 24\", B2, B3, B4, with 12-month on-site warranty.",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2025/09/epson-surecolor-sc-p7500-datasheet-kepler-tech.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2025/09/epson-surecolor-sc-p7500-datasheet-kepler-tech.pdf",
+    "size_category": "24-inch",
+    "size_label": "24-inch large format",
+    "print_head": "PrecisionCore Micro TFP",
+    "ink_set": "12-colour UltraChrome Pro12",
+    "colour_accuracy": "Widest ever colour gamut (99% Pantone coverage)",
+    "pantone_coverage": "99% Pantone coverage",
+    "resolution": "1,200 × 2,400 DPI",
+    "paper_formats": [
+      "A1",
+      "A2",
+      "A2+",
+      "A2++",
+      "A3+",
+      "A3++",
+      "A3",
+      "A4",
+      "17\"",
+      "24\"",
+      "B2",
+      "B3",
+      "B4"
+    ],
+    "warranty": "12-month on-site",
+    "specifications_table": {
+      "Warranty": "12-month on-site",
+      "Print Head": "PrecisionCore Micro TFP",
+      "Colour Accuracy": "Widest ever colour gamut (99% Pantone coverage)"
+    }
   },
   {
     "id": "epson-sc-p7500-spectro",
@@ -2299,9 +2553,10 @@
       "print"
     ],
     "applications": [
-      "contract_proofing",
-      "packaging_proofing",
-      "colour_calibration"
+      "proofing",
+      "packaging proofing",
+      "colour critical art",
+      "fine art"
     ],
     "supported_print_sizes": [
       "24-inch",
@@ -2322,9 +2577,9 @@
     "active": true,
     "product_line": "surecolor_p",
     "print_speed": "Fine art 24″ photo output: up to 12.5 m²/hr",
-    "dpi": "2,400 × 1,200 DPI",
+    "dpi": "1,200 × 2,400 DPI",
     "memory": "2,048 MB (2 GB) RAM + Optional 320 GB HDD",
-    "total_colours": "12 Colours (Photo Black, Matte Black, Cyan, Light Cyan, Vivid Magenta, Vivid Light Magenta, Yellow, Gray, Light Gray, Orange, Green, Violet)",
+    "total_colours": 12,
     "colour_specification": "UltraChrome PRO12 All-Pigment Inks (99% Pantone Matching)",
     "cartridge_sizes": "350ml and 700ml Individual Ink Cartridges",
     "consumable_volume": "Certified contract proofing and packaging proof certification",
@@ -2369,7 +2624,28 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson’s first 12-colour large-format printer with its widest ever colour gamut (99% Pantone coverage). Features UltraChrome Pro12 inkset with K3 technology up to 24-inch, impressive production speeds, Nozzle Verification Technology and dust prevention, 4.3-inch touchscreen LCD, and 12-month on-site warranty.",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2025/09/epson-surecolor-sc-p7500-datasheet-kepler-tech.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2025/09/epson-surecolor-sc-p7500-datasheet-kepler-tech.pdf",
+    "size_category": "24-inch",
+    "size_label": "24-inch large format",
+    "quality": "UltraChrome Pro12 inkset with K3 technology",
+    "ink_set": "12-colour UltraChrome Pro12 with K3 technology",
+    "productivity": "Impressive production speeds",
+    "reliability": "Nozzle Verification Technology and dust prevention",
+    "display": "4.3-inch touchscreen LCD",
+    "colour_accuracy": "Wide colour gamut, 99% Pantone coverage",
+    "pantone_coverage": "99% Pantone coverage",
+    "print_head": "PrecisionCore Micro TFP",
+    "resolution": "1,200 × 2,400 DPI",
+    "warranty": "12-month on-site",
+    "specifications_table": {
+      "Warranty": "12-month on-site",
+      "Print Head": "PrecisionCore Micro TFP",
+      "Display": "4.3-inch touchscreen LCD",
+      "Colour Accuracy": "Wide colour gamut, 99% Pantone coverage"
+    }
   },
   {
     "id": "epson-sc-p8500d",
@@ -2387,9 +2663,9 @@
       "print"
     ],
     "applications": [
-      "high_volume_commercial_photo",
-      "dual_roll_photo",
-      "canvas"
+      "commercial photos",
+      "posters",
+      "retail graphics"
     ],
     "supported_print_sizes": [
       "44-inch",
@@ -2410,12 +2686,12 @@
     "catalogue_verified": true,
     "active": true,
     "product_line": "surecolor_p",
-    "print_speed": "Production photo output up to 25 m²/hr",
+    "print_speed": "Up to 18 m²/hr in photo quality",
     "dpi": "2,400 × 1,200 DPI",
     "memory": "4,096 MB (4 GB) RAM + Optional 960 GB SSD",
     "total_colours": "6 Colours (Photo Black, Matte Black, Cyan, Magenta, Yellow, Gray)",
     "colour_specification": "UltraChrome PRO6 Aqueous Pigment Ink with Dedicated Gray",
-    "cartridge_sizes": "350ml and 700ml Tanks",
+    "cartridge_sizes": "350 ml and 700 ml",
     "consumable_volume": "Large-format continuous dual-roll commercial photo production",
     "yield_capacity": "Large-format continuous dual-roll commercial photo production (350ml and 700ml Tanks)",
     "pattern_and_finishing": "Glossy, Semi-Gloss, Luster, Matte, Baryta, and Fine Art museum canvas media; dual-roll continuous feed;  zero black-ink switching; automated PrecisionCore nozzle check diagnostic pattern.",
@@ -2447,7 +2723,23 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "High-quality commercial printer for photos and posters, with a compact, contemporary design and Wi-Fi connectivity. 44-inch large format, speeds up to 18 m²/hr in photo quality, 350/700 ml cartridges, and Epson Cloud Solutions PORT.",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2024/02/Epson-SureColor-SC-P8500D-Printer-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2024/02/Epson-SureColor-SC-P8500D-Printer-Datasheet.pdf",
+    "size_category": "44-inch",
+    "size_label": "44-inch large format",
+    "speed": "18 m²/hr in photo quality",
+    "ink_cartridges": "350/700 ml cartridges",
+    "cloud": "Epson Cloud Solutions PORT",
+    "cloud_solutions": "Epson Cloud Solutions PORT",
+    "warranty": "Not listed (contact sales team for terms)",
+    "resolution": "2,400 × 1,200 DPI",
+    "specifications_table": {
+      "Warranty": "Not listed (contact sales team for terms)",
+      "Cloud Solutions": "Epson Cloud Solutions PORT",
+      "Ink Capacity": "350/700 ml cartridges"
+    }
   },
   {
     "id": "epson-sc-p8500dm",
@@ -2467,9 +2759,10 @@
       "copy"
     ],
     "applications": [
-      "production_photo_mfp",
-      "artwork_scanning",
-      "photo_copying"
+      "commercial photos",
+      "posters",
+      "multifunctional CAD/GIS",
+      "indoor display"
     ],
     "supported_print_sizes": [
       "44-inch",
@@ -2490,12 +2783,12 @@
     "catalogue_verified": true,
     "active": true,
     "product_line": "surecolor_p",
-    "print_speed": "Production photo output up to 25 m²/hr; Scan: integrated 36″ scanner",
+    "print_speed": "Up to 18 m²/hr in photo quality",
     "dpi": "2,400 × 1,200 DPI (Print) / 600 DPI (Scan)",
     "memory": "4,096 MB (4 GB) RAM + 960 GB SSD",
     "total_colours": "6 Colours (Photo Black, Matte Black, Cyan, Magenta, Yellow, Gray)",
     "colour_specification": "UltraChrome PRO6 Aqueous Pigment Ink with Dedicated Gray",
-    "cartridge_sizes": "350ml and 700ml Tanks",
+    "cartridge_sizes": "350 ml and 700 ml",
     "consumable_volume": "Dual-roll high-capacity unattended commercial poster & photo production",
     "yield_capacity": "Dual-roll high-capacity unattended commercial poster & photo production (350ml and 700ml Tanks)",
     "pattern_and_finishing": "Glossy, Semi-Gloss, Luster, Matte, Baryta, and Fine Art museum canvas media; dual-roll continuous feed;  zero black-ink switching; automated PrecisionCore nozzle check diagnostic pattern.",
@@ -2527,7 +2820,31 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Fast, feature-rich solution for diverse needs, powered by a 2.64-inch PrecisionCore Micro TFP print head. Professional commercial printer, 44-inch, multifunctional with speeds up to 18 m²/hr, dual roll, auto take-up, auto-switching, 350/700 ml Epson ink cartridges, contemporary design with Wi-Fi, and 24-month on-site warranty.",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Epson-SureColor-SC-P9500-Printer.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Epson-SureColor-SC-P9500-Printer.pdf",
+    "size_category": "44-inch",
+    "size_label": "44-inch large format",
+    "type": "Professional commercial printer, 44-inch, multifunctional",
+    "print_head": "2.64-inch PrecisionCore Micro TFP print head",
+    "speed": "Up to 18 m²/hr",
+    "media_handling": "Dual roll, auto take-up, auto-switching",
+    "ink_cartridges": "350/700 ml Epson ink cartridges",
+    "connectivity_and_design": "Contemporary design, Wi-Fi",
+    "connectivity": [
+      "Wi-Fi",
+      "Ethernet",
+      "USB"
+    ],
+    "warranty": "24-month on-site",
+    "resolution": "2,400 × 1,200 DPI",
+    "specifications_table": {
+      "Warranty": "24-month on-site",
+      "Print Head": "2.64-inch PrecisionCore Micro TFP print head",
+      "Media Handling": "Dual roll, auto take-up, auto-switching",
+      "Ink Capacity": "350/700 ml Epson ink cartridges"
+    }
   },
   {
     "id": "epson-sc-p9500",
@@ -2545,9 +2862,8 @@
       "print"
     ],
     "applications": [
-      "fine_art",
-      "gallery_exhibition",
-      "master_photographs",
+      "professional photography",
+      "fine art production",
       "proofing"
     ],
     "supported_print_sizes": [
@@ -2570,9 +2886,9 @@
     "active": true,
     "product_line": "surecolor_p",
     "print_speed": "Fine art 44″ photo output: up to 12.5 m²/hr",
-    "dpi": "2,400 × 1,200 DPI",
+    "dpi": "1,200 × 2,400 DPI",
     "memory": "2,048 MB (2 GB) RAM + Optional 320 GB HDD",
-    "total_colours": "12 Colours (Photo Black, Matte Black, Cyan, Light Cyan, Vivid Magenta, Vivid Light Magenta, Yellow, Gray, Light Gray, Orange, Green, Violet)",
+    "total_colours": 12,
     "colour_specification": "UltraChrome PRO12 All-Pigment Inks with K3 Technology (99% Pantone)",
     "cartridge_sizes": "350ml and 700ml Individual Ink Cartridges",
     "consumable_volume": "Exhibition gallery yield with 99% Pantone gamut coverage",
@@ -2617,7 +2933,23 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Versatile 44-inch printer with exceptional quality across many applications. Equipped with a 12-color ink set, 1,200 x 2,400 DPI resolution, and 800 nozzles black and 800 per color, built for professional photographers and fine art production.",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Epson-SureColor-SC-P9500-Printer.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Epson-SureColor-SC-P9500-Printer.pdf",
+    "size_category": "44-inch",
+    "size_label": "44-inch large format",
+    "ink_set": "12-color ink set (UltraChrome Pro12)",
+    "resolution": "1,200 × 2,400 DPI",
+    "nozzles": "800 black, 800 per color",
+    "nozzle_configuration": "800 Nozzles Black, 800 Nozzles per Color",
+    "target_users": "Professional photographers and fine art production",
+    "speed": "Fine art 44″ photo output: up to 12.5 m²/hr",
+    "warranty": "12-month on-site",
+    "specifications_table": {
+      "Warranty": "12-month on-site",
+      "Nozzle Configuration": "800 Nozzles Black, 800 Nozzles per Color"
+    }
   },
   {
     "id": "epson-sc-p9500-spectro",
@@ -2635,9 +2967,10 @@
       "print"
     ],
     "applications": [
-      "contract_proofing",
-      "packaging_proofing",
-      "exhibition_grading"
+      "proofing",
+      "packaging proofing",
+      "colour critical art",
+      "fine art production"
     ],
     "supported_print_sizes": [
       "44-inch",
@@ -2659,9 +2992,9 @@
     "active": true,
     "product_line": "surecolor_p",
     "print_speed": "Fine art 44″ photo output: up to 12.5 m²/hr",
-    "dpi": "2,400 × 1,200 DPI",
+    "dpi": "1,200 × 2,400 DPI",
     "memory": "2,048 MB (2 GB) RAM + Optional 320 GB HDD",
-    "total_colours": "12 Colours (Photo Black, Matte Black, Cyan, Light Cyan, Vivid Magenta, Vivid Light Magenta, Yellow, Gray, Light Gray, Orange, Green, Violet)",
+    "total_colours": 12,
     "colour_specification": "UltraChrome PRO12 All-Pigment Inks (99% Pantone Matching)",
     "cartridge_sizes": "350ml and 700ml Individual Ink Cartridges",
     "consumable_volume": "Certified contract proofing and packaging proof certification",
@@ -2706,7 +3039,26 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Fully integrated technical printing solution with high productivity, smart features, document security and easy operation. Features UltraChrome Pro12 inkset with K3 technology up to 44-inch, impressive production speeds, Nozzle Verification Technology and dust prevention, 4.3-inch touchscreen LCD with a user-friendly interface, and 99% Pantone coverage.",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Epson-SureColor-SC-P9500-Printer.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Epson-SureColor-SC-P9500-Printer.pdf",
+    "size_category": "44-inch",
+    "size_label": "44-inch large format",
+    "quality": "UltraChrome Pro12 inkset with K3 technology",
+    "ink_set": "12-color UltraChrome Pro12 with K3 technology",
+    "productivity": "Impressive production speeds",
+    "reliability": "Nozzle Verification Technology and dust prevention",
+    "display": "4.3-inch touchscreen LCD with a user-friendly interface",
+    "colour_accuracy": "Wide colour gamut, 99% Pantone coverage",
+    "pantone_coverage": "99% Pantone coverage",
+    "resolution": "1,200 × 2,400 DPI",
+    "warranty": "12-month on-site",
+    "specifications_table": {
+      "Warranty": "12-month on-site",
+      "Display": "4.3-inch touchscreen LCD with a user-friendly interface",
+      "Colour Accuracy": "Wide colour gamut, 99% Pantone coverage"
+    }
   },
   {
     "id": "epson-sc-p20500",
@@ -2724,9 +3076,10 @@
       "print"
     ],
     "applications": [
-      "high_volume_fine_art",
-      "super_wide_photography",
-      "canvas_production"
+      "fine art",
+      "poster",
+      "indoor signage",
+      "commercial photography"
     ],
     "supported_print_sizes": [
       "64-inch",
@@ -2745,12 +3098,12 @@
     "catalogue_verified": true,
     "active": true,
     "product_line": "surecolor_p",
-    "print_speed": "64-inch production photo output up to 19.2 m²/hr (1.6L bulk ink system)",
+    "print_speed": "Up to 19.2 m²/hr (64-inch production photo quality)",
     "dpi": "2,400 × 1,200 DPI",
     "memory": "4,096 MB (4 GB) RAM + 960 GB SSD",
-    "total_colours": "12 Colours (Photo Black, Matte Black, Cyan, Light Cyan, Vivid Magenta, Vivid Light Magenta, Yellow, Gray, Light Gray, Orange, Green, Violet)",
+    "total_colours": 12,
     "colour_specification": "UltraChrome PRO12 Aqueous Pigment Inks with Orange, Green & Violet",
-    "cartridge_sizes": "1,600ml (1.6 Litre) High-Capacity Ink Packs",
+    "cartridge_sizes": "1600 ml ink tanks",
     "consumable_volume": "Bulk industrial photographic production (over 5,000 m² yield)",
     "yield_capacity": "Bulk industrial photographic production (over 5,000 m² yield) (1,600ml (1.6 Litre) High-Capacity Ink Packs)",
     "pattern_and_finishing": "Glossy, Semi-Gloss, Luster, Matte, Baryta, and Fine Art museum canvas media; dual-roll continuous feed;  zero black-ink switching; automated PrecisionCore nozzle check diagnostic pattern.",
@@ -2781,7 +3134,27 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "64-inch professional photo printer for fine art, poster and indoor signage production. Features a high-capacity 1600 ml ink tank system with 12 colors, 2,400 x 1,200 DPI resolution, 800 nozzles black and 800 per color, and a 4.3-inch LCD touchscreen.",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2024/08/Epson-SureColor-SC-P20500-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2024/08/Epson-SureColor-SC-P20500-Datasheet.pdf",
+    "size_category": "64-inch",
+    "size_label": "64-inch large format",
+    "ink_tank_capacity": "1600 ml (1.6L bulk ink system), 12 colors",
+    "ink_set": "12-color bulk ink system",
+    "resolution": "2,400 × 1,200 DPI",
+    "nozzles": "800 black, 800 per color",
+    "nozzle_configuration": "800 Nozzles Black, 800 Nozzles per Color",
+    "display": "4.3-inch LCD touchscreen",
+    "speed": "Up to 19.2 m²/hr (64-inch production photo quality)",
+    "warranty": "12-month on-site",
+    "target_users": "Professional fine art studios, poster production, and indoor signage",
+    "specifications_table": {
+      "Warranty": "12-month on-site",
+      "Nozzle Configuration": "800 Nozzles Black, 800 Nozzles per Color",
+      "Display": "4.3-inch LCD touchscreen",
+      "Ink Capacity": "1600 ml (1.6L bulk ink system), 12 colors"
+    }
   },
   {
     "id": "citizen-cz-01",
@@ -2839,11 +3212,14 @@
     "weight": "5.8 kg (net weight excluding media); package weight: 8.5 kg",
     "dimensions": "208 × 240 × 198 mm (20.8 × 24.0 × 19.8 cm)",
     "price": 3200.0,
-    "price_formatted": "AED 3,200.00",
+    "price_formatted": "AED 3,200.00 (Excl. VAT)",
     "price_str": "AED 3,200.00",
     "vat_note": "(Excl. VAT)",
     "currency": "AED",
-    "is_request": false
+    "is_request": false,
+    "description": "The Citizen CZ 01 printer is a lightweight, space-saving professional photo printer that introduces a new segment within Citizen’s product lineup. Engineered for both amateur photographers and professionals, this dye sublimation photo printer delivers stunning prints at an affordable cost. Thanks to its ultra-compact footprint and low weight, it’s easy to handle and transport, making it an ideal photo booth printer or a mobile solution for events.\nLightweight & compact design (only 5.8 kg) for easy transport\nHigh-quality output for both amateur and professional use\nAnti-curl system delivers smooth, flat photo prints\nSupports 4×6″ & 4.5×8″ media, up to 150 prints per roll\nEco-friendly with 28% less power consumption\nEfficient cooling for reliable high-volume printing\nWorks with Windows, Mac & SDK for easy integration\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Citizen-CZ-01-Photo-Printer-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Citizen-CZ-01-Photo-Printer-Datasheet.pdf"
   },
   {
     "id": "citizen-cx-02",
@@ -2902,11 +3278,14 @@
     "weight": "12.0 kg (net weight excluding media); package weight: 13.5 kg",
     "dimensions": "275 × 366 × 170 mm (27.5 × 36.6 × 17.0 cm)",
     "price": 4385.0,
-    "price_formatted": "AED 4,385.00",
+    "price_formatted": "AED 4,385.00 (Excl. VAT)",
     "price_str": "AED 4,385.00",
     "vat_note": "(Excl. VAT)",
     "currency": "AED",
-    "is_request": false
+    "is_request": false,
+    "description": "The Citizen CX02 photo printer is a compact, portable dye sublimation printer built for event photographers, photo booths, and retail kiosks. Lighter than previous CX models, it delivers fast, high-quality prints with excellent color depth. This digital photo printer uses heat-based sublimation to produce durable, lab-quality images on the go. It features ribbon rewind for efficient media use when printing 4×6-inch photos on 6×8-inch paper. Perfect for events, studios, or kiosks, this photo printer ensures reliable and professional performance.\nPrinting Technology: Dye Sublimation\nPrinting Resolution: 300 dpi, 600 dpi\nMultiple Finishing options: Gloss, Luster, and Matte\nPrinting Mode: Dual Mode (High Speed and High Quality)\nApplications: Event Photo Printer, Photo Booth Printer, and  Studio Photo Printer\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Citizen-CX-02-Photo-Printer-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Citizen-CX-02-Photo-Printer-Datasheet.pdf"
   },
   {
     "id": "citizen-cy-02",
@@ -2943,7 +3322,7 @@
     "catalogue_verified": true,
     "active": true,
     "product_line": "citizen",
-    "print_speed": "4×6″: 12.4 seconds (approx. 290 prints/hour); 6×8″: 21.9 seconds (approx. 164 prints/hour)",
+    "print_speed": "4×6″: 12.4 sec (approx. 290 prints/hour); 6×8″: 21.9 sec (approx. 164 prints/hour)",
     "dpi": "300 × 300 DPI (High-speed) / 300 × 600 DPI (High-resolution)",
     "memory": "64 MB Internal Image Buffer",
     "total_colours": "3 Colours + Overcoat (Yellow, Magenta, Cyan + Protective Laminate)",
@@ -2961,11 +3340,14 @@
     "weight": "13.8 kg (net weight excluding media); package weight: 16.5 kg",
     "dimensions": "322 × 351 × 281 mm (32.2 × 35.1 × 28.1 cm)",
     "price": 3400.0,
-    "price_formatted": "AED 3,400.00",
+    "price_formatted": "AED 3,400.00 (Excl. VAT)",
     "price_str": "AED 3,400.00",
     "vat_note": "(Excl. VAT)",
     "currency": "AED",
-    "is_request": false
+    "is_request": false,
+    "description": "The Citizen CY-02 printer is a reliable dye sublimation printer designed for high-volume, vibrant photo printing with minimal downtime. This portable photo printer offers a large media capacity, reducing reloads and boosting productivity. User-friendly drivers and monitoring tools provide full control for consistent, professional results. The CY 02 photo printer uses dye sublimation technology to deliver rich, durable prints ideal for fast-paced, high-quality output.\nPrinting Technology: Dye Sublimation\nPrinting Resolution: 300 dpi, 600 dpi\nPrinting Mode: Dual Mode (High Speed and High Quality)\nMultiple Finishing Options\nPortable printer with easy media replacement.\nApplications: Event Photography, Digital Photo Studio, Photo Booth and Kiosk\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Citizen-CY-02-Photo-Printer-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Citizen-CY-02-Photo-Printer-Datasheet.pdf"
   },
   {
     "id": "citizen-cx-02w",
@@ -3020,11 +3402,14 @@
     "weight": "14.0 kg (without paper and ribbon); package weight: 16.5 kg",
     "dimensions": "322 × 366 × 170 mm (32.2 × 36.6 × 17.0 cm)",
     "price": 6820.0,
-    "price_formatted": "AED 6,820.00",
+    "price_formatted": "AED 6,820.00 (Excl. VAT)",
     "price_str": "AED 6,820.00",
     "vat_note": "(Excl. VAT)",
     "currency": "AED",
-    "is_request": false
+    "is_request": false,
+    "description": "The Citizen CX-02W printer is a wide-format dye-sub photo printer that delivers pro-quality prints using the same trusted engine as the CX-02. This dye sublimation photo printer supports 8×10 and 8×12-inch sizes, making it ideal for studios and event printing. Despite its wider format, it remains portable, only slightly bigger and heavier than the CX-02, and includes grey calibration in the driver for improved color control and consistent output. Compatible with premium media like silver pearl and metallic, this dye sublimation printer enables photographers to offer high-end prints and increase profits. Whether for events, studios, or retail, it’s a reliable, large photo printer that delivers on quality, versatility, and performance.\nWide format dye-sub printing\nSupports both 8″×10″ and 8″×12″ sizes\nPrint capacity: 110 sheets per roll\nPortable and high-quality photo printer\nMultiple media and finishing options\nIdeal dye sublimation photo printer for professionals\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Citizen-CX-02W-Large-Format-Photo-Printer-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/05/Citizen-CX-02W-Large-Format-Photo-Printer-Datasheet.pdf"
   },
   {
     "id": "epson-sc-f100",
@@ -3085,11 +3470,14 @@
     "weight": "4.6 kg (net weight excluding inks)",
     "dimensions": "375 × 347 × 187 mm (W × D × H)",
     "price": 1950.0,
-    "price_formatted": "AED 1,950.00",
+    "price_formatted": "AED 1,950.00 (Excl. VAT)",
     "price_str": "AED 1,950.00",
     "vat_note": "(Excl. VAT)",
     "currency": "AED",
-    "is_request": false
+    "is_request": false,
+    "description": "The Epson SC-F100 is an A4 dye sublimation printer built for small businesses and startups entering the custom merchandise market. Compact and efficient, this sublimation printer is ideal for mug printing, T-shirt printing, and creating personalized gifts in limited spaces.\nPrinting Method:\nPrecisionCore™ Micro TFP Printhead\nInk Technology:\nDye Sublimation\nInk Colors:\nBlack, Cyan, Yellow, and Magenta\nPrint Resolution:\n600 x 1,200 dpi\nMedia Size:\nA4\nApplications:\nMug Printing, T-Shirt Printing, Personalized Gifts, and Custom Merchandise\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Epson-SureColor-SC-F100-Printer-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Epson-SureColor-SC-F100-Printer-Datasheet.pdf"
   },
   {
     "id": "epson-sc-f500",
@@ -3162,7 +3550,10 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "The Epson SureColor SC-F500 is a professional 24-inch dye sublimation printer built for promotional houses, photo labs, copy shops, and clothing producers looking to scale their custom merchandise output. With a high-resolution 2,400 x 1,200 DPI print engine and seamless Wi-Fi connectivity, this wide-format sublimation printer delivers vibrant, production-ready results on mugs, T-shirts, phone covers, mouse mats, cushions, and more — all without requiring specialist skills to set up or maintain.\nPrinting Method:\nPrecisionCore™ TFP Print Head\nInk Technology:\nDye Sublimation\nInk Colors:\nBlack, Cyan, Yellow, and Magenta\nPrint Resolution:\n2,400 x 1,200 DPI\nMedia Size:\n24″ (A4, A3, Roll Media)\nApplications:\nMug Printing, T-Shirt Printing, Phone Covers, Mouse Mats, Cushions, and Custom Merchandise\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2026/04/surecolor-sc-f500-datasheet-kepler.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2026/04/surecolor-sc-f500-datasheet-kepler.pdf"
   },
   {
     "id": "epson-expression-12000xl-pro",
@@ -3204,7 +3595,7 @@
     "source_catalogue": "PROFESSIONAL SCANNERS_CATALOG.pdf",
     "catalogue_verified": true,
     "active": true,
-    "scan_speed": "12 s/page (Monochrome & Color)",
+    "scan_speed": "12 s/page (A3, Monochrome & Color)",
     "dpi": "2,400 × 4,800 DPI",
     "optical_resolution": "2,400 DPI x 4,800 DPI",
     "optical_density": "3.8 Dmax",
@@ -3215,7 +3606,7 @@
     "consumables": [],
     "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-Expression-12000XL-Pro.-Photo-Scanner.webp",
     "product_url": "https://www.keplertechllc.com/product/epson-expression-12000xl-pro-photo-scanner/",
-    "yield_capacity": "Daily Duty Cycle: Up to 3,000 pages/day; Document Feeder: Flatbed platen",
+    "yield_capacity": "Daily Duty Cycle: Professional Studio / Archival Grade; Document Feeder: Flatbed platen + TPU Transparency Unit",
     "pattern_and_finishing": "High-Resolution A3 Graphic & Photo Scanner with Transparency Unit; Optical Resolution: 2,400 DPI x 4,800 DPI; Automated document feeder and finishing supported.",
     "weight": "20.5 kg (with TPU transparency unit) / 14.3 kg (main unit)",
     "dimensions": "656 × 458 × 292 mm (W × D × H)",
@@ -3224,7 +3615,13 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson Expression 12000XL Pro Photo Scanner is a high-performance A3 photo scanner engineered for professionals who demand exceptional image quality and precision. As a high-resolution A3 scanner, it delivers stunning clarity with a 2,400 × 4,800 dpi optical resolution, making it ideal for detailed photo and film scanning. This Epson Expression 12000XL flatbed scanner combines advanced Micro Step Drive technology with reliable color accuracy, ensuring consistent, true-to-life results across every scan. Designed as an Epson professional photo scanner, it offers the power and flexibility required for graphic studios, photographers, and creative professionals seeking the best flatbed scanner for large-format imaging.\nHigh-resolution A3 graphic scanner\nOptical Resolution: 2,400 DPI x 4,800 DPI\nOptical Density: 3.8 Dmax\nScanning Range (maximum): 310 mm x 437 mm\nScanning Speed: 12 s/page (Monochrome & Color)\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-Expression-12000XL-Pro.-Photo-Scanner-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-Expression-12000XL-Pro.-Photo-Scanner-Datasheet.pdf",
+    "print_speed": null,
+    "duty_cycle": "Professional Studio / Archival Grade",
+    "adf_capacity": "Flatbed Platen + Transparency Unit (TPU)"
   },
   {
     "id": "epson-expression-12000xl",
@@ -3263,7 +3660,7 @@
     "source_catalogue": "PROFESSIONAL SCANNERS_CATALOG.pdf",
     "catalogue_verified": true,
     "active": true,
-    "scan_speed": "12 s/page (Monochrome and Color)",
+    "scan_speed": "12 s/page (A3, Monochrome & Color)",
     "dpi": "2,400 × 4,800 DPI",
     "optical_resolution": "2,400 DPI x 4,800 DPI",
     "scanning_range": "310 mm x 437 mm (A3 format)",
@@ -3273,7 +3670,7 @@
     "consumables": [],
     "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-Expression-12000XL-Photo-Scanner.webp",
     "product_url": "https://www.keplertechllc.com/product/epson-expression-12000xl-photo-scanner/",
-    "yield_capacity": "Daily Duty Cycle: Up to 3,000 pages/day; Document Feeder: Flatbed platen",
+    "yield_capacity": "Daily Duty Cycle: Professional Studio / Archival Grade; Document Feeder: Flatbed platen",
     "pattern_and_finishing": "High-Resolution A3 Graphic & Photo Flatbed Scanner; Optical Resolution: 2,400 DPI x 4,800 DPI; Automated document feeder and finishing supported.",
     "weight": "14.3 kg (net weight)",
     "dimensions": "656 × 458 × 158 mm (W × D × H)",
@@ -3282,7 +3679,14 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson Expression 12000XL Photo Scanner is your gateway to professional-grade scanning, offering the reliability and performance expected from a professional photo scanner. Discover exceptional clarity in the comfort of your own space. This A3 graphics scanner ensures superior results up to A3 format, boasting an impressive 2,400 x 4,800 dpi resolution for impeccable detail and precision in every scan. With its high-precision Micro Step Drive technology, you can achieve unmatched accuracy while scanning artwork, documents, or high-resolution images. Equipped with the powerful SilverFast Ai 8.8 software, this large-format scanner gives you access to advanced image-processing tools to effortlessly perfect your scanned output.\nFor those seeking to digitize films and slides, the optional TPU Transparency Unit expands this scanner’s capabilities even further. This makes it a versatile solution for users who require a film and slide scanner with exceptional quality, ensuring your memories and archival materials are preserved in stunning, high-quality digital formats.\nA3 Graphics Scanner\nOptical Resolution: 2,400 DPI x 4,800 DPI\nLight Source: ReadyScan LED technology\nScanning Speed: 12 s/page (Monochrome and Color)\nWarranty: 12 months On-site service\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-Expression-12000XL-Photo-Scanner-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-Expression-12000XL-Photo-Scanner-Datasheet.pdf",
+    "print_speed": null,
+    "duty_cycle": "Professional Studio / Archival Grade",
+    "optical_density": "3.8 Dmax",
+    "adf_capacity": "Flatbed Platen"
   },
   {
     "id": "epson-workforce-ds-1630",
@@ -3322,17 +3726,17 @@
     "source_catalogue": "PROFESSIONAL SCANNERS_CATALOG.pdf",
     "catalogue_verified": true,
     "active": true,
-    "scan_speed": "25 ppm (mono/color)",
+    "scan_speed": "25 ppm / 10 ipm",
     "dpi": "1,200 × 1,200 DPI",
     "optical_resolution": "1,200 x 1,200 dpi",
     "scanner_type": "Flatbed Scanner with Automatic Document Feeder (ADF)",
-    "adf_capacity": "50-sheet ADF",
+    "adf_capacity": "50-sheet ADF + Flatbed Platen (Passports & Books)",
     "features": "Affordable flatbed scanner with ADF for dual-purpose scanning of bound books/passports on the glass platen and multi-page documents via ADF.",
     "warranty": "12 months On-site service",
     "consumables": [],
     "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/11/Epson-WorkForce-DS-1630-Flatbed-Color-Document-Scanner.webp",
     "product_url": "https://www.keplertechllc.com/product/epson-workforce-ds-1630-flatbed-color-document-scanner/",
-    "yield_capacity": "Daily Duty Cycle: Up to 3,000 pages/day; Document Feeder: 50-sheet ADF",
+    "yield_capacity": "Daily Duty Cycle: 3,000 pages/day; Document Feeder: Flatbed platen + 50-sheet ADF",
     "pattern_and_finishing": "Flatbed Scanner with Automatic Document Feeder (ADF); Optical Resolution: 1,200 x 1,200 dpi; Automated document feeder and finishing supported.",
     "weight": "3.7 kg (net weight)",
     "dimensions": "318 × 451 × 121 mm (W × D × H)",
@@ -3341,7 +3745,12 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson WorkForce WF DS-1630 Flatbed Color Document Scanner delivers affordability with exceptional performance, making it one of the most reliable choices in the Epson scanner lineup. As a versatile Epson DS 1630 flatbed scanner, it features the smallest footprint in its class and a rapid 50-page Automatic Document Feeder (ADF), maximizing productivity for busy workplaces. This powerful flatbed and ADF scanner effortlessly handles books, passports, delicate documents, and stacks of office papers, ensuring smooth operation for diverse scanning tasks. Its compact design is ideal for front-office counters, customer-facing desks, and back-office workgroups, making it a dependable business document scanner. Experience convenience, speed, and versatility with the Epson DS 1630 scanner, a true high-speed flatbed scanner designed to meet a wide range of professional document needs.\nAffordable flatbed scanner\nScanning Speed: 25 ppm (mono/color)\nScanning Resolution: 1,200 x 1,200 dpi\nPaper Formats: A4, A5, A6, B5, Letter, Letter Legal\nWarranty: 12 months On-site service\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/11/Epson-WorkForce-DS-1630-Flatbed-Color-Document-Scanner-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/11/Epson-WorkForce-DS-1630-Flatbed-Color-Document-Scanner-Datasheet.pdf",
+    "print_speed": null,
+    "duty_cycle": "3,000 pages/day"
   },
   {
     "id": "epson-workforce-ds-1660w",
@@ -3381,18 +3790,18 @@
     "source_catalogue": "PROFESSIONAL SCANNERS_CATALOG.pdf",
     "catalogue_verified": true,
     "active": true,
-    "scan_speed": "25 Pages/min (Mono and Color)",
+    "scan_speed": "25 ppm / 10 ipm",
     "dpi": "1,200 × 1,200 DPI",
     "optical_resolution": "1,200 dpi x 1,200 dpi",
     "scanner_type": "Flatbed Scanner with ADF & Wireless Connectivity",
-    "adf_capacity": "50-sheet ADF",
+    "adf_capacity": "50-sheet ADF + Flatbed Platen (Wi-Fi)",
     "connectivity": "Wireless Wi-Fi and USB 3.0",
     "features": "Affordable Flatbed Scanner with ADF, Wi-Fi wireless connectivity, ReadyScan LED technology, and USB 3.0 for seamless workplace scanning.",
     "warranty": "12 months On-site service",
     "consumables": [],
     "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/11/Epson-WorkForce-DS-1660W-Wi-Fi-flatbed-Color-Scanner.webp",
     "product_url": "https://www.keplertechllc.com/product/epson-workforce-ds-1660w-wi-fi-flatbed-color-scanner/",
-    "yield_capacity": "Daily Duty Cycle: Up to 3,000 pages/day; Document Feeder: 50-sheet ADF",
+    "yield_capacity": "Daily Duty Cycle: 3,000 pages/day; Document Feeder: Flatbed platen + 50-sheet ADF (Wi-Fi)",
     "pattern_and_finishing": "Flatbed Scanner with ADF & Wireless Connectivity; Optical Resolution: 1,200 dpi x 1,200 dpi; Automated document feeder and finishing supported.",
     "weight": "3.7 kg (net weight)",
     "dimensions": "318 × 451 × 121 mm (W × D × H)",
@@ -3401,7 +3810,12 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson WorkForce WF DS-1660W Wi-Fi Flatbed Color Scanner is a versatile Epson WorkForce DS 1660W scanner built to deliver fast, seamless, and reliable performance for busy workplaces. This compact flatbed scanner with ADF also functions as a powerful wireless document scanner, making it ideal for scanning books, delicate items, passports, office files, and everyday business documents. As a trusted scanner Epson DS 1660W, it operates as a high speed flatbed scanner that enhances productivity for front-office teams and customer-focused environments. Designed as an efficient business scanner, the scanner Epson WorkForce DS 1660W ensures precision, affordability, and convenience—offering a perfect balance of speed, quality, and space-saving functionality.\nAffordable Flatbed Scanner\nLight Source: ReadyScan LED technology\nScanning Resolution: 1,200 dpi x 1,200 dpi\nScanning Speed: 25 Pages/min (Mono and Color)\nWireless and USB 3.0 connectivity\nWarranty: 12 months On-site service\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/11/Epson-WorkForce-DS-1660W-Wi-Fi-flatbed-Color-Scanner-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/11/Epson-WorkForce-DS-1660W-Wi-Fi-flatbed-Color-Scanner-Datasheet.pdf",
+    "print_speed": null,
+    "duty_cycle": "3,000 pages/day"
   },
   {
     "id": "epson-workforce-ds-6500",
@@ -3440,18 +3854,18 @@
     "source_catalogue": "PROFESSIONAL SCANNERS_CATALOG.pdf",
     "catalogue_verified": true,
     "active": true,
-    "scan_speed": "25 pages per minute (50 ipm duplex)",
+    "scan_speed": "25 ppm / 50 ipm",
     "dpi": "1,200 × 1,200 DPI",
     "optical_resolution": "1,200 x 1,200 dpi",
     "scanner_type": "Flatbed Scanner with 100-page ADF",
-    "adf_capacity": "100-page Automatic Document Feeder",
+    "adf_capacity": "100-sheet single-pass duplex ADF + Flatbed",
     "duplex_scan": "One-pass duplex scanning",
     "features": "Powerful A4 scanning for streamlined business workflows; 100-page ADF with one-pass duplex scanning plus full flatbed glass platen for bound documents; Energy Star qualified.",
     "warranty": "12 months On-site service",
     "consumables": [],
     "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-6500-Color-Document-Scanner.webp",
     "product_url": "https://www.keplertechllc.com/product/epson-workforce-ds-6500-color-document-scanner/",
-    "yield_capacity": "Daily Duty Cycle: Up to 3,000 pages/day; Document Feeder: 100-page Automatic Document Feeder",
+    "yield_capacity": "Daily Duty Cycle: 4,000 pages/day; Document Feeder: Flatbed platen + 100-sheet single-pass ADF",
     "pattern_and_finishing": "Flatbed Scanner with 100-page ADF; Optical Resolution: 1,200 x 1,200 dpi; Automated document feeder and finishing supported.",
     "weight": "9.8 kg (net weight)",
     "dimensions": "495 × 360 × 217 mm (W × D × H)",
@@ -3460,7 +3874,12 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "The Epson WorkForce DS 6500 scanner is a powerful A4 document scanner designed to transform the way businesses handle their document workflows. This versatile business document scanner delivers seamless one-pass duplex scanning, efficiently capturing both sides of your documents in a single go. As a highly reliable A4 scanner and advanced business scanner, it ensures smooth performance with impressive speeds of up to 25 pages per minute (ppm) or 50 images per minute (ipm). The Epson DS-6500 scanner enhances productivity while helping reduce your environmental footprint, making it an ideal choice for modern offices seeking efficiency and sustainability.\nA4 Document Color Scanner\nScanning up to 25 pages per minute\nOne-pass duplex scanning\nEpson ReadyScan LED Technology\nEco-Friendly: Energy Star Qualified\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-6500-Color-Document-Scanner-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-6500-Color-Document-Scanner-Datasheet.pdf",
+    "print_speed": null,
+    "duty_cycle": "4,000 pages/day"
   },
   {
     "id": "epson-workforce-ds-6500n",
@@ -3499,11 +3918,11 @@
     "source_catalogue": "PROFESSIONAL SCANNERS_CATALOG.pdf",
     "catalogue_verified": true,
     "active": true,
-    "scan_speed": "25 pages per minute (50 ipm duplex)",
+    "scan_speed": "25 ppm / 50 ipm",
     "dpi": "1,200 × 1,200 DPI",
     "optical_resolution": "1,200 x 1,200 dpi",
     "scanner_type": "Network-Ready Flatbed Scanner with 100-page ADF",
-    "adf_capacity": "100-page Automatic Document Feeder",
+    "adf_capacity": "100-sheet single-pass duplex ADF + Flatbed (Network)",
     "duplex_scan": "One-pass duplex scanning",
     "connectivity": "Ethernet LAN Network Interface",
     "features": "A4 Network Business Scanner with built-in Ethernet for multi-user sharing, 100-page duplex ADF, and flatbed glass for books and delicate media.",
@@ -3511,7 +3930,7 @@
     "consumables": [],
     "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-6500N-Color-Document-Scanner.webp",
     "product_url": "https://www.keplertechllc.com/product/epson-workforce-ds-6500n-color-document-scanner/",
-    "yield_capacity": "Daily Duty Cycle: Up to 3,000 pages/day; Document Feeder: 100-page Automatic Document Feeder",
+    "yield_capacity": "Daily Duty Cycle: 4,000 pages/day; Document Feeder: Flatbed platen + 100-sheet single-pass ADF (Network)",
     "pattern_and_finishing": "Network-Ready Flatbed Scanner with 100-page ADF; Optical Resolution: 1,200 x 1,200 dpi; Automated document feeder and finishing supported.",
     "weight": "9.8 kg (net weight)",
     "dimensions": "495 × 360 × 217 mm (W × D × H)",
@@ -3520,7 +3939,12 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson WorkForce WF DS 6500N Color Document Scanner is your ultimate solution for streamlined document management, designed as a reliable Epson Business Scanner for modern offices. This network-ready A4 scanner ensures efficiency with rapid scan speeds of up to 25 pages per minute or 50 images per minute, making it a dependable business scanner for everyday use. With its robust 100-page automatic document feeder (ADF), this A4 document scanner handles large volumes effortlessly, positioning it as an efficient high-volume document scanner. Experience seamless operations thanks to hassle-free Double Feed Detection technology that ensures accurate scanning. The Network Interface Panel offers easy connectivity, while the Push Scan feature simplifies scanning with just a single touch. Elevate your document processing with this versatile Epson scanner, built to perform as a dependable document scanner and document management scanner in professional environments.\nA4 Network Business Scanner\nScanning up to 25 pages per minute\nOne-pass duplex scanning\nEpson ReadyScan LED Technology\nWarranty: 12 months On-site service\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-6500N-Color-Document-Scanner-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-6500N-Color-Document-Scanner-Datasheet.pdf",
+    "print_speed": null,
+    "duty_cycle": "4,000 pages/day"
   },
   {
     "id": "epson-workforce-ds-7500",
@@ -3559,18 +3983,18 @@
     "source_catalogue": "PROFESSIONAL SCANNERS_CATALOG.pdf",
     "catalogue_verified": true,
     "active": true,
-    "scan_speed": "40 pages per minute (80 ipm duplex)",
+    "scan_speed": "40 ppm / 80 ipm",
     "dpi": "1,200 × 1,200 DPI",
     "optical_resolution": "1,200 x 1,200 dpi",
     "scanner_type": "High-Speed Flatbed Scanner with 100-page ADF",
-    "adf_capacity": "100-page Automatic Document Feeder",
+    "adf_capacity": "100-sheet single-pass duplex ADF + Flatbed",
     "duplex_scan": "One-pass duplex scanning",
     "features": "High-speed A4 color scanning for demanding businesses up to 40 ppm / 80 ipm with Double Feed Detection, 100-page ADF, and flatbed.",
     "warranty": "12 months On-site service",
     "consumables": [],
     "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-7500-Color-Document-Scanner.webp",
     "product_url": "https://www.keplertechllc.com/product/epson-workforce-ds-7500-color-document-scanner/",
-    "yield_capacity": "Daily Duty Cycle: Up to 3,000 pages/day; Document Feeder: 100-page Automatic Document Feeder",
+    "yield_capacity": "Daily Duty Cycle: 4,000 pages/day; Document Feeder: Flatbed platen + 100-sheet single-pass ADF",
     "pattern_and_finishing": "High-Speed Flatbed Scanner with 100-page ADF; Optical Resolution: 1,200 x 1,200 dpi; Automated document feeder and finishing supported.",
     "weight": "9.8 kg (net weight)",
     "dimensions": "495 × 360 × 217 mm (W × D × H)",
@@ -3579,7 +4003,12 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson WorkForce WF DS-7500 Color Document Scanner delivers unparalleled efficiency as a high-speed A4 color document scanner designed for demanding business environments. This Epson DS-7500 scanner functions as a reliable sheetfed document scanner offering hassle-free Double Feed Detection for smooth, uninterrupted scanning sessions. Built as a dependable office document scanner, it supports high-volume workflows with consistent performance. The optional Network Interface Panel transforms it into an efficient network document scanner\nand Epson network scanner\n, enabling seamless sharing and convenient scan-to-email functionality across multiple users. Embrace speed, reliability, and network-ready convenience with the Epson WorkForce DS-7500, a fast and dependable high-speed document scanner ideal for modern business needs.\nScanning speeds up to 40 pages per minute\nOne-pass duplex scanning\nDouble Feed Detection\n100-page Automatic Document Feeder\nEnergy Star-Qualified\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-7500-Color-Document-Scanner.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-7500-Color-Document-Scanner.pdf",
+    "print_speed": null,
+    "duty_cycle": "4,000 pages/day"
   },
   {
     "id": "epson-workforce-ds-7500n",
@@ -3622,7 +4051,7 @@
     "dpi": "1,200 × 1,200 DPI",
     "optical_resolution": "1,200 x 1,200 dpi",
     "scanner_type": "Network Departmental Flatbed Scanner with 100-page ADF",
-    "adf_capacity": "100-page Automatic Document Feeding",
+    "adf_capacity": "100-sheet single-pass duplex ADF + Flatbed (Network)",
     "duplex_scan": "One-pass duplex scanning",
     "connectivity": "Ethernet LAN Network Interface",
     "features": "A4 Network-Ready Departmental Scanner with speeds up to 40 ppm / 80 ipm, 100-page ADF, one-pass duplex, and ReadyScan LED technology.",
@@ -3630,7 +4059,7 @@
     "consumables": [],
     "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-7500N-Color-Document-Scanner.webp",
     "product_url": "https://www.keplertechllc.com/product/epson-workforce-ds-7500n-color-document-scanner/",
-    "yield_capacity": "Daily Duty Cycle: Up to 3,000 pages/day; Document Feeder: 100-page Automatic Document Feeding",
+    "yield_capacity": "Daily Duty Cycle: 4,000 pages/day; Document Feeder: Flatbed platen + 100-sheet single-pass ADF (Network)",
     "pattern_and_finishing": "Network Departmental Flatbed Scanner with 100-page ADF; Optical Resolution: 1,200 x 1,200 dpi; Automated document feeder and finishing supported.",
     "weight": "9.8 kg (net weight)",
     "dimensions": "495 × 360 × 217 mm (W × D × H)",
@@ -3639,7 +4068,12 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson WorkForce WF DS-7500N Color Document Scanner is a reliable high-speed document scanner built to support busy office environments and streamlined document management. Designed for productivity, this Epson business scanner delivers fast A4 scanning speeds of up to 40 pages per minute, making it ideal for handling daily workloads with ease.\nEquipped with a 100-page Automatic Document Feeder, the Workforce DS-7500N helps reduce manual intervention during high-volume scanning tasks. Its duplex document scanner capability allows both sides of a page to be captured in a single pass, while Double Feed Detection ensures accurate, interruption-free results. With network-ready functionality and simple one-touch Push Scan operations, this office document scanner is a practical choice for businesses looking for an efficient and dependable document management scanner.\nA4 Network-Ready Departmental Scanner\nWith a scanning speed up to 40 ppm/ 80 ipm\n100-page Automatic Document Feeding\nOne-pass duplex scanning\nEpson ReadyScan LED Technology\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-7500N-Color-Document-Scanner-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-7500N-Color-Document-Scanner-Datasheet.pdf",
+    "print_speed": null,
+    "duty_cycle": "4,000 pages/day"
   },
   {
     "id": "epson-workforce-ds-60000",
@@ -3680,17 +4114,17 @@
     "source_catalogue": "PROFESSIONAL SCANNERS_CATALOG.pdf",
     "catalogue_verified": true,
     "active": true,
-    "scan_speed": "40 ppm (Monochrome and Color)",
+    "scan_speed": "40 ppm / 80 ipm",
     "dpi": "600 × 600 DPI",
     "optical_resolution": "600 DPI x 600 DPI",
     "scanner_type": "Flatbed Scanner, Sheetfed Scanner (A3 Departmental)",
-    "adf_capacity": "200-sheet ADF",
+    "adf_capacity": "200-sheet ADF + A3 Flatbed Platen",
     "features": "Reliable A3 departmental scanning for busy workgroups; dual flatbed and sheetfed ADF supporting up to A3/ledger size originals; ENERGY-STAR qualified.",
     "warranty": "12 months On-site service",
     "consumables": [],
     "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-60000-Color-Document-Scanner.webp",
     "product_url": "https://www.keplertechllc.com/product/epson-workforce-ds-60000-color-document-scanner/",
-    "yield_capacity": "Daily Duty Cycle: Up to 3,000 pages/day; Document Feeder: 200-sheet ADF",
+    "yield_capacity": "Daily Duty Cycle: 10,000 pages/day; Document Feeder: A3 Flatbed platen + 200-sheet ADF",
     "pattern_and_finishing": "Flatbed Scanner, Sheetfed Scanner (A3 Departmental); Optical Resolution: 600 DPI x 600 DPI; Automated document feeder and finishing supported.",
     "weight": "26.9 kg (net weight)",
     "dimensions": "640 × 522 × 289 mm (W × D × H)",
@@ -3699,7 +4133,12 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson WorkForce WF DS-60000 Color Document Scanner is the go-to solution designed to meet the rigorous demands of busy workgroups. This high-performance A3 document scanner delivers fast scanning speeds of up to 40 pages per minute and 80 images per minute, ensuring efficient document digitization. With a 200-sheet Automatic Document Feeder (ADF), it functions as a reliable high-volume document scanner for offices. Equipped with double-feed detection and an optional network interface panel, this Epson business scanner ensures smooth and uninterrupted workflows. ENERGY STAR® qualified, it offers eco-friendly performance as a dependable office document scanner for professional environments.\nA3 Departmental Scanner\nScanner Type: Flatbed Scanner, Sheetfed Scanner\nLight Source: ReadyScan LED technology\nScanning Speed: 40 ppm (Monochrome and Color)\nEco-friendly: ENERGY-STAR qualified\nWarranty: 12 months On-site service\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-60000-Color-Document-Scanner-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-60000-Color-Document-Scanner-Datasheet.pdf",
+    "print_speed": null,
+    "duty_cycle": "10,000 pages/day"
   },
   {
     "id": "epson-workforce-ds-60000n",
@@ -3740,18 +4179,18 @@
     "source_catalogue": "PROFESSIONAL SCANNERS_CATALOG.pdf",
     "catalogue_verified": true,
     "active": true,
-    "scan_speed": "40 ppm (Mono & Color)",
+    "scan_speed": "40 ppm / 80 ipm",
     "dpi": "600 × 600 DPI",
     "optical_resolution": "600 DPI x 600 DPI (Horizontal x Vertical)",
     "scanner_type": "Flatbed Scanner, Sheetfed Scanner (A3 Network Departmental)",
-    "adf_capacity": "200-sheet ADF",
+    "adf_capacity": "200-sheet ADF + A3 Flatbed Platen (Network)",
     "connectivity": "Ethernet LAN Network Interface",
     "features": "High-performance A3 Network-Ready Departmental Scanner with dual flatbed platen and ADF for demanding office environments.",
     "warranty": "12 months On-site service",
     "consumables": [],
     "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-60000N-Color-Document-Scanner.webp",
     "product_url": "https://www.keplertechllc.com/product/epson-workforce-ds-60000n-color-document-scanner/",
-    "yield_capacity": "Daily Duty Cycle: Up to 3,000 pages/day; Document Feeder: 200-sheet ADF",
+    "yield_capacity": "Daily Duty Cycle: 10,000 pages/day; Document Feeder: A3 Flatbed platen + 200-sheet ADF (Network)",
     "pattern_and_finishing": "Flatbed Scanner, Sheetfed Scanner (A3 Network Departmental); Optical Resolution: 600 DPI x 600 DPI (Horizontal x Vertical); Automated document feeder and finishing supported.",
     "weight": "26.9 kg (net weight)",
     "dimensions": "640 × 522 × 289 mm (W × D × H)",
@@ -3760,7 +4199,12 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson WorkForce WF DS-60000N Color Document Scanner is a high-performance A3 document scanner designed for seamless efficiency in demanding office environments. Boasting a rapid 40 pages per minute (ppm) scanning speed and an impressive 200 A3-page Automatic Document Feeder (ADF), this professional A3 scanner ensures swift, uninterrupted operations. Equipped with hassle-free double-feed detection and a built-in network interface panel, this Epson network scanner offers effortless connectivity for shared workflows. Simplify your tasks with the push-scan feature for easy one-touch scanning and experience unparalleled speed and reliability with this high-speed document scanner, making it an ideal business document scanner for advanced A3 scanning requirements.\nA3 Network-Ready Departmental Scanner\nScanner Type: Flatbed Scanner, Sheetfed Scanner\nOptical Resolution: 600 DPI x 600 DPI (Horizontal x Vertical)\nLight Source: ReadyScan LED Technology\nScanning Speed: 40 ppm (Mono & Color)\nWarranty: 12 months On-site service\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-60000N-Color-Document-Scanner-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-60000N-Color-Document-Scanner-Datasheet.pdf",
+    "print_speed": null,
+    "duty_cycle": "10,000 pages/day"
   },
   {
     "id": "epson-workforce-ds-70000",
@@ -3805,14 +4249,14 @@
     "dpi": "600 × 600 DPI",
     "optical_resolution": "600 DPI x 600 DPI",
     "scanner_type": "Flatbed Scanner, Sheetfed Scanner (A3 Document Business Scanner)",
-    "adf_capacity": "200-sheet ADF",
+    "adf_capacity": "200-sheet ADF + A3 Flatbed Platen",
     "duplex_scan": "High-speed duplex 140 ipm",
     "features": "Powerful A3 scanning for demanding offices and enterprises at 70 ppm / 140 ipm, featuring both heavy-duty ADF and large A3 flatbed glass.",
     "warranty": "12 months On-site service",
     "consumables": [],
     "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-70000-Color-Document-Scanner.webp",
     "product_url": "https://www.keplertechllc.com/product/epson-workforce-ds-70000-color-document-scanner/",
-    "yield_capacity": "Daily Duty Cycle: Up to 3,000 pages/day; Document Feeder: 200-sheet ADF",
+    "yield_capacity": "Daily Duty Cycle: 40,000 pages/day; Document Feeder: A3 Flatbed platen + 200-sheet ADF",
     "pattern_and_finishing": "Flatbed Scanner, Sheetfed Scanner (A3 Document Business Scanner); Optical Resolution: 600 DPI x 600 DPI; Automated document feeder and finishing supported.",
     "weight": "26.9 kg (net weight)",
     "dimensions": "640 × 522 × 289 mm (W × D × H)",
@@ -3821,7 +4265,12 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson WorkForce WF DS-70000 Color Document Scanner is a powerful A3 document scanner designed to meet the demanding needs of modern offices and enterprises. Built as a reliable Epson business scanner, it delivers fast and consistent performance with scanning speeds of up to 70 ppm and 140 ipm, making it an efficient high-speed document scanner for large workloads. With a robust 200-sheet ADF and one-pass duplex capability, this duplex document scanner simplifies bulk scanning while ensuring accuracy through intelligent double-feed detection. Combining flatbed and sheetfed functionality, the Epson DS 70000 scanner integrates seamlessly into professional workflows, offering dependable performance as an advanced office document scanner and for everyday business operations.\nA3 Document Business Scanner\nScanner Type: Flatbed Scanner, Sheetfed Scanner\nScanning speed: 70 ppm/140 ipm\nEpson ReadyScan LED Technology\nENERGY STAR Qualified\nWarranty: 12 months On-site service\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-70000-Color-Document-Scanner-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-70000-Color-Document-Scanner-Datasheet.pdf",
+    "print_speed": null,
+    "duty_cycle": "40,000 pages/day"
   },
   {
     "id": "epson-workforce-ds-70000n",
@@ -3862,18 +4311,18 @@
     "source_catalogue": "PROFESSIONAL SCANNERS_CATALOG.pdf",
     "catalogue_verified": true,
     "active": true,
-    "scan_speed": "70 ppm (Mono and Color)",
+    "scan_speed": "70 ppm / 140 ipm",
     "dpi": "600 × 600 DPI",
     "optical_resolution": "600 DPI x 600 DPI",
     "scanner_type": "Flatbed Scanner, Sheetfed Scanner (A3 Network-Ready)",
-    "adf_capacity": "200-sheet ADF",
+    "adf_capacity": "200-sheet ADF + A3 Flatbed Platen (Network)",
     "connectivity": "Ethernet LAN Network Interface",
     "features": "Powerful A3 Network-Ready Document Scanner for fast, accurate, high-volume workflows at 70 ppm, with integrated flatbed and high-capacity ADF.",
     "warranty": "12 months On-site service",
     "consumables": [],
     "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-70000N-Color-Document-Scanner.webp",
     "product_url": "https://www.keplertechllc.com/product/epson-workforce-ds-70000n-color-document-scanner/",
-    "yield_capacity": "Daily Duty Cycle: Up to 3,000 pages/day; Document Feeder: 200-sheet ADF",
+    "yield_capacity": "Daily Duty Cycle: 40,000 pages/day; Document Feeder: A3 Flatbed platen + 200-sheet ADF (Network)",
     "pattern_and_finishing": "Flatbed Scanner, Sheetfed Scanner (A3 Network-Ready); Optical Resolution: 600 DPI x 600 DPI; Automated document feeder and finishing supported.",
     "weight": "26.9 kg (net weight)",
     "dimensions": "640 × 522 × 289 mm (W × D × H)",
@@ -3882,7 +4331,12 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson WorkForce WF DS-70000N Color Document Scanner is a powerful A3 document scanner designed for businesses that need fast, accurate, and high-volume scanning. This versatile business scanner delivers seamless performance with lightning-fast speeds of 70 pages per minute (ppm) and 140 images per minute (ipm), making it an ideal choice for professional environments. Introducing the Epson DS 70000N, your ultimate solution for effortless document management. Equipped with a high-capacity 200-page A3 Automatic Document Feeder (ADF), the Epson WorkForce DS 70000N simplifies large-scale tasks while its Double Feed Detection system ensures reliable, precise, and error-free scanning. What sets this document scanner apart is its network-ready capability through the Network Interface Panel, enabling multi-user access with ease. The Push Scan feature further enhances usability with intuitive one-touch operation. Streamline your workflow with the Epson WorkForce DS-70000N Color Document Scanner, where speed, capacity, and convenience converge for optimal productivity.\nA3 Network-Ready Document Scanner\nScanner Type: Flatbed Scanner, Sheetfed Scanner\nEpson ReadyScan LED Technology\nScanning Speed: 70 ppm (Mono and Color)\nWarranty: 12 months On-site service\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-70000N-Color-Document-Scanner-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-70000N-Color-Document-Scanner-Datasheet.pdf",
+    "print_speed": null,
+    "duty_cycle": "40,000 pages/day"
   },
   {
     "id": "epson-workforce-ds-900wn",
@@ -3921,11 +4375,11 @@
     "source_catalogue": "PROFESSIONAL SCANNERS_CATALOG.pdf",
     "catalogue_verified": true,
     "active": true,
-    "scan_speed": "70ppm / 140ipm",
+    "scan_speed": "70 ppm / 140 ipm",
     "dpi": "600 × 600 DPI",
     "optical_resolution": "600 dpi x 600 dpi",
     "daily_duty_cycle": "11,000 pages",
-    "adf_capacity": "100-sheet ADF with single-pass duplex scanning",
+    "adf_capacity": "100-sheet single-pass duplex ADF (4.3″ touchscreen)",
     "scanner_type": "Sheetfed Scanner (High-Speed Network)",
     "connectivity": "USB 3.2, Wi-Fi, Wi-Fi Direct, Ethernet LAN",
     "features": "Fast, secure network scanner for efficient office document management. 70ppm/140ipm high speed, 11,000 page daily duty cycle, customizable LCD touchscreen with PC-free scanning, Open platform integration.",
@@ -3933,7 +4387,7 @@
     "consumables": [],
     "image_url": "https://www.keplertechllc.com/wp-content/uploads/2026/05/WorkForce-DS-900WN-scaled.webp",
     "product_url": "https://www.keplertechllc.com/product/epson-workforce-ds-900wn-high-speed-network-document-scanner/",
-    "yield_capacity": "Daily Duty Cycle: 11,000 pages; Document Feeder: 100-sheet ADF with single-pass duplex scanning",
+    "yield_capacity": "Daily Duty Cycle: 11,000 pages/day; Document Feeder: 100-sheet single-pass duplex ADF with 4.3″ touchscreen",
     "pattern_and_finishing": "Sheetfed Scanner (High-Speed Network); Optical Resolution: 600 dpi x 600 dpi; Automated document feeder and finishing supported.",
     "weight": "3.7 kg (net weight)",
     "dimensions": "296 × 212 × 217 mm (W × D × H)",
@@ -3942,7 +4396,12 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "The Epson WorkForce DS-900WN is a high-performance network business scanner designed for fast, secure, and efficient document management in demanding office environments. Featuring ultra-fast scanning speeds, advanced network connectivity, standalone operation, and seamless software integration, the DS-900WN is ideal for businesses handling high-volume document workflows.\nHigh-speed scanning up to 70ppm / 140ipm\nDaily duty cycle of up to 11,000 pages\n100-sheet ADF with single-pass duplex scanning\nSupports USB 3.2, Wi-Fi, Wi-Fi Direct, and Ethernet LAN\nCustomizable LCD touchscreen with PC-free scanning\nOpen platform integration with Epson and third-party solutions\nEco-friendly low power consumption with recycled plastic design\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2026/05/workforce-ds-900wn-datasheet-kepler.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2026/05/workforce-ds-900wn-datasheet-kepler.pdf",
+    "print_speed": null,
+    "duty_cycle": "11,000 pages/day"
   },
   {
     "id": "epson-workforce-ds-800wn",
@@ -3981,11 +4440,11 @@
     "source_catalogue": "PROFESSIONAL SCANNERS_CATALOG.pdf",
     "catalogue_verified": true,
     "active": true,
-    "scan_speed": "50ppm / 100ipm",
+    "scan_speed": "50 ppm / 100 ipm",
     "dpi": "600 × 600 DPI",
     "optical_resolution": "600 dpi x 600 dpi",
     "daily_duty_cycle": "8,000 pages",
-    "adf_capacity": "100-sheet ADF with single-pass duplex scanning",
+    "adf_capacity": "100-sheet single-pass duplex ADF (4.3″ touchscreen)",
     "scanner_type": "Sheetfed Scanner (Network Document Scanner)",
     "connectivity": "USB 3.2, Wi-Fi, Wi-Fi Direct, Ethernet LAN",
     "features": "Powerful, intelligent, and user-friendly document management solution. 50ppm/100ipm, standalone scanning with customizable LCD touchscreen, 8,000 pages daily duty cycle, 30% recycled plastics.",
@@ -3993,7 +4452,7 @@
     "consumables": [],
     "image_url": "https://www.keplertechllc.com/wp-content/uploads/2026/05/WorkForce-DS-800WN-scaled.webp",
     "product_url": "https://www.keplertechllc.com/product/epson-workforce-ds-800wn-document-scanner/",
-    "yield_capacity": "Daily Duty Cycle: 8,000 pages; Document Feeder: 100-sheet ADF with single-pass duplex scanning",
+    "yield_capacity": "Daily Duty Cycle: 10,000 pages/day; Document Feeder: 100-sheet single-pass duplex ADF with 4.3″ touchscreen",
     "pattern_and_finishing": "Sheetfed Scanner (Network Document Scanner); Optical Resolution: 600 dpi x 600 dpi; Automated document feeder and finishing supported.",
     "weight": "3.7 kg (net weight)",
     "dimensions": "296 × 212 × 217 mm (W × D × H)",
@@ -4002,7 +4461,12 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "The Epson WorkForce DS-800WN is a high-performance network business scanner designed for fast, secure, and efficient document management. Built for busy offices and workgroups, it delivers seamless network connectivity, advanced scanning features, and standalone operation without requiring a PC. With a high daily duty cycle, customizable touchscreen interface, and integration with Epson and third-party software solutions, the DS-800WN is ideal for businesses looking to streamline document workflows.\nHigh-speed scanning up to 50ppm / 100ipm\nSupports USB 3.2, Wi-Fi, Wi-Fi Direct, and Ethernet LAN\nStandalone scanning with customizable LCD touchscreen\nDaily duty cycle of up to 8,000 pages\nSingle-pass duplex scanning with 100-sheet ADF\nSeamless integration with Epson and third-party document solutions\nLow power consumption with eco-conscious design using 30% recycled plastics\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2026/05/workforce-ds-800wn-datasheet-kepler.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2026/05/workforce-ds-800wn-datasheet-kepler.pdf",
+    "print_speed": null,
+    "duty_cycle": "10,000 pages/day"
   },
   {
     "id": "epson-workforce-es-580w",
@@ -4041,7 +4505,7 @@
     "source_catalogue": "PROFESSIONAL SCANNERS_CATALOG.pdf",
     "catalogue_verified": true,
     "active": true,
-    "scan_speed": "35 pages/min (Mono and Color)",
+    "scan_speed": "35 ppm / 70 ipm",
     "dpi": "600 × 600 DPI",
     "optical_resolution": "600 dpi x 600 dpi",
     "scanner_type": "Sheetfed Scanner (Wireless Business Scanner)",
@@ -4051,7 +4515,7 @@
     "consumables": [],
     "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-ES-580W-Wireless-Touchscreen-Desktop-Document-Scanner.webp",
     "product_url": "https://www.keplertechllc.com/product/epson-workforce-es-580w-wireless-touchscreen-scanner/",
-    "yield_capacity": "Daily Duty Cycle: Up to 3,000 pages/day; Document Feeder: Flatbed platen",
+    "yield_capacity": "Daily Duty Cycle: 4,000 pages/day; Document Feeder: 100-sheet ADF with 10.9 cm touchscreen",
     "pattern_and_finishing": "Sheetfed Scanner (Wireless Business Scanner); Optical Resolution: 600 dpi x 600 dpi; Automated document feeder and finishing supported.",
     "weight": "3.7 kg (net weight)",
     "dimensions": "300 × 169 × 167 mm (W × D × H)",
@@ -4060,7 +4524,13 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson WorkForce WF ES-580W Wireless Touchscreen Document Scanner is a powerful and intelligent solution designed to simplify and accelerate office document management with advanced features and user-friendly operation. It delivers seamless standalone scanning without the need for a PC, making it an ideal business scanner for modern workplaces. This high-performance wireless document scanner features a responsive 10.9 cm color LCD touchscreen for effortless navigation, along with flexible connectivity options including network, cloud, email, and USB scanning. Powered by Epson ScanSmart software, the Epson es 580w scanner enables smooth previews, OCR processing, and easy file sharing for both PC and Mac users.\nWireless business scanner\nEpson’s Image Processing Technology\nScanning Speed: 35 pages/min (Mono and Color)\nA4 Auto-duplex scanning\n10.9 cm color LCD touchscreen\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-ES-580W-Wireless-Touchscreen-Desktop-Document-Scanner.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-ES-580W-Wireless-Touchscreen-Desktop-Document-Scanner.pdf",
+    "print_speed": null,
+    "duty_cycle": "4,000 pages/day",
+    "adf_capacity": "100-sheet ADF (10.9 cm Touchscreen + Wi-Fi)"
   },
   {
     "id": "epson-workforce-es-500wii",
@@ -4099,7 +4569,7 @@
     "source_catalogue": "PROFESSIONAL SCANNERS_CATALOG.pdf",
     "catalogue_verified": true,
     "active": true,
-    "scan_speed": "35 pages/min (mono/color)",
+    "scan_speed": "35 ppm / 70 ipm",
     "dpi": "600 × 600 DPI",
     "optical_resolution": "600 dpi x 600 dpi",
     "scanner_type": "Sheetfed Scanner (Compact Wireless)",
@@ -4109,7 +4579,7 @@
     "consumables": [],
     "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-ES-500W-II-Wireless-Duplex-Desktop-Document-Scanner.webp",
     "product_url": "https://www.keplertechllc.com/product/epson-workforce-es-500w-ii-wireless-duplex-scanner/",
-    "yield_capacity": "Daily Duty Cycle: Up to 3,000 pages/day; Document Feeder: Flatbed platen",
+    "yield_capacity": "Daily Duty Cycle: 4,000 pages/day; Document Feeder: 50-sheet ADF with Wi-Fi",
     "pattern_and_finishing": "Sheetfed Scanner (Compact Wireless); Optical Resolution: 600 dpi x 600 dpi; Automated document feeder and finishing supported.",
     "weight": "3.7 kg (net weight)",
     "dimensions": "300 × 169 × 167 mm (W × D × H)",
@@ -4118,7 +4588,13 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson WorkForce WF ES-500WII Wireless Duplex Document Scanner is a versatile wireless document scanner and high-speed sheetfed document scanner designed for seamless double-sided scanning in a compact A4 format. This Epson Workforce ES 500WII business document scanner allows you to scan directly to your smartphone, tablet, PC, or Mac, offering unmatched flexibility as a WiFi document scanner and office document scanner. Equipped with intuitive software, this Epson ES 500W II scanner enables you to preview, email, upload, and create editable files effortlessly. With scanning speeds of up to 35 pages per minute (70 images per minute), it captures both sides of documents in a single pass, making it an ideal solution for high-volume office workflows and efficient business document management.\nHigh-speed auto-duplex scanner\nDouble-sided scanning in a single pass\nScanning Speed: 35 pages/min (mono/color)\nWireless and smart scanning\nScanner Type: Sheetfed Scanner\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-ES-500W-II-Wireless-Duplex-Desktop-Document-Scanner-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-ES-500W-II-Wireless-Duplex-Desktop-Document-Scanner-Datasheet.pdf",
+    "print_speed": null,
+    "duty_cycle": "4,000 pages/day",
+    "adf_capacity": "50-sheet ADF (Wi-Fi)"
   },
   {
     "id": "epson-workforce-ds-970",
@@ -4157,7 +4633,7 @@
     "source_catalogue": "PROFESSIONAL SCANNERS_CATALOG.pdf",
     "catalogue_verified": true,
     "active": true,
-    "scan_speed": "85 pages/min (170 ipm duplex, Mono & Color)",
+    "scan_speed": "85 ppm / 170 ipm",
     "dpi": "600 × 600 DPI",
     "optical_resolution": "600 DPI x 600 DPI",
     "scanner_type": "Sheetfed Scanner (High Capacity Heavy-Duty)",
@@ -4166,7 +4642,7 @@
     "consumables": [],
     "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-530II-Color-Duplex-Document-Scanner.webp",
     "product_url": "https://www.keplertechllc.com/product/epson-workforce-ds-530ii-color-duplex-document-scanner/",
-    "yield_capacity": "Daily Duty Cycle: Up to 3,000 pages/day; Document Feeder: Flatbed platen",
+    "yield_capacity": "Daily Duty Cycle: 9,000 pages/day; Document Feeder: 100-sheet heavy-duty ADF",
     "pattern_and_finishing": "Sheetfed Scanner (High Capacity Heavy-Duty); Optical Resolution: 600 DPI x 600 DPI; Automated document feeder and finishing supported.",
     "weight": "3.6 kg (net weight)",
     "dimensions": "296 × 169 × 167 mm (W × D × H)",
@@ -4175,7 +4651,13 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson WorkForce WF DS-530II Color Duplex Document Scanner is designed to deliver faster, smarter, and more reliable document processing for modern workplaces. This Epson DS-530II scanner features an intelligent sheetfed document scanner design that handles a wide range of media types with ease. As a powerful business document scanner, it ensures seamless workflows with advanced media handling and smart data-integrity features. Equipped with a 50-page ADF and high-speed performance of 35ppm/70ipm, the workforce ds 530ii excels at capturing, indexing, and sharing documents effortlessly. This high-speed document scanner integrates smoothly into any office setup, making it an ideal business scanner for teams seeking efficiency and precision. Engineered for productivity, the scanner Epson DS-530 II offers a dependable solution for organizations that require fast, accurate, and streamlined document management.\nInnovative business scanner\nSheetfed document scanning\nActive Separation Roller System\n50-page auto-document feeder\nOptical Resolution: 600×600 dpi\nLight Source: ReadyScan LED technology\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-530II-Scanner-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-530II-Scanner-Datasheet.pdf",
+    "print_speed": null,
+    "duty_cycle": "9,000 pages/day",
+    "adf_capacity": "100-sheet heavy-duty ADF"
   },
   {
     "id": "epson-workforce-ds-870",
@@ -4214,7 +4696,7 @@
     "source_catalogue": "PROFESSIONAL SCANNERS_CATALOG.pdf",
     "catalogue_verified": true,
     "active": true,
-    "scan_speed": "65 pages/min (Mono and Color)",
+    "scan_speed": "65 ppm / 130 ipm",
     "dpi": "600 × 600 DPI",
     "optical_resolution": "600 dpi x 600 dpi",
     "scanner_type": "Sheetfed Scanner (Touchscreen Duplex)",
@@ -4223,7 +4705,7 @@
     "consumables": [],
     "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-530II-Color-Duplex-Document-Scanner.webp",
     "product_url": "https://www.keplertechllc.com/product/epson-workforce-ds-530ii-color-duplex-document-scanner/",
-    "yield_capacity": "Daily Duty Cycle: Up to 3,000 pages/day; Document Feeder: Flatbed platen",
+    "yield_capacity": "Daily Duty Cycle: 7,000 pages/day; Document Feeder: 100-sheet heavy-duty ADF",
     "pattern_and_finishing": "Sheetfed Scanner (Touchscreen Duplex); Optical Resolution: 600 dpi x 600 dpi; Automated document feeder and finishing supported.",
     "weight": "3.6 kg (net weight)",
     "dimensions": "296 × 169 × 167 mm (W × D × H)",
@@ -4232,7 +4714,13 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson WorkForce WF DS-530II Color Duplex Document Scanner is designed to deliver faster, smarter, and more reliable document processing for modern workplaces. This Epson DS-530II scanner features an intelligent sheetfed document scanner design that handles a wide range of media types with ease. As a powerful business document scanner, it ensures seamless workflows with advanced media handling and smart data-integrity features. Equipped with a 50-page ADF and high-speed performance of 35ppm/70ipm, the workforce ds 530ii excels at capturing, indexing, and sharing documents effortlessly. This high-speed document scanner integrates smoothly into any office setup, making it an ideal business scanner for teams seeking efficiency and precision. Engineered for productivity, the scanner Epson DS-530 II offers a dependable solution for organizations that require fast, accurate, and streamlined document management.\nInnovative business scanner\nSheetfed document scanning\nActive Separation Roller System\n50-page auto-document feeder\nOptical Resolution: 600×600 dpi\nLight Source: ReadyScan LED technology\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-530II-Scanner-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-530II-Scanner-Datasheet.pdf",
+    "print_speed": null,
+    "duty_cycle": "7,000 pages/day",
+    "adf_capacity": "100-sheet heavy-duty ADF"
   },
   {
     "id": "epson-workforce-ds-790wn",
@@ -4281,7 +4769,7 @@
     "consumables": [],
     "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-7500N-Color-Document-Scanner.webp",
     "product_url": "https://www.keplertechllc.com/product/epson-workforce-ds-7500n-color-document-scanner/",
-    "yield_capacity": "Daily Duty Cycle: Up to 3,000 pages/day; Document Feeder: Flatbed platen",
+    "yield_capacity": "Daily Duty Cycle: 7,000 pages/day; Document Feeder: 100-sheet ADF with 4.3″ touchscreen",
     "pattern_and_finishing": "Sheetfed Scanner (Network & Wi-Fi Touchscreen); Optical Resolution: 600 dpi x 600 dpi; Automated document feeder and finishing supported.",
     "weight": "3.7 kg (net weight)",
     "dimensions": "296 × 212 × 217 mm (W × D × H)",
@@ -4290,7 +4778,13 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson WorkForce WF DS-7500N Color Document Scanner is a reliable high-speed document scanner built to support busy office environments and streamlined document management. Designed for productivity, this Epson business scanner delivers fast A4 scanning speeds of up to 40 pages per minute, making it ideal for handling daily workloads with ease.\nEquipped with a 100-page Automatic Document Feeder, the Workforce DS-7500N helps reduce manual intervention during high-volume scanning tasks. Its duplex document scanner capability allows both sides of a page to be captured in a single pass, while Double Feed Detection ensures accurate, interruption-free results. With network-ready functionality and simple one-touch Push Scan operations, this office document scanner is a practical choice for businesses looking for an efficient and dependable document management scanner.\nA4 Network-Ready Departmental Scanner\nWith a scanning speed up to 40 ppm/ 80 ipm\n100-page Automatic Document Feeding\nOne-pass duplex scanning\nEpson ReadyScan LED Technology\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-7500N-Color-Document-Scanner-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-7500N-Color-Document-Scanner-Datasheet.pdf",
+    "print_speed": null,
+    "duty_cycle": "7,000 pages/day",
+    "adf_capacity": "100-sheet ADF (4.3″ touchscreen, PC-Free)"
   },
   {
     "id": "epson-workforce-ds-770ii",
@@ -4339,7 +4833,7 @@
     "consumables": [],
     "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-530II-Color-Duplex-Document-Scanner.webp",
     "product_url": "https://www.keplertechllc.com/product/epson-workforce-ds-530ii-color-duplex-document-scanner/",
-    "yield_capacity": "Daily Duty Cycle: Up to 3,000 pages/day; Document Feeder: 100-sheet ADF",
+    "yield_capacity": "Daily Duty Cycle: 7,000 pages/day; Document Feeder: 100-sheet ADF",
     "pattern_and_finishing": "Sheetfed Scanner (High Capacity Single-Pass); Optical Resolution: 600 DPI x 600 DPI; Automated document feeder and finishing supported.",
     "weight": "3.7 kg (net weight)",
     "dimensions": "296 × 169 × 167 mm (W × D × H)",
@@ -4348,7 +4842,12 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson WorkForce WF DS-530II Color Duplex Document Scanner is designed to deliver faster, smarter, and more reliable document processing for modern workplaces. This Epson DS-530II scanner features an intelligent sheetfed document scanner design that handles a wide range of media types with ease. As a powerful business document scanner, it ensures seamless workflows with advanced media handling and smart data-integrity features. Equipped with a 50-page ADF and high-speed performance of 35ppm/70ipm, the workforce ds 530ii excels at capturing, indexing, and sharing documents effortlessly. This high-speed document scanner integrates smoothly into any office setup, making it an ideal business scanner for teams seeking efficiency and precision. Engineered for productivity, the scanner Epson DS-530 II offers a dependable solution for organizations that require fast, accurate, and streamlined document management.\nInnovative business scanner\nSheetfed document scanning\nActive Separation Roller System\n50-page auto-document feeder\nOptical Resolution: 600×600 dpi\nLight Source: ReadyScan LED technology\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-530II-Scanner-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-530II-Scanner-Datasheet.pdf",
+    "print_speed": null,
+    "duty_cycle": "7,000 pages/day"
   },
   {
     "id": "epson-workforce-ds-730n",
@@ -4398,7 +4897,7 @@
     "consumables": [],
     "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-DS-730N-Network-Color-Document-Scanner.webp",
     "product_url": "https://www.keplertechllc.com/product/epson-wf-ds-730n-network-color-document-scanner/",
-    "yield_capacity": "Daily Duty Cycle: 6,500 pages per day; Document Feeder: Flatbed platen",
+    "yield_capacity": "Daily Duty Cycle: 6,500 pages/day; Document Feeder: 100-sheet ADF with built-in network LCD",
     "pattern_and_finishing": "Sheetfed Scanner (Network Color); Optical Resolution: 600 DPI x 600 DPI; Automated document feeder and finishing supported.",
     "weight": "3.6 kg (net weight)",
     "dimensions": "296 × 169 × 167 mm (W × D × H)",
@@ -4407,7 +4906,13 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson WorkForce WF DS-730N Network Color Document Scanner is a powerful and intelligent document scanner designed to streamline modern office workflows. Built as a reliable Epson business scanner, this high-performance business scanner enables fast, touch-based document capture, conversion, and distribution across connected workplaces. The Epson DS-730N scanner combines speed, network convenience, and smart automation to simplify daily operations while maintaining professional accuracy. As a versatile color scanner, it supports efficient scanning to multiple destinations, helping teams share information instantly. The Epson WorkForce DS-730N delivers consistent productivity, making it an ideal workforce DS-730N solution for organizations seeking dependable document management, seamless connectivity, and smarter digital workflows.\nScanner Type: Sheetfed Scanner\nOptical Resolution (ADF):  600 DPI x 600 DPI\nLight Source: ReadyScan LED Technology\nAutomatic Document Feeder: Single-pass dual scanning\nScanning Volume: 6,500 pages per day\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-DS-730N-Network-Color-Document-Scanner-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-DS-730N-Network-Color-Document-Scanner-Datasheet.pdf",
+    "print_speed": null,
+    "duty_cycle": "6,500 pages/day",
+    "adf_capacity": "100-sheet ADF (Network LCD)"
   },
   {
     "id": "epson-workforce-ds-530ii",
@@ -4449,14 +4954,14 @@
     "scan_speed": "35 ppm / 70 ipm",
     "dpi": "600 × 600 DPI",
     "optical_resolution": "600x600 dpi",
-    "adf_capacity": "50-page auto-document feeder",
+    "adf_capacity": "50-sheet auto-document feeder",
     "scanner_type": "Sheetfed document scanning (Innovative Business)",
     "features": "Faster, smarter, and more reliable document processing with Active Separation Roller System to prevent multi-feeds, 50-page ADF, and ReadyScan LED.",
     "warranty": "12 months On-site service",
     "consumables": [],
     "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-530II-Color-Duplex-Document-Scanner.webp",
     "product_url": "https://www.keplertechllc.com/product/epson-workforce-ds-530ii-color-duplex-document-scanner/",
-    "yield_capacity": "Daily Duty Cycle: Up to 3,000 pages/day; Document Feeder: 50-page auto-document feeder",
+    "yield_capacity": "Daily Duty Cycle: 4,000 pages/day; Document Feeder: 50-sheet ADF",
     "pattern_and_finishing": "Sheetfed document scanning (Innovative Business); Optical Resolution: 600x600 dpi; Automated document feeder and finishing supported.",
     "weight": "3.7 kg (net weight)",
     "dimensions": "296 × 169 × 167 mm (W × D × H)",
@@ -4465,7 +4970,12 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson WorkForce WF DS-530II Color Duplex Document Scanner is designed to deliver faster, smarter, and more reliable document processing for modern workplaces. This Epson DS-530II scanner features an intelligent sheetfed document scanner design that handles a wide range of media types with ease. As a powerful business document scanner, it ensures seamless workflows with advanced media handling and smart data-integrity features. Equipped with a 50-page ADF and high-speed performance of 35ppm/70ipm, the workforce ds 530ii excels at capturing, indexing, and sharing documents effortlessly. This high-speed document scanner integrates smoothly into any office setup, making it an ideal business scanner for teams seeking efficiency and precision. Engineered for productivity, the scanner Epson DS-530 II offers a dependable solution for organizations that require fast, accurate, and streamlined document management.\nInnovative business scanner\nSheetfed document scanning\nActive Separation Roller System\n50-page auto-document feeder\nOptical Resolution: 600×600 dpi\nLight Source: ReadyScan LED technology\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-530II-Scanner-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-530II-Scanner-Datasheet.pdf",
+    "print_speed": null,
+    "duty_cycle": "4,000 pages/day"
   },
   {
     "id": "epson-workforce-ds-410",
@@ -4504,17 +5014,17 @@
     "source_catalogue": "PROFESSIONAL SCANNERS_CATALOG.pdf",
     "catalogue_verified": true,
     "active": true,
-    "scan_speed": "26 pages/min (Monochrome and Color)",
+    "scan_speed": "26 ppm / 52 ipm",
     "dpi": "600 × 600 DPI",
     "optical_resolution": "600 dpi x 600 dpi",
-    "adf_capacity": "50-sheet Automatic Document Feed",
+    "adf_capacity": "50-sheet auto-document feeder",
     "scanner_type": "A4 Sheet-Fed Business Scanner",
     "features": "Epson DS-410 for elevated business scanning with Paper Protection Technology, 50-sheet ADF, and ReadyScan LED technology.",
     "warranty": "12 months On-site service",
     "consumables": [],
     "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-410-Document-Scanner.webp",
     "product_url": "https://www.keplertechllc.com/product/epson-workforce-ds-410-document-scanner/",
-    "yield_capacity": "Daily Duty Cycle: Up to 3,000 pages/day; Document Feeder: 50-sheet Automatic Document Feed",
+    "yield_capacity": "Daily Duty Cycle: 3,000 pages/day; Document Feeder: 50-sheet ADF",
     "pattern_and_finishing": "A4 Sheet-Fed Business Scanner; Optical Resolution: 600 dpi x 600 dpi; Automated document feeder and finishing supported.",
     "weight": "2.5 kg (net weight)",
     "dimensions": "297 × 152 × 154 mm (W × D × H)",
@@ -4523,7 +5033,12 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson WorkForce WF DS-410 Document Scanner is a powerful Epson DS 410 scanner designed to elevate everyday business scanning. Discover the Epson WorkForce DS-410, a game-changer in business scanning. Unveiling an innovative Epson sheet-fed scanner design, this model seamlessly blends affordability with top-notch productivity. Equipped with cutting-edge image enhancement technology, it ensures your documents are captured in pristine clarity. Ideal for small or home offices seeking a feature-rich office document scanner without breaking the bank. Additionally, IT departments benefit from its robust build and versatility, making it a smart investment for business needs. Elevate your scanning experience with this entry-level gem that delivers exceptional features, empowering you to achieve more without compromising quality or budget.\nA4 Sheet-Fed Business Scanner\nPaper Protection Technology\nLight Source: ReadyScan LED technology\nScanning Speed: 26 pages/min (Monochrome and Color)\n50-sheet Automatic Document Feed\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-410-Document-Scanner-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-410-Document-Scanner-Datasheet.pdf",
+    "print_speed": null,
+    "duty_cycle": "3,000 pages/day"
   },
   {
     "id": "epson-workforce-ds-30000",
@@ -4568,13 +5083,13 @@
     "dpi": "600 × 600 DPI",
     "optical_resolution": "600 DPI x 600 DPI (Horizontal x Vertical)",
     "scanner_type": "Sheetfed Scanner (A3 Large-Format)",
-    "adf_capacity": "120-sheet ADF",
+    "adf_capacity": "120-sheet A3 ADF",
     "features": "High-speed A3 scanning for demanding business environments. High Capacity, General Office, ReadyScan LED technology, 12 months On-site service.",
     "warranty": "12 months On-site service",
     "consumables": [],
     "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-30000-Large-format-Document-Scanner.webp",
     "product_url": "https://www.keplertechllc.com/product/epson-workforce-ds-30000-large-format-document-scanner/",
-    "yield_capacity": "Daily Duty Cycle: Up to 3,000 pages/day; Document Feeder: 120-sheet ADF",
+    "yield_capacity": "Daily Duty Cycle: 30,000 pages/day; Document Feeder: 120-sheet A3 ADF",
     "pattern_and_finishing": "Sheetfed Scanner (A3 Large-Format); Optical Resolution: 600 DPI x 600 DPI (Horizontal x Vertical); Automated document feeder and finishing supported.",
     "weight": "5.8 kg (net weight)",
     "dimensions": "371 × 208 × 219 mm (W × D × H)",
@@ -4583,7 +5098,12 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson WorkForce WF DS-30000 Large-Format Document Scanner is a powerful large format scanner designed for high-speed A3 scanning in demanding business environments. Engineered for efficiency without compromising quality, this compact sheetfed document scanner delivers exceptional performance with scanning speeds of up to 70 pages per minute (ppm) or 140 images per minute (ipm) at 200 or 300 dpi in vivid color. As a high capacity business document scanner it supports versatile media handling, including passports and bound documents up to 6mm thick. Equipped with advanced paper-handling features, paper-protection sensors, and a heavy-duty 120-sheet Automatic Document Feeder (ADF), this Epson DS-30000 scanner ensures secure, precise, and uninterrupted scanning for modern office workflows.\nScanner Type: Sheetfed Scanner\nOptical Resolution (ADF): 600 DPI x 600 DPI (Horizontal x Vertical)\nCategory: High Capacity, General Office\nLight Source:  ReadyScan LED technology\nWarranty: 12 months On-site service\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-30000-Large-format-Document-Scanner-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-30000-Large-format-Document-Scanner-Datasheet.pdf",
+    "print_speed": null,
+    "duty_cycle": "30,000 pages/day"
   },
   {
     "id": "epson-workforce-ds-32000",
@@ -4635,7 +5155,7 @@
     "consumables": [],
     "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-30000-Large-format-Document-Scanner.webp",
     "product_url": "https://www.keplertechllc.com/product/epson-workforce-ds-30000-large-format-document-scanner/",
-    "yield_capacity": "Daily Duty Cycle: Up to 3,000 pages/day; Document Feeder: Flatbed platen",
+    "yield_capacity": "Daily Duty Cycle: 40,000 pages/day; Document Feeder: 120-sheet A3 ADF with adjustable tilt",
     "pattern_and_finishing": "Sheetfed Scanner (A3 Large-Format Production); Optical Resolution: 600 DPI x 600 DPI (Horizontal x Vertical); Automated document feeder and finishing supported.",
     "weight": "6.9 kg (net weight)",
     "dimensions": "371 × 208 × 219 mm (W × D × H)",
@@ -4644,7 +5164,13 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson WorkForce WF DS-30000 Large-Format Document Scanner is a powerful large format scanner designed for high-speed A3 scanning in demanding business environments. Engineered for efficiency without compromising quality, this compact sheetfed document scanner delivers exceptional performance with scanning speeds of up to 70 pages per minute (ppm) or 140 images per minute (ipm) at 200 or 300 dpi in vivid color. As a high capacity business document scanner it supports versatile media handling, including passports and bound documents up to 6mm thick. Equipped with advanced paper-handling features, paper-protection sensors, and a heavy-duty 120-sheet Automatic Document Feeder (ADF), this Epson DS-30000 scanner ensures secure, precise, and uninterrupted scanning for modern office workflows.\nScanner Type: Sheetfed Scanner\nOptical Resolution (ADF): 600 DPI x 600 DPI (Horizontal x Vertical)\nCategory: High Capacity, General Office\nLight Source:  ReadyScan LED technology\nWarranty: 12 months On-site service\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-30000-Large-format-Document-Scanner-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-30000-Large-format-Document-Scanner-Datasheet.pdf",
+    "print_speed": null,
+    "duty_cycle": "40,000 pages/day",
+    "adf_capacity": "120-sheet A3 ADF (tilt adjustable)"
   },
   {
     "id": "epson-workforce-ds-70",
@@ -4694,7 +5220,7 @@
     "consumables": [],
     "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/11/Epson-WorkForce-DS-70-Business-Scanner.webp",
     "product_url": "https://www.keplertechllc.com/product/epson-workforce-ds-70-business-scanner/",
-    "yield_capacity": "Daily Duty Cycle: Up to 3,000 pages/day; Document Feeder: Flatbed platen",
+    "yield_capacity": "Daily Duty Cycle: 300 pages/day; Document Feeder: Single-sheet USB mobile feed (270g)",
     "pattern_and_finishing": "A4 Mobile Business Scanner (Portable); Optical Resolution: 600 dpi x 600 dpi (Horizontal x Vertical); Automated document feeder and finishing supported.",
     "weight": "270 g (0.27 kg net weight)",
     "dimensions": "272 × 47 × 34 mm (W × D × H)",
@@ -4703,7 +5229,13 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson WorkForce WF DS-70 Business Scanner is a small and lightweight portable document scanner designed for business professionals who need fast and reliable scanning on the go. As a compact mobile document scanner, the Epson DS-70 can scan a document in just 5.5 seconds, making it a highly efficient, fast document scanner for busy work environments. This high-speed portable scanner supports documents up to 8.5″ x 72″, including receipts, business cards, and ID cards, making it ideal as a business card scanner and ID card scanner for everyday tasks. Equipped with OCR functionality and Epson Scan 2.0 software, this OCR document scanner allows users to create editable text files and searchable PDFs with ease. The Epson DS-70 scanner is USB-powered, requiring no batteries or external power, and works seamlessly with both Windows® and Mac® systems, making it a reliable travel document scanner for almost any workspace.\nA4 Mobile Business Scanner\nFast scanning speeds at up to 5.5 seconds per page\nCompact design and USB connectivity\nOptical Resolution (ADF): 600 dpi x 600 dpi (Horizontal x Vertical)\nWarranty: 24 months\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/11/Epson-WorkForce-DS-70-Business-Scanner-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/11/Epson-WorkForce-DS-70-Business-Scanner-Datasheet.pdf",
+    "print_speed": null,
+    "duty_cycle": "300 pages/day",
+    "adf_capacity": "Single-sheet manual feed (Ultra-portable 270g)"
   },
   {
     "id": "epson-workforce-ds-80w",
@@ -4743,7 +5275,7 @@
     "source_catalogue": "PROFESSIONAL SCANNERS_CATALOG.pdf",
     "catalogue_verified": true,
     "active": true,
-    "scan_speed": "4 sec/page (Monochrome & Color)",
+    "scan_speed": "4.0 seconds per page",
     "dpi": "600 × 600 DPI",
     "optical_resolution": "600 dpi x 600 dpi",
     "scanner_type": "Wi-Fi mobile business scanner (Integrated Battery)",
@@ -4753,7 +5285,7 @@
     "consumables": [],
     "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/11/Epson-WorkForce-DS-80W-Wireless-Portable-Scanner.webp",
     "product_url": "https://www.keplertechllc.com/product/epson-workforce-ds-80w-wireless-portable-scanner/",
-    "yield_capacity": "Daily Duty Cycle: Up to 3,000 pages/day; Document Feeder: Flatbed platen",
+    "yield_capacity": "Daily Duty Cycle: 300 pages/day; Document Feeder: Single-sheet wireless battery feed (300g)",
     "pattern_and_finishing": "Wi-Fi mobile business scanner (Integrated Battery); Optical Resolution: 600 dpi x 600 dpi; Automated document feeder and finishing supported.",
     "weight": "300 g (0.30 kg net weight)",
     "dimensions": "272 × 47 × 34 mm (W × D × H)",
@@ -4762,7 +5294,13 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson WorkForce WF DS-80W Wireless Portable Scanner offers exceptional efficiency for professionals on the move. This wireless portable scanner delivers unmatched speed, scanning a single page in just 4 seconds, making it a compact document scanner and one of the lightest high-speed portable scanners available. Designed as an Epson mobile scanner, it allows seamless scanning to PC, Mac®, iOS®, or Android™ devices. Effortlessly switch between wireless and USB modes without manual intervention, as this Epson portable scanner automatically detects the required connection. The built-in LCD keeps you informed with real-time wireless status and battery level, making it a reliable business document scanner for everyday use.\nWi-Fi mobile business scanner\nUSB cable or integrated battery power\nLight Source: ReadyScan LED technology\nScanning Speed: 4 sec/page (Monochrome & Color)\nCategory: Small & Compact, Network & Wi-Fi, General Office\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/11/Epson-WorkForce-DS-80W-Wireless-Portable-Scanner-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/11/Epson-WorkForce-DS-80W-Wireless-Portable-Scanner-Datasheet.pdf",
+    "print_speed": null,
+    "duty_cycle": "300 pages/day",
+    "adf_capacity": "Single-sheet wireless battery feed (Ultra-portable 300g)"
   },
   {
     "id": "epson-workforce-ds-310",
@@ -4802,18 +5340,18 @@
     "source_catalogue": "PROFESSIONAL SCANNERS_CATALOG.pdf",
     "catalogue_verified": true,
     "active": true,
-    "scan_speed": "25 pages/min (Color and Monochrome)",
+    "scan_speed": "25 ppm / 50 ipm",
     "dpi": "300 × 300 DPI",
     "optical_resolution": "300 dpi (Color and Monochrome)",
     "scanner_type": "Portable Sheet-fed Document Scanner with 20-page ADF",
-    "adf_capacity": "20-page automatic document feeder",
+    "adf_capacity": "20-sheet mobile ADF (1.1kg)",
     "duplex_scan": "Double-sided scanning at 300 dpi",
     "features": "Fastest portable business scanner with compact and lightweight design, 20-page ADF, double-sided auto duplex scanning at 25 pages/min.",
     "warranty": "12 months On-site service",
     "consumables": [],
     "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/11/Epson-WorkForce-DS-310-Portable-Sheet-fed-Document-Scanner.webp",
     "product_url": "https://www.keplertechllc.com/product/epson-workforce-ds-310-portable-scanner/",
-    "yield_capacity": "Daily Duty Cycle: Up to 3,000 pages/day; Document Feeder: 20-page automatic document feeder",
+    "yield_capacity": "Daily Duty Cycle: 500 pages/day; Document Feeder: 20-sheet mobile ADF (1.1kg)",
     "pattern_and_finishing": "Portable Sheet-fed Document Scanner with 20-page ADF; Optical Resolution: 300 dpi (Color and Monochrome); Automated document feeder and finishing supported.",
     "weight": "1.1 kg (net weight)",
     "dimensions": "288 × 89 × 51 mm (W × D × H)",
@@ -4822,7 +5360,12 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson WorkForce DS-310 Portable Sheet-fed Document Scanner delivers unparalleled scanning speed and portability, redefining efficiency for professionals on the move. Revolutionize your on-the-go document management with lightning-fast USB 3.0 connectivity, achieving an impressive 25 ppm duplex scanning speed that sets the benchmark among portable document scanners. This compact, lightweight Epson sheet-fed scanner fits effortlessly into your bag or drawer, making it perfect for mobile office scanning and quick digitization of receipts, ID cards, and A4 documents wherever you are. Enhance productivity with its 20-page Automatic Document Feeder , streamlining your tasks with precision and ease. Uncompromising in speed, reliability, and portability, the Epson portable document scanner empowers you to manage documents swiftly and effectively making it the ultimate high-speed office scanner for professionals seeking top-notch performance in a compact design.\nFastest portable business scanner\nCompact and lightweight design\nDouble-sided scanning at 300 dpi (Color and Monochrome)\n20-page automatic document feeder\nScanning Speed: 25 pages/min (Color and Monochrome)\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/11/Epson-WorkForce-DS-310-Portable-Scanner-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/11/Epson-WorkForce-DS-310-Portable-Scanner-Datasheet.pdf",
+    "print_speed": null,
+    "duty_cycle": "500 pages/day"
   },
   {
     "id": "epson-workforce-ds-360w",
@@ -4862,18 +5405,18 @@
     "source_catalogue": "PROFESSIONAL SCANNERS_CATALOG.pdf",
     "catalogue_verified": true,
     "active": true,
-    "scan_speed": "25 pages/min (Monochrome and Color)",
+    "scan_speed": "25 ppm / 50 ipm",
     "dpi": "300 × 300 DPI",
     "optical_resolution": "300 dpi (Monochrome and Color)",
     "scanner_type": "Portable Wi-Fi Scanner with Battery & 20-page ADF",
-    "adf_capacity": "20-page automatic document feeder",
+    "adf_capacity": "20-sheet mobile ADF (Wi-Fi + Battery, 1.3kg)",
     "connectivity": "Wi-Fi and USB",
     "features": "Portable Wi-Fi scanning for mobility and efficiency with built-in rechargeable battery, 20-page ADF, and 25 pages/min duplex speed.",
     "warranty": "12 months On-site service",
     "consumables": [],
     "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-360W-Wi-Fi-Portable-Sheet-fed-Document-Scanner.webp",
     "product_url": "https://www.keplertechllc.com/product/epson-workforce-ds-360w-wi-fi-portable-scanner/",
-    "yield_capacity": "Daily Duty Cycle: Up to 3,000 pages/day; Document Feeder: 20-page automatic document feeder",
+    "yield_capacity": "Daily Duty Cycle: 500 pages/day; Document Feeder: 20-sheet mobile ADF + Wi-Fi & battery (1.3kg)",
     "pattern_and_finishing": "Portable Wi-Fi Scanner with Battery & 20-page ADF; Optical Resolution: 300 dpi (Monochrome and Color); Automated document feeder and finishing supported.",
     "weight": "1.3 kg (net weight)",
     "dimensions": "288 × 89 × 67 mm (W × D × H)",
@@ -4882,6 +5425,11 @@
     "price_str": "Price on Request",
     "vat_note": "",
     "currency": "AED",
-    "is_request": true
+    "is_request": true,
+    "description": "Epson WorkForce WF DS-360W Wi-Fi Portable Scanner introduces a new level of mobility and efficiency, making it an ideal portable scanner for modern professionals. This agile Epson ds 360w scanner is powered by a built-in battery and wireless connectivity, giving you the freedom to scan anywhere, anytime, perfect for users seeking a reliable battery-powered portable scanner. Its sleek, compact design enhances portability, positioning it among the best compact portable scanner options for busy workflows. Delivering impressive speeds of 25 ppm, the Epson portable document scanner keeps up with demanding schedules while ensuring high-quality output. Designed with Epson’s customer-centric approach, the Epson Workforce DS 360W simplifies document handling with seamless performance, making it a dependable wireless portable document scanner.\nPortable scanner with Wi-Fi and battery\nLightweight and Compact design\nCapture documents at 300dpi (Monochrome and Color)\nScanning Speed: 25 pages/min (Monochrome and Color)\nLight Source: ReadyScan LED technology\nProduct Data Sheet",
+    "pdf_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-360W-Wi-Fi-Portable-Sheet-fed-Document-Scanner-Datasheet.pdf",
+    "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-360W-Wi-Fi-Portable-Sheet-fed-Document-Scanner-Datasheet.pdf",
+    "print_speed": null,
+    "duty_cycle": "500 pages/day"
   }
 ]

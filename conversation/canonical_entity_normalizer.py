@@ -150,6 +150,7 @@ class CanonicalEntityNormalizer:
         """
         res: Dict[str, Any] = {}
         text_l = text.lower()
+        text_l = re.sub(r"\b(\d{1,2})\s*['’](?!\w)", r"\1 inch", text_l)
 
         # 0. Photo sizes (2D dimensions take precedence over 1D roll widths)
         photo_sizes = cls.extract_photo_sizes(text_l)
@@ -185,7 +186,30 @@ class CanonicalEntityNormalizer:
         ))
         is_large_range = bool(re.search(r"\b24\b.*?\b64\b", text_l))
 
-        # 3. Imperial roll widths & Standard DIN sizes (checked in descending order: 64 > 44/B0 > 36/A0 > 24/A1 > 17/A2 > 13/A3)
+        # 3. Universal Relational / Comparative Constraints & Imperial roll widths
+        from conversation.numeric_parse import extract_numeric_constraints
+        num_constraints = extract_numeric_constraints(text_l)
+        for nc in num_constraints:
+            if nc.attribute == "print_width":
+                if nc.operator in (">", ">="):
+                    if nc.value >= 44.0:
+                        res["print_width"] = 64
+                        res["paper_size"] = "64-inch"
+                        return res
+                    elif nc.value >= 36.0:
+                        res["print_width"] = 44
+                        res["paper_size"] = "44-inch"
+                        return res
+                    elif nc.value >= 24.0:
+                        res["print_width"] = 36
+                        res["paper_size"] = CIStr("A0")
+                        return res
+                elif nc.operator in ("<", "<="):
+                    if nc.value <= 44.0 and nc.value > 24.0:
+                        res["print_width"] = 24
+                        res["paper_size"] = CIStr("A1")
+                        return res
+
         # 64-inch (and 65-inch approximations)
         if not is_large_range and (re.search(r"\b(?:6[45][\s-]*(?:inch|in|\"|'')|6[45]inch)\b", text_l) or (not is_explicit_vol and bool(re.search(r"\b6[45]\b", text_l)))):
             res["print_width"] = 64
@@ -257,7 +281,7 @@ class CanonicalEntityNormalizer:
         Canonical conversion: 25 operating days per business month.
         """
         res: Dict[str, int] = {}
-        text_l = text.lower()
+        text_l = re.sub(r"\b2[-\s]*sided\b", "duplex", text.lower())
 
         is_explicit_vol = bool(re.search(
             r"\b(?:pages?|drawings?|prints?|photos?|photographs?|plans?|docs?|sheets?|copies|items?|per\s*day|a\s*day|every\s*day|daily|/day|per\s*month|a\s*month|monthly|/month|volume)\b",

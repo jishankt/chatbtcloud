@@ -79,6 +79,8 @@ class PriceResolver:
 
         for c in candidates:
             c_norm = re.sub(r"[\s\-_]+", "", c.lower())
+            if c_norm in ("epson", "citizen", "workforce", "surecolor", "printer", "scanner", "hardware", "pro"):
+                continue
             
             # 1. Exact ID match in verified prices
             if c.lower() in self.prices:
@@ -103,7 +105,7 @@ class PriceResolver:
             # 2. Normalized match for hardware
             for pid, item in self.prices.items():
                 pid_norm = re.sub(r"[\s\-_]+", "", pid.lower())
-                if c_norm == pid_norm or c_norm in pid_norm or pid_norm in c_norm:
+                if c_norm == pid_norm or (len(c_norm) >= 6 and len(pid_norm) >= 6 and (c_norm in pid_norm or pid_norm in c_norm)):
                     return self._build_info(item)
                 
                 # Check specific model tokens

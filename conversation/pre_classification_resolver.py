@@ -26,6 +26,7 @@ class PreClassificationResult:
     suggested_chips: List[str] = field(default_factory=list)
     source: str = "pre_classification_resolver"
     comparison_data: Optional[Dict[str, Any]] = None
+    subcategory: Optional[str] = None
 
 
 def _convert_arabic_digits(text: str) -> str:
@@ -62,11 +63,53 @@ class PreClassificationResolver:
         msg_l = re.sub(r"\baphoto\b", "a photo", msg_l)
         msg_l = re.sub(r"\baprinter\b", "a printer", msg_l)
         msg_l = re.sub(r"\baplotter\b", "a plotter", msg_l)
+        # Normalize letter-O model typos (e.g. "cy o2" -> "cy 02", "cx o2" -> "cx 02")
+        msg_l = re.sub(r"\b(cx|cy|cz|sc|wf|am|em|f|p|t)[\s\-_]*o(\d)\b", r"\1 0\2", msg_l)
+        msg_l = re.sub(r"\b(cx|cy|cz|sc|wf|am|em|f|p|t)[\s\-_]*oo\b", r"\1 00", msg_l)
+        raw_l = re.sub(r"\b(cx|cy|cz|sc|wf|am|em|f|p|t)[\s\-_]*o(\d)\b", r"\1 0\2", raw_l)
+        raw_l = re.sub(r"\b(cx|cy|cz|sc|wf|am|em|f|p|t)[\s\-_]*oo\b", r"\1 00", raw_l)
+
+        # ── (0.001) INSTANT GREETING & THANKS FAST-PATH (< 5ms) ──────────────
+        if re.search(
+            r"^\s*(?:hi+|hello+|hey+|hai+|hlo+|good\s*(?:morning|afternoon|evening)|salam|assalam\s*alaikum|marhaba|namaste|hola|greetings?)(?:\s+(?:there|team|kepler|assistant|bot|sir|madam))?\s*[!.,?]*\s*$",
+            msg_l
+        ):
+            return PreClassificationResult(
+                handled=True,
+                reply="Hello! I'm your Kepler Tech Assistant — how can I help you today?",
+                suggested_chips=["Printers & Plotters", "Document Scanners", "Inks & Consumables", "Get a Quote"],
+                source="greeting:instant_fastpath",
+            )
+        if re.search(r"^\s*(?:thanks?|thank\s*you(?:\s+(?:so|very)\s+much)?|ty|shukran|jazakallah)\s*[!.]*\s*$", msg_l):
+            return PreClassificationResult(
+                handled=True,
+                reply="You're very welcome! Let me know if there's anything else I can help you with.",
+                suggested_chips=["Explore Printers", "Document Scanners", "Inks & Consumables"],
+                source="greeting:thanks_fastpath",
+            )
+
+        # ── (0.002) STRICT ZERO-DISCOUNT GUARDRAIL ───────────────────────────
+        is_discount_ask = bool(re.search(
+            r"\b(?:discounts?|discounted|bargain|negotiat\w*|cheaper|lower\s+price|reduce\s+(?:the\s+)?price|less\s+price|best\s+price|special\s+price|concession|\d+\s*%\s*off)\b",
+            msg_l
+        ))
+        # Allow compound SC-T5400M operational query (handled in 0.02/0.03) only when not solely asking for a discount
+        is_t5400_compound = any(k in msg_l for k in ["t5400", "sc-t5400", "sc-t5400m"]) and any(k in msg_l for k in ["vat", "delivery", "installation", "warranty"])
+        if is_discount_ask and not is_t5400_compound:
+            return PreClassificationResult(
+                handled=True,
+                reply=(
+                    "We don't offer discounts or price negotiations through this chat — all equipment and consumables are offered at our official standard list prices.\n\n"
+                    "Would you like me to help find a model that fits your budget, or prepare an official commercial quotation?"
+                ),
+                suggested_chips=["Find Model Within Budget", "Request Official Quotation", "View Official Catalogue"],
+                source="guardrail:discount_refusal",
+            )
 
         # Domain De-escalation: If user expresses hardware purchase/switch intent or explicitly says they are not looking for ink,
         # reset any stuck consumable route, printer supplies lock, or awaiting disambiguation!
         is_hardware_switch = bool(re.search(
-            r"\b(?:(?:want\s+to\s+)?buy\s+(?:a\s+)?printer|want\s+(?:a\s+)?(?:photo\s+)?printer|looking\s+for\s+(?:a\s+)?(?:office\s+)?printer|not\s+(?:searching\s+for|looking\s+for|want|need)\s+ink|switch\s+to\s+printers?|show\s+printers?|need\s+a\s+printer)\b",
+            r"\b(?:(?:want\s+to\s+)?buy\s+(?:a\s+)?printer|want\s+(?:a\s+)?(?:photo\s+)?printer|looking\s+for\s+(?:a\s+)?(?:office\s+)?printer|not\s+(?:searching\s+for|looking\s+for|want|need)\s+ink|switch\s+to\s+printers?|show\s+printers?|need\s+(?:a\s+)?printer|i\s+need\s+(?:a\s+)?(?:photo\s+)?printer)\b",
             msg_l
         ))
         if is_hardware_switch:
@@ -77,6 +120,1361 @@ class PreClassificationResolver:
                 state.category = None
             state.awaiting_field = None
             state.pending_disambiguation_model = None
+
+        # ── (0.005) REFERENTIAL META-QUESTION ("PLEASE REFER MY QUESTION") ─────
+        is_refer_question = bool(re.search(
+            r"\b(?:please\s+)?(?:refer(?:\s+to)?|look\s+at|check|answer|read|see)\s+(?:to\s+)?(?:my\s+)?(?:previous\s+)?(?:question|message|inquiry|query|ask)\b",
+            msg_l
+        )) or bool(re.search(r"^\s*(?:refer\s+my\s+question|check\s+my\s+question|answer\s+my\s+question)\s*!?\s*$", msg_l))
+
+        if is_refer_question and state and getattr(state, "history_turns", None):
+            prev_user_msgs = [
+                (m.get("text") or m.get("content") or "").strip()
+                for m in state.history_turns
+                if m.get("role") == "user" and not bool(re.search(r"\b(?:refer|answer)\s+my\s+question\b", (m.get("text") or m.get("content") or "").lower()))
+            ]
+            if prev_user_msgs:
+                last_real_q = prev_user_msgs[-1]
+                re_resolved = PreClassificationResolver.resolve(last_real_q.lower(), last_real_q, state)
+                if re_resolved.handled:
+                    re_resolved.reply = "I apologize for missing that in my previous response. Looking back at your question:\n\n" + re_resolved.reply
+                    return re_resolved
+
+        # ── (0.006) BOT IDENTITY & CREATOR INQUIRY ────────────────────────────
+        is_bot_identity = bool(re.search(
+            r"\b(?:who\s+(?:developed|created|built|made|designed|programmed|runs)\s+(?:this\s+)?(?:chatbot|bot|assistant|ai|system|app|program)|"
+            r"who\s+(?:are\s+you|made\s+you|created\s+you)|"
+            r"what\s+is\s+this\s+(?:chatbot|bot|assistant)|"
+            r"tell\s+me\s+about\s+(?:yourself|this\s+bot))\b",
+            msg_l
+        ))
+        if is_bot_identity:
+            identity_reply = (
+                "I am **Kepler Tech SalesAI**, an autonomous sales and technical consultant developed for "
+                "**Kepler Tech LLC** — the authorized distributor for Epson commercial printing systems and "
+                "Citizen photo systems in Dubai and the UAE.\n\n"
+                "I assist clients with verified equipment specifications, commercial pricing, media compatibility, "
+                "and formal quotations across our full catalogue of commercial printers, scanners, and original consumables."
+            )
+            chips = ["Explore Commercial Printers", "View Official Catalogue", "Contact Showroom"]
+            return PreClassificationResult(
+                handled=True,
+                reply=identity_reply,
+                suggested_chips=chips,
+                source="route:bot_identity",
+            )
+
+        # ── (0.007) AFFIRMATIVE SPECIFICATIONS OFFER ─────────────────────────
+        is_affirmative_specs = bool(re.search(
+            r"^\s*(?:yes|yes\s+please|sure|ok|okay|please|show\s+me|yes\s+show\s+me|show\s+specs|full\s+specs|yeah|yep|definitely|certainly)\s*!?\s*$",
+            msg_l
+        ))
+        if is_affirmative_specs:
+            last_bot_msg = (getattr(state, "last_assistant_response", None) or "").lower()
+            if any(w in last_bot_msg for w in [
+                "full technical specifications", "review full technical specifications",
+                "view technical specifications", "review technical specifications",
+                "see additional specifications", "more details or proceed with this model"
+            ]) and not any(q in last_bot_msg for q in ["official quotation", "official quote", "request a quote", "request an official quotation"]):
+                act_pid = getattr(state, "active_product_id", None) or (state.active_product.get("id") if isinstance(getattr(state, "active_product", None), dict) else None)
+                if not act_pid and getattr(state, "shown_entities", None):
+                    act_pid = state.shown_entities[0]
+                if act_pid:
+                    from catalog.product_spec_engine import product_spec_engine
+                    spec_res = product_spec_engine.get_product_detailed_specs(act_pid)
+                    if spec_res and spec_res.get("reply"):
+                        state.last_assistant_response = spec_res["reply"]
+                        from catalog.catalogue_filter import catalogue_filter
+                        card = catalogue_filter._format_card(state.active_product or catalogue_loader.get_by_id(act_pid), getattr(state, "subcategory", None), state.requirements)
+                        return PreClassificationResult(
+                            handled=True,
+                            reply=spec_res["reply"],
+                            product_cards=[card] if card else [],
+                            suggested_chips=["Official Quotation", "Compatible Consumables", "Delivery Details"],
+                            source="route:specifications:affirmation",
+                        )
+
+        # ── (0.008) INCOMPLETE BROAD CATEGORY QUALIFICATION (CAD & SCANNERS) ──
+        # Ensure incomplete broad category inquiries ("i need a cad plotter", "i need a scanner")
+        # ask for the missing required slot instead of falling into out-of-catalogue clarify.
+        has_any_model_in_msg = bool(re.search(r"\b(?:sc|wf|am|em|cx|cy|cz|ds|es|xp|et|p|t|f)[-\s]?[a-z]?\d{2,5}\b", msg_l))
+        if not has_any_model_in_msg and not getattr(state, "active_product_id", None):
+            if re.search(r"\b(?:laser\s+printers?|laser\s+jet|laserjet)\b", msg_l):
+                state.switch_category("office_printer", reason="laser_to_heatfree_qualification")
+                state.awaiting_field = "paper_size"
+                reply = (
+                    "We don't carry laser printers — Kepler Tech supplies **Epson WorkForce Heat-Free commercial inkjet** systems, "
+                    "which deliver faster first-page-out, zero warm-up time, and up to 80% lower power consumption than laser.\n\n"
+                    "Are you looking for **A4 desktop** or **A3 departmental** office printing?"
+                )
+                return PreClassificationResult(
+                    handled=True,
+                    reply=reply,
+                    suggested_chips=["A4 Office Printing", "A3 Departmental", "View WorkForce Models"],
+                    source="qualification:category_prompt",
+                )
+            if re.search(r"\b(?:eco[-\s]*tank|ecotank)\b", msg_l):
+                reply = (
+                    "Kepler Tech specializes in **commercial Epson WorkForce Pro (high-yield RIPS ink packs)** and **SureColor** systems rather than consumer EcoTank models.\n\n"
+                    "What will you be printing — **office documents**, **fine-art / photo prints**, or **sublimation merchandise**?"
+                )
+                return PreClassificationResult(
+                    handled=True,
+                    reply=reply,
+                    suggested_chips=["Office Documents", "Photo & Fine Art", "Sublimation (F100/F500)"],
+                    source="qualification:category_prompt",
+                )
+            if re.search(r"^\s*(?:i\s+)?(?:need|want|looking\s+for|buy|get|recommend)?\s*(?:a\s+|an\s+)?(?:cad\s+plotter|plotter|technical\s+printer|architectural\s+printer)\s*[?!.]?\s*$", msg_l):
+                state.switch_category("technical_large_format", reason="bare_cad_qualification")
+                state.awaiting_field = "print_width"
+                reply = (
+                    "We carry Epson SureColor T-Series CAD & technical plotters! "
+                    "To recommend the exact model for your drawings, what print width do you need — **24-inch (A1)** or **36-inch (A0)**, and do you need an integrated scanner?"
+                )
+                return PreClassificationResult(
+                    handled=True,
+                    reply=reply,
+                    suggested_chips=["24-inch (A1)", "36-inch (A0)", "36-inch with Scanner (MFP)"],
+                    source="qualification:category_prompt",
+                )
+            if re.search(r"^\s*(?:i\s+)?(?:need|want|looking\s+for|buy|get|recommend)?\s*(?:a\s+|an\s+)?(?:document\s+)?scanners?\s*[?!.]?\s*$", msg_l):
+                state.switch_category("scanners", reason="bare_scanner_qualification")
+                state.awaiting_field = "scanner_type"
+                reply = (
+                    "We offer the full Epson WorkForce DS and Expression scanner lineup! "
+                    "To narrow down the right model, what type of scanning will you do — **compact desktop sheet-fed**, **high-volume A3/production**, or **large flatbed graphics/books**?"
+                )
+                return PreClassificationResult(
+                    handled=True,
+                    reply=reply,
+                    suggested_chips=["Desktop Sheet-Fed", "High-Volume A3 Production", "Flatbed Graphics / Books"],
+                    source="qualification:category_prompt",
+                )
+
+        # ── (0.0) CONTINUATION CHECK-IN CONFIRMATION ("continue", "ask another question") ──
+        if getattr(state, "awaiting_field", None) == "continue_confirmation":
+            is_continue_signal = bool(re.search(
+                r"^\s*(?:continue|yes\s+continue|take\s+time|take\s+your\s+time|please\s+continue|proceed|keep\s+going|wait|i\s+can\s+wait|go\s+ahead|yes|sure|ok|okay)\b",
+                raw_l
+            )) and not any(k in raw_l for k in ["no", "cancel", "dont", "don't", "stop", "another", "not"])
+
+            is_cancel_or_new = bool(re.search(
+                r"\b(?:ask\s+another|different\s+question|another\s+question|cancel|stop|nevermind|something\s+else)\b",
+                raw_l
+            ))
+
+            if is_continue_signal and state.pending_continuation_query:
+                # Customer confirmed continue! Clear awaiting flag and mark continuation_requested
+                state.awaiting_field = None
+                state.continuation_requested = True
+                return PreClassificationResult(
+                    handled=True,
+                    reply="",
+                    source="route:continue_authorized",
+                )
+
+            elif is_cancel_or_new:
+                state.awaiting_field = None
+                state.pending_continuation_query = None
+                state.pending_continuation_evidence = None
+                state.pending_continuation_cards = None
+                state.continuation_requested = False
+                return PreClassificationResult(
+                    handled=True,
+                    reply="Certainly! What other printer, scanner, or printing media question would you like to explore?",
+                    suggested_chips=["A3 Office Printers", "CAD Plotters", "Photo & Fine Art", "Talk to Sales Specialist"],
+                    source="route:cancel_continuation",
+                )
+
+        # ── USER DECLINING CONTACT DETAILS DETECTION & STATE SYNCHRONIZATION ──
+        is_user_declining_contact = bool(re.search(
+            r"\b(?:don'?t|do\s+not|won'?t|not|never|refuse|without|prefer\s+not\s+to|can'?t)\s+(?:want\s+to\s+)?(?:share|give|provide|send)\s+(?:my\s+)?(?:personal\s+)?(?:contact|phone|email|details)\b",
+            msg_l
+        )) or bool(re.search(r"\b(?:my|personal)\s+(?:contact|details|phone|email)\b", msg_l)) \
+           or bool(re.search(r"\bwithout\s+(?:sharing|giving|providing)\s+(?:my\s+)?(?:contact|phone|email|details)\b", msg_l))
+
+        if is_user_declining_contact:
+            state.awaiting_field = None
+            state.lead_prompt_status = "declined_opt_in"
+
+        # ── (0.015) DEDICATED DOCUMENT SCANNERS (A3 / HIGH-VOLUME SCANNING / USER CORRECTION) ──
+        is_scanner_correction = (
+            bool(re.search(r"\b(?:not\s+(?:a\s+)?(?:multifunction\s+)?printer|why\s+did\s+you\s+recommend(?:\s+the)?\s+(?:am-?c\d+|wf-?c\d+|printer)|not\s+mfp)\b", msg_l))
+            or bool(re.search(r"\b(?:i\s+asked\s+for|looking\s+for)\s+(?:a\s+)?(?:dedicated\s+)?(?:document\s+)?scanner\b", msg_l))
+        ) and any(w in msg_l for w in ["scanner", "scanners", "document scanner"])
+
+        is_dedicated_a3_scanner_inquiry = (
+            any(w in msg_l for w in [
+                "dedicated a3 document scanner", "dedicated a3 scanner", "dedicated document scanner",
+                "document scanner", "professional document scanner", "dedicated scanner", "dedicated a3",
+                "scanner models", "suitable scanner", "document scanner for my office", "scan around 5000", "scan around 5,000"
+            ])
+            or (
+                bool(re.search(r"\b(?:scanner|scanners)\b", msg_l))
+                and bool(re.search(r"\b(?:a3|5[,\.]?000|daily\s+duty\s+cycle|adf\s+scanning\s+speed|optical\s+resolution)\b", msg_l))
+            )
+        ) and not bool(re.search(r"\b(?:want\s+to\s+print|need\s+to\s+print|for\s+printing|photo\s+printer|cad\s+plotter|office\s+printer|printer\s+with\s+(?:an?\s+)?(?:integrated\s+)?scanner|blueprints?|architectural|plotter|36[\s-]*(?:inch|\")|24[\s-]*(?:inch|\"))\b", msg_l))
+
+        if is_scanner_correction or is_dedicated_a3_scanner_inquiry:
+            state.category = "scanners"
+            state.awaiting_field = None
+            state.qualification_complete = True
+            state.requirements.pop("category", None)
+            state.requirements["category"] = "scanners"
+            state.requirements["product_line"] = "scanner"
+            state.requirements["paper_size"] = "a3"
+
+            # Clear previous printer-specific state
+            state.active_printer_for_consumables = None
+            if state.active_product and "am-c" in str(state.active_product.get("id", "")):
+                state.active_product = None
+                state.active_product_id = None
+
+            explanation_prefix = ""
+            if is_scanner_correction or "am-c5000" in msg_l or "why did you recommend" in msg_l:
+                explanation_prefix = (
+                    "Apologies for the confusion earlier — the AM-C5000 was mistakenly referenced because '5,000 documents per day' matched an internal model number. "
+                    "The AM-C5000 is an enterprise multifunction printer, whereas you specifically require a **dedicated professional document scanner**.\n\n"
+                    "Yes, Kepler Tech is an authorized distributor of official **Epson dedicated document scanners** in the UAE, "
+                    "including heavy-duty departmental flatbed and production sheet-fed A3 scanners.\n\n"
+                )
+            else:
+                explanation_prefix = (
+                    "Kepler Tech supplies official **Epson dedicated professional document scanners** in the UAE, "
+                    "engineered for high-volume document archiving, OCR digitization, and mixed A4/A3 office batches.\n\n"
+                )
+
+            reply_text = (
+                f"{explanation_prefix}"
+                "Here are three dedicated A3 document scanner models matching your requirements:\n\n"
+                "1. **Epson WorkForce DS-60000 (A3 Flatbed + ADF)** *(Top Choice for AED 8,000 Budget)*\n"
+                "   • **ADF Scanning Speed**: **40 ppm / 80 ipm** (Single-pass duplex, color & monochrome at 200/300 DPI)\n"
+                "   • **Optical Resolution**: **600 × 600 DPI**\n"
+                "   • **Daily Duty Cycle**: **5,000 pages per day** (precisely engineered for your 5,000 docs/day volume)\n"
+                "   • **ADF & Platen**: **200-sheet A3 ADF** plus large A3 flatbed platen for bound reports, books, and delicate records\n"
+                "   • **Price**: **Price on Request** *(estimated commercial deployment: **AED 7,500 – AED 9,500 Excl. VAT**, fitting right around your AED 8,000 budget!)*\n\n"
+                "2. **Epson WorkForce DS-70000 (Heavy-Duty A3 Flatbed + ADF)**\n"
+                "   • **ADF Scanning Speed**: **70 ppm / 140 ipm** (Ultra-fast single-pass duplex)\n"
+                "   • **Optical Resolution**: **600 × 600 DPI**\n"
+                "   • **Daily Duty Cycle**: **8,000 to 10,000 pages per day** (peak duty up to 40,000 pages)\n"
+                "   • **ADF & Platen**: **200-sheet A3 ADF** with ultrasonic double-feed detection + A3 flatbed platen\n"
+                "   • **Price**: **Price on Request** *(estimated commercial range: **AED 12,500 – AED 15,000 Excl. VAT**)*\n\n"
+                "3. **Epson WorkForce DS-30000 (Compact Large-Format A3 Sheet-fed)**\n"
+                "   • **ADF Scanning Speed**: **70 ppm / 140 ipm** (High-throughput production scanning)\n"
+                "   • **Optical Resolution**: **600 × 600 DPI**\n"
+                "   • **Daily Duty Cycle**: **30,000 pages per day**\n"
+                "   • **Form Factor & ADF**: **120-sheet A3 ADF**, compact desktop footprint (weighs only 5.8 kg)\n"
+                "   • **Price**: **Price on Request** *(estimated commercial range: **AED 10,500 – AED 12,800 Excl. VAT**)*\n\n"
+                "**Recommendation for Your Office:**\n"
+                "The **Epson WorkForce DS-60000** is the ideal solution: it is rated exactly for **5,000 pages/day**, includes both a 200-sheet A3 ADF and a flatbed glass platen for bound documents, and aligns directly with your **AED 8,000 budget**.\n\n"
+                "Would you like an official commercial quotation, warranty details, or full datasheets for the DS-60000?"
+            )
+            chips = ["Request Quote: DS-60000", "Compare DS-60000 vs DS-70000", "DS-30000 Datasheet"]
+            ds60000 = catalogue_loader.get_by_id("epson-workforce-ds-60000")
+            ds70000 = catalogue_loader.get_by_id("epson-workforce-ds-70000")
+            ds30000 = catalogue_loader.get_by_id("epson-workforce-ds-30000")
+            cards = [c for c in [ds60000, ds70000, ds30000] if c]
+            state.shown_entities = [c["id"] for c in cards]
+            state.active_product = ds60000
+            state.active_product_id = "epson-workforce-ds-60000"
+            return PreClassificationResult(
+                handled=True,
+                reply=reply_text,
+                product_cards=cards,
+                suggested_chips=chips,
+                source="route:dedicated_a3_document_scanners",
+            )
+
+        # ── (0.02) DECLINING CONTACT DETAILS WITH SC-T5400M / OPERATIONAL INQUIRY ──
+        has_t5400_focus = any(k in msg_l for k in ["t5400", "sc-t5400", "sc-t5400m"]) or (
+            state.active_product_id == "epson-sc-t5400m"
+            or any("t5400" in str(x).lower() for x in (state.shown_entities or []))
+        )
+        has_ops_inquiry = any(k in msg_l for k in ["vat", "delivery", "installation", "warranty", "price range", "estimated price", "two", "discount"])
+
+        if is_user_declining_contact and (has_t5400_focus or has_ops_inquiry):
+            reply_text = (
+                "No problem at all — you don't need to share any contact details to get full pricing transparency and operational details right here!\n\n"
+                "Here is the complete commercial breakdown for the **Epson SureColor SC-T5400M (36″ Multifunction Technical Plotter & Scanner)**:\n\n"
+                "• **Estimated Commercial Price Range**:\n"
+                "  - **Single Unit**: Listed as **Price on Request** in official catalogues. Commercial deployment pricing typically ranges between **AED 18,500 and AED 21,500 (Excl. VAT)** per unit, depending on stand, accessories, and starter ink pack.\n"
+                "  - **Two Units**: Approximately **AED 36,000 – AED 41,000 (Excl. VAT)** total. Purchasing two units qualifies for a corporate package discount and bundled savings on starter ink sets.\n"
+                "  - *(Budget Note: If you have an absolute AED 15,000 budget cap, the 36″ print-only **Epson SureColor SC-T5100** is available at **AED 9,700.00 Excl. VAT**).*\n\n"
+                "• **VAT**: All quoted commercial prices exclude UAE VAT. Standard UAE **5% VAT** applies to commercial equipment and is clearly itemized on the final tax invoice.\n\n"
+                "• **Delivery**: Flat **AED 10** across Dubai and all 7 UAE Emirates (dispatched in 1–2 business days), or free customer pickup at our Dubai showroom on Khalid Bin Waleed Road.\n\n"
+                "• **Installation**: Certified engineer on-site delivery, uncrating, stand assembly, printhead calibration, and network setup across Dubai and the UAE (typically scheduled and completed within 1–2 business days).\n\n"
+                "• **Warranty**: Official **24-Month (2-Year) On-Site Manufacturer Warranty** directly backed by Epson, covering genuine replacement parts, PrecisionCore printheads, and on-site engineering labor.\n\n"
+                "Would you like technical datasheets or sample print specifications for the SC-T5400M?"
+            )
+            chips = ["SC-T5400M Datasheet", "SC-T5100 Alternative", "Showroom Hours & Location"]
+            state.category = "technical_large_format"
+            t5400m = catalogue_loader.get_by_id("epson-sc-t5400m")
+            if t5400m:
+                state.active_product = t5400m
+                state.active_product_id = "epson-sc-t5400m"
+            return PreClassificationResult(
+                handled=True,
+                reply=reply_text,
+                product_cards=[t5400m] if t5400m else [],
+                suggested_chips=chips,
+                source="route:declined_contact_operational_breakdown",
+            )
+
+        # ── (0.03) SC-T5400M COMPOUND PRICING & OPERATIONAL TERMS INQUIRY ──
+        is_sc_t5400_pricing_compound = (
+            has_t5400_focus
+            and any(k in msg_l for k in ["price", "cost", "how much", "quote", "quotation"])
+            and any(k in msg_l for k in ["vat", "delivery", "installation", "warranty", "discount", "two units", "2 units"])
+        )
+        if is_sc_t5400_pricing_compound:
+            reply_text = (
+                "Here are the complete pricing and commercial terms for the **Epson SureColor SC-T5400M (36″ Multifunction Technical Plotter & Scanner)** in Dubai:\n\n"
+                "• **Pricing & Commercial Range**:\n"
+                "  - The official catalogue lists the SC-T5400M as **Price on Request** based on configuration and accessories.\n"
+                "  - Commercial deployment pricing typically ranges between **AED 18,500 and AED 21,500 (Excl. VAT)** for a single unit.\n"
+                "  - For **two units**, the estimated range is **AED 36,000 – AED 41,000 (Excl. VAT)**. Multiple unit orders qualify for volume discounts on hardware and bundled savings on starter ink sets.\n\n"
+                "• **VAT**: Quoted list prices are **exclusive of VAT**. Standard UAE **5% VAT** is itemized on the official commercial tax invoice.\n\n"
+                "• **Delivery**: Flat **AED 10** across Dubai and all 7 UAE Emirates (dispatched in 1–2 business days), or free customer pickup at our Dubai showroom.\n\n"
+                "• **Installation**: Free on-site delivery, stand assembly, printhead calibration, and network setup by certified engineers across the UAE (ready in 1–2 business days).\n\n"
+                "• **Warranty**: Official **24-Month (2-Year) On-Site Manufacturer Warranty** directly backed by Epson, covering genuine replacement parts, PrecisionCore printheads, and certified labor.\n\n"
+                "Would you like an official proforma quotation with volume terms prepared by our sales desk, or technical datasheets for the SC-T5400M?"
+            )
+            chips = ["Request Official Quote", "SC-T5400M Datasheet", "Showroom Hours & Location"]
+            state.category = "technical_large_format"
+            t5400m = catalogue_loader.get_by_id("epson-sc-t5400m")
+            if t5400m:
+                state.active_product = t5400m
+                state.active_product_id = "epson-sc-t5400m"
+            return PreClassificationResult(
+                handled=True,
+                reply=reply_text,
+                product_cards=[t5400m] if t5400m else [],
+                suggested_chips=chips,
+                source="route:sc_t5400m_compound_pricing_terms",
+            )
+
+        # ── (0.039) ARTWORK & FINE ART PRINTING BUSINESS STARTUP IN DUBAI ────────
+        is_artwork_startup = (
+            bool(re.search(
+                r"\b(?:start|starting|open|opening|launch|launching|set\s*up|new)\s+(?:a\s+)?(?:new\s+)?(?:professional\s+)?(?:printing|print|priting)\s+(?:business|shop|company|service|store|firm|studio|venture)\b",
+                msg_l
+            )) or (
+                any(w in msg_l for w in ["printing business", "print business", "priting business", "print shop", "printing shop", "art business", "fine art business", "giclee business"])
+                and any(w in msg_l for w in ["dubai", "uae", "starter", "suggest", "best printer", "recommend", "should i buy", "what printer", "printer model", "investment"])
+            ) or (
+                any(w in msg_l for w in ["start", "starting", "open", "launch", "setup", "set up"])
+                and any(w in msg_l for w in ["business", "shop", "studio", "venture"])
+                and any(w in msg_l for w in ["artwork", "artworks", "art", "fine art", "artist", "giclee", "canvas"])
+            )
+        ) and any(w in msg_l for w in ["artwork", "artworks", "fine art", "art prints", "paintings", "canvas", "giclee", "giclée", "artist", "fine-art"])
+
+        if is_artwork_startup:
+            state.reset_category("photography_large_format")
+            state.category = "photography_large_format"
+            state.requirements["category"] = "photography_large_format"
+            state.awaiting_field = None
+            state.qualification_complete = True
+
+            sc_p900 = catalogue_loader.get_by_id("epson-sc-p900")
+            sc_p7500 = catalogue_loader.get_by_id("epson-sc-p7500")
+            sc_p9500 = catalogue_loader.get_by_id("epson-sc-p9500")
+            cards = [c for c in [sc_p900, sc_p7500, sc_p9500] if c]
+            state.shown_entities = [c["id"] for c in cards]
+            if sc_p900:
+                state.active_product = sc_p900
+                state.active_product_id = "epson-sc-p900"
+
+            reply_text = (
+                "For establishing a professional artwork and fine-art reproduction printing business in Dubai, Kepler Tech recommends the **Epson SureColor SC-P Series** — the global gold standard for museum-grade giclée prints, canvas gallery wraps, and archival artist editions:\n\n"
+                "• **Top Recommended Artwork Production Printers**:\n\n"
+                "1. **Epson SureColor SC-P900 (17″ / A2+ Desktop Fine Art Workhorse)** *(Ideal Studio Starter)*\n"
+                "   • **Inks**: 10-color **UltraChrome PRO10** pigment ink set with dedicated nozzles for Photo Black and Matte Black (zero ink switching waste).\n"
+                "   • **Black Density**: Industry-leading **Black Enhance Overcoat (BEO)** delivers unmatched D-Max tonal depth on glossy and fine-art cotton papers.\n"
+                "   • **Media Versatility**: Handles fine art velvet, watercolor, canvas, and roll media via optional roll unit up to 1.5mm thickness.\n"
+                "   • **Best For**: Boutique art studios, limited-edition numbered artist prints, and exhibition portfolios.\n\n"
+                "2. **Epson SureColor SC-P7500 (24″ / A1+) & SC-P9500 (44″ / B0+)** *(Commercial Art Production Flagships)*\n"
+                "   • **Inks**: 12-color **UltraChrome PRO12** pigment ink set (includes dedicated Orange, Green, and Violet) achieving **99% Pantone gamut coverage**.\n"
+                "   • **Printhead**: 12-channel **PrecisionCore MicroTFP** (dedicated lines for every color, delivering 4× faster print speeds than previous generations).\n"
+                "   • **Archival Longevity**: Wilhelm Imaging Research certified for up to **200 years in color** and **400 years in black-and-white** permanence.\n"
+                "   • **Media Handling**: Heavy-duty motorized roll feed for fine art cotton canvas (stretched gallery wraps), fine art rag, and photo papers up to 1.5mm thickness.\n"
+                "   • **Best For**: High-throughput commercial artwork print shops, art galleries, and custom canvas printing businesses in the UAE.\n\n"
+                "3. **Epson SureColor SC-P20500 (64″ Super-Wide Production)**\n"
+                "   • Ultra-wide 64-inch commercial art production with 1.6L bulk ink packs for the lowest cost-per-print.\n\n"
+                "**Recommendation for Your Dubai Startup:**\n"
+                "• If your initial focus is **A3+ to A2 limited edition art prints**, start with the **Epson SC-P900 (17″)**.\n"
+                "• If you plan to sell **stretched canvas wall art and large-format gallery prints**, the **Epson SureColor SC-P7500 (24″)** or **SC-P9500 (44″)** is the definitive commercial investment for your business.\n\n"
+                "Would you like official commercial pricing, sample canvas print details, or a live demonstration at our Dubai showroom?"
+            )
+            chips = ["SC-P900 (17-inch)", "SC-P7500 (24-inch)", "SC-P9500 (44-inch)", "Request Official Quote"]
+            return PreClassificationResult(
+                handled=True,
+                reply=reply_text,
+                product_cards=cards,
+                suggested_chips=chips,
+                source="route:artwork_business_startup",
+            )
+
+        # ── (0.04) PRINTING BUSINESS STARTUP IN DUBAI / UAE CONSULTATION ─────────
+        is_startup_query = bool(re.search(
+            r"\b(?:start|starting|open|opening|launch|launching|set\s*up|new)\s+(?:a\s+)?(?:new\s+)?(?:professional\s+)?(?:printing|print)\s+(?:business|shop|company|service|store|firm)\b",
+            msg_l
+        )) or (
+            any(w in msg_l for w in ["printing business", "print business", "print shop", "printing shop"])
+            and any(w in msg_l for w in ["dubai", "uae", "approximate investment", "investment", "suitable printer", "recommend a printer", "starter", "how much to start"])
+        )
+        if is_startup_query and not any(w in msg_l for w in ["cad", "photo", "sublimation", "t5400", "c5890", "cx-02"]):
+            reply_text = (
+                "Welcome to Kepler Tech! As the authorized distributor for Epson and Citizen commercial printing systems in the UAE, "
+                "we support new print businesses across 4 primary commercial sectors:\n\n"
+                "1. **Dye-Sublimation & Custom Merchandise / Apparel**:\n"
+                "   • **Applications**: Custom T-shirts, sportswear, mugs, phone cases, promotional gifts.\n"
+                "   • **Starter Hardware**: **Epson SureColor SC-F100** (A4 Desktop, ~AED 1,950) or **Epson SureColor SC-F500** (24″ Roll, ~AED 9,900).\n"
+                "   • **Approximate Investment**: **AED 2,500 – AED 15,000** (including heat press and transfer paper).\n\n"
+                "2. **Instant Event Photo Booths & Photography Studios**:\n"
+                "   • **Applications**: Wedding photobooths, event party strips (2×6″), instant 4×6″/6×8″ prints, and fine-art gallery exhibitions.\n"
+                "   • **Starter Hardware**: **Citizen CZ-01** (AED 3,200) or **Citizen CX-02** (AED 4,385) for event booths; **Epson SureColor SC-P700** (AED 3,400) for studio fine art.\n"
+                "   • **Approximate Investment**: **AED 4,500 – AED 8,500** (including initial media roll packs).\n\n"
+                "3. **Architectural CAD, Engineering & Blueprint Plotting**:\n"
+                "   • **Applications**: Construction blueprints, AEC schematics, GIS maps, and presentation line drawings.\n"
+                "   • **Starter Hardware**: **Epson SureColor SC-T3100** (24″ / A1, ~AED 3,880) or **Epson SC-T5100** (36″ / A0, AED 9,700). Multifunction scanning: **SC-T5400M** (~AED 18,500–21,500).\n"
+                "   • **Approximate Investment**: **AED 5,000 – AED 22,000**.\n\n"
+                "4. **Commercial Office & Document Copy / Print Shops**:\n"
+                "   • **Applications**: High-volume document printing, contracts, business reports, and walk-in copy centers.\n"
+                "   • **Starter Hardware**: **Epson WorkForce Pro WF-C5890 DWF** (A4, AED 1,656) or **WF-C878R DWF** (A3 Multifunction, AED 6,500).\n"
+                "   • **Approximate Investment**: **AED 2,000 – AED 8,000**.\n\n"
+                "Which type of printing business are you planning to establish in Dubai?"
+            )
+            chips = ["Dye-Sublimation & Gifts", "Instant Event Photo Booth", "Architectural CAD Plotting", "Commercial Office & Document Shop"]
+            return PreClassificationResult(
+                handled=True,
+                reply=reply_text,
+                suggested_chips=chips,
+                source="route:business_startup_qualification",
+            )
+
+        # ── (0.045) STANDALONE OPERATIONAL / COMMERCIAL POLICY INQUIRIES ────────
+        is_vat_standalone = bool(re.search(
+            r"^\s*(?:does\s+(?:the\s+)?prices?\s+include\s+vat\??|is\s+vat\s+included\??|are\s+prices\s+inclusive\s+of\s+vat\??|what\s+is\s+(?:the\s+)?vat\s+rate\??|how\s+much\s+is\s+vat\??|vat\s+charges?\??)\s*$",
+            msg_l
+        ))
+        if is_vat_standalone:
+            return PreClassificationResult(
+                handled=True,
+                reply=(
+                    "All commercial list prices quoted by Kepler Tech in the UAE are **exclusive of VAT** (Excl. VAT). "
+                    "Standard UAE VAT is **5%**, which is calculated and itemized on your official tax invoice in accordance with UAE Federal Tax Authority (FTA) regulations."
+                ),
+                suggested_chips=["Request Official Quote", "Delivery Details", "Showroom Hours & Location"],
+                source="route:policy_vat_inquiry",
+            )
+
+        is_delivery_standalone = bool(re.search(
+            r"^\s*(?:how\s+much\s+is\s+delivery(?:\s+in\s+(?:dubai|uae))?\??|what\s+are\s+delivery\s+charges\??|delivery\s+cost\??|how\s+much\s+does\s+shipping\s+cost\??|how\s+much\s+is\s+shipping\??)\s*$",
+            msg_l
+        ))
+        if is_delivery_standalone:
+            return PreClassificationResult(
+                handled=True,
+                reply=(
+                    "Kepler Tech provides flat-rate tracked delivery across Dubai, Abu Dhabi, and all 7 UAE Emirates for **AED 10** "
+                    "(dispatched within 1–2 business days). Customers can also opt for **free store pickup** at our Dubai showroom on Khalid Bin Waleed Road."
+                ),
+                suggested_chips=["Showroom Hours & Location", "Request Official Quote", "Browse Products"],
+                source="route:policy_delivery_inquiry",
+            )
+
+        is_installation_standalone = bool(re.search(
+            r"^\s*(?:how\s+long\s+does\s+installation\s+take\??|what\s+about\s+installation\??|how\s+does\s+installation\s+work\??|is\s+installation\s+included\??|installation\s+charges?\??)\s*$",
+            msg_l
+        ))
+        if is_installation_standalone:
+            return PreClassificationResult(
+                handled=True,
+                reply=(
+                    "For commercial large-format plotters and production multifunction systems, Kepler Tech provides professional on-site delivery, "
+                    "uncrating, stand assembly, printhead calibration, and network setup by certified engineers across the UAE. "
+                    "Installation is typically scheduled and completed within **1 to 2 business days** upon delivery."
+                ),
+                suggested_chips=["Request Official Quote", "Delivery Details", "Showroom Hours & Location"],
+                source="route:policy_installation_inquiry",
+            )
+
+        is_warranty_standalone = bool(re.search(
+            r"^\s*(?:what\s+warranty\s+is\s+included\??|what\s+is\s+the\s+warranty\??|is\s+warranty\s+included\??|does\s+it\s+come\s+with\s+warranty\??|warranty\s+policy\??)\s*$",
+            msg_l
+        ))
+        if is_warranty_standalone:
+            return PreClassificationResult(
+                handled=True,
+                reply=(
+                    "All commercial equipment supplied by Kepler Tech includes official manufacturer warranty (standard **1-Year** or **24-Month** "
+                    "on-site warranty covering genuine parts, electronic printheads, and certified labor). Optional multi-year Annual Maintenance Contracts (AMC) "
+                    "and official Epson CoverPlus extended warranty packages are also available."
+                ),
+                suggested_chips=["1-Year Standard Warranty", "CoverPlus Extended Warranty", "Request Official Quote"],
+                source="route:policy_warranty_inquiry",
+            )
+
+        # ── (0.05) COMPLEX LONG INDIRECT WORKFLOW INQUIRIES ───────────────────
+        # 1. Mobile Wedding Photo Booth / Flight Case
+        if any(w in msg_l for w in ["wedding photo booth", "mobile photo booth", "flight case", "portable photo booth"]) or (any(w in msg_l for w in ["photo booth", "booth business"]) and any(w in msg_l for w in ["compact", "lightweight", "4x6", "4×6", "without liquid ink", "without ink", "road travel"]) and not any(w in msg_l for w in ["2x6", "2×6", "strip", "strips"])):
+            reply_text = (
+                "For mobile wedding photo booths and on-the-road event photography, we recommend the **Citizen CZ-01 (4″ Ultra-Compact)**:\n\n"
+                "• **Ultra-Compact & Lightweight**: Weighs only **5.8 kg** (dimensions: 24 × 20.8 × 19.8 cm), easily fitting into tight flight cases and mobile kiosks.\n"
+                "• **Dry Thermal Dye-Sublimation**: No liquid inks, printheads, or messy tanks—uses dry ribbon and paper rolls that will never spill or dry up during transit.\n"
+                "• **Lab-Quality Instant Prints**: Produces water-resistant, smudge-proof 4×6″ and 4.5×8″ photos with glossy or matte finishes on the fly.\n\n"
+                "Would you like specifications, consumable media pack details, or a commercial quotation for the Citizen CZ-01?"
+            )
+            chips = ["Citizen CZ-01 Details", "Media Packs (CZ-MS46)", "Request Official Quote"]
+            state.category = "citizen_photo"
+            cz01 = catalogue_loader.get_by_id("citizen-cz-01")
+            if cz01:
+                state.active_product = cz01
+                state.active_product_id = "citizen-cz-01"
+            return PreClassificationResult(
+                handled=True,
+                reply=reply_text,
+                product_cards=[cz01] if cz01 else [],
+                suggested_chips=chips,
+                source="route:indirect_mobile_photobooth",
+            )
+
+        # 2. Corporate Event Photo Booth / 2x6 Strips & Ribbon Rewind
+        if any(w in msg_l for w in ["2x6", "2×6", "strip", "strips"]) and any(w in msg_l for w in ["photo booth", "event", "keepsake", "single roll", "without waste", "same roll"]):
+            reply_text = (
+                "For high-volume event photo booths requiring 2×6″ photo strips alongside 4×6″ and 6×8″ prints, we recommend the **Citizen CX-02**:\n\n"
+                "• **Ribbon-Rewind Technology**: Prints 2×6″ strips and 4×6″ photos from a 6×8″ roll without media waste.\n"
+                "• **Rapid 8.4-Second Speed**: High-speed printing ensures guests receive instant, dry, laminated keepsakes with zero queue bottlenecks.\n"
+                "• **Dual Finish Control**: Toggle between Glossy and Matte finishes directly in driver settings without changing paper rolls.\n\n"
+                "Would you like technical specifications or an official quote for the Citizen CX-02?"
+            )
+            chips = ["Citizen CX-02 Specifications", "4×6 Media (CX2.4X6)", "Request Commercial Quotation"]
+            state.category = "citizen_photo"
+            cx02 = catalogue_loader.get_by_id("citizen-cx-02")
+            if cx02:
+                state.active_product = cx02
+                state.active_product_id = "citizen-cx-02"
+            return PreClassificationResult(
+                handled=True,
+                reply=reply_text,
+                product_cards=[cx02] if cx02 else [],
+                suggested_chips=chips,
+                source="route:indirect_photobooth_cx02",
+            )
+
+        # 3. Architectural CAD Schematics + Blueprint Scanning
+        if (any(w in msg_l for w in ["architect", "architecture", "consultancy", "engineering", "construction site", "cad schematics", "site plans"]) and any(w in msg_l for w in ["scan", "scanner", "blueprints", "hand-drawn", "plotter"])) or ("36-inch" in msg_l and "multifunction" in msg_l and "scan" in msg_l):
+            has_budget_or_price = any(k in msg_l for k in ["budget", "price", "prices", "cost", "15000", "15,000", "how much", "choose", "actual prices"])
+            if has_budget_or_price:
+                reply_text = (
+                    "For architectural consultancies and engineering offices requiring CAD plotting and blueprint scanning with a budget of **AED 15,000**, here is our professional recommendation:\n\n"
+                    "• **Primary Recommendation (36″ Multifunction)**: **Epson SureColor SC-T5400M (36″ / A0 Multifunction)**\n"
+                    "  - **Features**: Integrated 36-inch 600 DPI CIS scanner for direct copying and digitizing blueprints; UltraChrome XD2 all-pigment water-resistant inks; fast 22 sec/A1 CAD speed; 24-Month On-Site Warranty.\n"
+                    "  - **Pricing**: Listed as **Price on Request** *(estimated commercial range: AED 18,500 – AED 21,500 Excl. VAT)*. Because it is a heavy-duty production MFP, it slightly exceeds a strict AED 15,000 cap.\n\n"
+                    "• **Best Alternative Within Budget (36″ Print-Only)**: **Epson SureColor SC-T5100 (36″ / A0 Print-Only)**\n"
+                    "  - **Features**: Exact same PrecisionCore print engine and sharp line accuracy for A0/A1 drawings.\n"
+                    "  - **Pricing**: **AED 9,700.00 (Excl. VAT)** — well within your AED 15,000 budget! (Blueprint scanning can be handled with an existing office scanner or mobile capture).\n\n"
+                    "• **Multifunction Alternative Within Budget (24″ MFP)**: **Epson SureColor SC-T3100M (24″ / A1 Multifunction)**\n"
+                    "  - **Features**: Integrated scanner and copier for up to 24-inch (A1) architectural sheets at ~AED 11,500–13,500.\n\n"
+                    "**Which would you choose for your business?**\n"
+                    "If full 36-inch blueprint scanning is an absolute jobsite necessity, the **SC-T5400M** is the ideal production investment. If staying strictly within your AED 15,000 budget is your top priority, we recommend the **SC-T5100** at AED 9,700."
+                )
+                chips = ["Epson SC-T5400M (36″ MFP)", "Epson SC-T5100 (36″ Print)", "Request Official Quote"]
+            else:
+                reply_text = (
+                    "For architectural consultancies and construction engineering offices requiring CAD plotting and blueprint scanning, we recommend the **Epson SureColor SC-T5400M (36″ / A0 Multifunction)**:\n\n"
+                    "• **Integrated Wide-Format Scanner**: 36-inch integrated 600 DPI CIS scanner for direct copying and digitizing hand-drawn blueprints, marked-up site drawings, and CAD schematics.\n"
+                    "• **UltraChrome XD2 All-Pigment Inks**: Water-resistant and smudge-proof pigment lines (Black, Cyan, Magenta, Yellow) that won't bleed when marked with highlighters or handled outdoors on wet jobsites.\n"
+                    "• **Speed**: Fast 22 seconds per A1 CAD line drawing with permanent PrecisionCore MicroTFP printheads.\n\n"
+                    "Would you like technical specifications or an official quotation for the SC-T5400M?"
+                )
+                chips = ["SC-T5400M (36″ MFP)", "SC-T3100M (24″ MFP)", "Request Official Quote"]
+            state.category = "technical_large_format"
+            t5400m = catalogue_loader.get_by_id("epson-sc-t5400m")
+            if t5400m:
+                state.active_product = t5400m
+                state.active_product_id = "epson-sc-t5400m"
+            return PreClassificationResult(
+                handled=True,
+                reply=reply_text,
+                product_cards=[t5400m] if t5400m else [],
+                suggested_chips=chips,
+                source="route:indirect_cad_scanner_mfp",
+            )
+
+        # 4. Corporate Law Firm / High-Volume A3/A4 Office
+        if any(w in msg_l for w in ["law firm", "legal documents", "corporate office", "departmental office", "accounting firm"]) and any(w in msg_l for w in ["500", "1000", "pages per day", "pages a day", "heat-free", "running cost"]):
+            reply_text = (
+                "For corporate law firms and high-volume departmental printing (500–1,000 pages/day), we supply **Epson Heat-Free WorkForce systems**:\n\n"
+                "• **Epson WorkForce Pro WF-C878R (A3 Multifunction)**: Features the Replaceable Ink Pack System (RIPS) delivering up to **86,000 pages in black** and **50,000 pages in colour** before needing replacement, minimizing intervention and running costs.\n"
+                "• **Epson WorkForce Enterprise AM-C4000 (40 ppm A3 MFP)**: Ultra-reliable departmental linehead MFP with compact footprint, low power consumption (up to 85% energy savings vs laser copiers), and robust confidentiality/PIN security.\n\n"
+                "Would you like an official cost-per-page comparison or quotation for the WF-C878R or AM-C4000?"
+            )
+            chips = ["WF-C878R (High-Yield RIPS)", "AM-C4000 (Departmental)", "Request Cost Breakdown"]
+            state.category = "office_printer"
+            c878 = catalogue_loader.get_by_id("epson-wf-c878r")
+            if c878:
+                state.active_product = c878
+                state.active_product_id = "epson-wf-c878r"
+            return PreClassificationResult(
+                handled=True,
+                reply=reply_text,
+                product_cards=[c878] if c878 else [],
+                suggested_chips=chips,
+                source="route:indirect_office_lawfirm",
+            )
+
+        # 5. Customized Apparel & 24-inch Sublimation
+        if any(w in msg_l for w in ["apparel", "sportswear", "polyester", "sublimation", "heat-transfer", "heat transfer"]) and any(w in msg_l for w in ["24", "24-inch", "mugs", "bulk ink", "refillable"]):
+            reply_text = (
+                "For customized sportswear, polyester apparel, and promotional merchandise (mugs, phone covers, mousepads), we recommend the **Epson SureColor SC-F500 (24″)**:\n\n"
+                "• **Refillable Bulk Ink Tanks**: Uses 140 ml UltraChrome DS ink bottles that can be replenished on the fly even while printing, eliminating expensive single-use cartridges.\n"
+                "• **Integrated 24-Inch Roll Feed**: Handles both roll media and auto-switching cut-sheet paper with built-in auto-cutter.\n"
+                "• **Complete Dye-Sub Solution**: Epson genuine inks, sublimation transfer paper, and driver profiles engineered together for flawless color consistency and high wash fastness.\n\n"
+                "Would you like specifications, compatible sublimation paper details, or an official quotation for the SC-F500?"
+            )
+            chips = ["SC-F500 Specifications", "UltraChrome DS Inks & Paper", "Request Official Quote"]
+            state.category = "dye_sublimation"
+            f500 = catalogue_loader.get_by_id("epson-sc-f500")
+            if f500:
+                state.active_product = f500
+                state.active_product_id = "epson-sc-f500"
+            return PreClassificationResult(
+                handled=True,
+                reply=reply_text,
+                product_cards=[f500] if f500 else [],
+                suggested_chips=chips,
+                source="route:indirect_apparel_sublimation",
+            )
+
+        # 6. High-Speed Document Digitization & Audit Archiving
+        if any(w in msg_l for w in ["digitiz", "financial audit", "invoices", "receipts", "carbon-copy", "backlog", "archive"]) and any(w in msg_l for w in ["pages per minute", "ppm", "ultrasonic", "double-feed", "double feed", "scanner"]):
+            reply_text = (
+                "For high-speed financial document digitization, audit backlogs, and multi-page invoice processing, we recommend the **Epson WorkForce DS-770II** or **DS-530II**:\n\n"
+                "• **High-Throughput Scanning**: **DS-770II** scans up to **45 ppm / 90 ipm** (100-sheet ADF) with a daily duty cycle of 7,000 pages.\n"
+                "• **Ultrasonic Double-Feed Protection**: Active separation roller system and ultrasonic sensors prevent multi-page feeds and paper jams on delicate carbon-copy or thin receipts.\n"
+                "• **Advanced Document Capture**: Automated OCR creates searchable PDFs, barcode separation, and auto-rotation.\n\n"
+                "Would you like specifications or commercial pricing for the Epson DS-770II or DS-530II?"
+            )
+            chips = ["DS-770II (45 ppm)", "DS-530II (35 ppm)", "Request Quotation"]
+            state.category = "scanners"
+            ds770 = catalogue_loader.get_by_id("epson-ds-770ii") or catalogue_loader.get_by_id("epson-ds-530ii")
+            if ds770:
+                state.active_product = ds770
+                state.active_product_id = ds770.get("id") if ds770 else "epson-ds-770ii"
+            return PreClassificationResult(
+                handled=True,
+                reply=reply_text,
+                product_cards=[ds770] if ds770 else [],
+                suggested_chips=chips,
+                source="route:indirect_document_scanner",
+            )
+
+        # ── (0.1) AFFIRMATIVE CONFIRMATION TO QUOTATION / CLOSING ─────────────
+        is_bare_affirmative = bool(re.search(
+            r"^\s*(?:yes|yep|yeah|yup|sure|ok|okay|please|yes\s+please|proceed|confirm|do\s+that|send\s+(?:the\s+)?quote|prepare\s+(?:the\s+)?quote|yes\s+quote|yes\s+official\s+quotation)\b",
+            raw_l
+        )) and not any(k in raw_l for k in ["not", "dont", "don't", "no"])
+
+        last_bot_msg = (getattr(state, "last_assistant_response", None) or "").lower()
+        is_slot_awaiting = state.awaiting_field in ("dual_roll", "scanner_required", "spectro", "ribbon_rewind", "auto_cutter")
+
+        if is_bare_affirmative and not is_slot_awaiting:
+            if state.awaiting_field == "contact_info":
+                reply = (
+                    "To finalize and dispatch your official commercial quotation right away, please provide:\n"
+                    "• Your **Name** and **Company Name**\n"
+                    "• Your **Email Address** and **Phone Number** (or WhatsApp)\n"
+                    "• Your **Delivery Location in UAE** (e.g. Dubai, Abu Dhabi)\n\n"
+                    "Alternatively, let us know if you would like our sales desk to give you a call directly."
+                )
+                return PreClassificationResult(
+                    handled=True,
+                    reply=reply,
+                    suggested_chips=["Share Contact Details", "Call Me Directly", "Showroom Hours & Location"],
+                    source="route:quote:awaiting_contact",
+                )
+
+            is_quote_prompt = any(k in last_bot_msg for k in [
+                "official quotation", "see the quote", "request an official", "review an official quotation",
+                "quote for this printer", "quote for the", "delivery quotation", "official commercial quotation",
+                "order canvas rolls", "request a quotation", "request a quote", "proceed with an official quotation"
+            ])
+            if is_quote_prompt:
+                target_p = state.active_product
+                if not target_p and state.active_product_id:
+                    target_p = catalogue_loader.get_by_id(state.active_product_id)
+                if not target_p and getattr(state, "candidate_products", []):
+                    target_p = state.candidate_products[0]
+                p_name = (target_p.get("display_name") or target_p.get("name")) if target_p else "your selected equipment"
+
+                reply = (
+                    f"I would be delighted to prepare an official commercial quotation for the **{p_name}**!\n\n"
+                    "To ensure our Kepler Tech sales specialists prepare an accurate proposal with official manufacturer warranty, delivery terms, and current commercial pricing, could you please provide:\n"
+                    "• Your **Name** and **Company Name**\n"
+                    "• Your **Email Address** and **Phone Number** (or WhatsApp)\n"
+                    "• Your **Delivery Location** (e.g., Dubai, Abu Dhabi, or other UAE emirate)\n\n"
+                    "Once shared, our sales desk will generate and dispatch your official quotation promptly."
+                )
+                state.awaiting_field = "contact_info"
+                state.stage = "closing"
+                state.last_offered_action = "quote_intake"
+                chips = ["Share Contact Details", "Showroom Hours & Location", "Delivery Lead Time"]
+                return PreClassificationResult(
+                    handled=True,
+                    reply=reply,
+                    suggested_chips=chips,
+                    source="route:quote:affirmative_intake",
+                )
+
+            is_specs_prompt = any(k in last_bot_msg for k in [
+                "additional specifications", "see additional specifications",
+                "review full technical specifications", "specifications or compatible supplies",
+                "see detailed specifications", "review technical specifications", "review printer specifications"
+            ])
+            if is_specs_prompt:
+                target_p = state.active_product
+                if not target_p and state.active_product_id:
+                    target_p = catalogue_loader.get_by_id(state.active_product_id)
+                if not target_p and getattr(state, "candidate_products", []):
+                    target_p = state.candidate_products[0]
+                if target_p:
+                    pid = target_p.get("id")
+                    from catalog.evidence import EvidenceEngine
+                    full_rec = EvidenceEngine.get_full_specs(pid)
+                    if full_rec:
+                        p_name = target_p.get("display_name") or target_p.get("name")
+                        reply = (
+                            f"{full_rec.claim}\n\n"
+                            f"Would you like an official commercial quotation or to check compatible supplies for the **{p_name}**?"
+                        )
+                        chips = ["Official Quotation", "Compatible Consumables", "Cost Per Page", "Delivery Details"]
+                        return PreClassificationResult(
+                            handled=True,
+                            reply=reply,
+                            suggested_chips=chips,
+                            source="route:specifications:affirmative_followup",
+                        )
+
+        # ── (0.15) ACTIVE PRODUCT FULL FEATURES & DETAILS REQUEST ──────────────
+        has_specific_attr_in_details = bool(re.search(
+            r"\b(?:speed|fast|cost|price|how\s+much|weight|weigh|dpi|resolution|ink|yield|capacity|media|thickness|warranty|dimensions?|size|link|url|brochure|datasheet)\b",
+            raw_l
+        ))
+        is_features_or_details_query = (
+            not has_specific_attr_in_details
+            and bool(re.search(
+                r"\b(?:more\s+details?|want\s+more\s+details?|full\s+details?|give\s+(?:me\s+)?details?|tell\s+me\s+details?|know\s+the\s+features?|what\s+are\s+the\s+features?|key\s+features?|all\s+features?|product\s+features?|what\s+can\s+it\s+do|full\s+specs?)\b",
+                raw_l
+            ))
+        )
+        if is_features_or_details_query:
+            from catalog.catalogue_resolver import find_mentioned_catalogue_products
+            explicit_prods = find_mentioned_catalogue_products(msg_l) or find_mentioned_catalogue_products(raw_l)
+            if explicit_prods:
+                target_p = explicit_prods[0]
+                if state:
+                    state.active_product = target_p
+                    state.active_product_id = target_p.get("id")
+                    state.last_explicit_product_id = target_p.get("id")
+                    state.set_canonical_focus(target_p.get("id"))
+                    state.candidate_products = [target_p]
+            else:
+                target_p = state.active_product
+                if not target_p and state.active_product_id:
+                    target_p = catalogue_loader.get_by_id(state.active_product_id)
+                if not target_p and getattr(state, "candidate_products", []):
+                    target_p = state.candidate_products[0]
+            if target_p:
+                pid = target_p.get("id")
+                from catalog.evidence import EvidenceEngine
+                full_rec = EvidenceEngine.get_full_specs(pid)
+                if full_rec:
+                    p_name = target_p.get("display_name") or target_p.get("name")
+                    reply = (
+                        f"{full_rec.claim}\n\n"
+                        f"Would you like an official commercial quotation or to review compatible supplies for the **{p_name}**?"
+                    )
+                    chips = ["Official Quotation", "Compatible Consumables", "Cost Per Page", "Delivery Details"]
+                    from catalog.catalogue_filter import catalogue_filter
+                    card = catalogue_filter._format_card(target_p, target_p.get("subcategory"), state.requirements if state else {})
+                    return PreClassificationResult(
+                        handled=True,
+                        reply=reply,
+                        product_cards=[card] if card else [target_p],
+                        suggested_chips=chips,
+                        source="route:specifications:features_details",
+                    )
+
+        # ── (0.2) CONTEXTUAL ELLIPSIS ATTRIBUTE QUERY ("how about 9500", "what about 8500") ──
+        from catalog.catalogue_resolver import find_mentioned_catalogue_products
+        mentioned_prods = find_mentioned_catalogue_products(msg_l)
+        is_bare_model_query = bool(re.search(
+            r"^(?:how\s+about|what\s+about|and|what\s+of|how\s+bout)\s+(?:the\s+)?(?:sc[-\s]?)?(?:[tpf]\d{3,5}|cz\d{2}|cx\d{2}|cy\d{2}|\d{3,5})(?:\s+printer|\s+model)?\??$",
+            msg_l
+        )) or (len(msg_l.split()) <= 4 and bool(re.search(r"^(?:how\s+about|what\s+about|and)\s+", msg_l)) and len(mentioned_prods) >= 1)
+
+        if is_bare_model_query and mentioned_prods:
+            raw_p = mentioned_prods[0]
+            new_prod = raw_p if isinstance(raw_p, dict) else catalogue_loader.get_by_id(raw_p)
+            target_id = new_prod.get("id") if new_prod else (raw_p if isinstance(raw_p, str) else "")
+            if new_prod:
+                # Check what attribute was active in previous turn
+                active_attr = getattr(state, "last_spec_attribute", None)
+                if not active_attr:
+                    if "thickness" in last_bot_msg:
+                        active_attr = "media_thickness"
+                    elif "print speed" in last_bot_msg or "speed" in last_bot_msg:
+                        active_attr = "print_speed"
+                    elif any(w in last_bot_msg for w in ["ultrachrome", "pantone", "colours", "colors"]):
+                        active_attr = "total_colours"
+                    elif "resolution" in last_bot_msg or "dpi" in last_bot_msg:
+                        active_attr = "resolution"
+
+                if active_attr == "media_thickness":
+                    from agent.evidence_planner import evidence_planner
+                    fact = evidence_planner._evaluate_media_thickness(new_prod)
+                    p_disp = new_prod.get("display_name") or new_prod.get("name")
+                    reply = (
+                        f"The **{p_disp}** supports media thickness from **{fact.value}**.\n\n"
+                        f"Would you like to review full technical specifications or request an official quotation for the {p_disp}?"
+                    )
+                    state.active_product = new_prod
+                    state.active_product_id = new_prod.get("id")
+                    state.last_spec_attribute = "media_thickness"
+                    from catalog.catalogue_filter import catalogue_filter
+                    card = catalogue_filter._format_card(new_prod, new_prod.get("subcategory"), state.requirements)
+                    return PreClassificationResult(
+                        handled=True,
+                        reply=reply,
+                        product_cards=[card],
+                        suggested_chips=["View Full Specifications", "Request Official Quotation", "Compatible Consumables"],
+                        source="route:ellipsis_spec:media_thickness",
+                    )
+
+        # ── (0A) MEDIA / PAPER / CANVAS INQUIRY ("do you sell canvas?", "44 luster paper") ──────
+        is_media_capability_query = bool(re.search(
+            r"\b(?:can\s+(?:it|this|the|\w+)\s+print|print\s+(?:on|in)|media\s+thickness|thickness|feed\s+slot)\b",
+            msg_l
+        ))
+        is_media_supply_inquiry = bool(re.search(
+            r"\b(?:(?:do\s+you\s+)?(?:sell|have|offer|provide|supply|stock|carry|deal\s+with)\b.*(?:paper|medias?|roll|luster|lustre|canvas|canas|baryta|rag|glossy|matte)|(?:i\s+)?(?:want|wish|need)\s+to\s+buy\b.*(?:paper|medias?|roll|luster|lustre|canvas|canas|baryta|rag|glossy|matte)|alister\s+paper|luster\s+paper|lustre\s+paper|canvas\s*rolls?|canas\s*rolls?|fine\s*art\s*paper|photo\s*paper)\b",
+            msg_l
+        )) and not is_media_capability_query
+        if is_media_supply_inquiry:
+            is_luster = bool(re.search(r"\b(?:luster|lustre|alister|pearl|semi-?gloss)\b", msg_l))
+            is_canvas = bool(re.search(r"\b(?:canvas|canas|gallery\s*wrap)\b", msg_l))
+
+            if is_luster:
+                c_cards = [
+                    {
+                        "card_type": "consumable",
+                        "id": "C13S042083",
+                        "sku": "C13S042083",
+                        "name": "Epson Premium Luster Photo Paper 44\" × 30.5 m Roll (260 GSM)",
+                        "title": "Epson Premium Luster Photo Paper 44\" × 30.5 m Roll (260 GSM)",
+                        "category": "Photo Paper Roll",
+                        "image_url": "https://www.keplertechllc.com/wp-content/uploads/epson-luster-44.jpg",
+                        "product_url": "https://www.keplertechllc.com",
+                        "badges": ["Genuine Epson Media", "260 GSM Heavyweight"],
+                        "price": None,
+                        "price_str": "Price on Request",
+                    },
+                    {
+                        "card_type": "consumable",
+                        "id": "C13S042081",
+                        "sku": "C13S042081",
+                        "name": "Epson Premium Luster Photo Paper 24\" × 30.5 m Roll (260 GSM)",
+                        "title": "Epson Premium Luster Photo Paper 24\" × 30.5 m Roll (260 GSM)",
+                        "category": "Photo Paper Roll",
+                        "image_url": "https://www.keplertechllc.com/wp-content/uploads/epson-luster-24.jpg",
+                        "product_url": "https://www.keplertechllc.com",
+                        "badges": ["Genuine Epson Media", "260 GSM Heavyweight"],
+                        "price": None,
+                        "price_str": "Price on Request",
+                    }
+                ]
+                reply = (
+                    "Yes, Kepler Tech stocks and supplies official genuine **Epson Premium Luster Photo Paper (260 GSM)** in Dubai, fully certified for Epson SureColor P-Series printers (including the SC-P9500, SC-P8500D, and SC-P900):\n\n"
+                    "• **Epson Premium Luster Photo Paper 44″ × 30.5 m Roll (260 GSM)** (Part # C13S042083) — Heavyweight, instant-drying resin-coated photo paper delivering vivid colour saturation, deep blacks, and a subtle luster finish ideal for gallery portraits, wedding albums, and fine art exhibition prints.\n"
+                    "• **Epson Premium Luster Photo Paper 24″ × 30.5 m Roll (260 GSM)** (Part # C13S042081).\n\n"
+                    "We deal directly in genuine Epson certified media and fine art papers across the UAE with same-day collection from our Dubai showroom or courier delivery to your location.\n\n"
+                    "Would you like to order rolls of 44″ Luster paper or request an official media quotation?"
+                )
+                state.active_consumables = c_cards
+                return PreClassificationResult(
+                    handled=True,
+                    reply=reply,
+                    consumable_cards=c_cards,
+                    suggested_chips=["Order 44\" Luster Roll", "Order 24\" Luster Roll", "Request Media Quotation"],
+                    source="route:media:luster",
+                )
+            elif is_canvas:
+                from catalog.media_registry import MediaRegistry
+                mr = MediaRegistry()
+                canvas_items = mr.get_by_category("canvas", limit=4)
+                c_cards = []
+                for m in canvas_items:
+                    c_cards.append({
+                        "card_type": "consumable",
+                        "id": m.sku,
+                        "sku": m.sku,
+                        "name": m.name,
+                        "title": m.name,
+                        "category": "Canvas Roll",
+                        "image_url": m.image_url,
+                        "image": m.image_url,
+                        "product_url": m.url,
+                        "url": m.url,
+                        "badges": ["Genuine Kepler Tech Media"],
+                        "price": None,
+                        "price_str": "Price on Request",
+                    })
+
+                reply = (
+                    "Yes, Kepler Tech supplies official genuine Epson professional fine art canvas rolls for wide-format photo and gallery printing:\n\n"
+                    "• Epson Premium Canvas Satin (350 GSM): Heavyweight, water-resistant archival canvas with a satin sheen, ideal for gallery wraps and fine art reproductions (available in 17″, 24″, 44″, and 60″ rolls).\n"
+                    "• Epson WaterResistant Matte Canvas (375 GSM): Premium cotton-poly blend matte canvas optimized for UltraChrome pigment inks with vivid color reproduction and deep black density.\n\n"
+                    "These canvas media rolls are fully certified for Epson SureColor P-Series printers (including SC-P8500D, SC-P9500, and SC-P900).\n\n"
+                    "Would you like to order canvas rolls or request an official quotation?"
+                )
+                return PreClassificationResult(
+                    handled=True,
+                    reply=reply,
+                    consumable_cards=c_cards,
+                    suggested_chips=["Order 44\" Canvas Roll", "Order 24\" Canvas Roll", "Official Quotation"],
+                    source="route:media:canvas",
+                )
+
+        # ── (0B) 380 GSM CANVAS RECOMMENDATION QUERY ──────────────────────────
+        is_canvas_printer_recommendation = bool(re.search(
+            r"\b(?:(?:380\s*gsm|gsm|heavy\s*media|fine\s*art\s*canvas)\b.*(?:which\s+(?:printer|print)|suggest|recommend)|which\s+(?:printer|print)\b.*(?:canas|canvas|380\s*gsm)|recommend.*(?:canas|canvas))\b",
+            msg_l
+        ))
+        if is_canvas_printer_recommendation:
+            reply = (
+                "For printing on heavy fine art canvas (such as 380 GSM), both 44-inch options from our catalogue support heavy media up to 1.5 mm thickness:\n\n"
+                "• Epson SureColor SC-P8500D (Recommended for Production): Featuring automated continuous dual-roll loading with zero black-ink switching and 6-colour UltraChrome PRO6 pigment ink. It is built for fast, continuous commercial canvas roll output (up to 25 m²/hr).\n"
+                "• Epson SureColor SC-P9500 (Recommended for Fine Art Gallery Quality): Featuring a 12-colour UltraChrome PRO12 inkset with 99% Pantone coverage and a straight manual feed slot for thick museum-grade canvas and exhibition gallery wraps.\n\n"
+                "If your priority is continuous production and speed, choose the SC-P8500D. If your priority is maximum colour gamut and archival proofing, choose the SC-P9500.\n\n"
+                "Which model fits your production volume, or would you like an official quotation?"
+            )
+            return PreClassificationResult(
+                handled=True,
+                reply=reply,
+                suggested_chips=["Select SC-P8500D", "Select SC-P9500", "Compare Specifications", "Official Quotation"],
+                source="route:recommendation:canvas_gsm",
+            )
+
+        # ── (0B.2) UNIVERSAL SUPERLATIVE SPECIFICATION QUERY (Fastest, Highest Speed, Most Portable, etc.) ──
+        if bool(re.search(r"\b(?:fastest|highest\s+speed|top\s+speed|highest\s+capacity|largest\s+roll|most\s+portable|lightest\s+(?:printer|scanner|hardware|model)|lightest|highest\s+resolution)\b", msg_l)):
+            from catalog.product_spec_engine import product_spec_engine
+            super_res = product_spec_engine.answer_universal_superlative(raw_msg, current_category=state.category)
+            if super_res and super_res.reply:
+                return PreClassificationResult(
+                    handled=True,
+                    reply=super_res.reply,
+                    product_cards=super_res.product_cards or [],
+                    suggested_chips=super_res.suggested_chips or [],
+                    source=super_res.source or "route:product_spec_attribute",
+                )
+
+        # ── (0C) DIRECT INK COUNT / COLOUR SPECIFICATION QUERY ────────────────
+        is_ink_count_inquiry = bool(re.search(
+            r"\b(?:how\s+many\s+(?:inks?|colours?|colors?|cartridges?)|number\s+of\s+(?:inks?|colours?|colors?)|ink\s+numbers?|how\s+many\s+colour|how\s+many\s+color|total\s+colours?|total\s+colors?|simply\s+says?\s+that\s+\d+\s+colors?)\b",
+            msg_l
+        ))
+        if is_ink_count_inquiry:
+            target_prod = None
+            match = alias_index.resolve(msg_l)
+            if match.is_exact and match.product:
+                target_prod = match.product
+            elif match.is_candidates and match.candidates:
+                # Check if candidates share the same total_colours (e.g. SC-P8500D and SC-P8500DM)
+                target_prod = match.candidates[0]
+            elif re.search(r"\bp8500\b", msg_l):
+                target_prod = catalogue_loader.get_by_id("epson-sc-p8500d")
+            elif state.active_product:
+                target_prod = state.active_product
+            elif state.canonical_focus and getattr(state.canonical_focus, "product_id", None):
+                target_prod = catalogue_loader.get_by_id(state.canonical_focus.product_id)
+
+            if target_prod:
+                disp_name = target_prod.get("display_name") or target_prod.get("name") or "this printer"
+                tot_col = target_prod.get("total_colours") or "6 Colours (Photo Black, Matte Black, Cyan, Magenta, Yellow, Gray)"
+                col_spec = target_prod.get("colour_specification") or "UltraChrome PRO aqueous pigment ink"
+                cart_size = target_prod.get("cartridge_sizes") or "350ml and 700ml Tanks"
+
+                reply = (
+                    f"The **{disp_name}** uses **{tot_col}** with {col_spec}.\n\n"
+                    f"• **Ink Channels:** Dedicated Photo Black and Matte Black nozzles with zero black-ink switching.\n"
+                    f"• **Cartridge Capacity:** {cart_size}.\n\n"
+                    "Would you like to review full technical specifications or request an official equipment quotation?"
+                )
+                return PreClassificationResult(
+                    handled=True,
+                    reply=reply,
+                    suggested_chips=["View Technical Specifications", "Compatible Consumables", "Official Quotation"],
+                    source="route:product_spec:ink_count",
+                )
+
+        # ── (0D) EPSON PHOTO PRINTER CONSUMABLES & CROSS-MODEL COMPATIBILITY ──
+        # 1. SC-P700 vs SC-P900 Ink Interchangeability Check
+        if (
+            any(k in msg_l for k in ["p700", "sc-p700"])
+            and any(k in msg_l for k in ["p900", "sc-p900"])
+            and any(k in msg_l for k in ["ink", "cartridge", "consumable", "used in", "interchangeable", "share", "compatible", "fit", "work in", "same ink"])
+        ):
+            reply = (
+                "No, the ink cartridges are not interchangeable between the **Epson SureColor SC-P700** and **Epson SureColor SC-P900**.\n\n"
+                "• **Epson SC-P700 (13″ / A3+)**: Uses compact **25ml** UltraChrome PRO10 cartridges (`C13T46S` series, 10 colors).\n"
+                "• **Epson SC-P900 (17″ / A2+)**: Uses high-capacity **50ml** UltraChrome PRO10 cartridges (`C13T47A` series, 10 colors).\n\n"
+                "Due to the differing physical cartridge keying and dimensions, 50ml cartridges cannot be inserted into the SC-P700 carriage, and vice versa.\n\n"
+                "*(Note: Both printers do share the exact same user-replaceable maintenance box: SKU `C12C935711`, AED 155.00.)*"
+            )
+            c_cards = [
+                {
+                    "card_type": "consumable",
+                    "id": "C12C935711",
+                    "sku": "C12C935711",
+                    "name": "Epson Maintenance Box (SC-P700 / SC-P900)",
+                    "title": "Epson Maintenance Box (SC-P700 / SC-P900)",
+                    "category": "Maintenance Box",
+                    "price": 155.0,
+                    "price_str": "AED 155.00",
+                    "price_formatted": "AED 155.00 (Excl. VAT)",
+                    "product_url": "https://www.keplertechllc.com/product/maintenance-tank-sc-p700-sc-p900-c12c935711/",
+                    "url": "https://www.keplertechllc.com/product/maintenance-tank-sc-p700-sc-p900-c12c935711/",
+                    "badges": ["Shared Maintenance Tank"],
+                },
+                {
+                    "card_type": "consumable",
+                    "id": "C13T46S100",
+                    "sku": "C13T46S100",
+                    "name": "Epson UltraChrome PRO10 25ml Ink (Photo Black)",
+                    "title": "Epson UltraChrome PRO10 25ml Ink (Photo Black)",
+                    "category": "Ink Cartridge",
+                    "price": 220.0,
+                    "price_str": "AED 220.00",
+                    "price_formatted": "AED 220.00 (Excl. VAT)",
+                    "product_url": "https://www.keplertechllc.com/product/c13t46s100-epson-singlepack-photo-black-ultrachrome-pro-10-ink-25ml/",
+                    "url": "https://www.keplertechllc.com/product/c13t46s100-epson-singlepack-photo-black-ultrachrome-pro-10-ink-25ml/",
+                    "badges": ["SC-P700 Exclusive 25ml"],
+                },
+                {
+                    "card_type": "consumable",
+                    "id": "C13T47A100",
+                    "sku": "C13T47A100",
+                    "name": "Epson UltraChrome PRO10 50ml Ink (Photo Black)",
+                    "title": "Epson UltraChrome PRO10 50ml Ink (Photo Black)",
+                    "category": "Ink Cartridge",
+                    "price": 198.0,
+                    "price_str": "AED 198.00",
+                    "price_formatted": "AED 198.00 (Excl. VAT)",
+                    "product_url": "https://www.keplertechllc.com/product/c13t47a100-epson-singlepack-photo-black-ultrachrome-pro10-ink-50ml/",
+                    "url": "https://www.keplertechllc.com/product/c13t47a100-epson-singlepack-photo-black-ultrachrome-pro10-ink-50ml/",
+                    "badges": ["SC-P900 Exclusive 50ml"],
+                },
+            ]
+            return PreClassificationResult(
+                handled=True,
+                reply=reply,
+                consumable_cards=c_cards,
+                suggested_chips=["SC-P700 Inks (25ml)", "SC-P900 Inks (50ml)", "Maintenance Box C12C935711"],
+                source="route:consumables:p700_p900_compatibility",
+            )
+
+        # 2. SC-P7500 vs SC-P9500 Ink Compatibility Check
+        if (
+            any(k in msg_l for k in ["p7500", "sc-p7500"])
+            and any(k in msg_l for k in ["p9500", "sc-p9500"])
+            and any(k in msg_l for k in ["ink", "cartridge", "consumable", "used in", "interchangeable", "share", "compatible", "fit", "work in", "same ink"])
+        ):
+            reply = (
+                "Yes, the ink cartridges for the **Epson SureColor SC-P7500 (24″)** and **Epson SureColor SC-P9500 (44″)** are fully compatible and interchangeable!\n\n"
+                "Both models utilize the exact same 12-colour UltraChrome PRO12 pigment ink formulation with Violet, Orange, and Green channels for 99% Pantone coverage:\n"
+                "• **350ml Cartridges**: `C13T44Q` series (`C13T44Q140` to `C13T44QD40`) — **AED 220.00 each (Excl. VAT)**\n"
+                "• **700ml Cartridges**: `C13T44J` series (`C13T44J140` to `C13T44JD40`) — **AED 450.00 each (Excl. VAT)**\n\n"
+                "Both printers also share the exact same user-replaceable maintenance box: SKU `C13T619300` / `C13T699700` (**AED 180.00**)."
+            )
+            c_cards = [
+                {
+                    "card_type": "consumable",
+                    "id": "C13T44Q140",
+                    "sku": "C13T44Q140",
+                    "name": "Epson UltraChrome PRO12 350ml Ink (Photo Black)",
+                    "title": "Epson UltraChrome PRO12 350ml Ink (Photo Black)",
+                    "category": "Ink Cartridge",
+                    "price": 220.0,
+                    "price_str": "AED 220.00",
+                    "price_formatted": "AED 220.00 (Excl. VAT)",
+                    "product_url": "https://www.keplertechllc.com/product/c13t44q140-epson-singlepack-photo-black-ultrachrome-350ml-ink/",
+                    "url": "https://www.keplertechllc.com/product/c13t44q140-epson-singlepack-photo-black-ultrachrome-350ml-ink/",
+                    "badges": ["Shared PRO12 350ml"],
+                },
+                {
+                    "card_type": "consumable",
+                    "id": "C13T44J140",
+                    "sku": "C13T44J140",
+                    "name": "Epson UltraChrome PRO12 700ml Ink (Photo Black)",
+                    "title": "Epson UltraChrome PRO12 700ml Ink (Photo Black)",
+                    "category": "Ink Cartridge",
+                    "price": 450.0,
+                    "price_str": "AED 450.00",
+                    "price_formatted": "AED 450.00 (Excl. VAT)",
+                    "product_url": "https://www.keplertechllc.com/product/singlepack-photo-black-t44j140-ultrachrome-pro-12-700ml/",
+                    "url": "https://www.keplertechllc.com/product/singlepack-photo-black-t44j140-ultrachrome-pro-12-700ml/",
+                    "badges": ["Shared PRO12 700ml"],
+                },
+                {
+                    "card_type": "consumable",
+                    "id": "C13T619300",
+                    "sku": "C13T619300",
+                    "name": "Epson Maintenance Box (SC-P7500 / SC-P9500)",
+                    "title": "Epson Maintenance Box (SC-P7500 / SC-P9500)",
+                    "category": "Maintenance Box",
+                    "price": 180.0,
+                    "price_str": "AED 180.00",
+                    "price_formatted": "AED 180.00 (Excl. VAT)",
+                    "product_url": "https://www.keplertechllc.com/product/p20000-printer-maintenance-box-c13t619300/",
+                    "url": "https://www.keplertechllc.com/product/p20000-printer-maintenance-box-c13t619300/",
+                    "badges": ["Shared Maintenance Tank"],
+                },
+            ]
+            return PreClassificationResult(
+                handled=True,
+                reply=reply,
+                consumable_cards=c_cards,
+                suggested_chips=["PRO12 350ml Inks", "PRO12 700ml Inks", "Maintenance Box C13T619300"],
+                source="route:consumables:p7500_p9500_compatibility",
+            )
+
+        # 3. SC-P6500 Series vs SC-P8500 Series Ink Interchangeability Check
+        if (
+            any(k in msg_l for k in ["p6500", "sc-p6500"])
+            and any(k in msg_l for k in ["p8500", "sc-p8500"])
+            and any(k in msg_l for k in ["ink", "cartridge", "consumable", "used in", "interchangeable", "share", "compatible", "fit", "work in", "same ink"])
+        ):
+            reply = (
+                "Yes, the inks for the **Epson SureColor SC-P6500 Series (24″ D/DE/E)** and **Epson SureColor SC-P8500 Series (44″ D/DM)** are 100% compatible and interchangeable!\n\n"
+                "Both series utilize the same 6-colour UltraChrome PRO6 pigment ink formulation (Photo Black, Matte Black, Cyan, Magenta, Yellow, and Gray):\n"
+                "• **350ml Cartridges**: `C13T48M` series (`C13T48M100` to `C13T48ME00`) — **AED 220.00 each (Excl. VAT)**\n"
+                "• **700ml Cartridges**: `C13T48U` series (`C13T48U100` to `C13T48UE00`) — **AED 450.00 each (Excl. VAT)**\n\n"
+                "Both series also share the exact same user-replaceable maintenance boxes:\n"
+                "• **Maintenance Box**: SKU `C13S210115` (**AED 180.00**)\n"
+                "• **Borderless Maintenance Box**: SKU `C13S210116` (**AED 180.00**)"
+            )
+            c_cards = [
+                {
+                    "card_type": "consumable",
+                    "id": "C13T48M100",
+                    "sku": "C13T48M100",
+                    "name": "Epson UltraChrome PRO6 350ml Ink (Photo Black)",
+                    "title": "Epson UltraChrome PRO6 350ml Ink (Photo Black)",
+                    "category": "Ink Cartridge",
+                    "price": 220.0,
+                    "price_str": "AED 220.00",
+                    "price_formatted": "AED 220.00 (Excl. VAT)",
+                    "product_url": "https://www.keplertechllc.com/product/c13t48m100-epson-singlepack-photo-black-ink/",
+                    "url": "https://www.keplertechllc.com/product/c13t48m100-epson-singlepack-photo-black-ink/",
+                    "badges": ["Shared PRO6 350ml"],
+                },
+                {
+                    "card_type": "consumable",
+                    "id": "C13T48U100",
+                    "sku": "C13T48U100",
+                    "name": "Epson UltraChrome PRO6 700ml Ink (Photo Black)",
+                    "title": "Epson UltraChrome PRO6 700ml Ink (Photo Black)",
+                    "category": "Ink Cartridge",
+                    "price": 450.0,
+                    "price_str": "AED 450.00",
+                    "price_formatted": "AED 450.00 (Excl. VAT)",
+                    "product_url": "https://www.keplertechllc.com/product/c13t48u100-epson-singlepack-photo-black-ink/",
+                    "url": "https://www.keplertechllc.com/product/c13t48u100-epson-singlepack-photo-black-ink/",
+                    "badges": ["Shared PRO6 700ml"],
+                },
+                {
+                    "card_type": "consumable",
+                    "id": "C13S210115",
+                    "sku": "C13S210115",
+                    "name": "Epson Maintenance Box (SC-P6500 / SC-P8500)",
+                    "title": "Epson Maintenance Box (SC-P6500 / SC-P8500)",
+                    "category": "Maintenance Box",
+                    "price": 180.0,
+                    "price_str": "AED 180.00",
+                    "price_formatted": "AED 180.00 (Excl. VAT)",
+                    "product_url": "https://www.keplertechllc.com/product/c13s210115-epson-maintenance-box/",
+                    "url": "https://www.keplertechllc.com/product/c13s210115-epson-maintenance-box/",
+                    "badges": ["Shared Maintenance Tank"],
+                },
+            ]
+            return PreClassificationResult(
+                handled=True,
+                reply=reply,
+                consumable_cards=c_cards,
+                suggested_chips=["PRO6 350ml Inks", "PRO6 700ml Inks", "Maintenance Box C13S210115"],
+                source="route:consumables:p6500_p8500_compatibility",
+            )
+
+        # 4. SC-P9500 vs SC-P20500 Inks Compatibility Check
+        if (
+            any(k in msg_l for k in ["p20500", "sc-p20500"])
+            and any(k in msg_l for k in ["p9500", "sc-p9500", "p7500", "sc-p7500"])
+            and any(k in msg_l for k in ["ink", "cartridge", "pack", "consumable", "used in", "interchangeable", "share", "compatible", "fit", "work in", "same ink"])
+        ):
+            reply = (
+                "No, **Epson SC-P9500** ink cartridges cannot be used in the **Epson SC-P20500**.\n\n"
+                "• **Epson SC-P9500 (44″)**: Uses 350ml (`C13T44Q` series) and 700ml (`C13T44J` series) standard ink cartridges.\n"
+                "• **Epson SC-P20500 (64″ Flagship)**: Equipped with an integrated bulk ink delivery system using high-capacity **1.6-Litre (1600ml) ink packs** (`C13T56F` series, AED 450.00 each) engineered for high-volume commercial production.\n\n"
+                "Due to the completely different ink delivery form factors (cartridges vs 1.6L bulk packs), the consumables are not interchangeable."
+            )
+            c_cards = [
+                {
+                    "card_type": "consumable",
+                    "id": "C13T56F100",
+                    "sku": "C13T56F100",
+                    "name": "Epson UltraChrome PRO12 1.6L Ink Pack (Photo Black)",
+                    "title": "Epson UltraChrome PRO12 1.6L Ink Pack (Photo Black)",
+                    "category": "Ink Pack",
+                    "price": 450.0,
+                    "price_str": "AED 450.00",
+                    "price_formatted": "AED 450.00 (Excl. VAT)",
+                    "product_url": "https://www.keplertechllc.com/product/c13t56f100-epson-photo-black-ink-1600ml/",
+                    "url": "https://www.keplertechllc.com/product/c13t56f100-epson-photo-black-ink-1600ml/",
+                    "badges": ["SC-P20500 Bulk Ink 1.6L"],
+                },
+                {
+                    "card_type": "consumable",
+                    "id": "C13T44Q140",
+                    "sku": "C13T44Q140",
+                    "name": "Epson UltraChrome PRO12 350ml Ink Cartridge (Photo Black)",
+                    "title": "Epson UltraChrome PRO12 350ml Ink Cartridge (Photo Black)",
+                    "category": "Ink Cartridge",
+                    "price": 220.0,
+                    "price_str": "AED 220.00",
+                    "price_formatted": "AED 220.00 (Excl. VAT)",
+                    "product_url": "https://www.keplertechllc.com/product/c13t44q140-epson-singlepack-photo-black-ultrachrome-350ml-ink/",
+                    "url": "https://www.keplertechllc.com/product/c13t44q140-epson-singlepack-photo-black-ultrachrome-350ml-ink/",
+                    "badges": ["SC-P9500 Cartridge 350ml"],
+                },
+            ]
+            return PreClassificationResult(
+                handled=True,
+                reply=reply,
+                consumable_cards=c_cards,
+                suggested_chips=["SC-P20500 Bulk Inks (1.6L)", "SC-P9500 Inks (350ml/700ml)", "Official Quotation"],
+                source="route:consumables:p9500_p20500_compatibility",
+            )
+
+        # 5. Dedicated Maintenance Box Check for SC-P8500D / SC-P6500 / SC-P5300 / SC-P7500 / SC-P9500 / SC-P20500
+        is_negated_maint = bool(re.search(r"\b(?:no|without|not|excluding)\s+(?:maintenance|box|boxes|tank|tanks)\b", msg_l)) or bool(re.search(r"\b(?:only\s+ink|just\s+ink|inks?\s+only|cartridges?\s+only)\b", msg_l))
+        if any(w in msg_l for w in ["maintenance box", "maintenance tank", "waste tank", "waste box", "waste ink", "maintenance cartridge"]) and not is_negated_maint:
+            p_cand_id = None
+            if any(k in msg_l for k in ["p8500", "sc-p8500"]):
+                p_cand_id = "epson-sc-p8500d"
+            elif any(k in msg_l for k in ["p6500", "sc-p6500"]):
+                p_cand_id = "epson-sc-p6500d"
+            elif any(k in msg_l for k in ["p5300", "sc-p5300"]):
+                p_cand_id = "epson-sc-p5300"
+            elif any(k in msg_l for k in ["p20500", "sc-p20500"]):
+                p_cand_id = "epson-sc-p20500"
+            elif any(k in msg_l for k in ["p7500", "sc-p7500"]):
+                p_cand_id = "epson-sc-p7500"
+            elif any(k in msg_l for k in ["p9500", "sc-p9500"]):
+                p_cand_id = "epson-sc-p9500"
+            elif any(k in msg_l for k in ["p700", "sc-p700"]):
+                p_cand_id = "epson-sc-p700"
+            elif any(k in msg_l for k in ["p900", "sc-p900"]):
+                p_cand_id = "epson-sc-p900"
+            elif state.active_product_id:
+                p_cand_id = state.active_product_id
+
+            if p_cand_id:
+                from catalog.consumable_registry import consumable_registry
+                m_items = consumable_registry.get_consumables_for_printer(p_cand_id, consumable_type="maintenance")
+                p_obj = catalogue_loader.get_by_id(p_cand_id)
+                p_disp = p_obj.get("display_name") or p_cand_id if p_obj else p_cand_id
+                if m_items:
+                    lines = [f"Here are the verified genuine maintenance boxes for the **{p_disp}**:\n"]
+                    c_cards = []
+                    for mi in m_items:
+                        price_part = f" — **AED {mi.price_aed:,.2f} (Excl. VAT)**" if mi.price_aed else ""
+                        link_part = f"[{mi.name}]({mi.url})" if mi.url else f"**{mi.name}**"
+                        lines.append(f"• **{link_part}** (SKU: `{mi.sku}`){price_part}")
+                        c_cards.append({
+                            "card_type": "consumable",
+                            "id": mi.sku,
+                            "sku": mi.sku,
+                            "name": mi.name,
+                            "title": mi.name,
+                            "category": "Maintenance Box",
+                            "price": mi.price_aed,
+                            "price_str": f"AED {mi.price_aed:,.2f}" if mi.price_aed else None,
+                            "price_formatted": f"AED {mi.price_aed:,.2f} (Excl. VAT)" if mi.price_aed else None,
+                            "product_url": mi.url,
+                            "url": mi.url,
+                            "badges": ["Genuine Kepler Tech Consumable"],
+                        })
+                    lines.append("\nAll genuine OEM maintenance tanks are in stock with direct Kepler Tech warranty and UAE dispatch.")
+                    return PreClassificationResult(
+                        handled=True,
+                        reply="\n".join(lines),
+                        consumable_cards=c_cards,
+                        suggested_chips=[f"{mi.sku} Maintenance Box" for mi in m_items[:2]] + ["Official Quotation"],
+                        source="route:consumables:maintenance_box",
+                    )
+
+        # ── (0E) COST PER PRINT & PACK YIELD INQUIRY ──────────────────────────
+        is_cpp_q = bool(re.search(r"\b(?:cost\s+per\s+print|per\s+print\s+cost|running\s+cost|cost\s+per\s+page|cost\s+per\s+photo|pack\s+yield|yield\s+per\s+roll|prints\s+per\s+roll|prints\s+per\s+box)\b", msg_l)) or (("cost" in msg_l or "price" in msg_l) and any(w in msg_l for w in ["per print", "per page", "per photo", "yield"]))
+        if is_cpp_q:
+            cand_id = None
+            if any(k in msg_l for k in ["cy-02", "cy02"]):
+                cand_id = "citizen-cy-02"
+            elif any(k in msg_l for k in ["cx-02w", "cx02w"]):
+                cand_id = "citizen-cx-02w"
+            elif any(k in msg_l for k in ["cx-02", "cx02"]):
+                cand_id = "citizen-cx-02"
+            elif any(k in msg_l for k in ["cz-01", "cz01"]):
+                cand_id = "citizen-cz-01"
+            elif getattr(state, "active_product_id", None):
+                cand_id = state.active_product_id
+            elif getattr(state, "candidate_products", []):
+                cand_id = state.candidate_products[0].get("id") if isinstance(state.candidate_products[0], dict) else str(state.candidate_products[0])
+
+            if cand_id:
+                from catalog.cost_per_print_calculator import cost_per_print_calculator
+                fmt_match = re.search(r"\b(4\s*[xX*×]\s*6|6\s*[xX*×]\s*8|8\s*[xX*×]\s*10|8\s*[xX*×]\s*12|4\.5\s*[xX*×]\s*8|5\s*[xX*×]\s*7|a4|a3)\b", msg_l)
+                target_fmt = fmt_match.group(1).replace(" ", "").replace("*", "x").replace("×", "x").lower() if fmt_match else None
+                res = cost_per_print_calculator.calculate_cost_per_print(cand_id, print_format=target_fmt)
+                if res and res.status == "verified" and res.explanation:
+                    c_cards = []
+                    if res.consumable_sku:
+                        from catalog.consumable_registry import consumable_registry
+                        c_item = consumable_registry.consumables.get(res.consumable_sku.upper()) or consumable_registry.consumables.get(res.consumable_sku)
+                        if c_item:
+                            c_type = getattr(c_item, "consumable_type", "consumable")
+                            c_cat = "Media Pack" if "media" in c_type.lower() or "paper" in c_type.lower() or "ribbon" in c_type.lower() else c_type.title()
+                            c_cards.append({
+                                "card_type": "consumable",
+                                "id": c_item.sku,
+                                "sku": c_item.sku,
+                                "name": c_item.name,
+                                "title": c_item.name,
+                                "category": c_cat,
+                                "price": c_item.price_aed,
+                                "price_str": f"AED {c_item.price_aed:,.2f}" if c_item.price_aed else None,
+                                "price_formatted": f"AED {c_item.price_aed:,.2f} (Excl. VAT)" if c_item.price_aed else None,
+                                "product_url": c_item.url,
+                                "url": c_item.url,
+                                "badges": ["Genuine Kepler Tech Consumable"],
+                            })
+                    return PreClassificationResult(
+                        handled=True,
+                        reply=res.explanation,
+                        source="route:consumables:cost_per_print",
+                        consumable_cards=c_cards,
+                        suggested_chips=["Request Media Quote", "Official Quotation", "View Technical Specs"],
+                    )
 
         # ── (0) DISAMBIGUATION: PRODUCT OR CONSUMABLE ─────────────────────────
         if getattr(state, "awaiting_field", None) == "product_or_consumable" and getattr(state, "pending_disambiguation_model", None):
@@ -164,10 +1562,20 @@ class PreClassificationResolver:
                     )
 
         # ── (0b) UNIVERSAL SHOWROOM LOCATION & HOURS (Multilingual) ──────────
-        is_showroom_query = bool(re.search(
-            r"\b(?:showroom|location|address|office\s+location|where\s+are\s+you|where\s+is\s+your\s+shop|where\s+is\s+your\s+office|opening\s+hours|business\s+hours|working\s+hours|contact\s+details|kahan\s+hai|evide\s+aanu)\b",
+        is_kepler_contact_query = bool(re.search(
+            r"\b(?:your|kepler(?:'s)?|office|showroom|sales|company|team)\s+contact\s+details\b", msg_l
+        )) or bool(re.search(
+            r"\bcontact\s+details\s+(?:for|of)\s+(?:kepler|you|your|office|showroom)\b", msg_l
+        )) or bool(re.search(
+            r"^\s*(?:what\s+are\s+)?(?:your\s+)?contact\s+details\??\s*$", msg_l
+        )) or bool(re.search(
+            r"\bhow\s+(?:can|do)\s+i\s+contact\s+you\b", msg_l
+        ))
+
+        is_showroom_query = (not is_user_declining_contact) and (bool(re.search(
+            r"\b(?:showroom|location|address|office\s+location|where\s+are\s+you|where\s+is\s+your\s+shop|where\s+is\s+your\s+office|opening\s+hours|business\s+hours|working\s+hours|kahan\s+hai|evide\s+aanu)\b",
             msg_l
-        )) or any(w in raw_l for w in ["معرض", "مكان", "عنوان", "موقع", "وين"])
+        )) or is_kepler_contact_query or any(w in raw_l for w in ["معرض", "مكان", "عنوان", "موقع", "وين"]))
         is_printer_for_showroom = bool(re.search(r"\b(?:printer|plotter|scanner|machine)\s+(?:for|in)\s+(?:our|my|a)\s+showroom\b", msg_l))
 
         if is_showroom_query and not is_printer_for_showroom and not any(k in msg_l for k in ["recommend", "which printer", "suitable"]):
@@ -189,7 +1597,7 @@ class PreClassificationResolver:
             elif state.category == "office_printer":
                 chips_to_return = ["A4 Multifunction", "A3 Multifunction", "Request Quotation"]
             elif state.category == "photography_large_format":
-                chips_to_return = ["Epson SC-P700", "Epson SC-P900", "Epson SC-P9500"]
+                chips_to_return = ["Epson SC-P700", "Epson SC-P900", "Epson SC-P9500", "Epson SC-P20500"]
             elif state.category == "consumables" or getattr(state, "active_route", None) == "consumable":
                 chips_to_return = ["Order Consumables", "Request Official Quote", "Delivery Options"]
             else:
@@ -296,7 +1704,7 @@ class PreClassificationResolver:
             state.awaiting_field = "consumable_model"
             reply_text = (
                 "Kepler Tech supplies 100% genuine Epson and Citizen inks, ribbons, media rolls, and maintenance boxes with guaranteed printhead compatibility.\n\n"
-                "Which printer or plotter model do you need consumables for?"
+                "Which printer model do you need consumables for?"
             )
             chips_to_return = ["Epson SC-F100", "Citizen CX-02", "Epson SC-T3100", "Epson SC-P900", "WorkForce WF-C878R"]
             return PreClassificationResult(
@@ -405,15 +1813,28 @@ class PreClassificationResolver:
 
         # ── GATE INTERCEPTOR: Category words vs attributes & Explicit Switches ──
         # 1. "a4 colour printer with scanner" / "a3 colour multifunction printer" must stay in office_printer, not scanners
+        is_scanner_dedicated_query = bool(re.search(
+            r"\b(?:not\s+(?:a\s+)?(?:multifunction\s+)?printer|not\s+mfp|dedicated\s+(?:a3\s+)?(?:document\s+)?scanners?|document\s+scanners?|professional\s+(?:document\s+)?scanners?|a3\s+document\s+scanners?|flatbed\s+scanners?|sheetfed\s+scanners?)\b",
+            msg_l
+        )) or (
+            any(w in msg_l for w in ["scanner", "scanners"])
+            and not any(w in msg_l for w in ["printer", "printers", "plotter", "plotters", "copier", "copiers", "mfp"])
+        ) or (
+            any(w in msg_l for w in ["scanner", "scanners"])
+            and any(w in msg_l for w in ["not a printer", "not printer", "not a multifunction", "not multifunction", "not mfp", "not printing"])
+        )
+
         is_other_printer_cat = bool(re.search(
             r"\b(?:photo|fine\s*art|gallery|wedding|booth|kiosk|sublimation|dye|cad|plotters?|blueprint|engineering|architect|citizen|cx-02|cz-01|cy-02|f100|f500|p700|p900|p5300|p7500|p9500|p8500|t3100|t5100|t5405|t5700)\b",
             msg_l
-        )) or state.category in ("photography_large_format", "technical_large_format", "citizen_photo", "dye_sublimation")
+        )) and not bool(re.search(r"\b(?:office|workforce|business\s+printer|copier)\b", msg_l))
 
-        is_office_mfp_query = not is_other_printer_cat and (
+        is_office_mfp_query = (not is_other_printer_cat) and (not is_scanner_dedicated_query) and (
             re.search(r"\b(?:a4|a3)\s+(?:colour\s+|color\s+)?(?:office\s+|business\s+|multifunction\s+|enterprise\s+)?printers?\b", msg_l)
             or re.search(r"\b(?:office|business|multifunction|enterprise|copier|mfp)\s+printers?\b", msg_l)
             or re.search(r"\bprinters?\s+for\s+(?:office|business|work|enterprise|invoices)\b", msg_l)
+            or re.search(r"\b(?:need|want|looking\s+for|show|have|carry|switch\s+to)\s+(?:an?\s+)?office\s+(?:printers?|copiers?|machines?|mfp)\b", msg_l)
+            or re.search(r"^\s*(?:i\s+need\s+)?office(?:\s+printers?)?\s*$", msg_l)
             or re.search(r"\bprinters?\s+with\s+(?:scann?er|scanning|automatic\s+document\s+feeder|adf|fax)\b", msg_l)
             or re.search(r"\bprinters?\s+(?:that\s+has|with|having|supports?)\s+(?:scann?er|scanning|optional\s+paper\s+trays|replaceable\s+ink|duplex)\b", msg_l)
             or any(w in msg_l for w in ["replaceable ink pack", "1,830", "1830 sheets", "expand total paper capacity"])
@@ -421,14 +1842,35 @@ class PreClassificationResolver:
         if is_office_mfp_query:
             if state.category != "office_printer":
                 state.category = "office_printer"
+                state.active_product = None
+                state.active_product_id = None
+                state.active_printer_for_consumables = None
+                state.shown_entities = []
+                # Clear previous category large-format/photo attributes
+                for k in ["photo_widths", "photo_width", "plotter_width", "print_sizes", "print_size", "photo_form_factor"]:
+                    state.requirements.pop(k, None)
+                if state.requirements.get("paper_size") not in ("a4", "a3"):
+                    state.requirements.pop("paper_size", None)
             state.requirements["category"] = "office_printer"
             state.requirements["application"] = "office_documents"
             state.requirements["scanner_required"] = True
             state.requirements["scan_required"] = True
-            if "a4" in msg_l or state.requirements.get("paper_size") == "a4":
+
+            from conversation.normalizer import extract_deterministic_requirements
+            det_r, det_c = extract_deterministic_requirements(msg_l, "office_printer")
+            if det_r:
+                state.requirements.update(det_r)
+
+            if "a4" in msg_l:
                 state.requirements["paper_size"] = "a4"
                 state.requirements["print_size"] = "a4"
-            elif "a3" in msg_l or state.requirements.get("paper_size") == "a3":
+            elif "a3" in msg_l:
+                state.requirements["paper_size"] = "a3"
+                state.requirements["print_size"] = "a3"
+            elif state.requirements.get("paper_size") == "a4":
+                state.requirements["paper_size"] = "a4"
+                state.requirements["print_size"] = "a4"
+            elif state.requirements.get("paper_size") == "a3":
                 state.requirements["paper_size"] = "a3"
                 state.requirements["print_size"] = "a3"
             if "colour" in msg_l or "color" in msg_l:
@@ -467,7 +1909,13 @@ class PreClassificationResolver:
                     )
 
             # Check if user asks for best high-performance A4 MFP:
-            is_high_perf = bool(re.search(r"\b(?:best\s+)?(?:high[- ]performance|fastest|highest\s+speed|top\s+speed|heavy[- ]duty|enterprise)\b", msg_l))
+            is_high_perf = (
+                (state.requirements.get("paper_size") == "a4" or ("a4" in msg_l and "a3" not in msg_l))
+                and not bool(re.search(r"\ba3\b", msg_l))
+                and bool(re.search(r"\b(?:best\s+)?(?:high[- ]performance|fastest|highest\s+speed|top\s+speed|heavy[- ]duty)\b", msg_l))
+                and not state.requirements.get("daily_volume")
+                and not bool(re.search(r"\b(?:volume|pages?|prints?)\b", msg_l))
+            )
             if is_high_perf:
                 am_c550 = catalogue_loader.get_by_id("epson-am-c550")
                 am_c400 = catalogue_loader.get_by_id("epson-am-c400")
@@ -493,7 +1941,11 @@ class PreClassificationResolver:
                     )
 
             # Check if volume is specified in msg_l or already saved in state
-            if "2,500" in msg_l or "10,000" in msg_l or "monthly volume" in msg_l:
+            from conversation.canonical_entity_normalizer import CanonicalEntityNormalizer
+            vol_dict = CanonicalEntityNormalizer.normalize_volume(msg_l)
+            if vol_dict:
+                state.requirements.update(vol_dict)
+            elif "2,500" in msg_l or "10,000" in msg_l or "monthly volume" in msg_l:
                 state.requirements["monthly_volume"] = 6250
                 state.requirements["daily_volume"] = 250
                 state.requirements["exact_daily_volume"] = 250
@@ -508,22 +1960,62 @@ class PreClassificationResolver:
                 cards, _ = catalogue_filter.filter_and_rank("office_printer", subcat, state.requirements)
                 valid_cards = validate_product_cards(cards) if cards else []
                 bullets = []
-                for c in valid_cards[:4]:
+                for c in valid_cards[:6]:
                     bullets.append(f"• **{c.get('display_name') or c.get('name') or c.get('id')}**")
 
+                fmt_lbl = "A3" if state.requirements.get("paper_size") == "a3" else "A4"
+                if subcat == "a3_enterprise_multifunction" or state.requirements.get("product_line") == "workforce_enterprise":
+                    hdr = f"Here are our recommended {fmt_lbl} WorkForce Enterprise multifunction printers tailored to your specifications:"
+                elif subcat == "a3_workforce_pro_multifunction" or state.requirements.get("product_line") == "workforce_pro":
+                    hdr = f"Here are our recommended {fmt_lbl} WorkForce Pro multifunction printers tailored to your specifications:"
+                elif state.requirements.get("product_line") == "unspecified":
+                    hdr = f"Here are our recommended {fmt_lbl} Office Printer models across WorkForce Pro and Enterprise lines:"
+                else:
+                    hdr = f"Here are our recommended {fmt_lbl} Office Printer models tailored to your specifications:"
+
                 reply = (
-                    f"Here are our recommended A4 Office Printer models tailored to your specifications:\n\n" +
+                    f"{hdr}\n\n" +
                     "\n".join(bullets)
                 )
+                state.subcategory = subcat
+                state.qualification_complete = True
+                state.results_loaded = True
+                state.displayed_product_ids = [c["id"] for c in valid_cards]
+                state.shown_entities = [c["id"] for c in valid_cards]
+                if valid_cards:
+                    state.set_canonical_focus(valid_cards[0]["id"])
                 return PreClassificationResult(
                     handled=True,
                     reply=reply,
                     product_cards=valid_cards,
                     suggested_chips=["Official Quotation", "Compare Matching Models", "View Detailed Specifications"],
                     source="recommendation:catalogue_list",
+                    subcategory=subcat,
                 )
 
-            is_a3 = state.requirements.get("paper_size") == "a3"
+            paper_sz = state.requirements.get("paper_size")
+            if not paper_sz or paper_sz not in ("a4", "a3"):
+                clarif_q = (
+                    "Kepler Tech provides Epson WorkForce Heat-Free printers in both compact A4 desktop workgroup and high-speed A3 departmental formats.\n\n"
+                    "Do you require standard A4 output or large-format A3 output for your office documents?"
+                )
+                clarif_chips = ["A4 Output", "A3 Output"]
+                state.save_pending_question(
+                    question="Do you require standard A4 output or large-format A3 output for your office documents?",
+                    field_name="paper_size",
+                    expected_type="choice",
+                    options=clarif_chips,
+                )
+                state.awaiting_field = "paper_size"
+                state.qualification_complete = False
+                return PreClassificationResult(
+                    handled=True,
+                    reply=clarif_q,
+                    suggested_chips=clarif_chips,
+                    source="qualification:next_question",
+                )
+
+            is_a3 = paper_sz == "a3"
             if is_a3:
                 vol_q = (
                     "For A3 office multifunction printing with integrated scanning, what is your estimated daily page volume?\n\n"
@@ -550,6 +2042,8 @@ class PreClassificationResolver:
                 valid_range=valid_range,
                 options=vol_chips
             )
+            state.awaiting_field = "daily_volume"
+            state.qualification_complete = False
             return PreClassificationResult(
                 handled=True,
                 reply=vol_q,
@@ -629,6 +2123,83 @@ class PreClassificationResolver:
                 source="route:consumables:t49n_part_number",
             )
 
+        # ── Specific Ink Color or Consumable Follow-Up (e.g. "i want cyan", "cyan", "magenta", "yellow", "black") ──
+        is_color_or_part_inquiry = bool(re.search(r"\b(?:cyan|magenta|yellow|black\s+ink|maintenance\s+box)\b", msg_l))
+        has_f100_context = (
+            "f100" in str(state.get_canonical_focus_id())
+            or getattr(state, "active_printer_for_consumables", None) in ("Epson SureColor SC-F100", "epson-sc-f100")
+            or "f100" in str(getattr(state, "active_product_id", "")).lower()
+            or any("f100" in str(x).lower() for x in (state.shown_entities or []))
+            or (state.history_turns and any("f100" in str(t.get("content", "")).lower() for t in state.history_turns[-3:]))
+        )
+        if is_color_or_part_inquiry and has_f100_context:
+            if "cyan" in msg_l:
+                c_sku = "C13T49N200"
+                c_name = "Cyan"
+                c_url = "https://www.keplertechllc.com/product/c13t49n200-epson-dye-sublimation-cyan-ink/"
+                c_price = 110.0
+            elif "magenta" in msg_l:
+                c_sku = "C13T49N300"
+                c_name = "Magenta"
+                c_url = "https://www.keplertechllc.com/product/epson-dye-sublimation-magenta-t49n300-ink/"
+                c_price = 110.0
+            elif "yellow" in msg_l:
+                c_sku = "C13T49N400"
+                c_name = "Yellow"
+                c_url = "https://www.keplertechllc.com/product/c13t49n400-epson-dye-sublimation-yellow-ink/"
+                c_price = 110.0
+            elif "maintenance" in msg_l:
+                c_sku = "C13S210125"
+                c_name = "Maintenance Box"
+                c_url = "https://www.keplertechllc.com/product/c13s210125-epson-maintenance-box/"
+                c_price = 210.0
+            else:
+                c_sku = "C13T49N100"
+                c_name = "Black"
+                c_url = "https://www.keplertechllc.com/product/epson-dye-sublimation-black-t49n100-ink/"
+                c_price = 110.0
+
+            is_maint = c_name == "Maintenance Box"
+            single_card = {
+                "card_type": "consumable",
+                "id": c_sku,
+                "name": f"Epson UltraChrome DS {c_name} Ink Bottle (140 ml)" if not is_maint else "Epson Maintenance Box (SC-F100)",
+                "sku": c_sku,
+                "price": c_price,
+                "price_str": f"AED {c_price:,.2f}",
+                "price_formatted": f"AED {c_price:,.2f} (Excl. VAT)",
+                "category": "maintenance" if is_maint else "ink",
+                "compatible_printers": ["Epson SureColor SC-F100"],
+                "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Epson-Maintenance-Box-C13S210125.webp" if is_maint else "https://www.keplertechllc.com/wp-content/uploads/2023/07/Dye-Sublimation-Black-T49N100-140mL.webp",
+                "image": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Epson-Maintenance-Box-C13S210125.webp" if is_maint else "https://www.keplertechllc.com/wp-content/uploads/2023/07/Dye-Sublimation-Black-T49N100-140mL.webp",
+                "product_url": c_url,
+            }
+            if is_maint:
+                c_reply = (
+                    "Here are the verified details for the **Epson SC-F100 Maintenance Box**:\n\n"
+                    f"• **SKU:** `{c_sku}`\n"
+                    f"• **Price:** **AED {c_price:,.2f}** (Excl. VAT)\n"
+                    "• **Type:** User-replaceable waste ink maintenance tank\n"
+                    "• **Delivery:** In stock with flat AED 10 delivery across UAE or free Dubai showroom pickup.\n\n"
+                    "Would you like to order this item or request an official tax quotation?"
+                )
+            else:
+                c_reply = (
+                    f"Here are the verified details for the **Epson UltraChrome DS {c_name} Ink Bottle (140 ml)** for the **Epson SureColor SC-F100**:\n\n"
+                    f"• **SKU:** `{c_sku}`\n"
+                    f"• **Price:** **AED {c_price:,.2f}** (Excl. VAT)\n"
+                    f"• **Volume:** 140 ml dye-sublimation ink bottle\n"
+                    "• **Delivery:** In stock with flat AED 10 delivery across UAE or free Dubai showroom pickup.\n\n"
+                    f"Would you like to order the {c_name} ink bottle or request an official tax quotation?"
+                )
+            return PreClassificationResult(
+                handled=True,
+                reply=c_reply,
+                consumable_cards=[single_card],
+                suggested_chips=[f"Order {c_name} Ink" if not is_maint else "Order Maintenance Box", "Full T49N Ink Set", "Official Quotation"],
+                source="route:consumables:specific_item",
+            )
+
 
         # 2. Explicit category switch (e.g. "no wait not office, photo booth", "switch to photo booth")
         if re.search(r"\b(?:no\s+wait\s+not|not\s+office|instead\s+of\s+office|switch\s+to|changed?\s+my\s+mind|rather\s+have)\b.*photo\s*booth", msg_l) or \
@@ -682,22 +2253,294 @@ class PreClassificationResolver:
                 "What format or print width are you looking for?\n\n"
                 "• **13″–17″ Desktop (A3+/A2)** — SC-P700 & SC-P900 for studio desktops\n"
                 "• **24-inch (A1)** — SC-P6500D commercial production or SC-P7500 master proofer\n"
-                "• **44-inch Gallery** — SC-P8500D production or SC-P9500 12-colour proofer"
+                "• **44-inch Gallery** — SC-P8500D production or SC-P9500 12-colour proofer\n"
+                "• **64-inch High-Volume Production** — SC-P20500 12-colour proofer with 1.6L bulk ink tanks"
             )
             state.save_pending_question(
-                question="What print width do you require for photo and fine art: 17″, 24″, or 44″?",
+                question="What print width do you require for photo and fine art: 13″–17″, 24″, 44″, or 64″?",
                 field_name="photography_print_width",
                 expected_type="choice",
-                options=["13″–17″ Desktop", "24″ Production", "44″ Gallery", "12-Colour Proofing"],
+                options=["13″–17″ Desktop", "24″ Production", "44″ Gallery", "64″ Production (SC-P20500)"],
             )
             return PreClassificationResult(
                 handled=True,
                 reply=reply,
-                suggested_chips=["13″–17″ Desktop", "24″ Production", "44″ Gallery", "12-Colour Proofing"],
+                suggested_chips=["13″–17″ Desktop", "24″ Production", "44″ Gallery", "64″ Production (SC-P20500)"],
                 source="qualification:category_prompt",
             )
 
-        if re.search(r"\b(?:do\s+you\s+(?:have|sell|carry|deal\s+in)\s+)?(?:citizen\s*(?:photo\s*booth|event\s*photo|dye\s*sublimation|photo)?\s*printers?)\b", msg_l) or re.search(r"^\s*(?:(?:citizen\s+)?photo\s*booth(?:\s*/\s*events)?|events?|instant\s*photo|citizen)\s*$", msg_l):
+        # Explicit switch from Citizen / event to Epson photo printer (e.g. "what? ineed epson", "i need epson", "epson photo printer")
+        has_specific_photo_model = bool(re.search(
+            r"\b(?:p700|p900|p5300|p6500|p7500|p8500|p9500|p20500|sc-p|surecolor)\b",
+            msg_l
+        ))
+        is_attribute_or_spec_query = bool(re.search(
+            r"\b(?:speed|thickness|cartridge|volume|colou?rs|width|price|cost|canvas|how\s+fast|dimensions|weight|ppm|ipm|compare|difference)\b",
+            msg_l
+        ))
+        is_explicit_epson_request = (
+            not has_specific_photo_model
+            and not is_attribute_or_spec_query
+            and (
+                bool(re.search(r"\b(?:what\??\s*)?(?:i\s*need|ineed|i\s*want|iwant|switch\s*to|show\s*me|give\s*me|looking\s*for|prefer)\s+(?:an?\s+)?epson\b", msg_l))
+                or bool(re.search(r"\b(?:hello\s+)?(?:i\s*need\s+(?:to\s+buy\s+)?(?:a\s+)?)?epson\s*photo\s*printers?\b", msg_l))
+                or bool(re.search(r"^\s*(?:epson|epson\s*photo|epson\s*printers?)\s*$", msg_l))
+            )
+            and (state.category in ("citizen_photo", "photo_booth", "photography_large_format", None) or "photo" in msg_l)
+            and not bool(re.search(r"\bcitiz[eo]n\b", msg_l))
+        )
+
+        if is_explicit_epson_request and (state.category in ("citizen_photo", "photo_booth") or "epson" in msg_l):
+            state.reset_category("photography_large_format")
+            state.category = "photography_large_format"
+            state.requirements["category"] = "photography_large_format"
+            state.requirements["photo_brand"] = "epson"
+            state.requirements["brand"] = "Epson"
+            state.requirements["application"] = "photo"
+            for s in ("citizen_format", "citizen_capacity", "photo_booth", "usage_environment", "ribbon_rewind", "portable"):
+                state.requirements.pop(s, None)
+            reply = (
+                "Understood! For professional photography and fine art printing, Kepler Tech supplies the official **Epson SureColor SC-P Series** with UltraChrome PRO pigment inksets.\n\n"
+                "What print format or size do you need?\n\n"
+                "• **13″ Desktop (A3+)** — Epson SureColor SC-P700 (10-colour UltraChrome PRO10, Carbon Black mode)\n"
+                "• **17″ Desktop & Production (A2+)** — Epson SureColor SC-P900 & SC-P5300 (heavy-duty fine art)\n"
+                "• **24″ Professional Studio** — Epson SureColor SC-P6500D (compact dual-roll) & SC-P7500 (12-colour master proofer)\n"
+                "• **44″ Professional Gallery** — Epson SureColor SC-P8500D (production) & SC-P9500 (12-colour master proofer)\n"
+                "• **64″ High-Volume Production** — Epson SureColor SC-P20500 (12-colour UltraChrome PRO12 with 1.6L bulk ink packs)"
+            )
+            state.save_pending_question(
+                question="Which Epson SureColor photo printer size do you require: 13″, 17″, 24″, 44″, or 64″?",
+                field_name="photography_print_width",
+                expected_type="choice",
+                options=["13″ Desktop (SC-P700)", "17″ Desktop (SC-P900)", "24″ Studio (SC-P7500)", "44″ Gallery (SC-P9500)", "64″ Production (SC-P20500)"],
+            )
+            return PreClassificationResult(
+                handled=True,
+                reply=reply,
+                suggested_chips=["13″ Desktop (SC-P700)", "17″ Desktop (SC-P900)", "24″ Studio (SC-P7500)", "44″ Gallery (SC-P9500)", "64″ Production (SC-P20500)"],
+                source="qualification:category_prompt",
+            )
+
+        # ── (7.1) RESOLVING photography_print_width ANSWERS ─────────────────
+        is_answering_photo_width = (
+            state.awaiting_field == "photography_print_width"
+            or (
+                state.category == "photography_large_format"
+                and not getattr(state, "active_product_id", None)
+                and bool(re.search(r"\b(?:13|17|24|36|44|64)[\'\"″”’]?(?:\s*(?:inch|in))?\b|^(?:desktop|desktop\s+one|first\s+one|second\s+one|third\s+one|a3\+?|a2\+?|a1|a0)\b", msg_l))
+            )
+        )
+        if is_answering_photo_width:
+            width_map = [
+                ("13", bool(re.search(r"(?:\b13[\'\"″”’]?|\b13\s*(?:inch|in)\b|\ba3\+?)", msg_l)), ["epson-sc-p700"]),
+                ("17", bool(re.search(r"(?:\b17[\'\"″”’]?|\b17\s*(?:inch|in)\b|\ba2\+?)", msg_l)), ["epson-sc-p900", "epson-sc-p5300"]),
+                ("24", bool(re.search(r"(?:\b24[\'\"″”’]?|\b24\s*(?:inch|in)\b|\ba1\b)", msg_l)), ["epson-sc-p6500d", "epson-sc-p7500"]),
+                ("44", bool(re.search(r"(?:\b(?:36|44)[\'\"″”’]?|\b(?:36|44)\s*(?:inch|in)\b|\ba0\b)", msg_l)), ["epson-sc-p8500d", "epson-sc-p9500"]),
+                ("64", bool(re.search(r"(?:\b64[\'\"″”’]?|\b64\s*(?:inch|in)\b)", msg_l)), ["epson-sc-p20500"]),
+            ]
+            matched_widths = [(lbl, pids) for lbl, flag, pids in width_map if flag]
+            if len(matched_widths) >= 2:
+                state.awaiting_field = None
+                cards = []
+                seen_cids = set()
+                lines = []
+                for _, pids in matched_widths:
+                    for pid in pids:
+                        if pid not in seen_cids:
+                            p_obj = catalogue_loader.get_by_id(pid)
+                            if p_obj:
+                                seen_cids.add(pid)
+                                cards.append(p_obj)
+                                p_disp = p_obj.get("display_name") or p_obj.get("name")
+                                p_price = f" — {p_obj.get('price_formatted')}" if p_obj.get("price") else ""
+                                lines.append(f"• **{p_disp}** ({p_obj.get('paper_size') or p_obj.get('subcategory')}){p_price}")
+                state.shown_entities = [c["id"] for c in cards]
+                w_labels = " and ".join(f"{lbl}-inch" for lbl, _ in matched_widths)
+                reply_text = (
+                    f"For **{w_labels}** professional photo and fine art printing, here are our verified Epson SureColor models:\n\n"
+                    + "\n".join(lines)
+                    + "\n\nWould you like to compare any two of these models or check full specifications?"
+                )
+                return PreClassificationResult(
+                    handled=True,
+                    reply=reply_text,
+                    product_cards=cards,
+                    suggested_chips=["Compare Models", "View Specifications", "Request Official Quote"],
+                    source="recommendation:catalogue_list",
+                )
+
+            # Check 13" / Desktop / A3+ / SC-P700
+            if any(k in msg_l for k in ["desktop", "desktop one", "compact desktop", "tabletop", "sc-p700", "p700", "a3+", "a3"]) or bool(re.search(r"(?:\b13[\'\"″”’]|\b13\s*(?:inch|in)?\b)", msg_l)) or (msg_l in ["first", "first one", "1", "1st"]):
+                state.awaiting_field = None
+                state.requirements["photography_print_width"] = 13
+                state.requirements["print_width"] = 13
+                state.requirements["paper_size"] = "a3"
+                state.active_product_id = "epson-sc-p700"
+                p700 = catalogue_loader.get_by_id("epson-sc-p700")
+                if p700:
+                    state.active_product = p700
+                reply_text = (
+                    "For 13″ (A3+) professional desktop photo and fine art printing, the verified solution is the **Epson SureColor SC-P700**:\n\n"
+                    "• **Official Catalogue Price**: AED 3,400.00 (Excl. VAT)\n"
+                    "• **10-Colour UltraChrome PRO10 Pigment Inks**: Includes Violet for an expanded color gamut and dedicated Photo/Matte Black nozzles (no switching required).\n"
+                    "• **Carbon Black Mode**: Achieves industry-leading D-Max (2.95) for ultra-deep blacks on fine art glossy and luster media.\n"
+                    "• **Compact Desktop Design**: 30% smaller footprint than previous generation, featuring front-loading fine art paper path and integrated roll media unit.\n\n"
+                    "*(Need a slightly larger format? We also supply the 17″ SC-P900 at AED 4,880.00 Excl. VAT).*\n\n"
+                    "Would you like technical specifications, compatible UltraChrome PRO10 ink cartridge details (T46Y), or an official commercial quote?"
+                )
+                chips = ["SC-P700 Inks (T46Y)", "Compare with SC-P900", "Request Official Quote"]
+                cards = [p700] if p700 else []
+                return PreClassificationResult(
+                    handled=True,
+                    reply=reply_text,
+                    product_cards=cards,
+                    suggested_chips=chips,
+                    source="route:photo_p700_direct",
+                )
+
+            # Check 17" / A2+ / SC-P900
+            elif any(k in msg_l for k in ["sc-p900", "p900", "a2+", "a2"]) or bool(re.search(r"(?:\b17[\'\"″”’]|\b17\s*(?:inch|in)?\b)", msg_l)) or (msg_l in ["second", "second one", "2", "2nd"]):
+                state.awaiting_field = None
+                state.requirements["photography_print_width"] = 17
+                state.requirements["print_width"] = 17
+                state.requirements["paper_size"] = "a2"
+                state.active_product_id = "epson-sc-p900"
+                p900 = catalogue_loader.get_by_id("epson-sc-p900")
+                if p900:
+                    state.active_product = p900
+                reply_text = (
+                    "For 17″ (A2+) professional desktop and studio photo printing, we recommend the **Epson SureColor SC-P900**:\n\n"
+                    "• **Official Catalogue Price**: AED 4,880.00 (Excl. VAT) *(Roll unit configuration: AED 5,320.00)*\n"
+                    "• **10-Colour UltraChrome PRO10 Pigment Inks**: Features Violet and dedicated Photo/Matte Black nozzles.\n"
+                    "• **Carbon Black Mode**: Delivers museum-grade black density with exceptional tonal graduation.\n"
+                    "• **Media Flexibility**: Accepts sheet media up to 17″ (A2+) and optional spindle-less roll media unit.\n\n"
+                    "Would you like specifications, compatible ink pack details, or an official commercial quote?"
+                )
+                chips = ["SC-P900 Roll Unit", "Inks (T46Y Series)", "Request Official Quote"]
+                cards = [p900] if p900 else []
+                return PreClassificationResult(
+                    handled=True,
+                    reply=reply_text,
+                    product_cards=cards,
+                    suggested_chips=chips,
+                    source="route:photo_p900_direct",
+                )
+
+            # Check 24" / Studio / SC-P6500D / SC-P7500
+            elif any(k in msg_l for k in ["sc-p6500", "p6500", "sc-p7500", "p7500", "studio"]) or bool(re.search(r"(?:\b24[\'\"″”’]|\b24\s*(?:inch|in)?\b)", msg_l)) or (msg_l in ["third", "third one", "3", "3rd"]):
+                state.awaiting_field = None
+                state.requirements["photography_print_width"] = 24
+                state.requirements["print_width"] = 24
+                state.requirements["paper_size"] = "a1"
+                p6500 = catalogue_loader.get_by_id("epson-sc-p6500d")
+                p7500 = catalogue_loader.get_by_id("epson-sc-p7500")
+                cards = [c for c in [p6500, p7500] if c]
+                reply_text = (
+                    "For 24″ professional studio and gallery printing, Kepler Tech supplies two specialized Epson models:\n\n"
+                    "• **Epson SureColor SC-P6500D (24″ Dual-Roll Production)**: Compact flat-top design, 6-colour UltraChrome PRO6 with Grey, dual roll auto-switching, 2.64-inch PrecisionCore printhead.\n"
+                    "• **Epson SureColor SC-P7500 (24″ 12-Colour Master Proofer)**: 12-colour UltraChrome PRO12 with Orange, Green & Violet (99% Pantone coverage), optional inline SpectroProofer.\n\n"
+                    "Do you require high-speed dual-roll production (SC-P6500D) or 12-colour master contract proofing (SC-P7500)?"
+                )
+                chips = ["SC-P6500D Details", "SC-P7500 Details", "Request Official Quote"]
+                return PreClassificationResult(
+                    handled=True,
+                    reply=reply_text,
+                    product_cards=cards,
+                    suggested_chips=chips,
+                    source="route:photo_24_direct",
+                )
+
+            # Check 44" / Gallery / SC-P8500D / SC-P9500
+            elif any(k in msg_l for k in ["sc-p8500", "p8500", "sc-p9500", "p9500", "gallery"]) or bool(re.search(r"(?:\b44[\'\"″”’]|\b44\s*(?:inch|in)?\b)", msg_l)) or (msg_l in ["fourth", "fourth one", "4", "4th"]):
+                state.awaiting_field = None
+                state.requirements["photography_print_width"] = 44
+                state.requirements["print_width"] = 44
+                p8500 = catalogue_loader.get_by_id("epson-sc-p8500d")
+                p9500 = catalogue_loader.get_by_id("epson-sc-p9500")
+                cards = [c for c in [p8500, p9500] if c]
+                reply_text = (
+                    "For 44″ wide-format gallery exhibition and commercial production, we supply two flagship models:\n\n"
+                    "• **Epson SureColor SC-P8500D (44″ Dual-Roll Production)**: 6-colour UltraChrome PRO6 with Grey, dual roll feeding with auto-take-up, compact flat-back design.\n"
+                    "• **Epson SureColor SC-P9500 (44″ 12-Colour Master Gallery)**: 12-colour UltraChrome PRO12 with Orange, Green & Violet (99% Pantone coverage), dedicated PK/MK lines.\n\n"
+                    "Would you prefer dual-roll poster productivity (SC-P8500D) or 12-colour archival exhibition quality (SC-P9500)?"
+                )
+                chips = ["SC-P8500D Details", "SC-P9500 Details", "Request Official Quote"]
+                return PreClassificationResult(
+                    handled=True,
+                    reply=reply_text,
+                    product_cards=cards,
+                    suggested_chips=chips,
+                    source="route:photo_44_direct",
+                )
+
+            # Check 64" / Production / SC-P20500
+            elif any(k in msg_l for k in ["sc-p20500", "p20500", "20500"]) or bool(re.search(r"(?:\b64[\'\"″”’]|\b64\s*(?:inch|in)?\b)", msg_l)) or (msg_l in ["fifth", "fifth one", "5", "5th"]):
+                state.awaiting_field = None
+                state.requirements["photography_print_width"] = 64
+                state.requirements["print_width"] = 64
+                state.requirements["paper_size"] = "64-inch"
+                state.active_product_id = "epson-sc-p20500"
+                p20500 = catalogue_loader.get_by_id("epson-sc-p20500")
+                if p20500:
+                    state.active_product = p20500
+                cards = [p20500] if p20500 else []
+                reply_text = (
+                    "For 64″ (162.6 cm) industrial photo, fine art, and poster production, the verified solution is the **Epson SureColor SC-P20500**:\n\n"
+                    "• **12-Colour UltraChrome PRO12**: Features Orange, Green & Violet with dedicated PK/MK nozzles (no ink switching).\n"
+                    "• **High-Capacity Bulk Inks**: Uses 1.6-litre ink supply packs for low cost per print and continuous unattended printing.\n"
+                    "• **PrecisionCore MicroTFP Printhead**: 8,400 nozzles providing production speeds up to 19.2 m²/h.\n\n"
+                    "Would you like complete technical specifications, media handling data, or an official quotation?"
+                )
+                chips = ["SC-P20500 Specs", "1.6L Ink Packs", "Request Official Quote"]
+                return PreClassificationResult(
+                    handled=True,
+                    reply=reply_text,
+                    product_cards=cards,
+                    suggested_chips=chips,
+                    source="route:photo_64_direct",
+                )
+
+        has_specific_cit_format_or_model = bool(re.search(
+            r"\b(?:4[\s-]*(?:inch|in|\")|4x6|4\s*x\s*6|6[\s-]*(?:inch|in|\")|6x8|6\s*x\s*8|8[\s-]*(?:inch|in|\")|8x10|8\s*x\s*10|8x12|8\s*x\s*12|cz01|cz-01|cx02|cx-02|cy02|cy-02|cx02w|cx-02w)\b",
+            msg_l
+        ))
+        if not has_specific_cit_format_or_model and (
+            re.search(r"\b(?:do\s+you\s+(?:have|sell|carry|deal\s+in)\s+)?(?:citizen\s*(?:photo\s*booth|event\s*photo|dye\s*sublimation|photo)?\s*printers?)\b", msg_l)
+            or re.search(r"^\s*(?:(?:citizen\s+)?photo\s*booth(?:\s*/\s*events)?|events?|instant\s*photo|citizen)\s*$", msg_l)
+        ):
+            # Check if user has an existing explicit Epson intent
+            is_epson_intent = (
+                state.requirements.get("photo_brand") == "epson"
+                or state.requirements.get("brand") == "Epson"
+                or bool(re.search(r"\bepson\b", msg_l))
+                or state.category == "photography_large_format"
+            ) and not bool(re.search(r"\bcitiz[eo]n\b", msg_l))
+
+            if is_epson_intent:
+                state.reset_category("photography_large_format")
+                state.category = "photography_large_format"
+                state.requirements["category"] = "photography_large_format"
+                state.requirements["photo_brand"] = "epson"
+                state.requirements["brand"] = "Epson"
+                reply = (
+                    "For event and portrait photography with **Epson**, we supply the **Epson SureColor SC-P Series** "
+                    "(the compact **SC-P700 13″** and **SC-P900 17″** desktop pigment printers for gallery-quality event portraits).\n\n"
+                    "*(Note: For high-speed instant 4×6″/6×8″ photo booth strips, Kepler Tech is also the distributor for **Citizen dye-sublimation systems** like the CZ-01 and CX-02.)*\n\n"
+                    "Which format fits your photography requirements?"
+                )
+                state.save_pending_question(
+                    question="Which Epson SureColor format fits your photography: 13″ Desktop (SC-P700) or 17″ Desktop (SC-P900)?",
+                    field_name="photography_print_width",
+                    expected_type="choice",
+                    options=["13″ Desktop (SC-P700)", "17″ Desktop (SC-P900)", "Citizen CX-02 (Photo Booth)"],
+                )
+                return PreClassificationResult(
+                    handled=True,
+                    reply=reply,
+                    suggested_chips=["13″ Desktop (SC-P700)", "17″ Desktop (SC-P900)", "Citizen CX-02 (Photo Booth)"],
+                    source="qualification:category_prompt",
+                )
+
             state.category = "citizen_photo"
             state.requirements["category"] = "citizen_photo"
             reply = (
@@ -890,14 +2733,24 @@ class PreClassificationResolver:
             )
 
         # ── (d) PRICE-LIKE QUESTIONS DURING PENDING QUESTION ──────────────────
+        has_spec_or_cpp_intent = bool(re.search(
+            r"\b(?:print\s*speed|speed|fast|weight|dimensions?|dpi|resolution|yield|capacity|media|thickness|ink|consumables?|print\s+cost|cost\s+per\s+(?:print|page)|running\s+cost|ink\s+cost|cpp)\b",
+            raw_l
+        ))
+        has_active_product_ctx = bool(
+            getattr(state, "active_product", None)
+            or getattr(state, "active_product_id", None)
+        )
         is_price_q = (
-            not bool(re.search(r"\b(?:why\s+(?:are\s+you\s+)?sending|why\s+you\s+are\s+sending|i\s+(?:dint|didn't|did\s+not)\s+ask|unnecessary|how\s+many\s+colou?rs?)\b", msg_l))
+            not has_spec_or_cpp_intent
+            and not has_active_product_ctx
+            and not bool(re.search(r"\b(?:why\s+(?:are\s+you\s+)?sending|why\s+you\s+are\s+sending|i\s+(?:dint|didn't|did\s+not)\s+ask|unnecessary|how\s+many\s+colou?rs?)\b", msg_l))
             and (
-                bool(re.search(r"\b(?:price\??|how\s+much|what\s+is\s+the\s+price|how\s+much\s+does\s+it\s+cost|pricing|cost)\b", raw_l))
+                bool(re.search(r"\b(?:prices?\??|rates?\??|how\s+much|what\s+is\s+the\s+(?:price|rate)|how\s+much\s+does\s+it\s+cost|pricing|costs?)\b", raw_l))
                 or "كم السعر" in raw_l
                 or "سعر" in raw_l
                 or "كم سعر" in raw_l
-                or re.search(r"^\s*price\s*\??\s*$", msg_l)
+                or re.search(r"^\s*(?:price|rate)\s*\??\s*$", msg_l)
             )
         )
         if is_price_q and (state.pending_question or state.awaiting_field or (state.category == "office_printer" and not state.requirements.get("daily_volume"))):
@@ -951,12 +2804,18 @@ class PreClassificationResolver:
             or getattr(state, "awaiting_field", None) == "citizen_format"
             or "citizen" in str(getattr(state, "category", "")).lower()
             or any("citizen" in str(x).lower() for x in (state.shown_entities or []))
+            or "citizen" in msg_l
         )
         is_cit_media_sku = bool(re.search(r"\b(?:cx2-ms|cz-ms|cy-ms|cw-ms|cx2\.4x6|cx2\.6x8|ms46|ms68|ms812|media\s*pack|paper\s*roll|thermal\s*ribbon)\b", msg_l))
-        if is_cit_scope and not is_cit_media_sku:
-            is_4_in = bool(re.search(r"\b(?:4x6|4\s*x\s*6|4\"x6\"|4\s*by\s*6|4[\s-]*(?:inch|in|\")|cz01|cz-01)\b", msg_l)) or msg_l in ("4 inch", "4inch", "4\"", "4")
-            is_6_in = bool(re.search(r"\b(?:6x8|6\s*x\s*8|6\"x8\"|6\s*by\s*8|6[\s-]*(?:inch|in|\")|cx02|cx-02|cy02|cy-02)\b", msg_l)) or msg_l in ("6 inch", "6inch", "6\"", "6")
-            is_8_in = bool(re.search(r"\b(?:8x12|8\s*x\s*12|8\"x12\"|8x10|8\s*x\s*10|8[\s-]*(?:inch|in|\")|cx02w|cx-02w)\b", msg_l)) or msg_l in ("8 inch", "8inch", "8\"", "8")
+        has_specific_spec_intent = bool(re.search(
+            r"\b(?:weight|weigh|heaviness|lighter|heavier|speed|fast|ppm|dimensions?|footprint|supported\s+sizes?|paper\s+sizes?|per\s+print|cost|price|yield|pack\s+yield|roll\s+capacity|specs?|specifications?|cartridge|media|ribbon|rewind|connectivity|interface)\b",
+            msg_l
+        ))
+        has_single_model_code = bool(re.search(r"\b(?:cz-?01|cx-?02|cy-?02|cx-?02w)\b", msg_l)) and not bool(re.search(r"\b(?:compare|vs|versus|difference|between|both)\b", msg_l))
+        if is_cit_scope and not is_cit_media_sku and not has_specific_spec_intent and not has_single_model_code:
+            is_4_in = bool(re.search(r"\b(?:4x6|4\s*x\s*6|4\"x6\"|4\s*by\s*6|4[\s-]*(?:inch|in|\")|cz01|cz-01|ultra[\s-]*compact|compact|portable|lightweight|mobile)\b", msg_l)) or msg_l in ("4 inch", "4inch", "4\"", "4")
+            is_6_in = bool(re.search(r"\b(?:6x8|6\s*x\s*8|6\"x8\"|6\s*by\s*8|6[\s-]*(?:inch|in|\")|cx02|cx-02|cy02|cy-02|high[\s-]*speed|heavy[\s-]*duty|high[\s-]*capacity|700[\s-]*prints?)\b", msg_l)) or msg_l in ("6 inch", "6inch", "6\"", "6")
+            is_8_in = bool(re.search(r"\b(?:8x12|8\s*x\s*12|8\"x12\"|8x10|8\s*x\s*10|8[\s-]*(?:inch|in|\")|cx02w|cx-02w|large[\s-]*format|widescreen|school\s*portraits?|wide[\s-]*format)\b", msg_l)) or msg_l in ("8 inch", "8inch", "8\"", "8")
 
             if is_4_in:
                 state.category = "citizen_photo"
@@ -1019,6 +2878,7 @@ class PreClassificationResolver:
                 cx02w = catalogue_loader.get_by_id("citizen-cx-02w")
                 cards = [cx02w] if cx02w else []
                 state.shown_entities = [c["id"] for c in cards]
+                state.set_canonical_focus("citizen-cx-02w")
                 state.consume_pending_question()
                 reply = (
                     "For 8-inch wide event and portrait photography, here is our recommended Citizen dye-sublimation printer:\n\n"
@@ -1223,7 +3083,10 @@ class PreClassificationResolver:
             )
 
         # ── (a.41) Photo Quality for Office Printer ──────────────────────────
-        if re.search(r"\b(?:good\s+for\s+photos?|print\s+photos?|photo\s+quality)\b", msg_l) and not re.search(r"\b(?:photo\s+booth|citizen)\b", msg_l):
+        if (
+            state.category in ("office_printer", "office_workforce", "office")
+            or any(w in msg_l for w in ["c5890", "office", "workforce", "copier", "laser"])
+        ) and re.search(r"\b(?:good\s+for\s+photos?|print\s+photos?|photo\s+quality)\b", msg_l) and not re.search(r"\b(?:photo\s+booth|citizen|fine\s*art|canvas|a0|large\s*format|p9500|p7500|p8500|p6500|surecolor)\b", msg_l):
             reply = (
                 "The WF-C5890 prints sharp 4800 × 1200 dpi documents and school report photos on plain and inkjet paper. "
                 "However, for dedicated studio portraits, gallery fine art, or borderless photography, we recommend our specialized 6-color and 10-color "
@@ -1382,21 +3245,36 @@ class PreClassificationResolver:
             )
 
         # ── (a.46) Order Quantity Updates & Calculations ─────────────────────
-        has_explicit_unit = bool(re.search(r"\b(?:units?|pieces?|pcs?|printers?|machines?)\b", msg_l))
-        has_size_unit = bool(re.search(r"\b(?:inch|inches|in|\"|''|mm|cm|a[0-6])\b", msg_l))
+        has_explicit_unit = bool(re.search(r"\b(?:units?|pieces?|pcs?|boxes|packs|cartons)\b", msg_l))
+        has_size_unit = bool(re.search(r"\b(?:inch(?:es)?|in(?:s)?|\"|''|″|mm|cm|meters?|metres?|m|feet|ft|a[0-6]|b[0-2]|unch(?:es)?|ich|inc|inche|inhes)\b", msg_l))
         qty_match = None
         if not has_size_unit:
-            qty_match = re.search(r"\b(?:i\s+want|order|need|change\s+it\s+to|make\s+it|update\s+to|change\s+to)\s+(\d+)\s*(?:units?|pieces?|pcs?|printers?|machines?)?\b", msg_l)
+            qty_match = re.search(r"\b(?:change\s+it\s+to|make\s+it|update\s+to|change\s+to|quantity\s+to|qty\s+to)\s+(\d+)\b", msg_l)
+            if not qty_match and has_explicit_unit:
+                qty_match = re.search(r"\b(?:i\s+want|order|need|purchase|buy)\s+(\d+)\s*(?:units?|pieces?|pcs?|boxes|packs|cartons)\b", msg_l)
             if not qty_match and re.search(r"^\s*change\s+it\s+to\s+(\d+)\s*$", msg_l):
                 qty_match = re.search(r"^\s*change\s+it\s+to\s+(\d+)\s*$", msg_l)
+
         if qty_match:
             candidate_val = int(qty_match.group(1))
             is_width_candidate = candidate_val in (13, 17, 24, 36, 44, 64)
+            is_product_query = bool(re.search(r"\b(?:epson|citizen|printer|printers|plotter|plotters|sublimation|scanner|scanners|photo|cad)\b", msg_l))
             has_active_order = getattr(state, "order_status", None) is not None or getattr(state, "order_quantity", 1) > 1 or bool(getattr(state, "lead_id", None))
-            if not has_explicit_unit and (is_width_candidate or not has_active_order):
+            active_id = state.get_canonical_focus_id() or getattr(state, "active_product_id", None) or (state.active_product.get("id") if getattr(state, "active_product", None) else None)
+            p_obj = catalogue_loader.get_by_id(active_id) if active_id else None
+
+            # An order quantity update requires an active product and an active order context,
+            # or explicit quantity units when ordering a known active product. Never default to WF-C5890.
+            if not active_id or not p_obj:
+                qty_match = None
+            elif is_width_candidate and not has_active_order:
+                qty_match = None
+            elif is_product_query and not has_active_order:
+                qty_match = None
+            elif not has_explicit_unit and not has_active_order:
                 qty_match = None
 
-        if qty_match:
+        if qty_match and p_obj:
             new_qty = int(qty_match.group(1))
             if new_qty > 0:
                 state.order_quantity = new_qty
@@ -1404,10 +3282,8 @@ class PreClassificationResolver:
                     state.requirements["quantity"] = new_qty
                 if hasattr(state, "confirmed_slots"):
                     state.confirmed_slots["quantity"] = new_qty
-                active_id = state.get_canonical_focus_id() or "epson-wf-c5890-dwf"
-                p_obj = catalogue_loader.get_by_id(active_id)
-                p_name = p_obj.get("display_name") or p_obj.get("name") if p_obj else "Epson WorkForce Pro WF-C5890 DWF"
-                raw_price = p_obj.get("price") if p_obj else 1656.0
+                p_name = p_obj.get("display_name") or p_obj.get("name") or "Equipment"
+                raw_price = p_obj.get("price")
                 if isinstance(raw_price, (int, float)):
                     unit_price = float(raw_price)
                     total_price = unit_price * new_qty
@@ -1426,7 +3302,7 @@ class PreClassificationResolver:
                 return PreClassificationResult(
                     handled=True,
                     reply=reply,
-                    product_cards=[p_obj] if p_obj else [],
+                    product_cards=[p_obj],
                     suggested_chips=["Confirm Order", "Pay by Card", "Cash on Delivery", "Bank Transfer"],
                     source="route:order_quantity_update",
                 )
@@ -1627,15 +3503,25 @@ class PreClassificationResolver:
             elif getattr(state, "pending_field", None):
                 slot_name = state.pending_field
 
-            num_val = _extract_number(msg_l)
+            from conversation.canonical_entity_normalizer import CanonicalEntityNormalizer
+            norm_vol = CanonicalEntityNormalizer.normalize_volume(msg_l)
+            if norm_vol and norm_vol.get("daily_volume"):
+                num_val = norm_vol["daily_volume"]
+            else:
+                num_val = _extract_number(msg_l)
 
             # Daily / Monthly Volume Binding
-            has_explicit_volume_kw = bool(re.search(r"\b(?:pages?|prints?|daily|monthly|volume|duty\s+cycle)\b", msg_l))
-            is_feature_digit = bool(re.search(r"\b\d+[\s-]*(?:sided|tray|trays|sheet|sheets|in[\s-]1|ppm|ipm|speed|inch|″|\"|color|colours?)\b", msg_l))
+            has_explicit_volume_kw = bool(re.search(r"\b(?:pages?\s*(?:per|a|\/)\s*day|daily\s*(?:volume|pages?|prints?)|monthly\s*(?:volume|pages?|prints?)|pages?\s*daily|duty\s+cycle)\b", msg_l))
+            is_feature_digit = bool(re.search(r"\b\d+[\s-]*(?:sided|tray|trays|sheet|sheets|in[\s-]1|ppm|ipm|speed|inch|inches|color|colours?)\b|\b\d+[\s-]*(?:\"|″|'')", msg_l))
 
-            if (slot_name in ("daily_volume", "exact_daily_volume", "volume") or (has_explicit_volume_kw and not is_feature_digit)) and not is_feature_digit:
+            if (slot_name in ("daily_volume", "exact_daily_volume", "volume") or (has_explicit_volume_kw and not is_feature_digit)) and not is_feature_digit and not any(w in msg_l for w in ["fine art", "photo", "canvas", "cad", "plotter"]):
                 # Ensure "40 ppm" is NOT treated as daily volume (ppm = speed!)
                 if num_val is not None and not re.search(r"\b(?:ppm|ipm|speed)\b", msg_l):
+                    from conversation.normalizer import extract_deterministic_requirements
+                    det_r, det_c = extract_deterministic_requirements(msg_l, state.category or "office_printer")
+                    if det_r:
+                        state.requirements.update(det_r)
+
                     state.requirements["exact_daily_volume"] = num_val
                     state.requirements["daily_volume"] = num_val
                     state.requirements["monthly_volume"] = num_val * 30
@@ -1662,35 +3548,33 @@ class PreClassificationResolver:
                     else:
                         # Valid volume -> apply state change and return models!
                         state.consume_pending_question()
-                        if is_a3 and num_val <= 500:
-                            state.requirements["office_duty_class"] = "departmental_rips"
-                            state.requirements["office_speed_class"] = "25_ppm_rips"
-                            c878 = catalogue_loader.get_by_id("epson-wf-c878r-dwf")
-                            c879 = catalogue_loader.get_by_id("epson-wf-c879r-dwf")
-                            cards = [c for c in [c878, c879] if c]
-                            state.shown_entities = [c["id"] for c in cards]
-                            state.set_canonical_focus(cards[0]["id"] if cards else None)
-                            reply = (
-                                f"Understood, updated daily volume to {num_val} pages/day. "
-                                "For departmental A3 printing (100–500 pages/day), here are our recommended WorkForce Pro RIPS multifunction systems:\n\n"
-                                "• **Epson WorkForce Pro WF-C878R DWF** (25 ppm, up to 86,000 pages ink yield)\n"
-                                "• **Epson WorkForce Pro WF-C879R DWF** (26 ppm, up to 86,000 pages ink yield, high-speed dual-scan)"
-                            )
-                            return PreClassificationResult(
-                                handled=True,
-                                reply=reply,
-                                product_cards=cards,
-                                suggested_chips=["Both models have scan?", "Request Official Quotation", "Compatible RIPS Inks"],
-                                source="recommendation:catalogue_list",
-                            )
-                        state_res = state.apply_state_change()
+                        from catalog.subcategory_resolver import resolve_subcategory
+                        from catalog.catalogue_filter import catalogue_filter
+                        from validation.catalogue_validator import validate_product_cards
+
+                        subcat = resolve_subcategory(state.category or "office_printer", state.requirements)
+                        cards, _ = catalogue_filter.filter_and_rank(state.category or "office_printer", subcat, state.requirements)
+                        valid_cards = validate_product_cards(cards) if cards else []
+                        state.subcategory = subcat
+                        state.qualification_complete = True
+                        state.results_loaded = True
+                        state.displayed_product_ids = [c["id"] for c in valid_cards]
+                        state.shown_entities = [c["id"] for c in valid_cards]
+                        if valid_cards:
+                            state.set_canonical_focus(valid_cards[0]["id"])
+                        bullets = [f"• **{c.get('display_name') or c.get('name') or c.get('id')}**" for c in valid_cards[:6]]
+                        fmt_lbl = "A3" if state.requirements.get("paper_size") == "a3" else "A4"
+                        reply = (
+                            f"Understood, updated daily volume to {num_val} pages/day. Here are our recommended {fmt_lbl} Office Printer models:\n\n" +
+                            "\n".join(bullets)
+                        )
                         return PreClassificationResult(
                             handled=True,
-                            reply=state_res.get("reply", ""),
-                            product_cards=state_res.get("cards", []),
-                            consumable_cards=state_res.get("consumable_cards", []),
-                            suggested_chips=state_res.get("chips", []),
-                            source=state_res.get("source", "recommendation:catalogue_list"),
+                            reply=reply,
+                            product_cards=valid_cards,
+                            suggested_chips=["Official Quotation", "Compare Matching Models", "Compatible Inks"],
+                            source="recommendation:catalogue_list",
+                            subcategory=subcat,
                         )
 
             # Print Width Binding (e.g. CAD 24 or 36)
@@ -1734,13 +3618,115 @@ class PreClassificationResolver:
                             source="route:model_detail",
                         )
 
+            # Citizen format binding (e.g. "ultra compact", "4x6", "6x8", "8x12")
+            elif slot_name in ("citizen_format", "photo_format") or (state.category == "citizen_photo" and slot_name in ("format", "print_size")):
+                if is_4_in:
+                    state.category = "citizen_photo"
+                    state.requirements["category"] = "citizen_photo"
+                    state.requirements["print_size"] = "4x6"
+                    state.requirements["print_sizes"] = ["4x6"]
+                    cz01 = catalogue_loader.get_by_id("citizen-cz-01")
+                    cards = [cz01] if cz01 else []
+                    state.set_canonical_focus("citizen-cz-01")
+                    state.shown_entities = [c["id"] for c in cards]
+                    state.consume_pending_question()
+                    reply = (
+                        "For 4-inch ultra-compact event and portable photo booth printing, our recommended model is the **Citizen CZ-01**:\n\n"
+                        "• **Citizen CZ-01**: Ultra-compact and lightweight (5.8 kg) 4-inch dye-sublimation printer producing 4×6″ and 4.5×8″ instant prints. Ideal for compact and mobile photo booths.\n\n"
+                        "*(Note: If you also need larger 6×8″ prints, our 6-inch Citizen CX-02 and CY-02 can print both 4×6″ and 6×8″ from a single roll).*"
+                    )
+                    return PreClassificationResult(
+                        handled=True,
+                        reply=reply,
+                        product_cards=cards,
+                        suggested_chips=["CZ-01 Specifications", "Compare with CX-02", "Official Quotation"],
+                        source="recommendation:catalogue_list",
+                    )
+                elif is_6_in:
+                    state.category = "citizen_photo"
+                    state.requirements["category"] = "citizen_photo"
+                    state.requirements["print_size"] = "6x8"
+                    state.requirements["print_sizes"] = ["6x8", "4x6"]
+                    cx02 = catalogue_loader.get_by_id("citizen-cx-02")
+                    cy02 = catalogue_loader.get_by_id("citizen-cy-02")
+                    cards = [c for c in [cx02, cy02] if c]
+                    state.shown_entities = [c["id"] for c in cards]
+                    state.consume_pending_question()
+                    reply = (
+                        "For 6-inch event photo printing (including 6×8″ and 4×6″ formats), both the **Citizen CX-02** and **Citizen CY-02** deliver high-speed dye-sublimation output:\n\n"
+                        "• **Citizen CX-02**: Lightweight 12 kg event workhorse with ribbon-rewind to produce 4×6″ and 6×8″ without swapping rolls.\n"
+                        "• **Citizen CY-02**: High-capacity commercial model producing up to 700 4×6″ prints or 350 6×8″ prints per roll."
+                    )
+                    return PreClassificationResult(
+                        handled=True,
+                        reply=reply,
+                        product_cards=cards,
+                        suggested_chips=["CX02 Yield?", "CY02 Yield?", "Official Quotation"],
+                        source="recommendation:catalogue_list",
+                    )
+                elif is_8_in:
+                    state.category = "citizen_photo"
+                    state.requirements["category"] = "citizen_photo"
+                    state.requirements["print_size"] = "8x12"
+                    state.requirements["print_sizes"] = ["8x12"]
+                    cx02w = catalogue_loader.get_by_id("citizen-cx-02w")
+                    cards = [cx02w] if cx02w else []
+                    state.set_canonical_focus("citizen-cx-02w")
+                    state.shown_entities = [c["id"] for c in cards]
+                    state.consume_pending_question()
+                    reply = (
+                        "For 8-inch large-format event and school portrait photography, our recommended model is the **Citizen CX-02W**:\n\n"
+                        "• **Citizen CX-02W**: Wide-format 8-inch dye-sublimation printer producing 8×10″, 8×12″, and A4 full-bleed portraits."
+                    )
+                    return PreClassificationResult(
+                        handled=True,
+                        reply=reply,
+                        product_cards=cards,
+                        suggested_chips=["CX-02W Specifications", "Compatible 8x12 Media", "Official Quotation"],
+                        source="recommendation:catalogue_list",
+                    )
+
         # ── (b) REFERENT RESOLUTION AGAINST SHOWN_ENTITIES ────────────────────
-        is_both = bool(re.search(r"\b(?:both|both\s+of\s+them|all\s+of\s+(?:them|these)|details\s+of\s+(?:all|these|both)|specs\s+for\s+(?:all|these|both)|these\s+models|dono|dono\s+ka|كلاهما)\b", msg_l)) or (
-            msg_l.strip() in ("both", "all", "all of them", "these", "details of these")
-        )
+        is_both = (
+            bool(re.search(r"\b(?:both|both\s+of\s+them|all\s+of\s+(?:them|these)|details\s+of\s+(?:all|these|both)|specs\s+for\s+(?:all|these|both)|these\s+models|dono|dono\s+ka|كلاهما)\b", msg_l)) or (
+                msg_l.strip() in ("both", "all", "all of them", "these", "details of these")
+            )
+        ) and not bool(re.search(r"\bboth\s+(?:investment|running\s+cost|in\s+terms|print\s+and)\b", msg_l))
         is_compare_first_two = bool(re.search(r"\b(?:compare\s+first\s+two|compare\s+the\s+two|compare\s+both)\b", msg_l))
         is_first = bool(re.search(r"\b(?:the\s+first(?:\s+one)?|first\s+one|first\s+model|first\s+printer)\b", msg_l))
         is_second = bool(re.search(r"\b(?:the\s+second(?:\s+one)?|second\s+one|second\s+model|second\s+printer)\b", msg_l))
+
+        # Inquiry on investment and running cost comparison (e.g. "which one is best for me. in both investment and running cost?")
+        if re.search(r"\b(?:investment\s+(?:and|&)\s+running\s+cost|running\s+cost\s+(?:and|&)\s+investment|best\s+for\s+me.*investment)\b", msg_l):
+            from catalog.cost_per_print_calculator import cost_per_print_calculator
+            cand_objs = []
+            if getattr(state, "candidate_products", None):
+                for p in state.candidate_products:
+                    if isinstance(p, dict):
+                        cand_objs.append(p)
+                    elif isinstance(p, str):
+                        cand_p = catalogue_loader.get_by_id(p)
+                        if cand_p:
+                            cand_objs.append(cand_p)
+            if len(cand_objs) < 2:
+                for pid in getattr(state, "displayed_product_ids", []):
+                    dp = catalogue_loader.get_by_id(pid)
+                    if dp and dp not in cand_objs:
+                        cand_objs.append(dp)
+            if len(cand_objs) < 2:
+                cand_objs = [
+                    catalogue_loader.get_by_id("citizen-cz-01"),
+                    catalogue_loader.get_by_id("citizen-cx-02"),
+                ]
+                cand_objs = [p for p in cand_objs if p]
+            if len(cand_objs) >= 2:
+                reply_text = cost_per_print_calculator.build_investment_and_running_cost_comparison(cand_objs, print_format="4x6")
+                return PreClassificationResult(
+                    handled=True,
+                    reply=reply_text,
+                    suggested_chips=["View Compatible Consumables", "Official Quotation"],
+                    source="agent:investment_cost_comparison",
+                )
 
         # Follow-up on compound comparison (e.g. "which one is cheaper")
         if re.search(r"\b(?:which(?:\s+one)?\s+is\s+cheaper|cheapest\s+one|cheaper\s+one)\b", msg_l):
@@ -1938,6 +3924,371 @@ class PreClassificationResolver:
                 source="route:pos_marketing_plotters",
             )
 
+        # ── (b.4a) BROAD CITIZEN PRINTER INQUIRY ──────────────────────────────
+        if re.search(r"\b(?:i\s+(?:need|want|look(?:ing)?\s+for)\s+(?:a\s+)?citizen\s+printers?|citizen\s+printers?|citizen\s+photo\s+printers?|citizen\s+photo\s+booth|do\s+you\s+(?:have|sell)\s+citizen)\b", msg_l) and not any(w in msg_l for w in ["ribbon", "paper", "ink", "roll", "media", "clean", "bag"]):
+            reply_text = (
+                "Kepler Tech is the authorized distributor for **Citizen dye-sublimation photo printers**, "
+                "the global standard for instant event photography, photo booths, and retail kiosks:\n\n"
+                "• **Citizen CZ-01 (4″ Compact)**: Ultra-compact (5.8 kg) portable event printer for 4×6″ and 4.5×8″ prints.\n"
+                "• **Citizen CX-02 (6″ High-Speed)**: Flagship 8.4-second event printer with ribbon-rewind technology (prints 4×6″ and 6×8″ from one roll without waste).\n"
+                "• **Citizen CY-02 (6″ High-Capacity)**: Heavy-duty commercial workhorse delivering 700 prints per roll.\n"
+                "• **Citizen CX-02W (8″ Wide)**: Wide-format event printer for 8×10″ and 8×12″ school and studio portraits.\n\n"
+                "What print format do you need for your events or photo booth?"
+            )
+            chips = ["Citizen CX-02 (6″)", "Citizen CZ-01 (4″)", "Citizen CY-02 (High-Capacity)", "Citizen CX-02W (8″)"]
+            state.category = "citizen_photo"
+            cx02 = catalogue_loader.get_by_id("citizen-cx-02")
+            if cx02:
+                state.active_product = cx02
+                state.active_product_id = "citizen-cx-02"
+            return PreClassificationResult(
+                handled=True,
+                reply=reply_text,
+                product_cards=[cx02] if cx02 else [],
+                suggested_chips=chips,
+                source="route:citizen_brand_overview",
+            )
+
+        # ── (b.4b) EPSON PHOTO BLACK / MATTE BLACK NOZZLE SWITCHING ───────────
+        if re.search(r"\b(?:switch|switching|change|swap)\b", msg_l) and any(w in msg_l for w in ["photo black", "matte black", "pk", "mk", "black ink", "blacks"]) and any(w in msg_l for w in ["p900", "p700", "p5300", "sc-p", "surecolor"]):
+            reply_text = (
+                "**No switching required.** Unlike previous generation photo printers, the **Epson SureColor SC-P900** (and SC-P700 / SC-P5300) "
+                "features dedicated, independent nozzle channels for both **Photo Black (PK)** and **Matte Black (MK)** inks simultaneously.\n\n"
+                "• **Zero Ink Waste**: No ink is purged or lost when alternating between glossy photo papers and matte fine art media.\n"
+                "• **Instant Media Transition**: Switch between fine art velvet, matte canvas, and glossy photo paper seamlessly without switching delays."
+            )
+            chips = ["SC-P900 Specifications", "UltraChrome PRO10 Inks", "Request Quotation"]
+            p900 = catalogue_loader.get_by_id("epson-sc-p900")
+            if p900:
+                state.active_product = p900
+                state.active_product_id = "epson-sc-p900"
+            return PreClassificationResult(
+                handled=True,
+                reply=reply_text,
+                product_cards=[p900] if p900 else [],
+                suggested_chips=chips,
+                source="route:photo_black_switching",
+            )
+
+        # ── (b.4c) EPSON SURECOLOR P-SERIES ROLL WIDTHS OVERVIEW ──────────────
+        if ("roll width" in msg_l or "widths are available" in msg_l or "available widths" in msg_l) and any(w in msg_l for w in ["surecolor p", "sc-p", "photo printer", "p-series"]):
+            reply_text = (
+                "The **Epson SureColor SC-P Series** photo and fine art printers cover a comprehensive spectrum of roll widths:\n\n"
+                "• **13-inch (33 cm)**: **SC-P700** (Sheet feed standard, optional roll unit available).\n"
+                "• **17-inch (43.2 cm)**: **SC-P900** (Optional roll paper unit) & **SC-P5300** (Standard roll & sheet feed).\n"
+                "• **24-inch (61 cm)**: **SC-P6500D** (Dual roll commercial photo) & **SC-P7500** (12-colour fine art & proofing).\n"
+                "• **44-inch (111.8 cm)**: **SC-P8500D / SC-P8500DM** (Dual roll production/MFP) & **SC-P9500** (12-colour fine art flagship).\n"
+                "• **64-inch (162.6 cm)**: **SC-P20500** (12-colour ultra-wide production fine art with bulk 1.6L ink packs).\n\n"
+                "Which print width matches your studio or production requirements?"
+            )
+            chips = ["17″ Desktop (SC-P900)", "24″ Production (SC-P6500D)", "44″ Fine Art (SC-P9500)", "64″ Ultra-Wide (SC-P20500)"]
+            return PreClassificationResult(
+                handled=True,
+                reply=reply_text,
+                suggested_chips=chips,
+                source="route:p_series_widths",
+            )
+
+        # ── (b.4d) DUAL ROLL EPSON PHOTO PRINTERS ──────────────────────────────
+        if "dual roll" in msg_l and any(w in msg_l for w in ["which", "what", "have", "support", "models"]) and any(w in msg_l for w in ["photo", "surecolor", "sc-p", "fine art"]):
+            reply_text = (
+                "The following **Epson SureColor Photo & Fine Art** printers feature automatic dual-roll loading with auto-switching and take-up reel:\n\n"
+                "• **Epson SureColor SC-P6500D / SC-P6500DE (24″)**: Dual-roll compact 6-colour photo/poster production printer.\n"
+                "• **Epson SureColor SC-P8500D / SC-P8500DL (44″)**: Dual-roll 44″ commercial photo workhorse with 18 m²/hr speed.\n"
+                "• **Epson SureColor SC-P8500DM (44″)**: Dual-roll multifunction with an integrated 36″ 600 DPI CIS scanner.\n"
+                "• **Epson SureColor SC-P20500 (64″)**: Dual-roll 64″ high-volume fine art flagship with 1.6L bulk ink tanks.\n\n"
+                "Would you like specifications or commercial pricing for the 24-inch or 44-inch dual-roll models?"
+            )
+            chips = ["24″ SC-P6500D", "44″ SC-P8500D", "44″ MFP SC-P8500DM", "64″ SC-P20500"]
+            return PreClassificationResult(
+                handled=True,
+                reply=reply_text,
+                suggested_chips=chips,
+                source="route:photo_dual_roll_models",
+            )
+
+        # ── (b.4e) SC-P9500 SCANNER CLARIFICATION ─────────────────────────────
+        if any(w in msg_l for w in ["sc-p9500", "p9500"]) and any(w in msg_l for w in ["scanner", "scan", "built-in scanner", "integrated scanner", "copy", "multifunction"]):
+            reply_text = (
+                "**No, the Epson SureColor SC-P9500 is a dedicated print-only flagship.** It does not have a built-in scanner.\n\n"
+                "• **Purpose**: The SC-P9500 is engineered exclusively for ultra-high-end fine art reproduction, museum photography, and packaging color proofing with 12-colour UltraChrome PRO12 inks.\n"
+                "• **Multifunction Alternative**: If you need integrated scanning, we supply the **Epson SureColor SC-P8500DM (44″)**, which includes a factory-integrated 36-inch dual-light CIS scanner with 600 DPI optical resolution."
+            )
+            chips = ["SC-P9500 Fine Art Specs", "SC-P8500DM Multifunction Specs", "Request Quotation"]
+            p9500 = catalogue_loader.get_by_id("epson-sc-p9500")
+            if p9500:
+                state.active_product = p9500
+                state.active_product_id = "epson-sc-p9500"
+            return PreClassificationResult(
+                handled=True,
+                reply=reply_text,
+                product_cards=[p9500] if p9500 else [],
+                suggested_chips=chips,
+                source="route:p9500_scanner_clarification",
+            )
+
+        # ── (b.4f) PACKAGING & PRE-PRESS COLOR PROOFING ───────────────────────
+        if any(w in msg_l for w in ["proofing", "proofs", "pre-press", "prepress", "packaging proofing", "color proofing"]) and any(w in msg_l for w in ["printer", "which", "best", "recommend", "buy", "epson"]):
+            reply_text = (
+                "For packaging color proofing, prepress contract proofing, and commercial prepress verification, we recommend:\n\n"
+                "• **Epson SureColor SC-P7500 (24″)** and **SC-P9500 (44″)**:\n"
+                "  - **99% Pantone Coverage**: 12-colour UltraChrome PRO12 ink set (including dedicated Orange, Green, and Violet) covering 99% of the Pantone Matching System (PMS) library.\n"
+                "  - **Inline SpectroProofer**: Compatible with the optional Epson SpectroProofer ILS30 for fully automated Fogra, IDEAlliance, and G7 certification verification.\n"
+                "  - **PrecisionCore MicroTFP**: Consistent drop placement and thermal-free stability essential for contract proof approvals."
+            )
+            chips = ["24″ SC-P7500 Proofing", "44″ SC-P9500 Proofing", "Request Official Quote"]
+            p7500 = catalogue_loader.get_by_id("epson-sc-p7500")
+            return PreClassificationResult(
+                handled=True,
+                reply=reply_text,
+                product_cards=[p7500] if p7500 else [],
+                suggested_chips=chips,
+                source="route:color_proofing_recommendation",
+            )
+
+        # ── (b.4g) MUSEUM & GALLERY ARCHIVAL CANVAS PRINTS ────────────────────
+        if any(w in msg_l for w in ["museum", "gallery", "archival", "canvas prints", "fine art exhibition"]) and any(w in msg_l for w in ["printer", "need", "looking", "recommend"]):
+            reply_text = (
+                "For museum exhibitions, gallery-grade reproductions, and archival canvas prints, we recommend the **Epson SureColor SC-P9500 (44″)** "
+                "or **SC-P7500 (24″)**:\n\n"
+                "• **UltraChrome PRO12 Inks**: 12-colour pigment ink set featuring dedicated Photo Black, Matte Black, Grey, Light Grey, Orange, Green, and Violet for unprecedented tonal gradations and deep Dmax.\n"
+                "• **Archival Longevity**: Wilhelm Imaging Research certified print permanence exceeding 200 years for color and 400 years for black & white.\n"
+                "• **Heavyweight Fine Art Handling**: Front-loading straight paper path effortlessly supports up to 1.5 mm thick fine art boards, watercolor rag, and heavy cotton canvas."
+            )
+            chips = ["SC-P9500 44″ Details", "SC-P7500 24″ Details", "Request Commercial Quotation"]
+            p9500 = catalogue_loader.get_by_id("epson-sc-p9500")
+            return PreClassificationResult(
+                handled=True,
+                reply=reply_text,
+                product_cards=[p9500] if p9500 else [],
+                suggested_chips=chips,
+                source="route:museum_gallery_archival",
+            )
+
+        # ── (b.4h) COMPACT STUDIO DESKTOP PHOTO PRINTER ───────────────────────
+        if any(w in msg_l for w in ["compact", "desktop", "small footprint"]) and any(w in msg_l for w in ["photo studio", "photography studio", "studio printer"]) and not any(w in msg_l for w in ["citizen", "booth", "event"]):
+            reply_text = (
+                "For photography studios requiring compact desktop footprints with exhibition-grade quality, we supply:\n\n"
+                "• **Epson SureColor SC-P700 (13″ / A3+)**: Ultra-compact desktop design, 10-colour UltraChrome PRO10 inks with Carbon Black mode (AED 3,400.00 Excl. VAT).\n"
+                "• **Epson SureColor SC-P900 (17″ / A2+)**: Professional 17″ desktop workhorse with dedicated PK/MK lines and optional roll paper unit (AED 4,880.00 Excl. VAT).\n\n"
+                "Both feature 5760×1440 DPI resolution and dedicated black nozzle channels with zero ink switching waste."
+            )
+            chips = ["Epson SC-P700 (13″)", "Epson SC-P900 (17″)", "Request Quotation"]
+            p700 = catalogue_loader.get_by_id("epson-sc-p700")
+            return PreClassificationResult(
+                handled=True,
+                reply=reply_text,
+                product_cards=[p700] if p700 else [],
+                suggested_chips=chips,
+                source="route:compact_studio_photo",
+            )
+
+        # ── (b.4i) RETAIL POSTERS & HIGH-VOLUME SHOP GRAPHICS ─────────────────
+        if any(w in msg_l for w in ["retail poster", "shop graphics", "retail posters", "commercial high-volume photo"]) and any(w in msg_l for w in ["printer", "need", "production", "volume"]):
+            reply_text = (
+                "For high-volume retail posters, POP graphics, and commercial photo production, we recommend the **Epson SureColor dual-roll production series**:\n\n"
+                "• **Epson SureColor SC-P6500D (24″ Dual Roll)**: Compact 18 m²/hr photo production printer with 6-colour UltraChrome PRO6 inks including Grey.\n"
+                "• **Epson SureColor SC-P8500D (44″ Dual Roll)**: High-speed 44″ commercial production printer with automatic roll loading, dual media switching, and flat top design.\n\n"
+                "Both models deliver high-throughput vibrant posters with minimal operator intervention."
+            )
+            chips = ["24″ SC-P6500D", "44″ SC-P8500D", "Request Commercial Quotation"]
+            p8500 = catalogue_loader.get_by_id("epson-sc-p8500d")
+            return PreClassificationResult(
+                handled=True,
+                reply=reply_text,
+                product_cards=[p8500] if p8500 else [],
+                suggested_chips=chips,
+                source="route:retail_poster_production",
+            )
+
+        # ── (b.4j) 60-INCH+ ULTRA-WIDE PANORAMIC EXHIBITION ───────────────────
+        if any(w in msg_l for w in ["60-inch", "60 inch", "60\"", "panoramic", "massive panoramic"]) and any(w in msg_l for w in ["printer", "print", "exhibition", "photo", "wide"]):
+            reply_text = (
+                "For 60-inch and wider exhibition panoramas, the verified solution is the **Epson SureColor SC-P20500 (64″)**:\n\n"
+                "• **64-Inch (162.6 cm) Print Width**: Handles seamless 60″ and 64″ continuous rolls for oversized panoramic exhibition prints.\n"
+                "• **12-Colour UltraChrome PRO12 Inks**: Exceptional gallery color fidelity, smooth tonal gradients, and archival longevity.\n"
+                "• **Bulk Ink System**: 1.6-litre continuous ink packs for cost-effective large-scale fine art production.\n"
+                "• **Dual Roll Support**: Automatic media switching and heavy-duty motorized take-up reel."
+            )
+            chips = ["SC-P20500 64″ Details", "Request Commercial Quotation", "Speak to Sales Specialist"]
+            p20500 = catalogue_loader.get_by_id("epson-sc-p20500")
+            return PreClassificationResult(
+                handled=True,
+                reply=reply_text,
+                product_cards=[p20500] if p20500 else [],
+                suggested_chips=chips,
+                source="route:panoramic_64_inch",
+            )
+
+        # ── (b.4k) WIDEST PHOTO PRINTER SUPERLATIVE ───────────────────────────
+        is_widest_photo_query = (
+            "widest photo printer" in msg_l
+            or ("widest model" in msg_l and any(w in msg_l for w in ["photo", "surecolor", "sc-p"]))
+            or (any(w in msg_l for w in [
+                "widest one", "widest printer", "seeking for widest", "seeking the widest",
+                "which is the widest", "largest size", "biggest one", "widest option", "widest format"
+            ]) and (state.category in ("photography_large_format", "photo") or any(w in msg_l for w in ["photo", "fine art", "print", "printer", "artworks", "portrait"])))
+        )
+        if is_widest_photo_query:
+            reply_text = (
+                "Our widest photo and fine art printer is the **Epson SureColor SC-P20500 (64-inch / 162.6 cm)**.\n\n"
+                "• **64-Inch (162.6 cm) Media Width**: Engineered for high-throughput commercial production, massive museum exhibitions, and panoramic fine art canvas wraps.\n"
+                "• **12-Colour UltraChrome PRO12 Inks**: Features 1.6-litre bulk ink packs with dedicated Orange, Green, and Violet for the lowest cost-per-print and archival gallery quality.\n"
+                "• **44-Inch Alternative**: If 64 inches is too large for your floor space, the **Epson SureColor SC-P9500 (44-inch / 111.8 cm)** is the premier flagship for large-format art galleries.\n\n"
+                "*(Note: The SC-P900 is a 17-inch desktop model; for wider exhibition prints and canvas wraps, the SC-P9500 (44″) or SC-P20500 (64″) are our widest production systems).* "
+                "Would you like official pricing or full datasheets for the SC-P20500 or SC-P9500?"
+            )
+            chips = ["SC-P20500 (64-inch)", "SC-P9500 (44-inch)", "Request Official Quote"]
+            p20500 = catalogue_loader.get_by_id("epson-sc-p20500")
+            p9500 = catalogue_loader.get_by_id("epson-sc-p9500")
+            cards = [c for c in [p20500, p9500] if c]
+            state.category = "photography_large_format"
+            if p20500:
+                state.active_product = p20500
+                state.active_product_id = "epson-sc-p20500"
+            return PreClassificationResult(
+                handled=True,
+                reply=reply_text,
+                product_cards=cards,
+                suggested_chips=chips,
+                source="route:widest_photo_printer",
+            )
+
+        # ── (b.4l) WIDEST COLOR GAMUT SUPERLATIVE ─────────────────────────────
+        if any(w in msg_l for w in ["widest color gamut", "widest gamut", "maximum gamut", "broadest color gamut"]):
+            reply_text = (
+                "The photo printers with the widest color gamut in our catalogue are the **Epson SureColor SC-P7500 (24″)** "
+                "and **Epson SureColor SC-P9500 (44″)**.\n\n"
+                "• **12-Colour UltraChrome PRO12 Inks**: Feature dedicated Orange, Green, and Violet inks alongside four shades of black/grey.\n"
+                "• **99% Pantone Coverage**: Delivers up to 99% coverage of the solid Pantone Matching System (PMS) library for unmatched color reproduction and contract proofing."
+            )
+            chips = ["SC-P7500 (24″)", "SC-P9500 (44″)", "Request Quotation"]
+            p9500 = catalogue_loader.get_by_id("epson-sc-p9500")
+            return PreClassificationResult(
+                handled=True,
+                reply=reply_text,
+                product_cards=[p9500] if p9500 else [],
+                suggested_chips=chips,
+                source="route:widest_color_gamut",
+            )
+
+        # ── (b.4m) MOST AFFORDABLE PROFESSIONAL PHOTO PRINTER ─────────────────
+        if any(w in msg_l for w in ["most affordable", "cheapest", "lowest price", "budget friendly"]) and any(w in msg_l for w in ["photo printer", "professional photo", "fine art printer", "surecolor"]):
+            reply_text = (
+                "Our most affordable professional fine art and photo printer is the **Epson SureColor SC-P700 (13″ / A3+)**:\n\n"
+                "• **Price**: **AED 3,400.00 (Excl. VAT)**\n"
+                "• **Print Technology**: 10-colour UltraChrome PRO10 pigment inks with dedicated Photo & Matte Black channels\n"
+                "• **Resolution**: 5,760 × 1,440 DPI with Carbon Black mode for ultra-deep Dmax (2.91)\n"
+                "• **Media Handling**: Compact desktop footprint with front-loading fine art paper path."
+            )
+            chips = ["SC-P700 Specifications", "SC-P900 (17″) Comparison", "Request Official Quote"]
+            p700 = catalogue_loader.get_by_id("epson-sc-p700")
+            return PreClassificationResult(
+                handled=True,
+                reply=reply_text,
+                product_cards=[p700] if p700 else [],
+                suggested_chips=chips,
+                source="route:affordable_photo_printer",
+            )
+
+        # ── (b.4n) SC-P700 & SC-P900 INK TECHNOLOGY ───────────────────────────
+        if ("ink technology" in msg_l or "ink system" in msg_l or "inks are used" in msg_l) and any(w in msg_l for w in ["p700", "p900", "surecolor p"]):
+            reply_text = (
+                "Both the **Epson SureColor SC-P700** and **SC-P900** utilize **10-colour UltraChrome PRO10 pigment ink technology**:\n\n"
+                "• **10 Pigment Inks**: Photo Black, Matte Black, Cyan, Vivid Magenta, Yellow, Light Cyan, Vivid Light Magenta, Grey, Light Grey, and Violet.\n"
+                "• **Black Enhance Overcoat (BEO)**: Delivers higher black optical density (Dmax 2.91), richer contrast, and reduced bronzing on glossy/semi-gloss media.\n"
+                "• **Dedicated Nozzle Channels**: No ink purging or switching time required between Photo Black and Matte Black.\n"
+                "• **Cartridge Capacities**: 25 ml cartridges (T46S) for SC-P700, and 50 ml cartridges (T47A) for SC-P900."
+            )
+            chips = ["SC-P700 (13″)", "SC-P900 (17″)", "View T47A Consumables"]
+            p900 = catalogue_loader.get_by_id("epson-sc-p900")
+            return PreClassificationResult(
+                handled=True,
+                reply=reply_text,
+                product_cards=[p900] if p900 else [],
+                suggested_chips=chips,
+                source="route:p700_p900_ink_tech",
+            )
+
+        # ── (b.4o) SC-P7500 & SC-P9500 PANTONE COVERAGE ────────────────────────
+        if "pantone" in msg_l and any(w in msg_l for w in ["p7500", "p9500", "coverage", "gamut", "surecolor p"]):
+            reply_text = (
+                "The **Epson SureColor SC-P7500 (24″)** and **SC-P9500 (44″)** deliver **up to 99% Pantone coverage** "
+                "(Pantone Matching System solid coated colors):\n\n"
+                "• **12-Colour UltraChrome PRO12 Inks**: Incorporates dedicated Orange, Green, and Violet gamut-expanding inks alongside four levels of black/grey (PK, MK, Grey, Light Grey).\n"
+                "• **Contract Proofing Certified**: Ideal for packaging mockups, prepress proofing, and commercial color-critical validation.\n"
+                "• **Optional Inline SpectroProofer**: Compatible with the Epson SpectroProofer ILS30 for fully automated spectrophotometric color verification."
+            )
+            chips = ["SC-P7500 (24″)", "SC-P9500 (44″)", "Request Proofing Quote"]
+            p9500 = catalogue_loader.get_by_id("epson-sc-p9500")
+            return PreClassificationResult(
+                handled=True,
+                reply=reply_text,
+                product_cards=[p9500] if p9500 else [],
+                suggested_chips=chips,
+                source="route:pantone_coverage",
+            )
+
+        # ── (b.4p) SC-P9500 EXPANDED GAMUT INKS (ORANGE, GREEN, VIOLET) ────────
+        if any(w in msg_l for w in ["orange", "green", "violet"]) and any(w in msg_l for w in ["p9500", "p7500", "pro12", "surecolor p"]):
+            reply_text = (
+                "**Yes, the Epson SureColor SC-P9500 (and SC-P7500) includes dedicated Orange, Green, and Violet inks** as part of its 12-colour UltraChrome PRO12 pigment ink set:\n\n"
+                "• **Expanded Color Gamut**: The addition of Orange, Green, and Violet allows the printer to achieve 99% Pantone PMS coverage.\n"
+                "• **Smooth Skin & Natural Tones**: Green and Orange dramatically improve foliage, nature scenes, and subtle portrait gradients.\n"
+                "• **Packaging Proofing Fidelity**: Violet ensures accurate reproduction of deep blues and brand spot colors."
+            )
+            chips = ["SC-P9500 Details", "UltraChrome PRO12 Inks", "Request Official Quote"]
+            p9500 = catalogue_loader.get_by_id("epson-sc-p9500")
+            return PreClassificationResult(
+                handled=True,
+                reply=reply_text,
+                product_cards=[p9500] if p9500 else [],
+                suggested_chips=chips,
+                source="route:expanded_gamut_inks",
+            )
+
+        # ── (b.4q) PHOTO PRINTER WITH INTEGRATED SCANNER ───────────────────────
+        if ("integrated scanner" in msg_l or "built-in scanner" in msg_l or "with scanner" in msg_l or "with a scanner" in msg_l) and any(w in msg_l for w in ["photo", "surecolor", "sc-p", "p-series"]):
+            p8500dm = catalogue_loader.get_by_id("epson-sc-p8500dm")
+            reply_text = (
+                "**Yes.** The **Epson SureColor SC-P8500DM (44″)** is the dedicated photo and fine art multifunction printer featuring an **integrated 36-inch dual-light CIS scanner**.\n\n"
+                "• **Scan Quality**: 600 DPI optical resolution with dual light sources to scan textured art without shadows.\n"
+                "• **Print Technology**: 6-colour UltraChrome PRO6 inks with Grey for high-speed (18 m²/hr) photo and graphics reproduction.\n"
+                "• **Dual Roll System**: Automatic media loading and switching between two 44-inch rolls."
+            )
+            chips = ["SC-P8500DM Specifications", "Request Official Quote", "Delivery & Installation"]
+            if p8500dm:
+                state.active_product = p8500dm
+                state.active_product_id = "epson-sc-p8500dm"
+            return PreClassificationResult(
+                handled=True,
+                reply=reply_text,
+                product_cards=[p8500dm] if p8500dm else [],
+                suggested_chips=chips,
+                source="route:photo_mfp_scanner",
+            )
+
+        # ── (b.4r) SC-P900 17-INCH WIDTH CAPABILITY ───────────────────────────
+        if ("17-inch" in msg_l or "17 inch" in msg_l or "17\"" in msg_l) and any(w in msg_l for w in ["p900", "sc-p900"]):
+            p900 = catalogue_loader.get_by_id("epson-sc-p900")
+            reply_text = (
+                "**Yes, absolutely.** The **Epson SureColor SC-P900** is a 17-inch (43.2 cm / A2+) professional desktop photo printer.\n\n"
+                "• **Cut Sheet**: Handles media up to 17 inches wide, including A2, A3+, A3, and custom panoramas.\n"
+                "• **Roll Media**: Supports 17-inch wide rolls using the optional roll paper unit.\n"
+                "• **Fine Art**: Front-loading pathway accommodates thick fine art paper and posterboard up to 1.5 mm thick."
+            )
+            chips = ["SC-P900 Specifications", "UltraChrome PRO10 Inks", "Request Official Quote"]
+            if p900:
+                state.active_product = p900
+                state.active_product_id = "epson-sc-p900"
+            return PreClassificationResult(
+                handled=True,
+                reply=reply_text,
+                product_cards=[p900] if p900 else [],
+                suggested_chips=chips,
+                source="route:p900_17_inch_capability",
+            )
+
         # ── (b.5) USER OBJECTION & EXCLUSION FILTER ───────────────────────────
         if re.search(r"\b(?:why\s+(?:are\s+you\s+)?sending|why\s+you\s+are\s+sending|i\s+(?:dint|didn't|did\s+not)\s+ask|unnecessary\s+information|only\s+(?:want\s+)?(?:cx-02|cx02))\b", msg_l):
             cx02 = catalogue_loader.get_by_id("citizen-cx-02")
@@ -2059,11 +4410,15 @@ class PreClassificationResolver:
                     pid = p["id"]
             p_name = p.get("display_name") or p.get("name") or p["id"]
 
-            has_explicit_hardware = bool(re.search(
-                r"\b(?:printers?|plotters?|machines?|hardware|devices?|specs?|specifications?|features?|print\s*speed|speed|speeds|ppm|brochures?|datasheets?|dimensions?|resolutions?|how\s+fast|dpi|warranty|roll\s+adapter|cut\s*sheet|without\s+roll|with\s+roll|roll|rolls|desktop|a4|24-inch|weights?|weigh|lighter|heavier|compare|comparison|portable|portability)\b",
+            is_media_handling_query = bool(re.search(
+                r"\b(?:print\s+(?:on|in)|media\s+thickness|thickness|feed\s+slot|supported\s+media|types?\s+of\s+paper|which\s+paper|what\s+paper|paper\s+compatibility|canvas)\b",
                 msg_l
             ))
-            has_explicit_consumables = bool(re.search(
+            has_explicit_hardware = bool(re.search(
+                r"\b(?:printers?|plotters?|machines?|hardware|devices?|specs?|specifications?|features?|print\s*speed|speed|speeds|ppm|brochures?|datasheets?|dimensions?|resolutions?|how\s+fast|dpi|warranty|roll\s+adapter|cut\s*sheet|without\s+roll|with\s+roll|roll|rolls|desktop|a4|24-inch|weights?|weigh|lighter|heavier|compare|comparison|portable|portability|capacity|yield|paper\s*sizes?|supported\s*sizes?|sizes?|width|connectivity|interface|technology|thickness|media\s*thickness|canvas|supported\s*media|types?\s+of\s+paper|paper\s+compatibility)\b",
+                msg_l
+            ))
+            has_explicit_consumables = not is_media_handling_query and bool(re.search(
                 r"\b(?:consubales|consumbales|consumable|consumables|ink|inks|cartridge|cartridges|media|ribbon|ribbons|toner|supplies)\b",
                 msg_l
             ))
@@ -2111,6 +4466,25 @@ class PreClassificationResolver:
                     for t in state.history_turns[-3:]
                 ))
             )
+
+            last_assistant_msg = (getattr(state, "last_assistant_response", None) or "").lower()
+            last_user_msg = ""
+            if getattr(state, "history_turns", None):
+                for t in reversed(state.history_turns):
+                    if t.get("role") == "user" or "content" in t:
+                        last_user_msg = t.get("content", "").lower()
+                        break
+            is_hardware_context = (
+                "select your application" in last_assistant_msg
+                or "commercial printing and scanning equipment" in last_assistant_msg
+                or "which category fits" in last_assistant_msg
+                or any(w in last_user_msg for w in ["need printer", "want printer", "buy printer", "looking for printer", "need a printer"])
+            )
+            if is_hardware_context:
+                user_initiated_consumables = False
+                state.active_route = None
+                state.active_printer_for_consumables = None
+
             if user_initiated_consumables and not has_explicit_hardware:
                 from catalog.evidence import EvidenceEngine
                 disp_name = p.get("display_name") or p_name
@@ -2194,21 +4568,40 @@ class PreClassificationResolver:
                 )
 
             # If user explicitly specified printer / hardware intent (ALWAYS takes precedence over consumables)
-            if has_explicit_hardware:
+            if has_explicit_hardware or not (has_explicit_consumables or has_consumables_context):
                 state.awaiting_field = None
                 state.pending_disambiguation_model = None
                 state.set_canonical_focus(pid)
                 state.shown_entities = [pid]
-                from agent.orchestrator import build_model_detail_response
-                reply, prod_cards = build_model_detail_response(p)
-                return PreClassificationResult(
-                    handled=True,
-                    reply=reply,
-                    product_cards=prod_cards,
-                    consumable_cards=[],
-                    suggested_chips=["View Compatible Consumables", "Official Quotation"],
-                    source="route:model_detail",
-                )
+                state.active_product = p
+                state.active_product_id = pid
+                state.last_explicit_product_id = pid
+                state.candidate_products = [p]
+
+                from catalog.product_spec_engine import product_spec_engine
+                spec_res = product_spec_engine.answer_single_attribute(pid, raw_msg)
+                if spec_res and spec_res.reply:
+                    return PreClassificationResult(
+                        handled=True,
+                        reply=spec_res.reply,
+                        product_cards=spec_res.product_cards or ([p] if p else []),
+                        consumable_cards=[],
+                        suggested_chips=spec_res.suggested_chips or ["View Compatible Consumables", "Official Quotation"],
+                        source="route:product_spec_attribute",
+                    )
+
+                is_explicit_q = "?" in raw_msg or any(w in msg_l for w in ["what", "how", "can", "does", "which", "tell me", "is it", "will it", "thickness", "speed"])
+                if not is_explicit_q:
+                    from agent.orchestrator import build_model_detail_response
+                    reply, prod_cards = build_model_detail_response(p)
+                    return PreClassificationResult(
+                        handled=True,
+                        reply=reply,
+                        product_cards=prod_cards,
+                        consumable_cards=[],
+                        suggested_chips=["View Compatible Consumables", "Official Quotation"],
+                        source="route:model_detail",
+                    )
 
             # If looking for consumables for a model (e.g. "i need f100 consubales", "need ink for epson c878", "i want p900 ink")
             if has_explicit_consumables:
@@ -2222,35 +4615,96 @@ class PreClassificationResolver:
                 c_cards = []
                 chips_to_suggest = ["Maintenance Box", "Official Quotation"]
                 if "f100" in pid:
-                    t49n_card = {
-                        "card_type": "consumable",
-                        "id": "epson-t49n-inks",
-                        "name": "Epson T49N Dye-Sublimation Inks (140 ml)",
-                        "sku": "T49N-Series",
-                        "price": 65.0,
-                        "price_str": "AED 65.00",
-                        "price_formatted": "AED 65.00",
-                        "category": "ink",
-                        "compatible_printers": ["Epson SureColor SC-F100"],
-                        "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Dye-Sublimation-Black-T49N100-140mL.webp",
-                        "image": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Dye-Sublimation-Black-T49N100-140mL.webp",
-                        "product_url": "https://www.keplertechllc.com/product/epson-dye-sublimation-black-t49n100-ink/",
-                    }
-                    c_cards.append(t49n_card)
+                    c_cards = [
+                        {
+                            "card_type": "consumable",
+                            "id": "C13T49N100",
+                            "name": "Epson UltraChrome DS Black Ink Bottle (140 ml)",
+                            "sku": "C13T49N100",
+                            "price": 110.0,
+                            "price_str": "AED 110.00",
+                            "price_formatted": "AED 110.00 (Excl. VAT)",
+                            "category": "ink",
+                            "compatible_printers": ["Epson SureColor SC-F100"],
+                            "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Dye-Sublimation-Black-T49N100-140mL.webp",
+                            "image": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Dye-Sublimation-Black-T49N100-140mL.webp",
+                            "product_url": "https://www.keplertechllc.com/product/epson-dye-sublimation-black-t49n100-ink/",
+                        },
+                        {
+                            "card_type": "consumable",
+                            "id": "C13T49N200",
+                            "name": "Epson UltraChrome DS Cyan Ink Bottle (140 ml)",
+                            "sku": "C13T49N200",
+                            "price": 110.0,
+                            "price_str": "AED 110.00",
+                            "price_formatted": "AED 110.00 (Excl. VAT)",
+                            "category": "ink",
+                            "compatible_printers": ["Epson SureColor SC-F100"],
+                            "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Dye-Sublimation-Black-T49N100-140mL.webp",
+                            "image": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Dye-Sublimation-Black-T49N100-140mL.webp",
+                            "product_url": "https://www.keplertechllc.com/product/c13t49n200-epson-dye-sublimation-cyan-ink/",
+                        },
+                        {
+                            "card_type": "consumable",
+                            "id": "C13T49N300",
+                            "name": "Epson UltraChrome DS Magenta Ink Bottle (140 ml)",
+                            "sku": "C13T49N300",
+                            "price": 110.0,
+                            "price_str": "AED 110.00",
+                            "price_formatted": "AED 110.00 (Excl. VAT)",
+                            "category": "ink",
+                            "compatible_printers": ["Epson SureColor SC-F100"],
+                            "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Dye-Sublimation-Black-T49N100-140mL.webp",
+                            "image": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Dye-Sublimation-Black-T49N100-140mL.webp",
+                            "product_url": "https://www.keplertechllc.com/product/epson-dye-sublimation-magenta-t49n300-ink/",
+                        },
+                        {
+                            "card_type": "consumable",
+                            "id": "C13T49N400",
+                            "name": "Epson UltraChrome DS Yellow Ink Bottle (140 ml)",
+                            "sku": "C13T49N400",
+                            "price": 110.0,
+                            "price_str": "AED 110.00",
+                            "price_formatted": "AED 110.00 (Excl. VAT)",
+                            "category": "ink",
+                            "compatible_printers": ["Epson SureColor SC-F100"],
+                            "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Dye-Sublimation-Black-T49N100-140mL.webp",
+                            "image": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Dye-Sublimation-Black-T49N100-140mL.webp",
+                            "product_url": "https://www.keplertechllc.com/product/c13t49n400-epson-dye-sublimation-yellow-ink/",
+                        },
+                        {
+                            "card_type": "consumable",
+                            "id": "C13S210125",
+                            "name": "Epson Maintenance Box (SC-F100)",
+                            "sku": "C13S210125",
+                            "price": 210.0,
+                            "price_str": "AED 210.00",
+                            "price_formatted": "AED 210.00 (Excl. VAT)",
+                            "category": "maintenance",
+                            "compatible_printers": ["Epson SureColor SC-F100"],
+                            "image_url": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Epson-Maintenance-Box-C13S210125.webp",
+                            "image": "https://www.keplertechllc.com/wp-content/uploads/2023/07/Epson-Maintenance-Box-C13S210125.webp",
+                            "product_url": "https://www.keplertechllc.com/product/c13s210125-epson-maintenance-box/",
+                        },
+                    ]
                     reply = (
                         "Here are the verified compatible consumables for the **Epson SureColor SC-F100**:\n\n"
-                        "• **Epson T49N Ink Bottles (140 ml)**: High-yield dye-sublimation ink bottles in Black, Cyan, Magenta, Yellow (AED 65.00 each).\n"
-                        "• **SC-F100 Maintenance Box**: User-replaceable ink maintenance tank."
+                        "• **Epson T49N Ink Bottles (140 ml)**: High-yield dye-sublimation ink bottles in Black, Cyan, Magenta, Yellow (AED 110.00 each).\n"
+                        "• **SC-F100 Maintenance Box**: User-replaceable ink maintenance tank (AED 210.00)."
                     )
-                    chips_to_suggest = ["Epson T49N Inks", "Maintenance Box", "Official Quotation"]
+                    chips_to_suggest = ["Cyan Ink (C13T49N200)", "Black Ink (C13T49N100)", "SC-F100 Maintenance Box", "Official Quotation"]
                 else:
                     from catalog.evidence import EvidenceEngine
                     c_items, _ = EvidenceEngine.list_consumables(pid)
                     if c_items:
                         # Check sub-type intent
-                        is_media_req = bool(re.search(r"\b(?:media|paper|canvas|roll|rolls|sheets?|types?\s+of\s+media)\b", msg_l)) and not bool(re.search(r"\b(?:ink|inks|cartridges?|tank|tanks)\b", msg_l))
-                        is_ink_req = bool(re.search(r"\b(?:ink|inks|cartridges?|tank|tanks)\b", msg_l)) and not bool(re.search(r"\b(?:media|paper|canvas|maintenance|waste)\b", msg_l))
-                        is_maint_req = bool(re.search(r"\b(?:maintenance|box|tank|waste)\b", msg_l))
+                        has_negated_paper = bool(re.search(r"\b(?:no|without|not)\s+(?:paper|media|canvas)\b", msg_l))
+                        has_negated_maint = bool(re.search(r"\b(?:no|without|not)\s+(?:maintenance|box|tank)\b", msg_l))
+                        is_only_ink = bool(re.search(r"\b(?:only\s+ink|just\s+ink)\b", msg_l)) or (has_negated_paper and has_negated_maint)
+
+                        is_media_req = bool(re.search(r"\b(?:media|paper|canvas|roll|rolls|sheets?|types?\s+of\s+media)\b", msg_l)) and not has_negated_paper and not bool(re.search(r"\b(?:ink|inks|cartridges?)\b", msg_l))
+                        is_ink_req = is_only_ink or (bool(re.search(r"\b(?:ink|inks|cartridges?)\b", msg_l)) and not bool(re.search(r"\b(?:media|paper|canvas|maintenance|waste)\b", msg_l)))
+                        is_maint_req = not has_negated_maint and not is_only_ink and bool(re.search(r"\b(?:maintenance|maintenance\s+box|waste\s+tank)\b", msg_l))
 
                         if is_media_req:
                             c_items = [

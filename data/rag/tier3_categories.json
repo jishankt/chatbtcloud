@@ -1,0 +1,164 @@
+{
+  "tier": "tier3_categories",
+  "title": "Category Consultation, Application Sizing & Volume Guidelines",
+  "categories": {
+    "photography_and_fine_art": {
+      "display_name": "Professional Photography & Fine Art Printing",
+      "overview": "Engineered for professional photographers, art galleries, portrait studios, and fine art reproduction startups requiring archival museum-grade print stability and 100% color accuracy.",
+      "format_and_sizing_guide": [
+        {
+          "format": "13-inch Desktop (A3+)",
+          "typical_user": "Independent photographers, photography enthusiasts, portfolio presentation",
+          "recommended_models": ["Epson SureColor SC-P700"],
+          "specs_summary": "13-inch maximum width, UltraChrome PRO10 ink, compact desktop chassis."
+        },
+        {
+          "format": "17-inch Desktop & Startup Studio (A2+)",
+          "typical_user": "Commercial art startups, portrait studios, fine art printmakers entering the market in Dubai",
+          "recommended_models": ["Epson SureColor SC-P900"],
+          "specs_summary": "17-inch maximum width (A2+, A2, A3+, A3, A4, Letter), 10-color UltraChrome PRO10 ink with Black Enhance Overcoat (BEO), dedicated Photo/Matte Black nozzles, optional roll paper unit."
+        },
+        {
+          "format": "24-inch Professional Studio",
+          "typical_user": "Commercial photography labs, graphics agencies, fine art publishing houses",
+          "recommended_models": ["Epson SureColor SC-P6500", "Epson SureColor SC-P7500"],
+          "specs_summary": "24-inch roll width, 12-color UltraChrome PRO12 (on P7500) with 99% Pantone coverage, dual roll capability (on P6500D)."
+        },
+        {
+          "format": "44-inch Professional Gallery & Production",
+          "typical_user": "Fine art reproduction ateliers, museum exhibitions, high-end gallery edition printers",
+          "recommended_models": ["Epson SureColor SC-P8500D", "Epson SureColor SC-P9500"],
+          "specs_summary": "44-inch roll width (1118 mm), supports 1.5mm thick cotton rag fine art paper via straight-through paper path, dual roll with automatic roll switching and take-up reel."
+        }
+      ],
+      "media_compatibility": {
+        "thick_cotton_rag": "Epson SureColor P-Series printers (including SC-P900, SC-P7500, SC-P9500) feature dedicated fine art straight media paths capable of feeding thick cotton rag papers up to 1.5 mm thickness without curling or head strikes.",
+        "compatible_substrates": [
+          "100% Cotton Rag Smooth and Textured Papers (up to 1.5 mm thickness)",
+          "Museum Quality Archival Matte and Velvet Fine Art Papers",
+          "Traditional Darkroom Luster, Glossy, and Metallic Photo Papers",
+          "Artist Canvas (Matte and Satin for gallery wraps)",
+          "Adhesive Synthetics, Vinyl, and Proofing Papers"
+        ]
+      }
+    },
+    "technical_cad_and_gis": {
+      "display_name": "Technical CAD, Architecture, Engineering & GIS Plotters",
+      "overview": "Engineered for architecture, engineering, construction (AEC), and GIS mapping professionals who demand precise 0.02 mm line accuracy, fast output turnaround, and smudge-resistant archival blueprints.",
+      "format_and_sizing_guide": [
+        {
+          "format": "24-inch (A1 Format)",
+          "typical_user": "Small architectural practices, on-site construction trailers, boutique engineering firms",
+          "recommended_models": ["Epson SureColor SC-T3100"],
+          "specs_summary": "Prints A1 blueprint in 34 seconds, ultra-compact desktop or stand-mounted design, 4-color UltraChrome XD2 all-pigment ink."
+        },
+        {
+          "format": "36-inch (A0 Format)",
+          "typical_user": "Standard engineering consultancies, architectural firms, contractors submitting municipal plans in Dubai",
+          "recommended_models": ["Epson SureColor SC-T5100 (Print-Only)", "Epson SureColor SC-T5400M (MFP with Integrated 36″ Scanner)"],
+          "specs_summary": "Prints full A0/36-inch drawings. SC-T5400M integrates a 36″ 600 DPI optical CIS scanner directly on top for copying and digitizing marked-up blueprints at 4.5 ips color."
+        },
+        {
+          "format": "44-inch (High-Volume Civil & GIS)",
+          "typical_user": "Large civil infrastructure consultants, regional mapping authorities, high-throughput plan printing centers",
+          "recommended_models": ["Epson SureColor SC-T7700D"],
+          "specs_summary": "44-inch dual roll with automatic roll switching, compact flat-top design, 6-color UltraChrome XD3 ink including red for vivid CAD highlights."
+        }
+      ],
+      "workload_matching": {
+        "daily_volume_40_to_60_blueprints": "For a daily volume of 40–60 blueprints per day with scanning needs, the **Epson SureColor SC-T5400M** is the exact recommended model under AED 25,000. It produces an A1 plot in just 22 seconds and easily handles up to 100+ drawings daily."
+      }
+    },
+    "office_and_enterprise": {
+      "display_name": "Office & Enterprise High-Speed Printing",
+      "overview": "PrecisionCore Heat-Free business multifunction printers replacing inefficient laser copiers with lower energy consumption, minimal intervention, and predictable low page costs.",
+      "volume_and_duty_cycle_guide": [
+        {
+          "tier": "Low Volume Office (< 50 pages/day)",
+          "format": "A4 Multifunction",
+          "recommended_models": ["Epson WorkForce Pro WF-C5890 DWF"],
+          "specs_summary": "25 ppm mono / colour, 4800 x 1200 DPI, duplex print/scan/copy/fax, high-yield ink packs up to 10,000 pages."
+        },
+        {
+          "tier": "Departmental Medium Volume (50 to 200 pages/day)",
+          "format": "A3 Multifunction",
+          "recommended_models": ["Epson WorkForce Pro WF-C878R DWF", "Epson WorkForce Pro WF-C879R DWF"],
+          "specs_summary": "25–35 ppm, A3+ format support, Replaceable Ink Pack System (RIPS) delivering up to 86,000 mono / 50,000 colour pages without ink changes."
+        },
+        {
+          "tier": "High-Volume Enterprise (200+ pages/day / 5,000+ copies/month)",
+          "format": "A3 Enterprise Stationary Line-Head",
+          "recommended_models": ["Epson WorkForce Enterprise AM-C4000 (40 ppm)", "Epson WorkForce Enterprise AM-C5000 (50 ppm)", "Epson WorkForce Enterprise AM-C6000 (60 ppm)"],
+          "specs_summary": "Stationary linehead design with ultra-fast single-pass duplex scanning at 120 ipm, rated for recommended monthly volumes of 5,000 to 20,000 pages and maximum duty cycles up to 40,000–60,000 pages."
+        }
+      ],
+      "consultative_logic": {
+        "monthly_volume_vs_duty_cycle": "When a customer requests a printer for 5,000 copies per month and is recommended a machine with a 40,000 duty cycle (like the AM-C4000/C5000): In commercial enterprise printing, 'monthly volume' (5,000 copies/month) represents the customer's typical operating workload, while 'duty cycle' (40,000 pages/month) represents the manufacturer's maximum stress ceiling. Sizing equipment at 15–20% of its peak duty cycle provides essential engineering headroom, eliminating paper jams, component wear, and ensuring uninterrupted 5+ year operational life."
+      }
+    },
+    "dye_sublimation": {
+      "display_name": "Dye-Sublimation Apparel & Promotional Merchandise",
+      "overview": "Turnkey dye-sublimation systems utilizing UltraChrome DS inks for producing vibrant custom sportswear, polyester apparel, promotional mugs, phone cases, and soft signage.",
+      "format_guide": [
+        {
+          "format": "A4 Desktop Sublimation",
+          "recommended_model": "Epson SureColor SC-F100",
+          "ideal_applications": "Promotional mugs, personalized photo gifts, coasters, metal plaques, and small cut-sheet T-shirt transfers.",
+          "ink_system": "Genuine T49N 140ml refillable ink bottles, UltraChrome DS ink."
+        },
+        {
+          "format": "24-inch Roll Sublimation",
+          "recommended_model": "Epson SureColor SC-F500",
+          "ideal_applications": "Sportswear, all-over polyester T-shirts, mousepads, flags, and home decor soft goods.",
+          "ink_system": "24-inch roll feed with auto-sheet feeder, 140ml ink bottles, Wi-Fi connectivity."
+        }
+      ]
+    },
+    "document_scanners": {
+      "display_name": "Dedicated Professional Document Scanners",
+      "overview": "High-throughput dedicated document capture systems designed for paper records archiving, OCR indexing, and legal/financial batch processing. Note: These are dedicated scanning devices, not printers.",
+      "workload_guide": [
+        {
+          "daily_volume": "5,000 documents per day",
+          "recommended_model": "Epson WorkForce DS-60000 (A3 Flatbed + 200-Sheet ADF)",
+          "specs_summary": "40 ppm / 80 ipm scanning speed, 600 x 600 optical DPI, rated for 5,000 pages/day duty cycle, large A3 flatbed platen for bound books, legal registers, and fragile documents plus 200-sheet ultrasonic ADF.",
+          "commercial_range": "AED 7,500 – AED 9,500 (Excl. VAT), perfectly fitting AED 8,000 budgets."
+        },
+        {
+          "daily_volume": "8,000 to 10,000 documents per day",
+          "recommended_model": "Epson WorkForce DS-70000 (Heavy-Duty A3 Flatbed + ADF)",
+          "specs_summary": "70 ppm / 140 ipm, rated for up to 8,000–10,000 pages/day duty cycle, 200-sheet ADF with heavy-duty feed rollers."
+        },
+        {
+          "daily_volume": "30,000 documents per day (High-Speed Production)",
+          "recommended_model": "Epson WorkForce DS-30000 (Compact A3 Sheet-fed)",
+          "specs_summary": "70 ppm / 140 ipm, 30,000 pages/day duty cycle, ultra-compact desktop footprint (5.8 kg), 120-sheet ADF."
+        }
+      ]
+    },
+    "event_photo_booth": {
+      "display_name": "Event Photo Booth & Kiosk Printing",
+      "overview": "Rugged, portable dye-sublimation photo printers designed specifically for weddings, corporate events, parties, and unattended retail photo kiosks.",
+      "models_guide": [
+        {
+          "model": "Citizen CZ-01",
+          "form_factor": "Ultra-Compact Desktop (weighs only 5.8 kg)",
+          "ideal_use": "Mobile photo booths, pop-up events, tight booth enclosures.",
+          "print_sizes": "4x6″, 4.5x8″ prints; front-loading media."
+        },
+        {
+          "model": "Citizen CX-02",
+          "form_factor": "Industry Gold Standard Event Printer",
+          "ideal_use": "Event photographers, photobooth rental companies, weddings.",
+          "yield": "400 prints per roll (4x6″); also supports 6x8″ and perforated media with driver-selected glossy or matte finish."
+        },
+        {
+          "model": "Citizen CY-02",
+          "form_factor": "High-Capacity Kiosk Workhorse",
+          "ideal_use": "Amusement parks, shopping malls, high-traffic unattended photo kiosks.",
+          "yield": "700 prints per roll (4x6″), minimizing roll change intervals during busy events."
+        }
+      ]
+    }
+  }
+}

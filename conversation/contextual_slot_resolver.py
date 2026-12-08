@@ -119,15 +119,21 @@ class ContextualSlotResolver:
                 reqs["functions"] = ["print", "scan", "copy"]
                 return reqs, corrections
 
-        # 2. Print Width (Technical CAD or Large Format)
+        # 2. Print Width (Technical CAD or Large Format / Photography)
         if awaiting_field in ("print_width", "photography_print_width"):
-            # Direct bare numbers
-            # Check numbers in descending order (largest size drives the filter)
-            nums = [int(n) for n in re.findall(r"\b(13|17|24|36|44|64|65)\b", text_l)]
+            # Direct bare numbers or numbers with quote/inch symbols (e.g. 13, 13', 13", 13″)
+            raw_num_tuples = re.findall(r"(?:\b(13|17|24|36|44|64|65)\b|\b(13|17|24|36|44|64|65)[\'\"″”’])", text_l)
+            nums = [int(n[0] or n[1]) for n in raw_num_tuples if (n[0] or n[1])]
             if nums:
                 width_val = max(64 if n == 65 else n for n in nums)
                 reqs["print_width"] = width_val
-                if width_val == 24:
+                if awaiting_field == "photography_print_width":
+                    reqs["photography_print_width"] = width_val
+                if width_val == 13:
+                    reqs["paper_size"] = "a3"
+                elif width_val == 17:
+                    reqs["paper_size"] = "a2"
+                elif width_val == 24:
                     reqs["paper_size"] = "a1"
                 elif width_val == 36:
                     reqs["paper_size"] = "a0"
@@ -135,45 +141,73 @@ class ContextualSlotResolver:
                     reqs["paper_size"] = "64-inch"
                 return reqs, corrections
 
-            # Explicit size labels checked in descending order: 44/B0 > 36/A0 > 24/A1 > 17/A2 > 13/A3
-            if any(k in text_l for k in ["64-inch", '64"', "64 inch"]):
+            # Explicit size labels checked in descending order: 64 > 44/B0 > 36/A0 > 24/A1 > 17/A2 > 13/A3
+            if any(k in text_l for k in ["64-inch", '64"', "64'", "64 inch"]):
                 reqs["print_width"] = 64
                 reqs["paper_size"] = "64-inch"
+                if awaiting_field == "photography_print_width":
+                    reqs["photography_print_width"] = 64
                 return reqs, corrections
-            if any(k in text_l for k in ["44-inch", '44"', "44 inch", "b0", "wide", "widest", "extra wide"]):
+            if any(k in text_l for k in ["44-inch", '44"', "44'", "44 inch", "b0", "wide", "widest", "extra wide"]):
                 reqs["print_width"] = 44
+                if awaiting_field == "photography_print_width":
+                    reqs["photography_print_width"] = 44
                 return reqs, corrections
-            if any(k in text_l for k in ["a0", "36-inch", '36"', "36 inch", "a0 size"]):
+            if any(k in text_l for k in ["a0", "36-inch", '36"', "36'", "36 inch", "a0 size"]):
                 reqs["print_width"] = 36
                 reqs["paper_size"] = "a0"
+                if awaiting_field == "photography_print_width":
+                    reqs["photography_print_width"] = 36
                 return reqs, corrections
-            if any(k in text_l for k in ["a1", "24-inch", '24"', "24 inch", "a1 size"]):
+            if any(k in text_l for k in ["a1", "24-inch", '24"', "24'", "24 inch", "a1 size"]):
                 reqs["print_width"] = 24
                 reqs["paper_size"] = "a1"
+                if awaiting_field == "photography_print_width":
+                    reqs["photography_print_width"] = 24
                 return reqs, corrections
-            if any(k in text_l for k in ["17-inch", '17"', "17 inch", "a2+", "a2"]):
+            if any(k in text_l for k in ["17-inch", '17"', "17'", "17 inch", "a2+", "a2"]):
                 reqs["print_width"] = 17
                 reqs["paper_size"] = "a2"
+                if awaiting_field == "photography_print_width":
+                    reqs["photography_print_width"] = 17
                 return reqs, corrections
-            if any(k in text_l for k in ["13-inch", '13"', "13 inch", "a3+", "a3"]):
+            if any(k in text_l for k in ["13-inch", '13"', "13'", "13 inch", "a3+", "a3"]):
                 reqs["print_width"] = 13
                 reqs["paper_size"] = "a3"
+                if awaiting_field == "photography_print_width":
+                    reqs["photography_print_width"] = 13
+                return reqs, corrections
+
+            # Desktop keyword resolution in photo context: maps to 13" desktop (SC-P700)
+            if any(k in text_l for k in ["desktop", "desktop one", "compact desktop", "desktop photo", "tabletop"]):
+                reqs["print_width"] = 13
+                reqs["paper_size"] = "a3"
+                reqs["photo_form_factor"] = "desktop"
+                reqs["model_preference"] = "sc-p700"
+                if awaiting_field == "photography_print_width":
+                    reqs["photography_print_width"] = 13
                 return reqs, corrections
 
             # Relative size vocabulary — mirrors how users think about chip options
             # "large" / "biggest" → 44-inch (widest standard CAD width)
             if any(k in text_l for k in ["large", "largest", "big", "biggest", "wider", "44 inch"]):
                 reqs["print_width"] = 44
+                if awaiting_field == "photography_print_width":
+                    reqs["photography_print_width"] = 44
                 return reqs, corrections
             # "medium" / "mid" → 36-inch (A0, the mid-range option)
             if any(k in text_l for k in ["medium", "mid", "middle", "moderate", "average"]):
                 reqs["print_width"] = 36
                 reqs["paper_size"] = "a0"
+                if awaiting_field == "photography_print_width":
+                    reqs["photography_print_width"] = 36
                 return reqs, corrections
             # "small" / "narrow" → 24-inch (A1, smallest standard CAD width)
             if any(k in text_l for k in ["small", "smallest", "narrow", "narrowest", "compact"]):
                 reqs["print_width"] = 24
                 reqs["paper_size"] = "a1"
+                if awaiting_field == "photography_print_width":
+                    reqs["photography_print_width"] = 24
                 return reqs, corrections
 
         # 3. Photo Form Factor (Compact vs Large Format)

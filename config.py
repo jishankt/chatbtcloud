@@ -16,7 +16,8 @@ if not (raw_ollama_url.startswith("http://") or raw_ollama_url.startswith("https
     raw_ollama_url = f"http://{raw_ollama_url}"
 
 OLLAMA_BASE_URL = raw_ollama_url
-DEFAULT_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:latest")
+OLLAMA_API_KEY = os.getenv("OLLAMA_API_KEY", "").strip()
+DEFAULT_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:14b")
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "nomic-embed-text:latest")
 USE_NEURAL_EMBEDDINGS = os.getenv("USE_NEURAL_EMBEDDINGS", "true").lower() in ("true", "1", "yes")
 
@@ -83,7 +84,7 @@ CORS_ORIGINS = os.getenv(
     "http://localhost:5050,http://127.0.0.1:5050,http://localhost:5055,http://127.0.0.1:5055,https://keplertech.ae"
 ).split(",")
 MAX_REQUEST_BYTES = int(os.getenv("MAX_REQUEST_BYTES", 64 * 1024))
-TIMEOUT_SECONDS = int(os.getenv("OLLAMA_TIMEOUT", "60"))
+TIMEOUT_SECONDS = int(os.getenv("OLLAMA_TIMEOUT", "120"))
 
 # Rate Limiting Configuration
 RATE_LIMIT_ENABLED = os.getenv("RATE_LIMIT_ENABLED", "True").lower() == "true"
@@ -105,20 +106,23 @@ OLLAMA_MANDATORY_FOR_READY = os.getenv("OLLAMA_MANDATORY_FOR_READY", "False").lo
 
 
 # Advanced Ollama settings for /api/chat methods
-LLM_TIMEOUT_SECONDS = float(os.getenv("LLM_TIMEOUT_SECONDS", "20.0"))
-OLLAMA_CONNECT_TIMEOUT = float(os.getenv("OLLAMA_CONNECT_TIMEOUT", "2.5"))
+LLM_TIMEOUT_SECONDS = float(os.getenv("LLM_TIMEOUT_SECONDS", "120.0"))
+LLM_STANDARD_TIMEOUT = float(os.getenv("LLM_STANDARD_TIMEOUT", "30.0"))
+LLM_EXTENDED_TIMEOUT = float(os.getenv("LLM_EXTENDED_TIMEOUT", "90.0"))
+LATENCY_CHECKIN_THRESHOLD_SECONDS = float(os.getenv("LATENCY_CHECKIN_THRESHOLD_SECONDS", "30.0"))
+OLLAMA_CONNECT_TIMEOUT = float(os.getenv("OLLAMA_CONNECT_TIMEOUT", "15.0"))
 OLLAMA_READ_TIMEOUT = float(os.getenv("OLLAMA_READ_TIMEOUT", str(LLM_TIMEOUT_SECONDS)))
 OLLAMA_MAX_RETRIES = int(os.getenv("OLLAMA_MAX_RETRIES", "1"))
 raw_keep_alive = os.getenv("OLLAMA_KEEP_ALIVE", "24h").strip()
 OLLAMA_KEEP_ALIVE = -1 if raw_keep_alive in ("-1", "-1s") else raw_keep_alive
-OLLAMA_NUM_CTX = int(os.getenv("OLLAMA_NUM_CTX", "4096"))
+OLLAMA_NUM_CTX = int(os.getenv("OLLAMA_NUM_CTX", "16384"))
 OLLAMA_TEMPERATURE = float(os.getenv("OLLAMA_TEMPERATURE", "0.0"))
 OLLAMA_TOP_P = float(os.getenv("OLLAMA_TOP_P", "0.8"))
 OLLAMA_CLASSIFIER_TEMPERATURE = float(os.getenv("OLLAMA_CLASSIFIER_TEMPERATURE", str(OLLAMA_TEMPERATURE)))
-OLLAMA_RESPONSE_TEMPERATURE = float(os.getenv("OLLAMA_RESPONSE_TEMPERATURE", str(OLLAMA_TEMPERATURE)))
+OLLAMA_RESPONSE_TEMPERATURE = float(os.getenv("OLLAMA_RESPONSE_TEMPERATURE", "0.2"))
 OLLAMA_CLASSIFIER_MODEL = os.getenv("OLLAMA_CLASSIFIER_MODEL", "qwen2.5:14b")
 OLLAMA_RESPONSE_MODEL = os.getenv("OLLAMA_RESPONSE_MODEL", DEFAULT_MODEL)
-OLLAMA_NUM_PREDICT = int(os.getenv("OLLAMA_NUM_PREDICT", "180"))
+OLLAMA_NUM_PREDICT = int(os.getenv("OLLAMA_NUM_PREDICT", "512"))
 THINKING_ENABLED = os.getenv("THINKING_ENABLED", "false").lower() == "true"
 
 # Offline Multi-Agent Jobs Configuration

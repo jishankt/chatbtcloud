@@ -1,0 +1,137 @@
+{
+  "tier": "tier2_brands",
+  "title": "Manufacturer Brand Technologies & Architectural Advantages",
+  "brands": {
+    "epson": {
+      "brand_name": "Epson",
+      "positioning": "Global pioneer in PrecisionCore Heat-Free printing, museum-grade UltraChrome pigment inks, and industrial MicroPiezo printheads.",
+      "core_technologies": [
+        {
+          "technology": "PrecisionCore Heat-Free Technology",
+          "description": "Unlike laser copiers that rely on high-temperature fuser rollers, Epson PrecisionCore uses piezoelectric elements to eject ink mechanically without generating heat.",
+          "advantages": [
+            "Up to 85% lower electrical power consumption compared to competitive laser MFPs",
+            "Zero warmup time from standby; first page out in as fast as 4.8 seconds",
+            "Dramatically fewer consumable replacement parts (no drums, fusers, or transfer belts to replace)",
+            "High reliability and continuous sustained throughput without thermal throttling"
+          ]
+        },
+        {
+          "technology": "MicroPiezo Printhead Architecture",
+          "description": "Permanent mechanical printhead engineered with ultra-high nozzle density and Variable Sized Droplet Technology (VSDT) down to 3.5 picoliters.",
+          "advantages": [
+            "Permanent printhead does not degrade with heat like thermal bubble-jet printheads",
+            "Laser-sharp alphanumeric text, 0.02 mm minimum CAD line width, and seamless tonal gradients"
+          ]
+        },
+        {
+          "technology": "UltraChrome Pigment & Dye-Sublimation Ink Systems",
+          "description": "Proprietary formulated ink chemistries tailored for each professional application.",
+          "variants": [
+            {
+              "name": "UltraChrome PRO10 / PRO12",
+              "application": "Professional Photography & Fine Art (SureColor P-Series)",
+              "highlights": "Dedicated Photo Black and Matte Black channels with zero black-switch ink waste. Includes Violet ink achieving up to 99% Pantone Formula Guide solid coated palette coverage. Black Enhance Overcoat (BEO) delivers unprecedented optical D-Max density and 200+ year museum archival permanence."
+            },
+            {
+              "name": "UltraChrome XD2 / XD3",
+              "application": "Technical CAD & GIS Blueprints (SureColor T-Series)",
+              "highlights": "All-pigment formulation for high water resistance, UV lightfastness, and smudge resistance. Crisp line work that resists highlighter smearing on job sites."
+            },
+            {
+              "name": "UltraChrome DS",
+              "application": "Textiles, Sportswear & Merchandise (SureColor F-Series)",
+              "highlights": "Vibrant dye-sublimation ink for polyester fabrics and coated hard substrates. Certified with OEKO-TEX Eco Passport, ensuring skin contact safety for adult and infant apparel."
+            },
+            {
+              "name": "DURABrite Ultra & RIPS Ink Packs",
+              "application": "Enterprise Departmental Office (WorkForce Pro & Enterprise)",
+              "highlights": "Fast-drying pigment ink packs yielding up to 86,000 pages per set. Resists water, highlighter, and smudging on plain office papers."
+            }
+          ]
+        }
+      ],
+      "product_families": [
+        {
+          "family": "SureColor P-Series",
+          "target": "Professional Fine Art, Gallery Photography, Studio Proofing",
+          "models": ["SC-P700 (13″)", "SC-P900 (17″)", "SC-P6500 / SC-P7500 (24″)", "SC-P8500D / SC-P9500 (44″)"],
+          "key_distinction": "Museum-grade color fidelity, up to 1.5mm thick cotton rag media support, dedicated Black channels."
+        },
+        {
+          "family": "SureColor T-Series",
+          "target": "Architects, Engineers, Construction (AEC), GIS Mapping",
+          "models": ["SC-T3100 (24″)", "SC-T5100 (36″)", "SC-T5400M (36″ MFP with integrated scanner)", "SC-T7700D (44″ dual-roll)"],
+          "key_distinction": "Fast line drawings, integrated 36″ 600 DPI scanner option, ultra-compact design with front-loading roll."
+        },
+        {
+          "family": "SureColor F-Series",
+          "target": "Sublimation Merchandise, Customized Apparel, Sportswear",
+          "models": ["SC-F100 (A4 desktop)", "SC-F500 (24″ roll)"],
+          "key_distinction": "Cost-effective high-yield refillable ink tanks (T49N 140ml bottles), turnkey sublimation solution."
+        },
+        {
+          "family": "WorkForce Enterprise AM-C Series",
+          "target": "Corporate Offices, Schools, High-Volume Document Workloads",
+          "models": ["AM-C4000 (40 ppm)", "AM-C5000 (50 ppm)", "AM-C6000 (60 ppm)"],
+          "key_distinction": "Stationary linehead design with single-pass duplex scanning and up to 40,000 to 60,000 page monthly duty cycle."
+        },
+        {
+          "family": "WorkForce DS Document Scanners",
+          "target": "Document Archiving, Legal Case Management, High-Throughput Batch Scanning",
+          "models": ["DS-60000 (A3 Flatbed + 200-sheet ADF)", "DS-70000 (Heavy-Duty A3 Flatbed)", "DS-30000 (Compact A3 Sheet-fed)"],
+          "key_distinction": "High-speed single-pass duplex scanning up to 70 ppm / 140 ipm with ultrasonic double-feed detection and flatbed glass for bound books."
+        }
+      ]
+    },
+    "citizen": {
+      "brand_name": "Citizen Systems",
+      "positioning": "World-leading Japanese manufacturer of dedicated dye-sublimation photo printers for mobile photo booths, event photography, and amusement kiosks.",
+      "core_technologies": [
+        {
+          "technology": "Dye-Sublimation Thermal Transfer Printing",
+          "description": "Utilizes a high-precision thermal printhead to vaporize cyan, magenta, yellow, and clear overcoat layers directly into glossy/matte receiver paper.",
+          "advantages": [
+            "Prints exit completely dry, instantly ready to handle with zero smudging",
+            "Protective laminate overcoat seals prints against fingerprints, UV fading, and liquid spills",
+            "No liquid ink or messy nozzles; immune to printhead clogging during transport",
+            "Rugged metal chassis engineered for mobile event transport and rental abuse"
+          ]
+        },
+        {
+          "technology": "Patented Driver-Controlled Print Finish Selection",
+          "description": "Unique firmware capability allowing operators to choose between Glossy, Matte, Fine Matte, or Luster finishes directly in the printer driver settings.",
+          "advantages": [
+            "No need to change expensive media rolls or ribbons to alter finish",
+            "Single roll produces glossy party prints or elegant matte portraiture seamlessly on the fly"
+          ]
+        },
+        {
+          "technology": "High-Speed Turnaround & Roll Yield Efficiency",
+          "description": "Designed for fast queue clearance at busy weddings, corporate galas, and festivals.",
+          "advantages": [
+            "Prints a standard 4×6″ photo in as fast as 8.4 seconds",
+            "High-capacity rolls: 400 prints per roll on CX-02, up to 700 prints per roll on CY-02"
+          ]
+        }
+      ],
+      "product_families": [
+        {
+          "model": "Citizen CZ-01",
+          "target": "Compact Mobile Photo Booths, Event Photographers on the Go",
+          "key_distinction": "Weighs only 5.8 kg, ultra-compact desktop footprint, supports 4×6″ and 4.5×8″ prints, ideal for tight booth enclosures."
+        },
+        {
+          "model": "Citizen CX-02",
+          "target": "Standard Event Photography, Photobooth Rental Fleets",
+          "key_distinction": "Industry gold standard, 400 prints/roll (4×6″), also supports 6×8″ and perforated media, ribbon rewind function to prevent waste."
+        },
+        {
+          "model": "Citizen CY-02",
+          "target": "High-Capacity Unattended Kiosks, Amusement Parks, Retail Malls",
+          "key_distinction": "Heavy-duty workhorse delivering 700 prints per roll (4×6″), minimizing roll change interruptions during high-traffic events."
+        }
+      ]
+    }
+  }
+}
