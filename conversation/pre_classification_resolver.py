@@ -1434,7 +1434,7 @@ class PreClassificationResolver:
         _has_extra_hw_specs = bool(re.search(r"\b(?:what\s+(?:sizes?|formats?|does\s+it\s+print)|supported\s+(?:sizes?|formats?)|weight|speed|dpi|resolution|dimensions?)\b", msg_l))
         is_cpp_q = (
             not _has_extra_hw_specs
-            and (bool(re.search(r"\b(?:cost\s+per\s+print|per\s+print\s+cost|running\s+cost|cost\s+per\s+page|cost\s+per\s+photo|pack\s+yield|yield\s+per\s+roll|prints\s+per\s+roll|prints\s+per\s+box)\b", msg_l)) or (("cost" in msg_l or "price" in msg_l) and any(w in msg_l for w in ["per print", "per page", "per photo", "yield"])))
+            and (bool(re.search(r"\b(?:cost\s+per\s+print|per\s+print\s+cost|print\s+cost|running\s+cost|cost\s+per\s+page|cost\s+per\s+photo|pack\s+yield|yield\s+per\s+roll|prints\s+per\s+roll|prints\s+per\s+box)\b", msg_l)) or (("cost" in msg_l or "price" in msg_l) and any(w in msg_l for w in ["per print", "per page", "per photo", "yield"])))
         )
         if is_cpp_q:
             cand_id = None
