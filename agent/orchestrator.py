@@ -8098,11 +8098,11 @@ class Orchestrator:
                 logger.warning(f"Response composition failed: {e}; using deterministic draft.")
             compose_duration_ms = (time.time() - compose_start) * 1000
 
-        # Partial LLM Naturalization: Express deterministic presets & recommendations naturally via LLM
-        # while preserving all verified model codes, prices, and specs via _preserves_verified_facts.
+        # Partial LLM Naturalization: Express ALL catalogue/product/qualification/recommendation drafts naturally via LLM
+        # while keeping product_cards/consumable_cards intact and preserving all verified model codes, prices, and specs.
         _allow_llm_polish = self._should_naturalize_response(source, reply) or (
-            source.startswith(("qualification:", "recommendation:", "route:policy_", "route:product_spec_attribute", "route:model_detail"))
-            and not source.startswith(("greeting:", "guardrail:", "security:", "handover:"))
+            source.startswith(("qualification:", "recommendation:", "route:"))
+            and not source.startswith(("greeting:", "guardrail:", "security:", "handover:", "route:comparison", "route:unverified_product", "route:latency_checkin"))
             and source != "unified:out_of_scope_redirect"
         )
         if not is_llm_generated_turn and reply and len(reply.strip()) > 30 and reply != STATIC_SAFE_REFUSAL and _allow_llm_polish:
@@ -8111,7 +8111,7 @@ class Orchestrator:
                 raw_message=raw_in,
                 reply=reply,
                 source=source,
-                timeout_seconds=8.0,
+                timeout_seconds=14.0,
                 state=state,
             )
             if was_nat:
