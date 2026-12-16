@@ -1828,7 +1828,9 @@
         "CZ01 Carry Bag",
         "Citizen Pen"
       ],
-      "summary": "The Citizen CZ 01 printer is a lightweight, space-saving professional photo printer that introduces a new segment within Citizen’s product lineup. Engineered for both amateur photographers and professionals, this dye sublimation photo printer delivers stunning prints at an affordable cost. Thanks to its ultra-compact f"
+      "summary": "The Citizen CZ 01 printer is a lightweight, space-saving professional photo printer that introduces a new segment within Citizen’s product lineup. Engineered for both amateur photographers and professionals, this dye sublimation photo printer delivers stunning prints at an affordable cost. Thanks to its ultra-compact f",
+      "prints_per_roll": "150 prints (4×6″)",
+      "typical_application": "Events, Photobooths, Retail"
     },
     {
       "id": "citizen-cx-02",
@@ -1864,7 +1866,9 @@
         "Citizen CX-02 Bag",
         "Citizen Pen"
       ],
-      "summary": "The Citizen CX02 photo printer is a compact, portable dye sublimation printer built for event photographers, photo booths, and retail kiosks. Lighter than previous CX models, it delivers fast, high-quality prints with excellent color depth. This digital photo printer uses heat-based sublimation to produce durable, lab-"
+      "summary": "The Citizen CX02 photo printer is a compact, portable dye sublimation printer built for event photographers, photo booths, and retail kiosks. Lighter than previous CX models, it delivers fast, high-quality prints with excellent color depth. This digital photo printer uses heat-based sublimation to produce durable, lab-",
+      "prints_per_roll": "400 prints (4×6″) / 200 prints (6×8″)",
+      "typical_application": "Cruise ships, Events, Photobooths, Photo studios, Theme parks, Retail"
     },
     {
       "id": "citizen-cy-02",
@@ -1897,7 +1901,9 @@
         "CY02Bag",
         "Citizen Pen"
       ],
-      "summary": "The Citizen CY-02 printer is a reliable dye sublimation printer designed for high-volume, vibrant photo printing with minimal downtime. This portable photo printer offers a large media capacity, reducing reloads and boosting productivity. User-friendly drivers and monitoring tools provide full control for consistent, p"
+      "summary": "The Citizen CY-02 printer is a reliable dye sublimation printer designed for high-volume, vibrant photo printing with minimal downtime. This portable photo printer offers a large media capacity, reducing reloads and boosting productivity. User-friendly drivers and monitoring tools provide full control for consistent, p",
+      "prints_per_roll": "700 prints (4×6″) / 350 prints (6×8″)",
+      "typical_application": "Cruise ships, Events, Photobooths, Photo studios, Theme parks, Retail"
     },
     {
       "id": "citizen-cx-02w",
@@ -1907,7 +1913,7 @@
       "category": "citizen_photo",
       "subcategory": "citizen_8_inch",
       "model_family": "CX-02W",
-      "print_speed": "8×12″: 39.2 sec; A4: 38.4 sec",
+      "print_speed": "8×10″: ~33 sec; 8×12″: 39.2 sec; A4: 38.4 sec",
       "optical_resolution": "300 × 300 DPI (High-speed) / 300 × 600 DPI (High-resolution)",
       "supported_formats": [
         "8x10",
@@ -1929,7 +1935,9 @@
         "CX2W 812",
         "Citizen Pen"
       ],
-      "summary": "The Citizen CX-02W printer is a wide-format dye-sub photo printer that delivers pro-quality prints using the same trusted engine as the CX-02. This dye sublimation photo printer supports 8×10 and 8×12-inch sizes, making it ideal for studios and event printing. Despite its wider format, it remains portable, only slightl"
+      "summary": "The Citizen CX-02W printer is a wide-format dye-sub photo printer that delivers pro-quality prints using the same trusted engine as the CX-02. This dye sublimation photo printer supports 8×10 and 8×12-inch sizes, making it ideal for studios and event printing. Despite its wider format, it remains portable, only slightl",
+      "prints_per_roll": "~130 prints (8×10″) / 110 prints (8×12″)",
+      "typical_application": "Events, Large format, Retail"
     },
     {
       "id": "epson-sc-f100",

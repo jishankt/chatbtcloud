@@ -273,6 +273,8 @@ class HierarchicalRagRetriever:
         p_ink = p.get("ink_technology", "")
         p_war = p.get("warranty", "")
         p_desc = p.get("summary", "")
+        p_roll = p.get("prints_per_roll", "")
+        p_apps = p.get("typical_application", "")
         p_url = p.get("product_url", "")
         p_brochure = p.get("brochure_url", "")
 
@@ -282,6 +284,10 @@ class HierarchicalRagRetriever:
         ]
         if p_desc:
             lines.append(f"• **Overview**: {p_desc}")
+        if p_apps:
+            lines.append(f"• **Typical Applications**: {p_apps}")
+        if p_roll:
+            lines.append(f"• **Prints per Roll**: {p_roll}")
         if p_ink:
             lines.append(f"• **Ink / Print Technology**: {p_ink}")
         if p_war:
