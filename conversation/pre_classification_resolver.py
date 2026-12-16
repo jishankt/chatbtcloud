@@ -1451,36 +1451,53 @@ class PreClassificationResolver:
             elif getattr(state, "candidate_products", []):
                 cand_id = state.candidate_products[0].get("id") if isinstance(state.candidate_products[0], dict) else str(state.candidate_products[0])
 
-            if cand_id:
+            _multi_both = bool(re.search(r"\b(?:both|each|these|them|all)\b", msg_l))
+            _multi_ids = []
+            if _multi_both and not cand_id:
+                pass
+            if _multi_both and len(getattr(state, "shown_entities", []) or []) >= 2:
+                _multi_ids = list(dict.fromkeys(state.shown_entities))[:3]
+            elif _multi_both and len(getattr(state, "compared_products", []) or []) >= 2:
+                _multi_ids = [cp.get("id") if isinstance(cp, dict) else str(cp) for cp in state.compared_products[:3]]
+            elif cand_id:
+                _multi_ids = [cand_id]
+
+            if _multi_ids:
                 from catalog.cost_per_print_calculator import cost_per_print_calculator
                 fmt_match = re.search(r"\b(4\s*[xX*×]\s*6|6\s*[xX*×]\s*8|8\s*[xX*×]\s*10|8\s*[xX*×]\s*12|4\.5\s*[xX*×]\s*8|5\s*[xX*×]\s*7|a4|a3)\b", msg_l)
                 target_fmt = fmt_match.group(1).replace(" ", "").replace("*", "x").replace("×", "x").lower() if fmt_match else None
-                res = cost_per_print_calculator.calculate_cost_per_print(cand_id, print_format=target_fmt)
-                if res and res.status == "verified" and res.explanation:
-                    c_cards = []
-                    if res.consumable_sku:
-                        from catalog.consumable_registry import consumable_registry
-                        c_item = consumable_registry.consumables.get(res.consumable_sku.upper()) or consumable_registry.consumables.get(res.consumable_sku)
-                        if c_item:
-                            c_type = getattr(c_item, "consumable_type", "consumable")
-                            c_cat = "Media Pack" if "media" in c_type.lower() or "paper" in c_type.lower() or "ribbon" in c_type.lower() else c_type.title()
-                            c_cards.append({
-                                "card_type": "consumable",
-                                "id": c_item.sku,
-                                "sku": c_item.sku,
-                                "name": c_item.name,
-                                "title": c_item.name,
-                                "category": c_cat,
-                                "price": c_item.price_aed,
-                                "price_str": f"AED {c_item.price_aed:,.2f}" if c_item.price_aed else None,
-                                "price_formatted": f"AED {c_item.price_aed:,.2f} (Excl. VAT)" if c_item.price_aed else None,
-                                "product_url": c_item.url,
-                                "url": c_item.url,
-                                "badges": ["Genuine Kepler Tech Consumable"],
-                            })
+                explanations = []
+                c_cards = []
+                seen_skus = set()
+                for _cid in _multi_ids:
+                    res = cost_per_print_calculator.calculate_cost_per_print(_cid, print_format=target_fmt)
+                    if res and res.status == "verified" and res.explanation:
+                        explanations.append(res.explanation)
+                        if res.consumable_sku and res.consumable_sku not in seen_skus:
+                            seen_skus.add(res.consumable_sku)
+                            from catalog.consumable_registry import consumable_registry
+                            c_item = consumable_registry.consumables.get(res.consumable_sku.upper()) or consumable_registry.consumables.get(res.consumable_sku)
+                            if c_item:
+                                c_type = getattr(c_item, "consumable_type", "consumable")
+                                c_cat = "Media Pack" if "media" in c_type.lower() or "paper" in c_type.lower() or "ribbon" in c_type.lower() else c_type.title()
+                                c_cards.append({
+                                    "card_type": "consumable",
+                                    "id": c_item.sku,
+                                    "sku": c_item.sku,
+                                    "name": c_item.name,
+                                    "title": c_item.name,
+                                    "category": c_cat,
+                                    "price": c_item.price_aed,
+                                    "price_str": f"AED {c_item.price_aed:,.2f}" if c_item.price_aed else None,
+                                    "price_formatted": f"AED {c_item.price_aed:,.2f} (Excl. VAT)" if c_item.price_aed else None,
+                                    "product_url": c_item.url,
+                                    "url": c_item.url,
+                                    "badges": ["Genuine Kepler Tech Consumable"],
+                                })
+                if explanations:
                     return PreClassificationResult(
                         handled=True,
-                        reply=res.explanation,
+                        reply="\n\n".join(explanations),
                         source="route:consumables:cost_per_print",
                         consumable_cards=c_cards,
                         suggested_chips=["Request Media Quote", "Official Quotation", "View Technical Specs"],
