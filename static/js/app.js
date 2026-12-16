@@ -511,17 +511,17 @@ document.addEventListener('DOMContentLoaded', () => {
       elapsed += 1;
       const statusEl = document.getElementById('typingStatusText');
       if (statusEl) {
-        if (elapsed >= 3 && elapsed < 8) {
+        if (elapsed >= 2 && elapsed < 7) {
           statusEl.style.display = 'block';
-          statusEl.textContent = 'Consulting technical catalogue...';
+          statusEl.textContent = 'Sales agent is typing...';
           scrollToBottom();
-        } else if (elapsed >= 8 && elapsed < 18) {
+        } else if (elapsed >= 7 && elapsed < 15) {
           statusEl.style.display = 'block';
-          statusEl.textContent = 'Cross-referencing detailed specifications...';
+          statusEl.textContent = 'Identifying best product for you...';
           scrollToBottom();
-        } else if (elapsed >= 18) {
+        } else if (elapsed >= 15) {
           statusEl.style.display = 'block';
-          statusEl.textContent = 'Compiling comprehensive technical response...';
+          statusEl.textContent = 'Preparing your answer...';
           scrollToBottom();
         }
       }
