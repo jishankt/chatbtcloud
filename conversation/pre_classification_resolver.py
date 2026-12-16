@@ -1431,7 +1431,11 @@ class PreClassificationResolver:
                     )
 
         # ── (0E) COST PER PRINT & PACK YIELD INQUIRY ──────────────────────────
-        is_cpp_q = bool(re.search(r"\b(?:cost\s+per\s+print|per\s+print\s+cost|running\s+cost|cost\s+per\s+page|cost\s+per\s+photo|pack\s+yield|yield\s+per\s+roll|prints\s+per\s+roll|prints\s+per\s+box)\b", msg_l)) or (("cost" in msg_l or "price" in msg_l) and any(w in msg_l for w in ["per print", "per page", "per photo", "yield"]))
+        _has_extra_hw_specs = bool(re.search(r"\b(?:what\s+(?:sizes?|formats?|does\s+it\s+print)|supported\s+(?:sizes?|formats?)|weight|speed|dpi|resolution|dimensions?)\b", msg_l))
+        is_cpp_q = (
+            not _has_extra_hw_specs
+            and (bool(re.search(r"\b(?:cost\s+per\s+print|per\s+print\s+cost|running\s+cost|cost\s+per\s+page|cost\s+per\s+photo|pack\s+yield|yield\s+per\s+roll|prints\s+per\s+roll|prints\s+per\s+box)\b", msg_l)) or (("cost" in msg_l or "price" in msg_l) and any(w in msg_l for w in ["per print", "per page", "per photo", "yield"])))
+        )
         if is_cpp_q:
             cand_id = None
             if any(k in msg_l for k in ["cy-02", "cy02"]):
@@ -2825,13 +2829,14 @@ class PreClassificationResolver:
             r"\b(?:weight|weigh|heaviness|lighter|heavier|speed|fast|ppm|dimensions?|footprint|supported\s+sizes?|paper\s+sizes?|per\s+print|cost|price|yield|pack\s+yield|roll\s+capacity|specs?|specifications?|cartridge|media|ribbon|rewind|connectivity|interface)\b",
             msg_l
         ))
+        _is_compare_q = bool(re.search(r"\b(?:compare|vs|versus|difference)\b", msg_l))
         has_single_model_code = bool(re.search(r"\b(?:cz-?01|cx-?02|cy-?02|cx-?02w)\b", msg_l)) and not bool(re.search(r"\b(?:compare|vs|versus|difference|between|both)\b", msg_l))
-        if is_cit_scope and not is_cit_media_sku and not has_specific_spec_intent and not has_single_model_code:
+        if is_cit_scope and not is_cit_media_sku and not has_specific_spec_intent and not has_single_model_code and not _is_compare_q:
             is_4_in = bool(re.search(r"\b(?:4x6|4\s*x\s*6|4\"x6\"|4\s*by\s*6|4[\s-]*(?:inch|in|\")|cz01|cz-01|ultra[\s-]*compact|compact|portable|lightweight|mobile)\b", msg_l)) or msg_l in ("4 inch", "4inch", "4\"", "4")
             is_6_in = bool(re.search(r"\b(?:6x8|6\s*x\s*8|6\"x8\"|6\s*by\s*8|6[\s-]*(?:inch|in|\")|cx02|cx-02|cy02|cy-02|high[\s-]*speed|heavy[\s-]*duty|high[\s-]*capacity|700[\s-]*prints?)\b", msg_l)) or msg_l in ("6 inch", "6inch", "6\"", "6")
             is_8_in = bool(re.search(r"\b(?:8x12|8\s*x\s*12|8\"x12\"|8x10|8\s*x\s*10|8[\s-]*(?:inch|in|\")|cx02w|cx-02w|large[\s-]*format|widescreen|school\s*portraits?|wide[\s-]*format)\b", msg_l)) or msg_l in ("8 inch", "8inch", "8\"", "8")
 
-            if is_4_in:
+            if is_4_in and not is_6_in and not is_8_in:
                 state.category = "citizen_photo"
                 state.requirements["category"] = "citizen_photo"
                 state.requirements["print_size"] = "4x6"

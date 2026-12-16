@@ -353,6 +353,10 @@ class ResponseComposer:
         if re.search(r"\b(?:24/7|24\s*x\s*7|24\s*hours?\s+a\s+day)\b", text_lower) and "24/7" not in _ev_text:
             violations.append("unverified_claim:24_7_support")
 
+        # Anti-Placeholder Guard: Never allow LLM template placeholders like [Insert weight in kg] or AED ...
+        if re.search(r"\[(?:insert|placeholder|enter|your|specify|add)\b[^\]]*\]|\baed\s*\.\.\.", text_lower):
+            violations.append("unverified_claim:template_placeholder")
+
         if violations:
             return False, violations
 
