@@ -637,6 +637,14 @@ class ResponseComposer:
             if num not in cand_l and num.replace(",", "") not in cand_l.replace(",", ""):
                 return False
 
+        # 4. Reject any NEW numeric measurements or decimals invented by the LLM that are NOT in original_reply
+        _orig_nums = {x.replace(",", "") for x in re.findall(r"\b\d+(?:,\d{3})*(?:\.\d+)?\b", orig_l)}
+        _cand_meas_nums = re.findall(r"\b(\d+(?:,\d{3})*(?:\.\d+)?)\s*(?:kg|lbs?|inches|inch|mm|cm|sec(?:onds)?|ppm|ipm|dpi|aed|ml|prints|pages)\b", cand_l)
+        _cand_decimals = re.findall(r"\b(\d+(?:,\d{3})*\.\d+)\b", cand_l)
+        for cn in set(_cand_meas_nums + _cand_decimals):
+            if cn.replace(",", "") not in _orig_nums:
+                return False
+
         return True
 
     def naturalize_deterministic_reply(

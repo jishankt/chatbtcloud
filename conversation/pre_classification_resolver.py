@@ -4556,7 +4556,8 @@ class PreClassificationResolver:
                 )
 
             # If inquiry occurs in consumables context and is ambiguous between hardware and consumables:
-            if has_consumables_context and not has_explicit_hardware and not has_explicit_consumables and not _is_quote_or_policy:
+            _has_ml_hi_ar_price = bool(re.search(r"(?:വില|എത്ര|कीमत|दाम|कितने|سعر|بكم)", msg_l))
+            if has_consumables_context and not has_explicit_hardware and not has_explicit_consumables and not _is_quote_or_policy and not _has_ml_hi_ar_price:
                 disp_name = p.get("display_name") or p_name
                 short_name = p.get("model_family") or disp_name
                 reply_text = (
