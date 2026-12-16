@@ -94,7 +94,7 @@ class OllamaClient:
         try:
             resp = self.session.get(
                 f"{self.base_url}/api/tags",
-                timeout=(OLLAMA_CONNECT_TIMEOUT, 5.0)
+                timeout=(OLLAMA_CONNECT_TIMEOUT, 10.0)
             )
             if resp.status_code == 200:
                 data = resp.json()

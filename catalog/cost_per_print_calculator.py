@@ -246,16 +246,10 @@ class CostPerPrintCalculator:
                 hw_info = price_resolver.get_price_info(citizen_matched)
                 hw_price = hw_info.get("price")
                 hw_price_str = hw_info.get("price_str") or (f"AED {hw_price:,.2f}" if hw_price else None)
-                hw_line = f"• **Hardware Investment:** **{hw_price_str} Excl. VAT**\n" if (include_hardware_price and hw_price_str) else ""
-
+                hw_part = f" (Hardware list price: **{hw_price_str} Excl. VAT**)" if (include_hardware_price and hw_price_str) else ""
                 explanation = (
-                    f"Verified cost per {target_fmt}″ print for **{pname}**:\n"
-                    f"{hw_line}"
-                    f"• **Consumable Kit:** [{m_info['name']}]({m_info['url']}) (SKU: `{m_info['sku']}`)\n"
-                    f"• **Sold Pack Contents:** Box of {m_info['rolls_per_box']} rolls + {m_info['rolls_per_box']} matched ribbons ({m_info['prints_per_roll']:,} prints/roll = **{total_prints:,} usable prints** per box)\n"
-                    f"• **Verified Pack Price:** AED {box_price:,.2f} Excl. VAT\n"
-                    f"• **Calculation Formula:** AED {box_price:,.2f} ÷ {total_prints:,} prints = **AED {cost_per_print:.2f} per print** ({cost_per_print_exact:.4f} AED exact)\n"
-                    f"*(Source: Kepler Tech official catalogue, September 2026. Consumable pricing in AED Excl. 5% VAT.)*"
+                    f"The **{pname}** costs **AED {cost_per_print:.2f} per {target_fmt}″ print** (Excl. VAT) "
+                    f"using the [{m_info['name']}]({m_info['url']}) (`{m_info['sku']}`, {total_prints:,} prints per box at AED {box_price:,.2f}).{hw_part}"
                 )
 
                 return CostCalculationResult(

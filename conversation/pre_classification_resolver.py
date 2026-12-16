@@ -571,6 +571,9 @@ class PreClassificationResolver:
         is_delivery_standalone = bool(re.search(
             r"^\s*(?:how\s+much\s+is\s+delivery(?:\s+in\s+(?:dubai|uae))?\??|what\s+are\s+delivery\s+charges\??|delivery\s+cost\??|how\s+much\s+does\s+shipping\s+cost\??|how\s+much\s+is\s+shipping\??)\s*$",
             msg_l
+        )) or bool(re.search(
+            r"\b(?:do\s+you\s+(?:provide|offer|have|do)\s+(?:a\s+)?(?:deliv[ce]*ry|delvery|delevery|shipping)(?:\s+service)?|is\s+delivery\s+available)\b",
+            msg_l
         ))
         if is_delivery_standalone:
             return PreClassificationResult(
@@ -827,11 +830,14 @@ class PreClassificationResolver:
                     source="route:quote:affirmative_intake",
                 )
 
-            is_specs_prompt = any(k in last_bot_msg for k in [
-                "additional specifications", "see additional specifications",
-                "review full technical specifications", "specifications or compatible supplies",
-                "see detailed specifications", "review technical specifications", "review printer specifications"
-            ])
+            is_specs_prompt = (
+                any(k in last_bot_msg for k in [
+                    "additional specifications", "see additional specifications",
+                    "review full technical specifications", "specifications or compatible supplies",
+                    "see detailed specifications", "review technical specifications", "review printer specifications"
+                ])
+                and not bool(re.search(r"\b(?:quote|quotation|price|cost|buy|order|delivery|shipping|compare|warranty|discount|consumable|ribbon|media|ink)\b", raw_l))
+            )
             if is_specs_prompt:
                 target_p = state.active_product
                 if not target_p and state.active_product_id:
@@ -1579,13 +1585,18 @@ class PreClassificationResolver:
         is_printer_for_showroom = bool(re.search(r"\b(?:printer|plotter|scanner|machine)\s+(?:for|in)\s+(?:our|my|a)\s+showroom\b", msg_l))
 
         if is_showroom_query and not is_printer_for_showroom and not any(k in msg_l for k in ["recommend", "which printer", "suitable"]):
+            _has_delivery_q = bool(re.search(r"\b(?:delivery|deliv[ce]*ry|delvery|shipping|how\s+much|how\s+fast|dispatch)\b", msg_l))
+            _deliv_line = (
+                "\n🚚 **UAE Delivery:** Flat-rate tracked delivery across Dubai and all 7 UAE Emirates for **AED 10** (dispatched within **1–2 business days**)."
+                if _has_delivery_q else ""
+            )
             reply_text = (
                 "**Kepler Tech LLC — Dubai Headquarters & Showroom**\n\n"
                 "📍 **Address:** D79, Khalid Bin Waleed Road, Office No. 1, Abdulla Al Awar Building, Dubai, UAE.\n"
                 "🕒 **Working Hours:** Monday – Friday: 8:30 AM to 5:30 PM | Saturday: 8:30 AM to 1:00 PM | Sunday: Closed (GST)\n"
                 "📞 **Phone:** +971 4 323 1008 | +971 55 835 8586\n"
                 "✉️ **Email:** sales@keplertech.ae | info@keplertech.ae\n\n"
-                "We provide live equipment demonstrations, manufacturer warranty service, and delivery across Dubai, the UAE, and the GCC. Free store pickup is also available."
+                f"We provide live equipment demonstrations, manufacturer warranty service, and free store pickup at our Dubai showroom.{_deliv_line}"
             )
             if state.active_product:
                 disp = state.active_product.get("display_name", "Equipment")
@@ -1995,6 +2006,9 @@ class PreClassificationResolver:
 
             paper_sz = state.requirements.get("paper_size")
             if not paper_sz or paper_sz not in ("a4", "a3"):
+                state.active_product = None
+                state.active_product_id = None
+                state.shown_entities = []
                 clarif_q = (
                     "Kepler Tech provides Epson WorkForce Heat-Free printers in both compact A4 desktop workgroup and high-speed A3 departmental formats.\n\n"
                     "Do you require standard A4 output or large-format A3 output for your office documents?"
@@ -2878,6 +2892,8 @@ class PreClassificationResolver:
                 cx02w = catalogue_loader.get_by_id("citizen-cx-02w")
                 cards = [cx02w] if cx02w else []
                 state.shown_entities = [c["id"] for c in cards]
+                state.active_product = cx02w
+                state.active_product_id = "citizen-cx-02w"
                 state.set_canonical_focus("citizen-cx-02w")
                 state.consume_pending_question()
                 reply = (
@@ -4047,7 +4063,7 @@ class PreClassificationResolver:
             )
 
         # ── (b.4g) MUSEUM & GALLERY ARCHIVAL CANVAS PRINTS ────────────────────
-        if any(w in msg_l for w in ["museum", "gallery", "archival", "canvas prints", "fine art exhibition"]) and any(w in msg_l for w in ["printer", "need", "looking", "recommend"]):
+        if any(w in msg_l for w in ["museum", "gallery", "archival", "canvas prints", "fine art exhibition"]) and any(w in msg_l for w in ["printer", "need", "looking", "recommend"]) and not re.search(r"\b(?:13|17|a3\+?|a2\+?)\b", msg_l):
             reply_text = (
                 "For museum exhibitions, gallery-grade reproductions, and archival canvas prints, we recommend the **Epson SureColor SC-P9500 (44″)** "
                 "or **SC-P7500 (24″)**:\n\n"
@@ -4418,10 +4434,14 @@ class PreClassificationResolver:
                 r"\b(?:printers?|plotters?|machines?|hardware|devices?|specs?|specifications?|features?|print\s*speed|speed|speeds|ppm|brochures?|datasheets?|dimensions?|resolutions?|how\s+fast|dpi|warranty|roll\s+adapter|cut\s*sheet|without\s+roll|with\s+roll|roll|rolls|desktop|a4|24-inch|weights?|weigh|lighter|heavier|compare|comparison|portable|portability|capacity|yield|paper\s*sizes?|supported\s*sizes?|sizes?|width|connectivity|interface|technology|thickness|media\s*thickness|canvas|supported\s*media|types?\s+of\s+paper|paper\s+compatibility)\b",
                 msg_l
             ))
-            has_explicit_consumables = not is_media_handling_query and bool(re.search(
-                r"\b(?:consubales|consumbales|consumable|consumables|ink|inks|cartridge|cartridges|media|ribbon|ribbons|toner|supplies)\b",
-                msg_l
-            ))
+            has_explicit_consumables = (
+                not is_media_handling_query
+                and not re.search(r"\b(?:weight|kg|speed|ppm|ipm|dimensions?|dpi|resolution)\b", msg_l)
+                and bool(re.search(
+                    r"\b(?:consubales|consumbales|consumable|consumables|ink|inks|cartridge|cartridges|media|ribbon|ribbons|toner|supplies)\b",
+                    msg_l
+                ))
+            )
 
             is_hardware_qualification = (
                 state.stage == "qualifying"
@@ -4485,7 +4505,8 @@ class PreClassificationResolver:
                 state.active_route = None
                 state.active_printer_for_consumables = None
 
-            if user_initiated_consumables and not has_explicit_hardware:
+            _is_quote_or_policy = bool(re.search(r"\b(?:quote|quotation|units?|warranty|delivery|shipping)\b", msg_l))
+            if user_initiated_consumables and not has_explicit_hardware and not _is_quote_or_policy:
                 from catalog.evidence import EvidenceEngine
                 disp_name = p.get("display_name") or p_name
                 short_name = p.get("model_family") or disp_name
@@ -4530,7 +4551,7 @@ class PreClassificationResolver:
                 )
 
             # If inquiry occurs in consumables context and is ambiguous between hardware and consumables:
-            if has_consumables_context and not has_explicit_hardware and not has_explicit_consumables:
+            if has_consumables_context and not has_explicit_hardware and not has_explicit_consumables and not _is_quote_or_policy:
                 disp_name = p.get("display_name") or p_name
                 short_name = p.get("model_family") or disp_name
                 reply_text = (
@@ -4579,7 +4600,19 @@ class PreClassificationResolver:
                 state.candidate_products = [p]
 
                 from catalog.product_spec_engine import product_spec_engine
-                spec_res = product_spec_engine.answer_single_attribute(pid, raw_msg)
+                _multi_attr_hits = sum(
+                    bool(re.search(pat, msg_l))
+                    for pat in (
+                        r"\b(?:speed|ppm|ipm|fast)\b",
+                        r"\b(?:print\s*cost|cost\s*per\s*print|cpp)\b",
+                        r"\b(?:price|how\s*much)\b",
+                        r"\b(?:weight|heavy|kg)\b",
+                        r"\b(?:dimensions?|footprint)\b",
+                        r"\b(?:dpi|resolution)\b",
+                        r"\b(?:ink|cartridge|ribbon|capacity|yield)\b",
+                    )
+                )
+                spec_res = None if _multi_attr_hits >= 2 else product_spec_engine.answer_single_attribute(pid, raw_msg)
                 if spec_res and spec_res.reply:
                     return PreClassificationResult(
                         handled=True,
@@ -4759,6 +4792,13 @@ class PreClassificationResolver:
                     else:
                         reply = f"Here are the genuine consumables for the **{p_name}**."
                         chips_to_suggest = ["Maintenance Box", "Official Quotation"]
+                if re.search(r"\b(?:print\s*cost|cost\s*per\s*print|cpp)\b", msg_l):
+                    from catalog.cost_per_print_calculator import cost_per_print_calculator
+                    cpp_res = cost_per_print_calculator.calculate_cost_per_print(printer_id=pid)
+                    if cpp_res and cpp_res.status == "verified" and cpp_res.explanation:
+                        reply = f"{reply}\n\n{cpp_res.explanation}"
+                if "citizen" in str(pid).lower():
+                    chips_to_suggest = ["Official Quotation", "Print Speed", "Delivery Details"]
                 return PreClassificationResult(
                     handled=True,
                     reply=reply,

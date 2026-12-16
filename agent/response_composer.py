@@ -338,6 +338,18 @@ class ResponseComposer:
             if re.search(r"\b(?:our\s+sales\s+desk\s+will\s+reach\s+out|sales\s+agent\s+will\s+contact)\b", text_lower):
                 violations.append("prohibited_policy:handover_suggested")
 
+        # Anti-Echo Guard: Never mirror the customer's own message back as the reply
+        from difflib import SequenceMatcher
+        _u_clean = re.sub(r"[^a-z0-9\s]", "", (getattr(context, "original_message", "") or "").lower()).strip()
+        _c_clean = re.sub(r"[^a-z0-9\s]", "", text_lower).strip()
+        if len(_u_clean.split()) >= 5 and SequenceMatcher(None, _u_clean, _c_clean).ratio() >= 0.78:
+            violations.append("echo_violation:mirrored_user_message")
+
+        # Anti-24/7 Support Hallucination Guard: Kepler Tech operates Mon-Sat, never 24/7
+        _ev_text = str(getattr(context, "deterministic_draft", "") or "").lower()
+        if re.search(r"\b(?:24/7|24\s*x\s*7|24\s*hours?\s+a\s+day)\b", text_lower) and "24/7" not in _ev_text:
+            violations.append("unverified_claim:24_7_support")
+
         if violations:
             return False, violations
 

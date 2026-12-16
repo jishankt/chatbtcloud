@@ -38,18 +38,22 @@ class EmbeddingsEngine:
         if OLLAMA_API_KEY:
             self.session.headers["Authorization"] = f"Bearer {OLLAMA_API_KEY}"
         self._is_available: Optional[bool] = None
+        self._last_check_ts: float = 0.0
 
     def is_available(self) -> bool:
         """Checks if the embedding endpoint and model are responsive."""
         if not USE_NEURAL_EMBEDDINGS:
             return False
-        if self._is_available is not None:
-            return self._is_available
+        if self._is_available is True:
+            return True
+        if self._is_available is False and (time.time() - self._last_check_ts) < 60.0:
+            return False
+        self._last_check_ts = time.time()
         try:
             resp = self.session.post(
                 f"{self.base_url}/api/embed",
                 json={"model": self.model, "input": "ping"},
-                timeout=3.0,
+                timeout=10.0,
             )
             if resp.status_code == 200:
                 self._is_available = True
@@ -58,7 +62,7 @@ class EmbeddingsEngine:
             resp2 = self.session.post(
                 f"{self.base_url}/api/embeddings",
                 json={"model": self.model, "prompt": "ping"},
-                timeout=3.0,
+                timeout=10.0,
             )
             self._is_available = (resp2.status_code == 200)
             return self._is_available
@@ -77,7 +81,7 @@ class EmbeddingsEngine:
             resp = self.session.post(
                 f"{self.base_url}/api/embed",
                 json={"model": self.model, "input": text_clean},
-                timeout=5.0,
+                timeout=10.0,
             )
             if resp.status_code == 200:
                 embs = resp.json().get("embeddings", [])
@@ -90,7 +94,7 @@ class EmbeddingsEngine:
             resp2 = self.session.post(
                 f"{self.base_url}/api/embeddings",
                 json={"model": self.model, "prompt": text_clean},
-                timeout=5.0,
+                timeout=10.0,
             )
             if resp2.status_code == 200:
                 emb = resp2.json().get("embedding", [])

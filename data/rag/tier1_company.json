@@ -24,8 +24,22 @@
         "brand": "Mirage RIP Software",
         "status": "Authorized Professional Software Partner",
         "portfolio": "Professional color management, layout, and RIP print workflow automation."
+      },
+      {
+        "brand": "Korejet",
+        "status": "Authorized Inkjet Media Partner",
+        "portfolio": "Professional inkjet printing papers and wide-format media rolls."
+      },
+      {
+        "brand": "AirCastPro & ERP Solutions",
+        "status": "Authorized Software & Business Integration Solutions",
+        "portfolio": "AirCastPro wireless event photo-booth print server software and commercial ERP workflow solutions."
       }
     ],
+    "competitor_positioning": {
+      "non_carried_brands": ["Canon", "HP", "Brother", "Ricoh", "Xerox", "Kyocera", "3D Printers", "Laser Printers"],
+      "policy": "Kepler Tech LLC specializes exclusively in genuine Epson commercial inkjet, large-format CAD/photo, dye-sublimation, and scanner systems plus Citizen photo booth printers in Dubai and the UAE. We do not carry Canon, HP, Brother, laser, or 3D printers."
+    },
     "showroom": {
       "address": "D79 Khalid Bin Waleed Road, Office No. 1, Abdulla Al Awar Building, Bur Dubai, Dubai, UAE",
       "visiting_hours": "Monday to Friday: 8:30 AM – 5:30 PM | Saturday: 8:30 AM – 1:00 PM | Sunday: Closed",

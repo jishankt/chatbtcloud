@@ -93,8 +93,20 @@ class HierarchicalRagRetriever:
         q_low = query.lower()
         parts = []
 
-        # Always include basic identity
+        # Always include basic identity + authorized partners
         parts.append(f"**Kepler Tech LLC**: {cp.get('name')} is an {cp.get('authorized_distributorships', [{}])[0].get('status', 'authorized distributor')} in Dubai, UAE.")
+
+        if any(w in q_low for w in ["korejet", "innova", "olmec", "mirage", "aircast", "erp", "software", "paper", "partner", "brand", "distributor", "supplier"]):
+            auth_lines = [
+                f"  - **{b.get('brand')}** ({b.get('status')}): {b.get('portfolio')}"
+                for b in cp.get("authorized_distributorships", [])
+            ]
+            if auth_lines:
+                parts.append("• **Authorized Brands & Solutions**:\n" + "\n".join(auth_lines))
+
+        comp_pos = cp.get("competitor_positioning", {})
+        if comp_pos and any(w in q_low for w in ["canon", "hp", "brother", "ricoh", "xerox", "kyocera", "laser", "3d", "distributor", "supplier"]):
+            parts.append(f"• **Brand Coverage**: {comp_pos.get('policy')}")
 
         # Showroom
         if any(w in q_low for w in ["showroom", "visit", "location", "address", "where", "office", "khalid"]):
@@ -258,6 +270,9 @@ class HierarchicalRagRetriever:
         p_wt = p.get("weight", "")
         p_formats = p.get("supported_formats", "")
         p_thick = p.get("media_thickness", "")
+        p_ink = p.get("ink_technology", "")
+        p_war = p.get("warranty", "")
+        p_desc = p.get("summary", "")
         p_url = p.get("product_url", "")
         p_brochure = p.get("brochure_url", "")
 
@@ -265,6 +280,12 @@ class HierarchicalRagRetriever:
             f"**Verified Product Specifications: {p_name}**",
             f"• **Official Price**: **{p_price}** {p_vat}",
         ]
+        if p_desc:
+            lines.append(f"• **Overview**: {p_desc}")
+        if p_ink:
+            lines.append(f"• **Ink / Print Technology**: {p_ink}")
+        if p_war:
+            lines.append(f"• **Warranty**: {p_war}")
         if p_formats:
             fmt_str = ", ".join(p_formats) if isinstance(p_formats, list) else str(p_formats)
             lines.append(f"• **Supported Print Sizes / Width**: {fmt_str}")

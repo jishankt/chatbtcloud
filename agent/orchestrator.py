@@ -426,6 +426,8 @@ class Orchestrator:
                         unified_state.focus_stack = [e for e in getattr(unified_state, "focus_stack", []) if getattr(e, "entity_type", "") != "printer"]
                         unified_state.last_shown_products = []
                         unified_state.last_shown_cards = []
+                        if not state.active_product_id:
+                            state.active_product = None
                     elif not unified_state.category:
                         unified_state.category = state.category
 
@@ -467,6 +469,8 @@ class Orchestrator:
                     state.reset_category(_norm_tcat)
                     state.active_product = None
                     state.active_product_id = None
+                    state.shown_entities = []
+                    state.last_assistant_response = ""
                     state.awaiting_field = None
                     state.requirements.clear()
                     state.missing_fields.clear()
@@ -475,6 +479,19 @@ class Orchestrator:
                     unified_state.last_shown_products = []
                     unified_state.last_shown_cards = []
                     unified_state.confirmed_slots.clear()
+                elif (
+                    getattr(getattr(turn_und, "intent", None), "value", "") == "recommend"
+                    and not getattr(state, "awaiting_field", None)
+                    and getattr(state, "active_product_id", None)
+                ):
+                    _raw_l = raw_message.lower()
+                    _act_id = str(state.active_product_id).lower()
+                    _act_short = _act_id.replace("epson-surecolor-", "").replace("epson-", "").replace("citizen-", "")
+                    _has_ref = bool(re.search(r"\b(?:it|this|that|same|above|both)\b", _raw_l)) or (_act_short and _act_short in _raw_l)
+                    if not _has_ref:
+                        state.active_product = None
+                        state.active_product_id = None
+                        unified_state.focus_stack = []
 
                 # 2. Referent Resolution
                 resolved_turn = ReferentResolver.resolve_turn(turn_und, unified_state)
@@ -8075,14 +8092,20 @@ class Orchestrator:
                 logger.warning(f"Response composition failed: {e}; using deterministic draft.")
             compose_duration_ms = (time.time() - compose_start) * 1000
 
-        # Partial LLM Naturalization: Add conversational understanding and framing to deterministic replies
-        if not is_llm_generated_turn and reply and len(reply.strip()) > 30 and reply != STATIC_SAFE_REFUSAL and self._should_naturalize_response(source, reply):
+        # Partial LLM Naturalization: Express deterministic presets & recommendations naturally via LLM
+        # while preserving all verified model codes, prices, and specs via _preserves_verified_facts.
+        _allow_llm_polish = self._should_naturalize_response(source, reply) or (
+            source.startswith(("qualification:", "recommendation:", "route:policy_", "route:product_spec_attribute", "route:model_detail"))
+            and not source.startswith(("greeting:", "guardrail:", "security:", "handover:"))
+            and source != "unified:out_of_scope_redirect"
+        )
+        if not is_llm_generated_turn and reply and len(reply.strip()) > 30 and reply != STATIC_SAFE_REFUSAL and _allow_llm_polish:
             raw_in = nlp_result.get("raw_text") or nlp_result.get("clean_text") or ""
             nat_reply, was_nat = self.response_composer.naturalize_deterministic_reply(
                 raw_message=raw_in,
                 reply=reply,
                 source=source,
-                timeout_seconds=10.0,
+                timeout_seconds=8.0,
                 state=state,
             )
             if was_nat:
