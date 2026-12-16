@@ -4623,8 +4623,9 @@ class PreClassificationResolver:
                         source="route:product_spec_attribute",
                     )
 
+                _is_quote_req = bool(re.search(r"\b(?:quote|quotation|proforma|invoice|buy|order|purchase)\b", msg_l))
                 is_explicit_q = "?" in raw_msg or any(w in msg_l for w in ["what", "how", "can", "does", "which", "tell me", "is it", "will it", "thickness", "speed"])
-                if not is_explicit_q:
+                if not is_explicit_q and not _is_quote_req:
                     from agent.orchestrator import build_model_detail_response
                     reply, prod_cards = build_model_detail_response(p)
                     return PreClassificationResult(

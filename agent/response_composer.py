@@ -337,6 +337,9 @@ class ResponseComposer:
         if not is_handover_allowed:
             if re.search(r"\b(?:our\s+sales\s+desk\s+will\s+reach\s+out|sales\s+agent\s+will\s+contact)\b", text_lower):
                 violations.append("prohibited_policy:handover_suggested")
+            _has_active_prod = bool((getattr(context, "conversation_state", None) or {}).get("active_product_id"))
+            if not _has_active_prod and re.search(r"\b(?:provide|share|give)\s+(?:your\s+)?(?:contact\s+)?(?:phone|number|email)\b", text_lower):
+                violations.append("prohibited_policy:premature_contact_ask")
 
         # Anti-Echo Guard: Never mirror the customer's own message back as the reply
         from difflib import SequenceMatcher

@@ -8066,6 +8066,12 @@ class Orchestrator:
                     state.last_assistant_response = reply
                     state.continuation_requested = False
                 elif getattr(self.response_composer, "last_composition_timed_out", False) and not getattr(state, "continuation_requested", False):
+                    # Preserve all multi-attribute AnswerPlan facts if the draft only covered a single item
+                    _plan_items = getattr(getattr(evidence_bundle, "answer_plan", None), "items", None) or []
+                    _claims = [it.factual_claim for it in _plan_items if getattr(it, "factual_claim", None) and getattr(it, "status", "") == "supported"]
+                    if len(_claims) >= 2:
+                        reply = "\n\n".join(_claims)
+
                     # Check if this turn has an authoritative deterministic draft (e.g. qualification, category, pricing, business info, specs)
                     has_verified_draft = bool(reply and len(reply.strip()) > 30 and reply != STATIC_SAFE_REFUSAL)
 
