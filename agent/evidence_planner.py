@@ -342,11 +342,22 @@ class EvidencePlanner:
             clarification_q = f"Could you clarify which model you mean—the {p1_name} or the {p2_name}?"
 
         # 5. Build AnswerPlan and FieldFacts
-        is_both_or_these = bool(re.search(r"\b(?:both|each|the two|two models|these(?:\s+printers?|\s+models?)?|those(?:\s+printers?|\s+models?)?|these|those)\b", msg_l))
+        is_both_or_these = bool(re.search(r"\b(?:both|each|the two|two models|these(?:\s+printers?|\s+models?)?|those(?:\s+printers?|\s+models?)?|these|those|them|which\s+(?:one\s+)?is\s+(?:better|faster|cheaper|lighter|heavier))\b", msg_l))
         if is_both_or_these and getattr(state, "compared_products", None) and len(state.compared_products) >= 2:
             comp_prods = [cls._normalize_product_dict(p) for p in state.compared_products[:2] if cls._normalize_product_dict(p)]
             if len(comp_prods) >= 2:
                 prods_to_evaluate = comp_prods
+        if is_both_or_these and len(prods_to_evaluate) < 2 and getattr(state, "shown_entities", None) and len(state.shown_entities) >= 2:
+            shown_prods = []
+            for spid in state.shown_entities[:2]:
+                sp_obj = catalogue_loader.get_by_id(spid)
+                if sp_obj:
+                    norm_sp = cls._normalize_product_dict(sp_obj)
+                    if norm_sp:
+                        shown_prods.append(norm_sp)
+            if len(shown_prods) >= 2:
+                prods_to_evaluate = shown_prods
+                needs_clarification = False
 
         plan = AnswerPlan(
             resolved_products=prods_to_evaluate,

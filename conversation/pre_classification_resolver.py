@@ -106,6 +106,15 @@ class PreClassificationResolver:
                 source="guardrail:discount_refusal",
             )
 
+        # ── (0.003) UNIVERSAL MULTI-PRODUCT FOLLOW-UP BYPASS ──────────────────
+        # When 2+ products were shown/compared and the user asks about "both"/"each"/"which is faster",
+        # bypass single-product regex traps so EvidencePlanner + LLM evaluates ALL shown models together.
+        _has_multi_shown = len(getattr(state, "shown_entities", []) or []) >= 2 or len(getattr(state, "compared_products", []) or []) >= 2
+        _is_multi_ref_q = bool(re.search(r"\b(?:both|each|these|those|them|which\s+(?:one\s+)?is\s+(?:better|faster|cheaper|lighter|heavier))\b", msg_l))
+        _is_cpp_or_cmp = bool(re.search(r"\b(?:cost\s+per\s+print|per\s+print\s+cost|print\s+cost|compare|vs|versus|difference)\b", msg_l))
+        if _has_multi_shown and _is_multi_ref_q and not _is_cpp_or_cmp:
+            return PreClassificationResult(handled=False)
+
         # Domain De-escalation: If user expresses hardware purchase/switch intent or explicitly says they are not looking for ink,
         # reset any stuck consumable route, printer supplies lock, or awaiting disambiguation!
         is_hardware_switch = bool(re.search(

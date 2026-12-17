@@ -376,7 +376,7 @@ class ResponseComposer:
         orig_msg = (getattr(context, "original_message", "") or getattr(context, "normalized_message", "") or "").lower()
         is_multi_prod_query = (
             "comparison" in str(getattr(context, "dialogue_act", "")).lower()
-            or any(w in orig_msg for w in ["compare", " vs ", "versus", "difference", "both", "each", "these", "two models"])
+            or any(w in orig_msg for w in ["compare", " vs ", "versus", "difference", "both", "each", "these", "those", "them", "two models", "faster", "cheaper", "lighter", "better"])
         )
         if is_multi_prod_query:
             plan = context.answer_plan or getattr(context.verified_evidence, "answer_plan", None)
