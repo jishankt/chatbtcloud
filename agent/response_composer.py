@@ -708,16 +708,19 @@ class ResponseComposer:
                 logger.debug(f"Hierarchical context retrieval skipped: {e}")
 
         context_block = f"Verified Business & Product Intelligence:\n{funnel_context}\n\n" if funnel_context else ""
+        _cust_name = getattr(state, "customer_name", None) if state else None
+        _name_line = f"Customer Name: {_cust_name} (greet/address them naturally by name once, e.g. 'Hi {_cust_name}!')\n" if _cust_name else ""
 
         prompt = (
             f"You are a warm, crisp, human-sounding live chat consultant at Kepler Tech LLC in Dubai — "
             f"write like a real person in a modern live chat (like ChatGPT or Tally's TARA), NOT like a formal email or brochure.\n\n"
             f"{recent_context}"
+            f"{_name_line}"
             f"Customer's latest message: \"{raw_clean}\"\n\n"
             f"{context_block}"
             f"Verified Information to Communicate:\n\"\"\"\n{reply}\n\"\"\"\n\n"
             f"Rewrite the Verified Information above into a crisp, natural, engaging live-chat reply:\n"
-            f"1. Keep it concise and conversational (1 short warm intro line, clean scannable '•' bullets if listing specs/models, and 1 short engaging follow-up question).\n"
+            f"1. Keep it concise and conversational (1 short warm intro line, clean scannable '•' bullets if listing specs/models, and 1 short engaging consultative follow-up question). If 2+ models appear in Verified Information, clearly contrast BOTH models so the customer can choose.\n"
             f"2. NEVER use stiff corporate filler like 'Thank you for reaching out', 'It sounds like you're interested in', 'Here are the verified specifications', 'Kindly be informed', or 'Do you have any specific questions or need further assistance?'.\n"
             f"3. STRICT ACCURACY: Preserve EVERY model code (e.g. CX-02, CY-02, CZ-01, SC-P900, WF-C5890), EVERY price (AED ...), EVERY exact number/measurement (speeds, weights, capacities, dimensions), and any product links from the Verified Information.\n"
             f"4. NEVER invent new models, prices, discounts, or specifications not in the Verified Information, and NEVER mention printer models from earlier turns unless they appear in the Verified Information above.\n"

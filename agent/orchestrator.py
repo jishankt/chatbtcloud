@@ -213,6 +213,10 @@ class Orchestrator:
             except Exception:
                 history = state.history_turns if hasattr(state, "history_turns") else []
         start_time = time.time()
+        if not getattr(state, "customer_name", None) and raw_message:
+            _nm = re.search(r"\b(?:my\s+name\s+is|i\s+am|i'm|im|this\s+is)\s+([A-Za-z]{2,20})\b", raw_message, re.I)
+            if _nm and _nm.group(1).lower() not in {"looking", "interested", "starting", "running", "planning", "printing", "asking", "here", "back", "good", "fine", "sure", "ready", "a", "an", "the", "just", "trying"}:
+                state.customer_name = _nm.group(1).title()
 
         # ── Execution Trace Initialization (n8n-style Observability) ──────
         from persistence.trace_repository import trace_repository
