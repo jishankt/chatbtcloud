@@ -306,6 +306,11 @@ class EvidencePlanner:
         if is_cpp:
             if "cost_per_print" not in attrs:
                 attrs.append("cost_per_print")
+            if "print_cost" in attrs:
+                attrs = [a for a in attrs if a != "print_cost"]
+            # Do not confuse "print cost" with hardware unit price unless hardware price was also asked
+            if not any(w in msg_l for w in ["printer price", "machine price", "unit price", "hardware price", "buy"]):
+                attrs = [a for a in attrs if a != "price"]
         elif any(w in msg_l for w in ["price", "cost", "how much", "quote", "quotation", "rate", "discount"]):
             if "price" not in attrs:
                 attrs.append("price")

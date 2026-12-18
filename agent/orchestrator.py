@@ -7365,6 +7365,10 @@ class Orchestrator:
                 p_name = state.active_product.get("display_name") if getattr(state, "active_product", None) else state.active_product_id
                 return f"Would you like to review verified specifications, compatible supplies, or request an official quote for the {p_name}?"
             return last_q
+        if has_active_prod and not source.startswith(("guardrail:", "security:", "handover:")):
+            p_name = state.active_product.get("display_name") if isinstance(getattr(state, "active_product", None), dict) else state.active_product_id
+            if p_name:
+                return f"Would you like to check compatible supplies, full specs, or an official quote for the {p_name}?"
         return None
 
     def _build_evidence_bundle(
@@ -8143,7 +8147,7 @@ class Orchestrator:
         # while keeping product_cards/consumable_cards intact and preserving all verified model codes, prices, and specs.
         _allow_llm_polish = self._should_naturalize_response(source, reply) or (
             source.startswith(("qualification:", "recommendation:", "route:"))
-            and not source.startswith(("greeting:", "guardrail:", "security:", "handover:", "route:comparison", "route:unverified_product", "route:latency_checkin", "route:policy_", "route:sc_t5400m_"))
+            and not source.startswith(("greeting:", "guardrail:", "security:", "handover:", "route:comparison", "route:unverified_product", "route:latency_checkin", "route:policy_", "route:sc_t5400m_", "route:declined_"))
             and source != "unified:out_of_scope_redirect"
         )
         if not is_llm_generated_turn and reply and len(reply.strip()) > 30 and reply != STATIC_SAFE_REFUSAL and _allow_llm_polish:

@@ -931,6 +931,23 @@ class PolicyEngine:
 
             for it in all_intents:
                 if it == Intent.AVAILABILITY_OR_PRICE_POLICY:
+                    raw_low = (und.raw_text or "").lower()
+                    is_cpp_req = any(w in raw_low for w in ["print cost", "printing cost", "cost per print", "per print", "running cost", "cost per page"])
+                    if is_cpp_req and target:
+                        from catalog.cost_per_print_calculator import cost_per_print_calculator
+                        cpp_res = cost_per_print_calculator.calculate_cost_per_print(target.id, printer_name=t_name)
+                        if cpp_res and cpp_res.status == "verified" and cpp_res.explanation:
+                            p_claim = cpp_res.explanation
+                            claims.append(p_claim)
+                            ev_records.append(EvidenceRecord(
+                                claim=p_claim,
+                                verified=True,
+                                status=CompatibilityStatus.VERIFIED_YES,
+                                source_file="catalog/cost_per_print_calculator.py",
+                                field="cost_per_print",
+                                entity_ids=[target.id] + ([cpp_res.consumable_sku] if cpp_res.consumable_sku else []),
+                            ))
+                            continue
                     p_claim = f"Official pricing and volume quotations for the **{t_name}** are provided directly through our sales desk."
                     claims.append(p_claim)
                     ev_records.append(EvidenceRecord(

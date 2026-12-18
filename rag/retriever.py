@@ -718,7 +718,8 @@ class RagRetriever:
 
         if dense_scores.max() > 0:
             d_max = float(dense_scores.max())
-            norm_dense = dense_scores / d_max
+            # Only stretch dense scores to 1.0 when the top semantic hit is genuinely strong
+            norm_dense = (dense_scores / d_max) if d_max >= 0.35 else dense_scores
             scores = (0.55 * norm_dense) + (0.45 * tfidf_scores)
         else:
             scores = np.array(tfidf_scores, dtype=np.float32)

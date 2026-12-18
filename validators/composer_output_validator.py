@@ -104,9 +104,9 @@ def _collect_allowed_source_text(context: ResponseContext) -> str:
 
 
 def _extract_all_numbers(text: str) -> Set[str]:
-    """Extracts all normalized numbers from source text."""
+    """Extracts all normalized numbers from source text (including unit-attached like 8.4s, 25ml)."""
     nums: Set[str] = set()
-    for m in re.findall(r"\b\d+(?:,\d{3})*(?:\.\d+)?\b", text or ""):
+    for m in re.findall(r"(?<!\d)(\d+(?:,\d{3})*(?:\.\d+)?)(?=\D|$)", text or ""):
         nums.add(_normalize_number(m))
     return nums
 
