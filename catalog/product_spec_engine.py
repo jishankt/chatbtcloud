@@ -247,17 +247,26 @@ class ProductSpecEngine:
                 )
                 return RouteResult(reply=reply, product_cards=[card], source="catalog:single_attribute")
 
+            _cx_sizes = [
+                ("4x6", "4×6"),
+                ("5x7", "5×7"),
+                ("6x8", "6×8"),
+                ("6x9", "6×9"),
+            ]
+            _requested_speed_sizes = sum(1 for pair in _cx_sizes if any(tok in msg_l for tok in pair))
+            _wants_all_speeds = _requested_speed_sizes >= 2 or bool(re.search(r"\b(?:all|every|full)\b", msg_l))
+
             if "cx-02" in product.id:
-                if "5x7" in msg_l or "5×7" in msg_l:
+                if not _wants_all_speeds and ("5x7" in msg_l or "5×7" in msg_l):
                     reply = f"The verified print speed for a 5×7-inch photo on the **[{p_name}]({p_url})** is **14.2 seconds** [VERIFIED]."
                     return RouteResult(reply=reply, product_cards=[card], source="catalog:single_attribute")
-                elif "6x8" in msg_l or "6×8" in msg_l:
+                elif not _wants_all_speeds and ("6x8" in msg_l or "6×8" in msg_l):
                     reply = f"The verified print speed for a 6×8-inch photo on the **[{p_name}]({p_url})** is **15.6 seconds** [VERIFIED]."
                     return RouteResult(reply=reply, product_cards=[card], source="catalog:single_attribute")
-                elif "6x9" in msg_l or "6×9" in msg_l:
+                elif not _wants_all_speeds and ("6x9" in msg_l or "6×9" in msg_l):
                     reply = f"The verified print speed for a 6×9-inch photo on the **[{p_name}]({p_url})** is **20.8 seconds** [VERIFIED]."
                     return RouteResult(reply=reply, product_cards=[card], source="catalog:single_attribute")
-                elif "4x6" in msg_l or "4×6" in msg_l:
+                elif not _wants_all_speeds and ("4x6" in msg_l or "4×6" in msg_l):
                     reply = (
                         f"The **[{p_name}]({p_url})** product page lists conflicting print speeds of **8.4 seconds** and **9.8 seconds** for a 4×6-inch photo [CONFLICT]. "
                         f"Both values appear in the official specification table on the Kepler Tech website without differentiation between standard and high-speed modes."
@@ -274,11 +283,11 @@ class ProductSpecEngine:
                     return RouteResult(reply=reply, product_cards=[card], source="catalog:single_attribute")
 
             if "cy-02" in product.id:
-                if "4x6" in msg_l or "4×6" in msg_l:
+                if not _wants_all_speeds and ("4x6" in msg_l or "4×6" in msg_l):
                     reply = f"The verified print speed for a 4×6-inch photo on the **[{p_name}]({p_url})** is **12.4 seconds** [VERIFIED]."
-                elif "6x8" in msg_l or "6×8" in msg_l:
+                elif not _wants_all_speeds and ("6x8" in msg_l or "6×8" in msg_l):
                     reply = f"The verified print speed for a 6×8-inch photo on the **[{p_name}]({p_url})** is **21.9 seconds** [VERIFIED]."
-                elif "5x7" in msg_l or "5×7" in msg_l:
+                elif not _wants_all_speeds and ("5x7" in msg_l or "5×7" in msg_l):
                     reply = f"The **[{p_name}]({p_url})** does not support 5×7-inch printing [VERIFIED]. Supported formats are 4×6″ (12.4s) and 6×8″ (21.9s)."
                 else:
                     reply = (

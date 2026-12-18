@@ -932,7 +932,10 @@ class PolicyEngine:
             for it in all_intents:
                 if it == Intent.AVAILABILITY_OR_PRICE_POLICY:
                     raw_low = (und.raw_text or "").lower()
-                    is_cpp_req = any(w in raw_low for w in ["print cost", "printing cost", "cost per print", "per print", "running cost", "cost per page"])
+                    is_cpp_req = (
+                        "print_cost" in (getattr(und, "requested_attributes", None) or [])
+                        or any(w in raw_low for w in ["print cost", "printing cost", "cost per print", "per print", "running cost", "cost per page"])
+                    )
                     if is_cpp_req and target:
                         from catalog.cost_per_print_calculator import cost_per_print_calculator
                         cpp_res = cost_per_print_calculator.calculate_cost_per_print(target.id, printer_name=t_name)
@@ -2406,9 +2409,15 @@ class PolicyEngine:
                 and len(state.last_shown_products) >= 2
                 and (any(w in raw_l_price for w in ["both", "all", "two", "each"]) or not has_explicit_model)
             )
-            is_print_cost = any(k in raw_l_price for k in [
-                "print cost", "cost per print", "running cost", "media cost", "per print", "per page", "cost per copy", "per copy"
-            ]) or ("cost" in raw_l_price and any(w in raw_l_price for w in ["print", "page", "copy", "media", "divide"])) or ("price" in raw_l_price and "quantity" in raw_l_price) or ("divide by quantity" in raw_l_price)
+            is_print_cost = (
+                "print_cost" in (getattr(und, "requested_attributes", None) or [])
+                or any(k in raw_l_price for k in [
+                    "print cost", "cost per print", "running cost", "media cost", "per print", "per page", "cost per copy", "per copy"
+                ])
+                or ("cost" in raw_l_price and any(w in raw_l_price for w in ["print", "page", "copy", "media", "divide"]))
+                or ("price" in raw_l_price and "quantity" in raw_l_price)
+                or ("divide by quantity" in raw_l_price)
+            )
 
             if is_multi_model and not is_print_cost:
                 shown_ids = [

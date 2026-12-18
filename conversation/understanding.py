@@ -1554,8 +1554,8 @@ def understand_turn(
     det_understanding = TurnUnderstandingExtractor.parse(text)
 
     word_count = len((text or "").split())
-    # Fast path only for short, unambiguous deterministic tokens or when LLM is disabled
-    if not allow_llm or (det_understanding.overall_confidence >= 0.90 and word_count < 4 and det_understanding.intent != Intent.OTHER):
+    # Skip LLM only when explicitly disabled (allow_llm=False) or empty input
+    if not allow_llm or not (text or "").strip():
         det_understanding.latency_ms = int((time.time() - t_start) * 1000)
         return det_understanding
 

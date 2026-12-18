@@ -109,11 +109,63 @@ class PreClassificationResolver:
         # ── (0.003) UNIVERSAL MULTI-PRODUCT FOLLOW-UP BYPASS ──────────────────
         # When 2+ products were shown/compared and the user asks about "both"/"each"/"which is faster",
         # bypass single-product regex traps so EvidencePlanner + LLM evaluates ALL shown models together.
+        _llm_attrs = set(getattr(getattr(state, "_llm_turn_understanding", None), "requested_attributes", None) or [])
         _has_multi_shown = len(getattr(state, "shown_entities", []) or []) >= 2 or len(getattr(state, "compared_products", []) or []) >= 2
         _is_multi_ref_q = bool(re.search(r"\b(?:both|each|these|those|them|which\s+(?:one\s+)?is\s+(?:better|faster|cheaper|lighter|heavier))\b", msg_l))
-        _is_cpp_or_cmp = bool(re.search(r"\b(?:cost\s+per\s+print|per\s+print\s+cost|print\s+cost|compare|vs|versus|difference)\b", msg_l))
+        _is_cpp_or_cmp = (
+            "print_cost" in _llm_attrs
+            or bool(re.search(r"\b(?:cost\s+per\s+(?:(?:\d+(?:\.\d+)?\s*[xX*×]\s*\d+(?:\.\d+)?|a[34])\s+)?(?:print|page|photo)s?|per\s+print\s+cost|print\s+cost|running\s+cost|compare|vs|versus|difference)\b", msg_l))
+        )
         if _has_multi_shown and _is_multi_ref_q and not _is_cpp_or_cmp:
             return PreClassificationResult(handled=False)
+
+        # ── (0.004) FOLLOW-UP "MORE FEATURES / MORE DETAILS / FULL SPECS" ─────
+        _is_more_features_q = bool(re.search(
+            r"\b(?:more\s+(?:features?|details?|info|information|specs?|specifications?)|full\s+(?:features?|specs?|specifications?|details?)|tell\s+me\s+more|show\s+(?:more\s+)?(?:features?|details?|specs?)|features?\s+of\s+(?:both|these|them|this|it)|(?:what\s+are\s+(?:the\s+)?)?(?:key\s+)?features?)\b",
+            msg_l,
+        ))
+        _shown_ids_for_features = list(dict.fromkeys(
+            (getattr(state, "shown_entities", None) or [])
+            or ([state.active_product_id] if getattr(state, "active_product_id", None) else [])
+        ))
+        if _is_more_features_q and _shown_ids_for_features and not re.search(r"\b(?:compare|vs|versus|difference|price|cost|discount|quote|quotation|warranty|delivery)\b", msg_l):
+            _feat_prods = [p for p in (catalogue_loader.get_by_id(pid) for pid in _shown_ids_for_features[:3]) if p]
+            if _feat_prods:
+                sections = []
+                for fp in _feat_prods:
+                    f_name = fp.get("display_name") or fp.get("name") or fp.get("id")
+                    f_url = fp.get("website_url") or fp.get("web_url") or ""
+                    header = f"• **[{f_name}]({f_url})**" if f_url else f"• **{f_name}**"
+                    lines = [header]
+                    if fp.get("print_speed"):
+                        lines.append(f"  - Print Speed: {fp['print_speed']}")
+                    if fp.get("dpi"):
+                        lines.append(f"  - Resolution: {fp['dpi']}")
+                    if fp.get("yield_capacity") or fp.get("consumable_volume"):
+                        lines.append(f"  - Capacity / Yield: {fp.get('yield_capacity') or fp.get('consumable_volume')}")
+                    if fp.get("pattern_and_finishing"):
+                        lines.append(f"  - Finishing & Handling: {fp['pattern_and_finishing']}")
+                    elif fp.get("ink_colours"):
+                        lines.append(f"  - Ink / Ribbon: {fp['ink_colours']}")
+                    if fp.get("dimensions"):
+                        lines.append(f"  - Dimensions: {fp['dimensions']}")
+                    if fp.get("weight"):
+                        lines.append(f"  - Weight: {fp['weight']}")
+                    if fp.get("price"):
+                        lines.append(f"  - Official Price: AED {float(fp['price']):,.2f} (Excl. VAT)")
+                    sections.append("\n".join(lines))
+                intro = (
+                    "Here are the detailed verified features and specifications for the models shown:"
+                    if len(_feat_prods) > 1
+                    else f"Here are the detailed verified features and specifications for the **{_feat_prods[0].get('display_name') or _feat_prods[0].get('id')}**:"
+                )
+                return PreClassificationResult(
+                    handled=True,
+                    reply=intro + "\n\n" + "\n\n".join(sections),
+                    product_cards=_feat_prods,
+                    suggested_chips=["Compare Both", "Cost Per Print", "Official Quotation"],
+                    source="route:product_spec_attribute:detailed",
+                )
 
         # Domain De-escalation: If user expresses hardware purchase/switch intent or explicitly says they are not looking for ink,
         # reset any stuck consumable route, printer supplies lock, or awaiting disambiguation!
@@ -1440,10 +1492,15 @@ class PreClassificationResolver:
                     )
 
         # ── (0E) COST PER PRINT & PACK YIELD INQUIRY ──────────────────────────
+        _cpp_llm_attrs = set(getattr(getattr(state, "_llm_turn_understanding", None), "requested_attributes", None) or [])
         _has_extra_hw_specs = bool(re.search(r"\b(?:what\s+(?:sizes?|formats?|does\s+it\s+print)|supported\s+(?:sizes?|formats?)|weight|speed|dpi|resolution|dimensions?)\b", msg_l))
         is_cpp_q = (
             not _has_extra_hw_specs
-            and (bool(re.search(r"\b(?:cost\s+per\s+print|per\s+print\s+cost|print\s+cost|running\s+cost|cost\s+per\s+page|cost\s+per\s+photo|pack\s+yield|yield\s+per\s+roll|prints\s+per\s+roll|prints\s+per\s+box)\b", msg_l)) or (("cost" in msg_l or "price" in msg_l) and any(w in msg_l for w in ["per print", "per page", "per photo", "yield"])))
+            and (
+                "print_cost" in _cpp_llm_attrs
+                or bool(re.search(r"\b(?:cost\s+per\s+(?:(?:\d+(?:\.\d+)?\s*[xX*×]\s*\d+(?:\.\d+)?|a[34])\s+)?(?:print|page|photo)s?|price\s+per\s+(?:(?:\d+(?:\.\d+)?\s*[xX*×]\s*\d+(?:\.\d+)?|a[34])\s+)?(?:print|page|photo)s?|how\s+much\s+per\s+(?:print|page|photo)|per\s+print\s+cost|print\s+cost|running\s+cost|pack\s+yield|yield\s+per\s+roll|prints\s+per\s+roll|prints\s+per\s+box)\b", msg_l))
+                or (("cost" in msg_l or "price" in msg_l or "how much" in msg_l) and any(w in msg_l for w in ["per print", "per page", "per photo", "yield"]))
+            )
         )
         if is_cpp_q:
             cand_id = None
@@ -1460,10 +1517,8 @@ class PreClassificationResolver:
             elif getattr(state, "candidate_products", []):
                 cand_id = state.candidate_products[0].get("id") if isinstance(state.candidate_products[0], dict) else str(state.candidate_products[0])
 
-            _multi_both = bool(re.search(r"\b(?:both|each|these|them|all)\b", msg_l))
+            _multi_both = bool(re.search(r"\b(?:both|each|these|them|all|which\s+one|lower|cheaper|cheapest|less|compare)\b", msg_l))
             _multi_ids = []
-            if _multi_both and not cand_id:
-                pass
             if _multi_both and len(getattr(state, "shown_entities", []) or []) >= 2:
                 _multi_ids = list(dict.fromkeys(state.shown_entities))[:3]
             elif _multi_both and len(getattr(state, "compared_products", []) or []) >= 2:
@@ -1503,6 +1558,16 @@ class PreClassificationResolver:
                                     "url": c_item.url,
                                     "badges": ["Genuine Kepler Tech Consumable"],
                                 })
+                _also_wants_hw_price = (
+                    "price" in _cpp_llm_attrs
+                    or bool(re.search(r"\b(?:price\s+of\s+(?:the\s+)?(?:printer|machine|unit|hardware)|and\s+(?:its\s+|the\s+)?(?:printer\s+)?price)\b", msg_l))
+                )
+                if explanations and _also_wants_hw_price:
+                    for _cid in _multi_ids:
+                        _hp = catalogue_loader.get_by_id(_cid)
+                        if _hp and _hp.get("price"):
+                            _hname = _hp.get("display_name") or _hp.get("name") or _cid
+                            explanations.append(f"**{_hname}** official printer price: **AED {float(_hp['price']):,.2f} (Excl. VAT)**.")
                 if explanations:
                     return PreClassificationResult(
                         handled=True,
@@ -1609,7 +1674,7 @@ class PreClassificationResolver:
         ))
 
         is_showroom_query = (not is_user_declining_contact) and (bool(re.search(
-            r"\b(?:showroom|location|address|office\s+location|where\s+are\s+you|where\s+is\s+your\s+shop|where\s+is\s+your\s+office|opening\s+hours|business\s+hours|working\s+hours|kahan\s+hai|evide\s+aanu)\b",
+            r"\b(?:showroom|location|address|office\s+location|dubai\s+office|pick\s*(?:it\s+|them\s+)?up|store\s+pickup|where\s+are\s+you|where\s+is\s+your\s+shop|where\s+is\s+your\s+office|opening\s+hours|business\s+hours|working\s+hours|kahan\s+hai|evide\s+aanu)\b",
             msg_l
         )) or is_kepler_contact_query or any(w in raw_l for w in ["معرض", "مكان", "عنوان", "موقع", "وين"]))
         is_printer_for_showroom = bool(re.search(r"\b(?:printer|plotter|scanner|machine)\s+(?:for|in)\s+(?:our|my|a)\s+showroom\b", msg_l))
@@ -1732,10 +1797,10 @@ class PreClassificationResolver:
 
         # ── (0d) GENERIC CONSUMABLES REQUEST ENTRY (when no model yet) ────────
         is_generic_consumables = bool(re.search(
-            r"^\s*(?:i\s+(?:need|want|am\s+looking\s+for|require)\s+)?(?:consumables?|consubles?|consumbales?|inks?|cartridges?|printer\s+inks?|photo\s+paper|ribbons?|toner|supplies)\s*$",
+            r"^\s*(?:i\s+(?:need|want|am\s+looking\s+for|require)\s+)?(?:to\s+buy\s+(?:a|an|some|the)?\s*)?(?:consumables?|consubles?|consumbales?|inks?|cartridges?|printer\s+inks?|photo\s+paper|ribbons?|toner|supplies)\s*$",
             msg_l
         )) or bool(re.search(
-            r"\b(?:buy|order|purchase|need|want)\s+(?:consumables?|inks?|cartridges?|ribbons?)\b",
+            r"\b(?:buy|order|purchase|need|want)\s+(?:a|an|some|the)?\s*(?:consumables?|inks?|cartridges?|ribbons?)\b",
             msg_l
         ) and not any(k in msg_l for k in ["printer", "plotter", "machine", "hardware", "scanner"]))
 
@@ -2413,8 +2478,9 @@ class PreClassificationResolver:
                     source="recommendation:catalogue_list",
                 )
 
+            _is_p_compare = bool(re.search(r"\b(?:compare|vs|versus|difference|both)\b", msg_l))
             # Check 13" / Desktop / A3+ / SC-P700
-            if any(k in msg_l for k in ["desktop", "desktop one", "compact desktop", "tabletop", "sc-p700", "p700", "a3+", "a3"]) or bool(re.search(r"(?:\b13[\'\"″”’]|\b13\s*(?:inch|in)?\b)", msg_l)) or (msg_l in ["first", "first one", "1", "1st"]):
+            if not _is_p_compare and (any(k in msg_l for k in ["desktop", "desktop one", "compact desktop", "tabletop", "sc-p700", "p700", "a3+", "a3"]) or bool(re.search(r"(?:\b13[\'\"″”’]|\b13\s*(?:inch|in)?\b)", msg_l)) or (msg_l in ["first", "first one", "1", "1st"])):
                 state.awaiting_field = None
                 state.requirements["photography_print_width"] = 13
                 state.requirements["print_width"] = 13
@@ -2443,7 +2509,7 @@ class PreClassificationResolver:
                 )
 
             # Check 17" / A2+ / SC-P900
-            elif any(k in msg_l for k in ["sc-p900", "p900", "a2+", "a2"]) or bool(re.search(r"(?:\b17[\'\"″”’]|\b17\s*(?:inch|in)?\b)", msg_l)) or (msg_l in ["second", "second one", "2", "2nd"]):
+            elif not _is_p_compare and (any(k in msg_l for k in ["sc-p900", "p900", "a2+", "a2"]) or bool(re.search(r"(?:\b17[\'\"″”’]|\b17\s*(?:inch|in)?\b)", msg_l)) or (msg_l in ["second", "second one", "2", "2nd"])):
                 state.awaiting_field = None
                 state.requirements["photography_print_width"] = 17
                 state.requirements["print_width"] = 17
@@ -2842,6 +2908,73 @@ class PreClassificationResolver:
                     source="recommendation:catalogue_list",
                 )
 
+        # ── Broad "photo printer" disambiguation: Citizen Event vs Epson Studio/Fine Art ──
+        _is_broad_photo_req = (
+            bool(re.search(r"\b(?:photo\s*printer|printer\s+for\s+photos?|print(?:ing)?\s+photos?)\b", msg_l))
+            and not re.search(r"\b(?:epson|citizen|surecolor|sc-?p\d+|cz-?01|cx-?02|cy-?02|event|booth|kiosk|wedding|party|studio|gallery|fine\s*art|canvas|archive|archival|4x6|6x8|8x10|8x12|4\.5x8|13|17|24|44|64|a3\+?|a2\+?)\b", msg_l)
+            and not getattr(state, "active_product_id", None)
+        )
+        if _is_broad_photo_req:
+            state.awaiting_field = "photo_branch"
+            state.pending_question = {
+                "slot": "photo_branch",
+                "text": "Are you looking for an instant event / photo booth printer (Citizen 4×6″–8×12″) or a professional studio / fine art printer (Epson 13″–64″)?",
+            }
+            reply = (
+                "We carry two dedicated lines of commercial photo printers depending on your use case:\n\n"
+                "• **Instant Event & Photo Booth (Citizen Dye-Sublimation, 4″–8″):** Compact, fast, dry prints for weddings, events, photo booths, and retail kiosks (4×6″, 6×8″, 8×12″).\n"
+                "• **Professional Studio & Fine Art (Epson SureColor P-Series, 13″–64″):** Archival pigment inkjet printers for studio portraits, gallery exhibitions, and fine art prints (A3+ up to 64″).\n\n"
+                "Which type fits your photography workflow?"
+            )
+            return PreClassificationResult(
+                handled=True,
+                reply=reply,
+                suggested_chips=["Citizen Event / Photo Booth (4″–8″)", "Epson Studio / Fine Art (13″–64″)"],
+                source="qualification:category_prompt",
+            )
+
+        # Handle reply to photo_branch ("i want citizen" / "epson" / "event" / "studio")
+        if getattr(state, "awaiting_field", None) == "photo_branch":
+            if re.search(r"\b(?:citizen|event|booth|kiosk|4x6|6x8|8x12|dye[- ]?sub)\b", msg_l) and "epson" not in msg_l:
+                state.awaiting_field = "citizen_format"
+                state.category = "citizen_photo"
+                state.requirements["category"] = "citizen_photo"
+                state.consume_pending_question()
+                reply = (
+                    "Great! For instant event photography, photo booths, and kiosks, Kepler Tech is the authorized distributor for Citizen dye-sublimation systems.\n\n"
+                    "What print format do you need for your events?\n\n"
+                    "• **4×6″ Ultra-Compact** — **Citizen CZ-01** (lightweight 5.8 kg portable event printer)\n"
+                    "• **6×8″ High-Speed** — **Citizen CX-02** (flagship 8.4-second event workhorse)\n"
+                    "• **6×8″ Heavy-Duty** — **Citizen CY-02** (700-print high capacity for high volume)\n"
+                    "• **8×12″ Large Format** — **Citizen CX-02W** (widescreen event & school portraits)"
+                )
+                return PreClassificationResult(
+                    handled=True,
+                    reply=reply,
+                    suggested_chips=["4×6″ (CZ-01)", "6×8″ (CX-02)", "6×8″ High-Capacity (CY-02)", "8×12″ (CX-02W)"],
+                    source="qualification:category_prompt",
+                )
+            elif re.search(r"\b(?:epson|studio|gallery|fine\s*art|archival|13|17|24|44|64|a3|a2)\b", msg_l):
+                state.awaiting_field = None
+                state.category = "photography_large_format"
+                state.requirements["category"] = "photography_large_format"
+                state.consume_pending_question()
+                reply = (
+                    "For professional studio and fine art photography, we supply the **Epson SureColor P-Series** archival pigment printers.\n\n"
+                    "Which print width fits your workflow?\n\n"
+                    "• **13″ Desktop (A3+)** — SC-P700\n"
+                    "• **17″ Desktop & Production (A2+)** — SC-P900\n"
+                    "• **24″ Professional Studio** — SC-P6500D / SC-P7500\n"
+                    "• **44″ Professional Gallery** — SC-P8500D / SC-P9500\n"
+                    "• **64″ High-Volume Production** — SC-P20500"
+                )
+                return PreClassificationResult(
+                    handled=True,
+                    reply=reply,
+                    suggested_chips=["13″ (SC-P700)", "17″ (SC-P900)", "24″ Studio", "44″ Gallery", "64″ Production"],
+                    source="qualification:category_prompt",
+                )
+
         # ── Citizen photo booth formats (4", 6", 8") ─────────────────────────
         is_cit_scope = (
             state.category == "citizen_photo"
@@ -2852,15 +2985,16 @@ class PreClassificationResolver:
         )
         is_cit_media_sku = bool(re.search(r"\b(?:cx2-ms|cz-ms|cy-ms|cw-ms|cx2\.4x6|cx2\.6x8|ms46|ms68|ms812|media\s*pack|paper\s*roll|thermal\s*ribbon)\b", msg_l))
         has_specific_spec_intent = bool(re.search(
-            r"\b(?:weight|weigh|heaviness|lighter|heavier|speed|fast|ppm|dimensions?|footprint|supported\s+sizes?|paper\s+sizes?|per\s+print|cost|price|yield|pack\s+yield|roll\s+capacity|specs?|specifications?|cartridge|media|ribbon|rewind|connectivity|interface)\b",
+            r"\b(?:weight|weigh|heaviness|lighter|heavier|speed|fast|ppm|how\s+long|take\s+to\s+print|print\s+time|dimensions?|footprint|supported\s+sizes?|paper\s+sizes?|per\s+print|cost|price|yield|pack\s+yield|roll\s+capacity|dpi|resolution|specs?|specifications?|cartridge|media|ribbon|rewind|connectivity|interface)\b",
             msg_l
         ))
         _is_compare_q = bool(re.search(r"\b(?:compare|vs|versus|difference)\b", msg_l))
         has_single_model_code = bool(re.search(r"\b(?:cz-?01|cx-?02|cy-?02|cx-?02w)\b", msg_l)) and not bool(re.search(r"\b(?:compare|vs|versus|difference|between|both)\b", msg_l))
-        if is_cit_scope and not is_cit_media_sku and not has_specific_spec_intent and not has_single_model_code and not _is_compare_q:
-            is_4_in = bool(re.search(r"\b(?:4x6|4\s*x\s*6|4\"x6\"|4\s*by\s*6|4[\s-]*(?:inch|in|\")|cz01|cz-01|ultra[\s-]*compact|compact|portable|lightweight|mobile)\b", msg_l)) or msg_l in ("4 inch", "4inch", "4\"", "4")
-            is_6_in = bool(re.search(r"\b(?:6x8|6\s*x\s*8|6\"x8\"|6\s*by\s*8|6[\s-]*(?:inch|in|\")|cx02|cx-02|cy02|cy-02|high[\s-]*speed|heavy[\s-]*duty|high[\s-]*capacity|700[\s-]*prints?)\b", msg_l)) or msg_l in ("6 inch", "6inch", "6\"", "6")
-            is_8_in = bool(re.search(r"\b(?:8x12|8\s*x\s*12|8\"x12\"|8x10|8\s*x\s*10|8[\s-]*(?:inch|in|\")|cx02w|cx-02w|large[\s-]*format|widescreen|school\s*portraits?|wide[\s-]*format)\b", msg_l)) or msg_l in ("8 inch", "8inch", "8\"", "8")
+        has_pronoun_capability_q = bool(getattr(state, "active_product_id", None) and re.search(r"\b(?:can|does|will)\s+it\b", msg_l))
+        is_4_in = bool(re.search(r"\b(?:4x6|4\s*x\s*6|4\"x6\"|4\s*by\s*6|4[\s-]*(?:inch|in|\")|cz01|cz-01|ultra[\s-]*compact|compact|portable|lightweight|mobile)\b", msg_l)) or msg_l in ("4 inch", "4inch", "4\"", "4")
+        is_6_in = bool(re.search(r"\b(?:6x8|6\s*x\s*8|6\"x8\"|6\s*by\s*8|6[\s-]*(?:inch|in|\")|cx02|cx-02|cy02|cy-02|high[\s-]*speed|heavy[\s-]*duty|high[\s-]*capacity|700[\s-]*prints?)\b", msg_l)) or msg_l in ("6 inch", "6inch", "6\"", "6")
+        is_8_in = bool(re.search(r"\b(?:8x12|8\s*x\s*12|8\"x12\"|8x10|8\s*x\s*10|8[\s-]*(?:inch|in|\")|cx02w|cx-02w|large[\s-]*format|widescreen|school\s*portraits?|wide[\s-]*format)\b", msg_l)) or msg_l in ("8 inch", "8inch", "8\"", "8")
+        if is_cit_scope and not is_cit_media_sku and not has_specific_spec_intent and not has_single_model_code and not _is_compare_q and not has_pronoun_capability_q:
 
             if is_4_in and not is_6_in and not is_8_in:
                 state.category = "citizen_photo"
@@ -3599,6 +3733,13 @@ class PreClassificationResolver:
                         from catalog.catalogue_filter import catalogue_filter
                         from validation.catalogue_validator import validate_product_cards
 
+                        _u_st = getattr(state, "_unified_dialogue_state", None)
+                        _u_slots = getattr(_u_st, "confirmed_slots", None) or {}
+                        if not state.requirements.get("paper_size") and _u_slots.get("paper_size"):
+                            state.requirements["paper_size"] = str(_u_slots["paper_size"]).lower()
+                        elif state.requirements.get("paper_size"):
+                            state.requirements["paper_size"] = str(state.requirements["paper_size"]).lower()
+
                         subcat = resolve_subcategory(state.category or "office_printer", state.requirements)
                         cards, _ = catalogue_filter.filter_and_rank(state.category or "office_printer", subcat, state.requirements)
                         valid_cards = validate_product_cards(cards) if cards else []
@@ -3610,7 +3751,7 @@ class PreClassificationResolver:
                         if valid_cards:
                             state.set_canonical_focus(valid_cards[0]["id"])
                         bullets = [f"• **{c.get('display_name') or c.get('name') or c.get('id')}**" for c in valid_cards[:6]]
-                        fmt_lbl = "A3" if state.requirements.get("paper_size") == "a3" else "A4"
+                        fmt_lbl = "A3" if str(state.requirements.get("paper_size") or "").lower() == "a3" else "A4"
                         reply = (
                             f"Understood, updated daily volume to {num_val} pages/day. Here are our recommended {fmt_lbl} Office Printer models:\n\n" +
                             "\n".join(bullets)
@@ -3666,7 +3807,13 @@ class PreClassificationResolver:
                         )
 
             # Citizen format binding (e.g. "ultra compact", "4x6", "6x8", "8x12")
-            elif slot_name in ("citizen_format", "photo_format") or (state.category == "citizen_photo" and slot_name in ("format", "print_size")):
+            elif (
+                (slot_name in ("citizen_format", "photo_format") or (state.category == "citizen_photo" and slot_name in ("format", "print_size")))
+                and not has_specific_spec_intent
+                and not has_single_model_code
+                and not _is_compare_q
+                and not re.search(r"\b(?:quote|quotation|proforma|invoice|buy|order|purchase)\b", msg_l)
+            ):
                 if is_4_in:
                     state.category = "citizen_photo"
                     state.requirements["category"] = "citizen_photo"
@@ -4644,6 +4791,48 @@ class PreClassificationResolver:
                         r"\b(?:ink|cartridge|ribbon|capacity|yield)\b",
                     )
                 )
+                _llm_und_p = getattr(state, "_llm_turn_understanding", None)
+                _llm_attrs_p = set(getattr(_llm_und_p, "requested_attributes", None) or [])
+                _llm_intent_p = getattr(getattr(_llm_und_p, "intent", None), "value", "")
+                _is_price_hint = (
+                    "price" in _llm_attrs_p
+                    or _llm_intent_p == "price_inquiry"
+                    or bool(re.search(r"(?:سعر|بكم|كم\s*سعر|تكلفة|कितना|कीमत|വില|എത്ര)", raw_msg))
+                )
+                if _is_price_hint and _multi_attr_hits <= 1 and p.get("price"):
+                    return PreClassificationResult(
+                        handled=True,
+                        reply=f"{p_name}: AED {float(p['price']):,.2f} (Excl. VAT)",
+                        product_cards=[p],
+                        consumable_cards=[],
+                        suggested_chips=["View Technical Specs", "View Compatible Consumables", "Official Quotation"],
+                        source="route:product_spec_attribute",
+                    )
+
+                if _multi_attr_hits >= 2 or len(_llm_attrs_p) >= 2:
+                    _dyn_lines = [f"**{p_name}** verified specifications:"]
+                    if ("print_speed" in _llm_attrs_p or re.search(r"\b(?:speed|ppm|ipm|fast|how\s+long|take)\b", msg_l)) and p.get("print_speed"):
+                        _dyn_lines.append(f"• Print Speed: {p['print_speed']}")
+                    if ("resolution" in _llm_attrs_p or re.search(r"\b(?:dpi|resolution)\b", msg_l)) and p.get("dpi"):
+                        _dyn_lines.append(f"• Resolution: {p['dpi']}")
+                    if ("weight" in _llm_attrs_p or re.search(r"\b(?:weight|heavy|kg)\b", msg_l)) and p.get("weight"):
+                        _dyn_lines.append(f"• Weight: {p['weight']}")
+                    if ("dimensions" in _llm_attrs_p or re.search(r"\b(?:dimensions?|footprint)\b", msg_l)) and p.get("dimensions"):
+                        _dyn_lines.append(f"• Dimensions: {p['dimensions']}")
+                    if ("yield" in _llm_attrs_p or "capacity" in _llm_attrs_p or re.search(r"\b(?:yield|capacity|roll)\b", msg_l)) and (p.get("yield_capacity") or p.get("consumable_volume")):
+                        _dyn_lines.append(f"• Capacity / Yield: {p.get('yield_capacity') or p.get('consumable_volume')}")
+                    if ("price" in _llm_attrs_p or re.search(r"\b(?:price|how\s*much)\b", msg_l)) and p.get("price"):
+                        _dyn_lines.append(f"• Official Price: AED {float(p['price']):,.2f} (Excl. VAT)")
+                    if len(_dyn_lines) > 1:
+                        return PreClassificationResult(
+                            handled=True,
+                            reply="\n".join(_dyn_lines),
+                            product_cards=[p],
+                            consumable_cards=[],
+                            suggested_chips=["View Compatible Consumables", "Official Quotation"],
+                            source="route:product_spec_attribute",
+                        )
+
                 spec_res = None if _multi_attr_hits >= 2 else product_spec_engine.answer_single_attribute(pid, raw_msg)
                 if spec_res and spec_res.reply:
                     return PreClassificationResult(
@@ -4656,7 +4845,7 @@ class PreClassificationResolver:
                     )
 
                 _is_quote_req = bool(re.search(r"\b(?:quote|quotation|proforma|invoice|buy|order|purchase)\b", msg_l))
-                is_explicit_q = "?" in raw_msg or any(w in msg_l for w in ["what", "how", "can", "does", "which", "tell me", "is it", "will it", "thickness", "speed"])
+                is_explicit_q = "?" in raw_msg or "؟" in raw_msg or any(w in msg_l for w in ["what", "how", "can", "does", "which", "tell me", "is it", "will it", "thickness", "speed"])
                 if not is_explicit_q and not _is_quote_req:
                     from agent.orchestrator import build_model_detail_response
                     reply, prod_cards = build_model_detail_response(p)

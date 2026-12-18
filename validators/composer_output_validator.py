@@ -41,7 +41,10 @@ _NUMBER_UNIT_RE = re.compile(
 
 _DECIMAL_RE = re.compile(r"\b(\d+(?:,\d{3})*\.\d+)\b")
 
-_META_PREFIX_RE = re.compile(r"^\s*(?:```|assistant\s*:|bot\s*:|ai\s*:)", re.IGNORECASE)
+_META_PREFIX_RE = re.compile(
+    r"^\s*(?:```|assistant\s*:|bot\s*:|ai\s*:|(?:sure[!.,]?\s*)?here(?:'s|\s+is)\s+(?:a|the|your)\s+[^\n:]{0,50}(?:reply|response|message)\s*:)",
+    re.IGNORECASE,
+)
 
 _FORBIDDEN_PHRASES = (
     "as an ai",

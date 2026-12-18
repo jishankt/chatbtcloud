@@ -176,6 +176,51 @@ def _is_direct_consumable_sku(normalized_msg: str) -> bool:
     return False
 
 
+def _format_direct_sku_reply(
+    p_name: str,
+    direct_sku_code: str,
+    cat: str,
+    cand: Dict[str, Any],
+    normalized_msg: str,
+    target_model: Optional[Dict[str, Any]] = None,
+    explicit_hw_model: Optional[Dict[str, Any]] = None,
+) -> str:
+    """Build deterministic reply for a direct consumable SKU inquiry, including verified price."""
+    msg_l = (normalized_msg or "").lower()
+    if target_model and re.search(r"\b(?:compatible|fits?|works?\s+with|used?\s+(?:in|with))\b", msg_l):
+        compatible = direct_sku_code.upper() in {str(s).upper() for s in target_model.get("consumables") or []}
+        model_name = target_model.get("display_name") or target_model["id"]
+        return (
+            f"{'Yes' if compatible else 'No'}, {direct_sku_code} is "
+            f"{'listed' if compatible else 'not listed'} as a compatible {cat} for the {model_name} in our verified catalogue."
+        )
+    if re.search(r"\b(?:is|are)\b.*\b(?:inks?|cartridges?)\b", msg_l):
+        is_ink = cat in ("ink", "inks", "ink cartridge")
+        return f"{'Yes' if is_ink else 'No'}, {direct_sku_code} is {('an ink cartridge' if is_ink else 'a ' + cat)} in our catalogue."
+
+    price_val = cand.get("price") if isinstance(cand, dict) else None
+    price_clause = ""
+    if price_val is not None:
+        try:
+            pf = float(price_val)
+            if pf > 0:
+                price_clause = f" Official price: AED {pf:,.2f} (Excl. VAT)."
+        except (TypeError, ValueError):
+            pass
+
+    hw_clause = ""
+    if explicit_hw_model and isinstance(explicit_hw_model, dict) and explicit_hw_model.get("price"):
+        try:
+            hw_pf = float(explicit_hw_model["price"])
+            if hw_pf > 0:
+                hw_name = explicit_hw_model.get("display_name") or explicit_hw_model.get("name") or explicit_hw_model.get("id")
+                hw_clause = f" {hw_name} official printer price: AED {hw_pf:,.2f} (Excl. VAT)."
+        except (TypeError, ValueError):
+            pass
+
+    return f"{p_name} (SKU: {direct_sku_code}) is listed in our catalogue as {cat}.{price_clause}{hw_clause} Current stock availability is not verified."
+
+
 class Orchestrator:
     def __init__(self, ollama_client: OllamaClient = None):
         if ollama_client is None:
@@ -287,6 +332,34 @@ class Orchestrator:
             output_summary=f"Clean: {norm_result['clean_text'][:60]}",
         )
 
+        # ── 1a. LLM-First Semantic Turn Reader (reads every turn before routing) ──
+        t_llm_read_start = time.time()
+        pre_turn_und = None
+        try:
+            from conversation.understanding import understand_turn
+            pre_turn_und = understand_turn(raw_message, allow_llm=True, state=state)
+            state._llm_turn_understanding = pre_turn_und
+            if getattr(pre_turn_und, "intent", None):
+                nlp_result["intent"] = pre_turn_und.intent.value
+            if getattr(pre_turn_und, "requested_attributes", None):
+                nlp_result["requested_attributes"] = list(pre_turn_und.requested_attributes)
+            if getattr(pre_turn_und, "target_category", None):
+                nlp_result["categories"] = [pre_turn_und.target_category]
+            nlp_result["used_llm"] = bool(getattr(pre_turn_und, "used_llm", False))
+            trace_repository.record_node_event(
+                execution_id=exec_trace.execution_id,
+                node_id="node_llm_read",
+                node_type="llm_turn_understanding",
+                event_type="node_completed",
+                duration_ms=(time.time() - t_llm_read_start) * 1000,
+                status="completed",
+                input_summary=f"Text: {raw_message[:60]}",
+                output_summary=f"Intent: {nlp_result['intent']}, Cat: {nlp_result['categories']}, UsedLLM: {nlp_result['used_llm']}",
+            )
+        except Exception as _llm_read_e:
+            logger.debug(f"LLM-first turn reader skipped: {_llm_read_e}")
+            state._llm_turn_understanding = None
+
         msg_l = normalized_msg.lower()
         if not re.search(r"\b(?:what did i|what i asked|last printer|previous printer|last model)\b", msg_l):
             explicitly_named = find_mentioned_catalogue_products(normalized_msg)
@@ -312,8 +385,12 @@ class Orchestrator:
             )
 
         # ── Step 2 & 3: Pre-Classification Resolver ──────────────────────
-        from conversation.pre_classification_resolver import PreClassificationResolver
-        pre_res = PreClassificationResolver.resolve(normalized_msg, raw_message, state)
+        from conversation.pre_classification_resolver import PreClassificationResolver, PreClassificationResult
+        pre_res = (
+            PreClassificationResult(handled=False)
+            if _is_direct_consumable_sku(normalized_msg)
+            else PreClassificationResolver.resolve(normalized_msg, raw_message, state)
+        )
         if pre_res.handled:
             if pre_res.source == "route:continue_authorized":
                 # Customer confirmed to take time and continue!
@@ -483,11 +560,16 @@ class Orchestrator:
                     unified_state.record_shown_artifacts(consumables=[state.active_consumable])
                 if getattr(state, "compared_products", None) and len(state.compared_products) >= 2:
                     unified_state.record_shown_artifacts(products=list(state.compared_products))
+                elif getattr(state, "shown_entities", None) and not unified_state.last_shown_products:
+                    from catalog.catalogue_loader import catalogue_loader as _cl_sync
+                    _shown_objs = [o for o in (_cl_sync.get_by_id(pid) for pid in state.shown_entities[:4]) if o]
+                    if _shown_objs:
+                        unified_state.record_shown_artifacts(products=_shown_objs)
                 elif getattr(state, "active_product", None) and not unified_state.last_shown_products:
                     unified_state.record_shown_artifacts(products=[state.active_product])
 
-                # 1. Structured Understanding (with live conversation context for LLM semantic parsing)
-                turn_und = understand_turn(raw_message, state=state)
+                # 1. Structured Understanding (reuses LLM-first turn reader from node_llm_read)
+                turn_und = pre_turn_und if pre_turn_und is not None else understand_turn(raw_message, state=state)
                 if getattr(turn_und, "requested_attributes", None) and isinstance(nlp_result, dict):
                     existing_attrs = list(nlp_result.get("requested_attributes") or [])
                     for a in turn_und.requested_attributes:
@@ -651,18 +733,19 @@ class Orchestrator:
                                         {
                                             "role": "system",
                                             "content": (
-                                                "You are a friendly, real-sounding human sales consultant at Kepler Tech LLC in Dubai chatting on WhatsApp.\n"
+                                                "You are a friendly, helpful sales assistant at Kepler Tech LLC in Dubai chatting on WhatsApp.\n"
                                                 "Use the Verified Company & Brand Intelligence below to reply naturally in 1 to 2 short, casual sentences:\n"
                                                 f"{rag_ctx}\n\n"
-                                                "EXAMPLES OF NATURAL HUMAN REPLIES:\n"
+                                                "EXAMPLES OF NATURAL REPLIES:\n"
                                                 "- User: 'do you know messi?' -> 'Haha, everyone knows Messi! So, what are you printing or looking for today?'\n"
                                                 "- User: 'do you know cristiano ronaldo?' -> 'Haha, of course — hard not to know Ronaldo! Are you looking for anything for your print setup today?'\n"
                                                 "- User: 'can you sing a song for me?' -> 'Haha, trust me, you don't want to hear me sing! What kind of printing are you working on today?'\n"
                                                 "- User: 'tell me a joke about printers' -> 'Why did the printer break up with the paper? Too many jams! Anyway, what are you looking to print today?'\n\n"
                                                 "RULES:\n"
-                                                "1. For casual small talk, sports, celebrities, jokes, or songs, react lightly in ONE short sentence like the examples above (NO Wikipedia bios, NO trivia facts, NO 'I am Kepler Tech's specialist', NO 'feel free to ask!'), then pivot casually to their printing needs.\n"
-                                                "2. For UAE/Dubai printer suppliers, authorized distributors, or unsupported brands/tech (Canon, HP, Brother, Laser, EcoTank, 3D), answer naturally as a human: explain what Kepler Tech handles (Epson & Citizen commercial printing systems in Dubai/UAE; we don't carry Canon/HP/Brother/Laser/3D) and suggest the closest Epson/Citizen fit if relevant.\n"
-                                                "3. NEVER invent printer models, prices, or discounts. NEVER say 'I don't have that product in our catalogue' or 'best available match from our lineup'."
+                                                "1. For casual small talk, sports, celebrities, jokes, or songs, react lightly in ONE short sentence like the examples above (NO Wikipedia bios, NO trivia facts, NO 'feel free to ask!'), then pivot casually to their printing needs.\n"
+                                                "2. For UAE/Dubai printer suppliers, authorized distributors, or unsupported brands/tech (Canon, HP, Brother, Laser, EcoTank, 3D), answer naturally: explain what Kepler Tech handles (Epson & Citizen commercial printing systems in Dubai/UAE; we don't carry Canon/HP/Brother/Laser/3D) and suggest the closest Epson/Citizen fit if relevant.\n"
+                                                "3. If the customer sincerely asks whether they are talking to a bot or a human, say you are Kepler Tech's AI assistant, then continue helping. NEVER claim to be human.\n"
+                                                "4. NEVER invent printer models, prices, or discounts. NEVER say 'I don't have that product in our catalogue' or 'best available match from our lineup'."
                                             ),
                                         },
                                         {"role": "user", "content": raw_message},
@@ -726,21 +809,19 @@ class Orchestrator:
             c_card = catalog_tool_executor.format_card(direct_sku_cand, card_type="consumable")
             p_name = direct_sku_cand.get("name", direct_sku_code)
             sku_models = find_mentioned_catalogue_products(normalized_msg)
-            target_model = next((p for p in sku_models if p.get("id") not in (direct_sku_code,)), None)
+            explicit_hw = next((p for p in sku_models if p.get("id") not in (direct_sku_code,)), None)
+            target_model = explicit_hw
             if not target_model and getattr(state, "last_explicit_product_id", None):
                 target_model = catalogue_loader.get_by_id(state.last_explicit_product_id)
-            if target_model and re.search(r"\b(?:compatible|fits?|works?\s+with|used?\s+(?:in|with))\b", normalized_msg.lower()):
-                compatible = direct_sku_code.upper() in {str(s).upper() for s in target_model.get("consumables") or []}
-                model_name = target_model.get("display_name") or target_model["id"]
-                reply_text = (
-                    f"{'Yes' if compatible else 'No'}, {direct_sku_code} is "
-                    f"{'listed' if compatible else 'not listed'} as a compatible {cat} for the {model_name} in our verified catalogue."
-                )
-            elif re.search(r"\b(?:is|are)\b.*\b(?:inks?|cartridges?)\b", normalized_msg.lower()):
-                is_ink = cat in ("ink", "inks", "ink cartridge")
-                reply_text = f"{'Yes' if is_ink else 'No'}, {direct_sku_code} is {('an ink cartridge' if is_ink else 'a ' + cat)} in our catalogue."
-            else:
-                reply_text = f"{p_name} (SKU: {direct_sku_code}) is listed in our catalogue as {cat}. Current stock availability is not verified."
+            reply_text = _format_direct_sku_reply(
+                p_name,
+                direct_sku_code,
+                cat,
+                direct_sku_cand,
+                normalized_msg,
+                target_model=target_model,
+                explicit_hw_model=explicit_hw,
+            )
 
             state.active_consumable = c_card
             for q in list(canonical_turn.explicit_questions):
@@ -1291,18 +1372,7 @@ class Orchestrator:
                 target_model = next((p for p in sku_models if p.get("id") not in (direct_sku_code,)), None)
                 if not target_model and getattr(state, "last_explicit_product_id", None):
                     target_model = catalogue_loader.get_by_id(state.last_explicit_product_id)
-                if target_model and re.search(r"\b(?:compatible|fits?|works?\s+with|used?\s+(?:in|with))\b", normalized_msg.lower()):
-                    compatible = direct_sku_code.upper() in {str(s).upper() for s in target_model.get("consumables") or []}
-                    model_name = target_model.get("display_name") or target_model["id"]
-                    reply_text = (
-                        f"{'Yes' if compatible else 'No'}, {direct_sku_code} is "
-                        f"{'listed' if compatible else 'not listed'} as a compatible {cat} for the {model_name} in our verified catalogue."
-                    )
-                elif re.search(r"\b(?:is|are)\b.*\b(?:inks?|cartridges?)\b", normalized_msg.lower()):
-                    is_ink = cat in ("ink", "inks", "ink cartridge")
-                    reply_text = f"{'Yes' if is_ink else 'No'}, {direct_sku_code} is {('an ink cartridge' if is_ink else 'a ' + cat)} in our catalogue."
-                else:
-                    reply_text = f"{p_name} (SKU: {direct_sku_code}) is listed in our catalogue as {cat}. Current stock availability is not verified."
+                reply_text = _format_direct_sku_reply(p_name, direct_sku_code, cat, direct_sku_cand, normalized_msg, target_model=target_model)
 
                 for q in list(canonical_turn.explicit_questions):
                     state.question_ledger.mark_answered(
@@ -4492,18 +4562,7 @@ class Orchestrator:
                 p_name = prod_data.get("name", direct_sku_code)
                 sku_models = find_mentioned_catalogue_products(normalized_msg)
                 target_model = next((p for p in sku_models if p.get("id") not in (direct_sku_code,)), None)
-                if target_model and re.search(r"\b(?:compatible|fits?|works?\s+with|used?\s+(?:in|with))\b", normalized_msg.lower()):
-                    compatible = direct_sku_code.upper() in {str(s).upper() for s in target_model.get("consumables") or []}
-                    model_name = target_model.get("display_name") or target_model["id"]
-                    reply_text = (
-                        f"{'Yes' if compatible else 'No'}, **{direct_sku_code}** is "
-                        f"{'listed' if compatible else 'not listed'} as a compatible {cat} for the **{model_name}** in our verified catalogue."
-                    )
-                elif re.search(r"\b(?:is|are)\b.*\b(?:inks?|cartridges?)\b", normalized_msg.lower()):
-                    is_ink = cat in ("ink", "inks", "ink cartridge")
-                    reply_text = f"{'Yes' if is_ink else 'No'}, **{direct_sku_code}** is {('an ink cartridge' if is_ink else 'a ' + cat)} in our catalogue."
-                else:
-                    reply_text = f"**{p_name}** (SKU: `{direct_sku_code}`) is listed in our catalogue as {cat}. Current stock availability is not verified."
+                reply_text = _format_direct_sku_reply(p_name, direct_sku_code, cat, prod_data, normalized_msg, target_model=target_model)
                 chips_to_return = ["View Compatible Printers", "View Technical Specifications"]
                 state.active_printer_for_consumables = None
                 state.awaiting_field = None
@@ -8152,11 +8211,12 @@ class Orchestrator:
         )
         if not is_llm_generated_turn and reply and len(reply.strip()) > 30 and reply != STATIC_SAFE_REFUSAL and _allow_llm_polish:
             raw_in = nlp_result.get("raw_text") or nlp_result.get("clean_text") or ""
+            from config import LLM_EXTENDED_TIMEOUT
             nat_reply, was_nat = self.response_composer.naturalize_deterministic_reply(
                 raw_message=raw_in,
                 reply=reply,
                 source=source,
-                timeout_seconds=14.0,
+                timeout_seconds=LLM_EXTENDED_TIMEOUT,
                 state=state,
             )
             if was_nat:

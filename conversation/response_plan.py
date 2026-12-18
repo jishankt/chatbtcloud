@@ -42,7 +42,6 @@ class ResponsePlan(BaseModel):
 
 OPENERS_POOL = [
     "Understood.",
-    "Yes, absolutely.",
     "Here are the verified details:",
     "Happy to help with that.",
     "Good question.",

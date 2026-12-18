@@ -727,7 +727,8 @@ class ResponseComposer:
             f"4. NEVER invent new models, prices, discounts, or specifications not in the Verified Information, and NEVER mention printer models from earlier turns unless they appear in the Verified Information above.\n"
             f"5. End with ONE natural, specific follow-up question that helps the customer take the next step.\n"
             f"6. Reply in the same language/style the customer used (English, Arabic, Hindi/Urdu, Malayalam/Manglish, etc.).\n"
-            f"7. Do NOT use markdown asterisks (** or *) for bolding; keep formatting clean and readable."
+            f"7. Do NOT use markdown asterisks (** or *) for bolding; keep formatting clean and readable.\n"
+            f"8. Return ONLY the customer-facing message — NEVER include meta-intros like 'Sure! Here is a reply:' or '---'."
         )
 
         try:
@@ -739,12 +740,19 @@ class ResponseComposer:
                     },
                     {"role": "user", "content": prompt},
                 ],
-                temperature=0.45,
+                temperature=0.2,
                 timeout_seconds=timeout_seconds,
             )
             if res.get("success") and res.get("response"):
                 comp = res["response"].strip('\" \n')
-                if self._preserves_verified_facts(reply, comp):
+                comp = re.sub(
+                    r"^\s*(?:(?:sure|certainly|of\s+course|okay|ok)[!.,]?\s*)?(?:here(?:'s|’s|\s+is)\s+(?:a|the|your)\s+[^\n:]{0,60}(?:reply|response|message)[^\n:]*:\s*(?:\n*---\s*\n*)?)",
+                    "",
+                    comp,
+                    flags=re.IGNORECASE,
+                ).strip()
+                comp = re.sub(r"^\s*---+\s*\n+", "", comp).strip()
+                if comp and self._preserves_verified_facts(reply, comp):
                     return comp, True
                 logger.info("Naturalized reply failed fact-preservation check; falling back to verified draft.")
         except Exception as e:
