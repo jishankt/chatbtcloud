@@ -3413,16 +3413,25 @@ class PreClassificationResolver:
                 source="route:repair_amc_service",
             )
 
-        if re.search(r"\b(?:available\s+right\s+now|in\s+stock|out\s+of\s+stock|when\s+will\s+it\s+be\s+back)\b", msg_l):
+        if re.search(r"\b(?:available\s+right\s+now|in\s+stock|out\s+of\s+stock|when\s+will\s+it\s+be\s+back)\b", msg_l) and not re.search(
+            r"\b(?:canon|hp|hewlett|brother|ricoh|xerox|konica|kyocera|sharp|lexmark|samsung|oki|roland|mimaki)\b", msg_l
+        ):
+            from config import OFFICIAL_SUPPORT_EMAIL as _EM, OFFICIAL_SUPPORT_PHONE as _PH
+            OFFICIAL_SUPPORT_EMAIL = _EM or "sales@keplertech.ae"
+            OFFICIAL_SUPPORT_PHONE = _PH or "+971 4 323 1008"
+            _focus = state.get_canonical_focus_id() or getattr(state, "active_product_id", None)
+            _fp = catalogue_loader.get_by_id(_focus) if _focus else None
+            _subject = (_fp.get("display_name") or _fp.get("name")) if _fp else "this item"
+            # Live stock is not available in this chat, so never claim that anything is in stock.
             reply = (
-                "Our standard commercial equipment, including the Epson WorkForce Pro series and SureColor technical plotters, is actively stocked in our UAE warehouse "
-                "for dispatch within 1–2 business days. If any specific high-capacity configuration requires replenishment, incoming shipments arrive weekly.\n\n"
-                "Would you like to check delivery lead time for a specific unit?"
+                f"I can't see live warehouse stock in this chat, so I can't confirm availability of {_subject} here. "
+                "Once an order is confirmed, UAE deliveries are dispatched within 1–2 business days.\n\n"
+                f"For current stock, please check with our sales team: {OFFICIAL_SUPPORT_EMAIL} or {OFFICIAL_SUPPORT_PHONE}."
             )
             return PreClassificationResult(
                 handled=True,
                 reply=reply,
-                suggested_chips=["Check Warehouse Stock", "Arrange Delivery", "Official Quotation"],
+                suggested_chips=["Contact Sales", "Arrange Delivery", "Official Quotation"],
                 source="route:stock_availability",
             )
 
@@ -3565,21 +3574,61 @@ class PreClassificationResolver:
             re.search(r"^\s*confirm\s*$", msg_l) or
             re.search(r"\b(?:confirm\s+(?:the\s+)?order|place\s+(?:the\s+)?order|proceed\s+with\s+order)\b", msg_l)
         )
+        # "How do I place an order?" is a question about the process, never an order confirmation.
+        _is_order_question = bool(
+            re.search(r"\b(?:how|where|what|can\s+i|can\s+we|do\s+you)\b", msg_l)
+            and not re.search(r"\bconfirm", msg_l)
+        )
+        if is_single_confirm and _is_order_question and not is_confirm_batch:
+            return PreClassificationResult(
+                handled=True,
+                reply=(
+                    "Placing an order is simple:\n\n"
+                    "1. Tell me the model (or SKU) and the quantity you need.\n"
+                    "2. Share your name and a phone number or email.\n"
+                    "3. Our sales team confirms payment (card, bank transfer or cash on delivery) and arranges delivery.\n\n"
+                    "Which model would you like to order, and how many units?"
+                ),
+                suggested_chips=["Show Models", "Request Quotation", "Speak to Specialist"],
+                source="route:order_process",
+            )
         if is_confirm_batch or is_single_confirm:
             confirmed = getattr(state, "confirmed_slots", {}) or {}
-            lead_ref = getattr(state, "lead_id", None) or confirmed.get("lead_id")
-            if not lead_ref:
-                lead_ref = 48291
-                state.lead_id = lead_ref
-                confirmed["lead_id"] = lead_ref
-
             cust_name = getattr(state, "customer_name", None) or confirmed.get("customer_name")
             cust_phone = getattr(state, "customer_phone", None) or getattr(state, "customer_phone_or_email", None) or confirmed.get("customer_phone")
-            cust_addr = getattr(state, "customer_address", None) or confirmed.get("customer_address") or "Dubai, UAE"
-            active_id = state.get_canonical_focus_id() or (state.shown_entities[0] if state.shown_entities else None) or "epson-wf-c5890-dwf"
+            cust_addr = getattr(state, "customer_address", None) or confirmed.get("customer_address")
+            active_id = state.get_canonical_focus_id() or (state.shown_entities[0] if state.shown_entities else None)
             p_obj = catalogue_loader.get_by_id(active_id) if active_id else None
-            p_name = p_obj.get("display_name") or p_obj.get("name") if p_obj else "Epson WorkForce Pro WF-C5890 DWF"
+            if not p_obj:
+                # Never confirm an order for a product the customer has not chosen.
+                return PreClassificationResult(
+                    handled=True,
+                    reply="Which model would you like to order, and how many units?",
+                    suggested_chips=["Show Models", "Request Quotation", "Speak to Specialist"],
+                    source="route:order_needs_product",
+                )
+            p_name = p_obj.get("display_name") or p_obj.get("name") or active_id
             qty = getattr(state, "order_quantity", 1) or 1
+
+            # Reference numbers come from the real lead store, never invented.
+            lead_ref = getattr(state, "lead_id", None) or confirmed.get("lead_id")
+            if not lead_ref:
+                try:
+                    from persistence.lead_repository import lead_repository
+                    _contact = str(cust_phone or "")
+                    lead_ref = lead_repository.save_lead(
+                        session_id=getattr(state, "session_id", "unknown"),
+                        customer_name=cust_name or "Online Client",
+                        email=_contact if "@" in _contact else None,
+                        phone=_contact if _contact and "@" not in _contact else None,
+                        product_interest=f"Order request: {qty} x {p_name}",
+                        notes="Order confirmation requested in chat; sales team to confirm payment and delivery.",
+                    )
+                except Exception:
+                    lead_ref = None
+                if lead_ref:
+                    state.lead_id = lead_ref
+                    confirmed["lead_id"] = lead_ref
 
             # De-duplication check: if order was already confirmed under this session
             if getattr(state, "order_status", None) == "confirmed":
@@ -3596,13 +3645,13 @@ class PreClassificationResolver:
                 )
 
             state.order_status = "confirmed"
-            ref_part = f"Reference #{lead_ref}"
+            ref_part = f"Reference #{lead_ref}" if lead_ref else "our sales desk"
             name_part = f", {cust_name}" if cust_name else ""
             addr_part = f" for delivery to **{cust_addr}**" if cust_addr else ""
             phone_part = f" at **{cust_phone}**" if cust_phone else ""
 
             reply = (
-                f"Thank you{name_part}! Your order for **{qty} unit(s)** of the **{p_name}** has been confirmed under **{ref_part}**{addr_part}. "
+                f"Thank you{name_part}! Your order for **{qty} unit(s)** of the **{p_name}** has been registered with **{ref_part}**{addr_part}. "
                 f"Our commercial dispatch team will reach out directly{phone_part} to finalize payment (Visa, MasterCard, or bank transfer) and arrange courier delivery."
             )
             return PreClassificationResult(

@@ -198,6 +198,12 @@ class CostPerPrintCalculator:
         """
         pid = (printer_id or "").lower().strip()
         pname = printer_name or pid
+        if not printer_name:
+            try:
+                from catalog.catalogue_loader import catalogue_loader as _cl
+                pname = (_cl.get_by_id(pid) or {}).get("display_name") or pid
+            except Exception:
+                pname = pid
         fmt = (print_format or "").lower().replace("×", "x").replace(" ", "").replace("inch", "").replace("inches", "").replace('"', '').strip()
 
         # Normalize format string
