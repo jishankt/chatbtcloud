@@ -143,6 +143,39 @@ def format_rotating_pricing_redirect(state: ConversationState, product_name: Opt
     return base
 
 
+
+_DIRECT_SKU_RE = re.compile(
+    r"\b(c1[123][a-z0-9]{5,9}|c13s\d+|c12c\d+|ifa\s*\d+|olm\s*\d+|cx2\.(?:4x6|6x8)|cy-ms[a-z0-9.\-]*|cz-ms[a-z0-9.\-]*|cx2w\s*812)\b"
+)
+_CITIZEN_PRINTER_IDS = ("citizen-cz-01", "citizen-cy-02", "citizen-cx-02", "citizen-cx-02w")
+
+
+def _is_direct_consumable_sku(normalized_msg: str) -> bool:
+    """True when the message contains a catalogue consumable/media part number.
+
+    Such messages must be answered by the deterministic direct-SKU route, never by the
+    unified understanding layer (which would call a valid SKU 'not in our catalogue').
+    Mirrors the is_consumable test of the legacy direct-SKU route (section 1b-1).
+    """
+    try:
+        from rag.retriever import rag_retriever
+        for sm in _DIRECT_SKU_RE.findall((normalized_msg or "").lower()):
+            cand = rag_retriever.get_by_sku(sm)
+            if not cand or cand.get("id") in _CITIZEN_PRINTER_IDS:
+                continue
+            code = str(cand.get("sku") or sm).lower()
+            cat = str(cand.get("category", "")).lower()
+            if (
+                any(ck in cat for ck in ("ink", "cartridge", "box", "tank", "media", "paper", "ribbon", "accessory"))
+                or cand.get("card_type") == "consumable"
+                or "c13" in code or "c12" in code or "ms" in code or "cx2w" in code
+            ):
+                return True
+    except Exception:
+        return False
+    return False
+
+
 class Orchestrator:
     def __init__(self, ollama_client: OllamaClient = None):
         if ollama_client is None:
@@ -400,7 +433,11 @@ class Orchestrator:
 
         # ── UNIFIED UNDERSTANDING & FALLBACK STRANGLER LAYER ───────────────
         from config import USE_UNIFIED_UNDERSTANDING
-        if USE_UNIFIED_UNDERSTANDING and getattr(state, "lead_prompt_status", None) not in ("offered_opt_in", "awaiting_details", "offered_history_save"):
+        if (
+            USE_UNIFIED_UNDERSTANDING
+            and getattr(state, "lead_prompt_status", None) not in ("offered_opt_in", "awaiting_details", "offered_history_save")
+            and not _is_direct_consumable_sku(normalized_msg)
+        ):
             try:
                 from conversation.understanding import understand_turn
                 from conversation.dialogue_state import DialogueState as UnifiedDialogueState, ReferentResolver

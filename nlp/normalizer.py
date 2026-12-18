@@ -200,7 +200,7 @@ TYPO_CORRECTIONS: Dict[str, str] = {
 
 # Regex to detect and protect model codes / SKUs during typo passes
 SKU_PROTECTION_PATTERN = re.compile(
-    r"\b(?:SC-[A-Z0-9]+|AM-[A-Z0-9]+|WF-[A-Z0-9]+|CX-[0-9A-Z]+|CY-[0-9A-Z]+|CZ-[0-9A-Z]+|EM-[0-9A-Z]+|DS-[A-Z0-9]+|C13[A-Z0-9]+)\b",
+    r"\b(?:CX2\.(?:4x6|6x8)|CX2W\s?812|CY-MS[0-9A-Z.\-]*|CZ-MS[0-9A-Z.\-]*|C12C[0-9A-Z]+|C11[A-Z0-9]{5,}|SC-[A-Z0-9]+|AM-[A-Z0-9]+|WF-[A-Z0-9]+|CX-[0-9A-Z]+|CY-[0-9A-Z]+|CZ-[0-9A-Z]+|EM-[0-9A-Z]+|DS-[A-Z0-9]+|C13[A-Z0-9]+)\b",
     re.IGNORECASE
 )
 
