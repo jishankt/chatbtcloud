@@ -112,11 +112,8 @@ class TestWebsitePricingFlow(unittest.TestCase):
         resp = self.orchestrator.process_turn("what is the price of sc-f100?", session_id="test_price_f100", state=state)
         
         reply = resp["reply"]
-        self.assertNotIn("1,950.00", reply)
-        self.assertNotIn("AED", reply)
+        self.assertIn("AED 1,950.00", reply)
         self.assertIn("Epson SureColor SC-F100", reply)
-        self.assertEqual(resp["source"], "guardrail:commercial_policy")
-        self.assertEqual(len(resp["product_cards"]), 0)
 
     def test_orchestrator_directs_unpriced_model_to_support_team(self):
         """Asking for the price of SC-P7500 instructs user to contact customer support team."""
@@ -127,8 +124,8 @@ class TestWebsitePricingFlow(unittest.TestCase):
         self.assertNotIn(OFFICIAL_SUPPORT_EMAIL, reply)
         self.assertNotIn(OFFICIAL_SUPPORT_PHONE, reply)
         self.assertIn("Epson SureColor SC-P7500", reply)
-        self.assertIn("commercial details are not provided", reply.lower())
-        self.assertEqual(len(resp["product_cards"]), 0)
+        self.assertIn("Price on Request", reply)
+        self.assertNotRegex(reply, r"\b\d{1,3}(?:,\d{3})+\b")
 
     def test_orchestrator_handles_discount_queries(self):
         """Asking for discounts directs user to official website and support team."""
@@ -154,7 +151,8 @@ class TestWebsitePricingFlow(unittest.TestCase):
         state = ConversationState(session_id="test_gen_price")
         resp = self.orchestrator.process_turn("what are your prices?", session_id="test_gen_price", state=state)
         reply = resp["reply"]
-        self.assertIn("commercial details are not provided", reply.lower())
+        self.assertNotRegex(reply, r"\b\d{1,3}(?:,\d{3})+\b")  # no invented price
+        self.assertIn("printing equipment", reply.lower())  # asks which product/category
         self.assertNotIn(OFFICIAL_SUPPORT_EMAIL, reply)
         self.assertNotIn(OFFICIAL_SUPPORT_PHONE, reply)
 

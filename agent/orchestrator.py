@@ -176,6 +176,24 @@ def _is_direct_consumable_sku(normalized_msg: str) -> bool:
     return False
 
 
+
+def _published_price_str(prod: Optional[Dict[str, Any]]) -> Optional[str]:
+    """'AED 1,950.00 (Excl. VAT)' only when the price is published/verified; otherwise None.
+
+    Never read prod["price"] directly: the raw catalogue field is not the published price.
+    """
+    if not isinstance(prod, dict):
+        return None
+    try:
+        from catalog.price_resolver import price_resolver
+        info = price_resolver.get_price_info(prod.get("id"), prod=prod)
+    except Exception:
+        return None
+    if not info or info.get("is_request") or not info.get("price"):
+        return None
+    return f"{info.get('price_str')} {info.get('vat_note') or ''}".strip()
+
+
 def _format_direct_sku_reply(
     p_name: str,
     direct_sku_code: str,
@@ -198,25 +216,17 @@ def _format_direct_sku_reply(
         is_ink = cat in ("ink", "inks", "ink cartridge")
         return f"{'Yes' if is_ink else 'No'}, {direct_sku_code} is {('an ink cartridge' if is_ink else 'a ' + cat)} in our catalogue."
 
-    price_val = cand.get("price") if isinstance(cand, dict) else None
     price_clause = ""
-    if price_val is not None:
-        try:
-            pf = float(price_val)
-            if pf > 0:
-                price_clause = f" Official price: AED {pf:,.2f} (Excl. VAT)."
-        except (TypeError, ValueError):
-            pass
+    published = _published_price_str(cand)
+    if published:
+        price_clause = f" Official price: {published}."
 
     hw_clause = ""
-    if explicit_hw_model and isinstance(explicit_hw_model, dict) and explicit_hw_model.get("price"):
-        try:
-            hw_pf = float(explicit_hw_model["price"])
-            if hw_pf > 0:
-                hw_name = explicit_hw_model.get("display_name") or explicit_hw_model.get("name") or explicit_hw_model.get("id")
-                hw_clause = f" {hw_name} official printer price: AED {hw_pf:,.2f} (Excl. VAT)."
-        except (TypeError, ValueError):
-            pass
+    if explicit_hw_model and isinstance(explicit_hw_model, dict):
+        hw_published = _published_price_str(explicit_hw_model)
+        if hw_published:
+            hw_name = explicit_hw_model.get("display_name") or explicit_hw_model.get("name") or explicit_hw_model.get("id")
+            hw_clause = f" {hw_name} official printer price: {hw_published}."
 
     return f"{p_name} (SKU: {direct_sku_code}) is listed in our catalogue as {cat}.{price_clause}{hw_clause} Current stock availability is not verified."
 
@@ -401,6 +411,9 @@ class Orchestrator:
                 nlp_result["clean_text"] = norm_continuation["clean_text"]
                 nlp_result["normalized_text"] = normalized_msg
                 state.continuation_requested = True
+                # The turn reader ran on the word "Continue"; its result is stale for the restored query.
+                pre_turn_und = None
+                state._llm_turn_understanding = None
             else:
                 state._current_turn_understanding = None
                 state.last_assistant_response = pre_res.reply

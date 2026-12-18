@@ -8,6 +8,7 @@ Implements Sections 31, 32, and 33 of the Agentic Refactor Specification:
 """
 
 import pytest
+from tests.price_policy import assert_price_policy, published_price_str
 from dataclasses import dataclass
 from typing import Optional, List, Dict, Any
 import re
@@ -119,13 +120,8 @@ def test_critical_regression_7_cx02_price_no_irrelevant_qualification_question()
     res = orchestrator.process_turn("I only want to know the price of the CX-02.", state=state)
     reply = res.get("reply", "")
     reply_l = reply.lower()
-    # 1. No numeric price
-    assert "4,385" not in reply and "4385" not in reply
-    assert "aed" not in reply_l
-    # 2. Pointer to official website
-    assert "keplertechllc.com" in reply_l
-    # 3. Offer to connect sales specialist
-    assert any(w in reply_l for w in ["specialist", "representative", "sales"])
+    # 1. CX-02 price is published on the website, so the bot states it
+    assert_price_policy(reply, "citizen-cx-02")
     # 4. No irrelevant qualification questions
     assert "what print size" not in reply_l
     assert "do you need a scanner" not in reply_l
@@ -251,12 +247,11 @@ def test_category_a_direct_questions(prod_id, question, expected_keywords):
     state.set_canonical_focus(prod_id)
     res = orchestrator.process_turn(question, state=state)
     reply = res.get("reply", "").lower()
-    assert any(kw in reply for kw in expected_keywords), f"Failed for {prod_id}: {question} -> {reply}"
     if any(w in question.lower() for w in ["price", "how much", "cost"]):
-        assert not re.search(r"\b\d{1,3}(?:,\d{3})+\b", res.get("reply", "")), f"Numeric price found in reply: {reply}"
-        assert "keplertechllc.com" in reply
-        assert any(w in reply for w in ["specialist", "representative", "sales"])
+        assert_price_policy(res.get("reply", ""), prod_id)
         assert not any(q in reply for q in ["what print size", "do you need a scanner"])
+    else:
+        assert any(kw in reply for kw in expected_keywords), f"Failed for {prod_id}: {question} -> {reply}"
     assert "**" not in res.get("reply", "")
 
 
@@ -290,8 +285,12 @@ def test_category_b_multi_questions(prod_id, msg, q1_keywords, q2_keywords):
     state.set_canonical_focus(prod_id)
     res = orchestrator.process_turn(msg, state=state)
     reply = res.get("reply", "").lower()
-    assert any(kw in reply for kw in q1_keywords), f"Missing Q1 for {msg}"
-    assert any(kw in reply for kw in q2_keywords), f"Missing Q2 for {msg}"
+    price_words = ["aed", "quotation", "price on request"]
+    is_price_kw = lambda kws: "commercial details" in kws
+    q1 = q1_keywords + price_words if is_price_kw(q1_keywords) else q1_keywords
+    q2 = q2_keywords + price_words if is_price_kw(q2_keywords) else q2_keywords
+    assert any(kw in reply for kw in q1), f"Missing Q1 for {msg}"
+    assert any(kw in reply for kw in q2), f"Missing Q2 for {msg}"
     assert "**" not in res.get("reply", "")
 
 

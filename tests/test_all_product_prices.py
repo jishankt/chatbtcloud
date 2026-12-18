@@ -160,37 +160,18 @@ class TestAllProductPrices(unittest.TestCase):
             self.assertFalse(info.get("is_request"), f"{item_key} should have a verified price")
 
     def test_orchestrator_price_inquiry_answers(self):
-        """Conversational orchestrator must assert commercial policy: no numeric price, pointer to website, sales specialist offer, no qualification question."""
-        import re
+        """Published website prices are stated exactly; the card/price comes from the resolver."""
+        from tests.price_policy import assert_price_policy
         queries = [
-            ("what is the price of citizen cx-02w?", "6,820.00"),
-            ("how much is the epson sc-p900?", "4,880.00"),
-            ("what is the cost of epson t5100?", "9,700.00"),
-            ("price of epson t3100", "3,880.00"),
-            ("what is the price of citizen cx-02?", "4,385.00"),
-            ("what is the price of epson sc-f100?", "1,950.00"),
+            ("what is the price of citizen cx-02w?", "citizen-cx-02w"),
+            ("how much is the epson sc-p900?", "epson-sc-p900"),
+            ("what is the cost of epson t5100?", "epson-sc-t5100"),
+            ("price of epson t3100", "epson-sc-t3100"),
+            ("what is the price of citizen cx-02?", "citizen-cx-02"),
+            ("what is the price of epson sc-f100?", "epson-sc-f100"),
         ]
-
-        for query, prohibited_price in queries:
+        for query, prod_id in queries:
             session_id = f"test_guardrail_{abs(hash(query))}"
             state = ConversationState(session_id=session_id)
             resp = self.orchestrator.process_turn(query, session_id=session_id, state=state)
-
-            reply = resp["reply"]
-            reply_l = reply.lower()
-            # 1. No numeric price in reply
-            self.assertNotIn(prohibited_price, reply)
-            self.assertFalse(bool(re.search(r"\b\d{1,3}(?:,\d{3})+\b", reply)), f"Found numeric price in reply: {reply}")
-            self.assertNotIn("aed", reply_l)
-            # 2. Pointer to official website
-            self.assertIn("https://www.keplertechllc.com/", reply)
-            # 3. Offer to connect sales specialist
-            self.assertTrue(any(w in reply_l for w in ["specialist", "representative", "sales"]))
-            # 4. No irrelevant qualification questions
-            self.assertNotIn("what will you primarily print", reply_l)
-            self.assertNotIn("do you need a scanner", reply_l)
-            self.assertNotIn("what print size", reply_l)
-
-
-if __name__ == "__main__":
-    unittest.main()
+            assert_price_policy(resp["reply"], prod_id)

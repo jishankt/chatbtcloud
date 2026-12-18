@@ -128,6 +128,19 @@ class PreClassificationResolver:
             (getattr(state, "shown_entities", None) or [])
             or ([state.active_product_id] if getattr(state, "active_product_id", None) else [])
         ))
+        _explicit_model_named = False
+        if _is_more_features_q:
+            try:
+                from catalog.alias_index import alias_index as _ai
+                _m = _ai.resolve(msg_l)
+                _hit_ids = [_m.product["id"]] if getattr(_m, "product", None) else [c["id"] for c in (getattr(_m, "candidates", None) or [])]
+                if _hit_ids:
+                    # The customer named a model explicitly: details are about that model,
+                    # not about whatever was shown or active earlier.
+                    _shown_ids_for_features = _hit_ids
+                    _explicit_model_named = True
+            except Exception:
+                pass
         if _is_more_features_q and _shown_ids_for_features and not re.search(r"\b(?:compare|vs|versus|difference|price|cost|discount|quote|quotation|warranty|delivery)\b", msg_l):
             _feat_prods = [p for p in (catalogue_loader.get_by_id(pid) for pid in _shown_ids_for_features[:3]) if p]
             if _feat_prods:
@@ -151,14 +164,18 @@ class PreClassificationResolver:
                         lines.append(f"  - Dimensions: {fp['dimensions']}")
                     if fp.get("weight"):
                         lines.append(f"  - Weight: {fp['weight']}")
-                    if fp.get("price"):
-                        lines.append(f"  - Official Price: AED {float(fp['price']):,.2f} (Excl. VAT)")
+                    from agent.orchestrator import _published_price_str
+                    _pp = _published_price_str(fp)
+                    if _pp:
+                        lines.append(f"  - Official Price: {_pp}")
                     sections.append("\n".join(lines))
                 intro = (
                     "Here are the detailed verified features and specifications for the models shown:"
                     if len(_feat_prods) > 1
                     else f"Here are the detailed verified features and specifications for the **{_feat_prods[0].get('display_name') or _feat_prods[0].get('id')}**:"
                 )
+                if _explicit_model_named and len(_feat_prods) == 1:
+                    state.set_canonical_focus(_feat_prods[0]["id"])
                 return PreClassificationResult(
                     handled=True,
                     reply=intro + "\n\n" + "\n\n".join(sections),
@@ -1565,9 +1582,11 @@ class PreClassificationResolver:
                 if explanations and _also_wants_hw_price:
                     for _cid in _multi_ids:
                         _hp = catalogue_loader.get_by_id(_cid)
-                        if _hp and _hp.get("price"):
+                        from agent.orchestrator import _published_price_str
+                        _pp = _published_price_str(_hp)
+                        if _hp and _pp:
                             _hname = _hp.get("display_name") or _hp.get("name") or _cid
-                            explanations.append(f"**{_hname}** official printer price: **AED {float(_hp['price']):,.2f} (Excl. VAT)**.")
+                            explanations.append(f"{_hname} official printer price: {_pp}.")
                 if explanations:
                     return PreClassificationResult(
                         handled=True,
