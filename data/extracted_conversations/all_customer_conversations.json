@@ -4976,8 +4976,8 @@
       },
       {
         "turn_number": 4,
-        "user_question": "Can you provide a discount on the SC-T3100? My company is Apex Studio and my email is procurement@apexstudio.ae, phone +971509998877",
-        "bot_response": "Thank you! Your quotation request has been registered with our commercial sales team at Kepler Tech LLC (Reference #7).\n• **Equipment Interest:** Epson SureColor T3100 / T3100N Technical CAD Plotter\n• **Email Registered:** procurement@apexstudio.ae\n• **Phone / WhatsApp:** +971509998877\n• **Company:** is Apex Studio\n\nA dedicated commercial sales representative will contact you shortly with an itemized official quotation including delivery and on-site setup options.\nIs there any specific accessory, roll media, or warranty requirement you would like included?"
+        "user_question": "Can you provide a discount on the SC-T3100? My company is Apex Studio and my email is buyer@example.com, phone +971509998877",
+        "bot_response": "Thank you! Your quotation request has been registered with our commercial sales team at Kepler Tech LLC (Reference #7).\n• **Equipment Interest:** Epson SureColor T3100 / T3100N Technical CAD Plotter\n• **Email Registered:** buyer@example.com\n• **Phone / WhatsApp:** +971509998877\n• **Company:** is Apex Studio\n\nA dedicated commercial sales representative will contact you shortly with an itemized official quotation including delivery and on-site setup options.\nIs there any specific accessory, roll media, or warranty requirement you would like included?"
       }
     ]
   },
@@ -11258,12 +11258,12 @@
       {
         "turn_number": 2,
         "user_question": "i need a office",
-        "bot_response": "**Kepler Tech LLC — Dubai Headquarters**\n\n📍 **Address:** D79, Khalid Bin Waleed Road, Office No. 1, Abdulla Al Awar Building, Dubai, UAE.\n🕒 **Working Hours:** Monday – Friday: 8:30 AM to 5:30 PM | Saturday: 8:30 AM to 1:00 PM | Sunday: Closed\n📞 **Phone:** +971 4 323 1008 | +971 55 835 8586\n✉️ **Email:** sales@keplertech.ae | info@keplertech.ae\n\nWe provide delivery and authorized technical support across the UAE and Middle East."
+        "bot_response": "**Kepler Tech LLC — Dubai Headquarters**\n\n📍 **Address:** D79, Khalid Bin Waleed Road, Office No. 1, Abdulla Al Awar Building, Dubai, UAE.\n🕒 **Working Hours:** Monday – Friday: 8:30 AM to 5:30 PM | Saturday: 8:30 AM to 1:00 PM | Sunday: Closed\n📞 **Phone:** +971 4 323 1008 | +971 50 000 0000\n✉️ **Email:** sales@keplertech.ae | info@keplertech.ae\n\nWe provide delivery and authorized technical support across the UAE and Middle East."
       },
       {
         "turn_number": 3,
         "user_question": "no i need office printer",
-        "bot_response": "**Kepler Tech LLC — Dubai Headquarters**\n\n📍 **Address:** D79, Khalid Bin Waleed Road, Office No. 1, Abdulla Al Awar Building, Dubai, UAE.\n🕒 **Working Hours:** Monday – Friday: 8:30 AM to 5:30 PM | Saturday: 8:30 AM to 1:00 PM | Sunday: Closed\n📞 **Phone:** +971 4 323 1008 | +971 55 835 8586\n✉️ **Email:** sales@keplertech.ae | info@keplertech.ae\n\nWe provide delivery and authorized technical support across the UAE and Middle East."
+        "bot_response": "**Kepler Tech LLC — Dubai Headquarters**\n\n📍 **Address:** D79, Khalid Bin Waleed Road, Office No. 1, Abdulla Al Awar Building, Dubai, UAE.\n🕒 **Working Hours:** Monday – Friday: 8:30 AM to 5:30 PM | Saturday: 8:30 AM to 1:00 PM | Sunday: Closed\n📞 **Phone:** +971 4 323 1008 | +971 50 000 0000\n✉️ **Email:** sales@keplertech.ae | info@keplertech.ae\n\nWe provide delivery and authorized technical support across the UAE and Middle East."
       },
       {
         "turn_number": 4,
@@ -11310,7 +11310,7 @@
       {
         "turn_number": 1,
         "user_question": "I need an A4 colour multifunction printer for my office. It must print, scan and copy, and we print approximately 200 pages per day. Show me all matching catalogue models.",
-        "bot_response": "**Kepler Tech LLC — Dubai Headquarters**\n\n📍 **Address:** D79, Khalid Bin Waleed Road, Office No. 1, Abdulla Al Awar Building, Dubai, UAE.\n🕒 **Working Hours:** Monday – Friday: 8:30 AM to 5:30 PM | Saturday: 8:30 AM to 1:00 PM | Sunday: Closed\n📞 **Phone:** +971 4 323 1008 | +971 55 835 8586\n✉️ **Email:** sales@keplertech.ae | info@keplertech.ae\n\nWe provide delivery and authorized technical support across the UAE and Middle East."
+        "bot_response": "**Kepler Tech LLC — Dubai Headquarters**\n\n📍 **Address:** D79, Khalid Bin Waleed Road, Office No. 1, Abdulla Al Awar Building, Dubai, UAE.\n🕒 **Working Hours:** Monday – Friday: 8:30 AM to 5:30 PM | Saturday: 8:30 AM to 1:00 PM | Sunday: Closed\n📞 **Phone:** +971 4 323 1008 | +971 50 000 0000\n✉️ **Email:** sales@keplertech.ae | info@keplertech.ae\n\nWe provide delivery and authorized technical support across the UAE and Middle East."
       }
     ]
   },
@@ -15150,7 +15150,7 @@
       {
         "turn_number": 21,
         "user_question": "I want to know about ur company",
-        "bot_response": "**Kepler Tech LLC — Dubai Headquarters**\n\n📍 **Address:** D79, Khalid Bin Waleed Road, Office No. 1, Abdulla Al Awar Building, Dubai, UAE.\n🕒 **Working Hours:** Monday – Friday: 8:30 AM to 5:30 PM | Saturday: 8:30 AM to 1:00 PM | Sunday: Closed\n📞 **Phone:** +971 4 323 1008 | +971 55 835 8586\n✉️ **Email:** sales@keplertech.ae | info@keplertech.ae\n\nWe provide delivery and authorized technical support across the UAE and Middle East."
+        "bot_response": "**Kepler Tech LLC — Dubai Headquarters**\n\n📍 **Address:** D79, Khalid Bin Waleed Road, Office No. 1, Abdulla Al Awar Building, Dubai, UAE.\n🕒 **Working Hours:** Monday – Friday: 8:30 AM to 5:30 PM | Saturday: 8:30 AM to 1:00 PM | Sunday: Closed\n📞 **Phone:** +971 4 323 1008 | +971 50 000 0000\n✉️ **Email:** sales@keplertech.ae | info@keplertech.ae\n\nWe provide delivery and authorized technical support across the UAE and Middle East."
       },
       {
         "turn_number": 22,
@@ -18306,7 +18306,7 @@
       {
         "turn_number": 21,
         "user_question": "what will be the warranty for the printer?",
-        "bot_response": "**Kepler Tech LLC — Dubai Headquarters**\n\n📍 **Address:** D79, Khalid Bin Waleed Road, Office No. 1, Abdulla Al Awar Building, Dubai, UAE.\n🕒 **Working Hours:** Monday – Friday: 8:30 AM to 5:30 PM | Saturday: 8:30 AM to 1:00 PM | Sunday: Closed\n📞 **Phone:** +971 4 323 1008 | +971 55 835 8586\n✉️ **Email:** sales@keplertech.ae | info@keplertech.ae\n\nWe provide delivery and authorized technical support across the UAE and Middle East."
+        "bot_response": "**Kepler Tech LLC — Dubai Headquarters**\n\n📍 **Address:** D79, Khalid Bin Waleed Road, Office No. 1, Abdulla Al Awar Building, Dubai, UAE.\n🕒 **Working Hours:** Monday – Friday: 8:30 AM to 5:30 PM | Saturday: 8:30 AM to 1:00 PM | Sunday: Closed\n📞 **Phone:** +971 4 323 1008 | +971 50 000 0000\n✉️ **Email:** sales@keplertech.ae | info@keplertech.ae\n\nWe provide delivery and authorized technical support across the UAE and Middle East."
       }
     ]
   },
@@ -21182,13 +21182,13 @@
       },
       {
         "turn_number": 4,
-        "user_question": "9495959099",
-        "bot_response": "Thank you, Muhammed Jishan! I have noted your contact details (9495959099)."
+        "user_question": "9000000000",
+        "bot_response": "Thank you, Muhammed Jishan! I have noted your contact details (9000000000)."
       },
       {
         "turn_number": 5,
         "user_question": "Yes, save chat history",
-        "bot_response": "🎉 Excellent! Your chat history is now saved and active.\n\nYou can log in anytime using the **Login** button at the top with:\n• **Username:** Muhammed Jishan\n• **Password:** 9495959099\n\nYour conversations, recommended configurations, and quote references will be preserved for your next visit."
+        "bot_response": "🎉 Excellent! Your chat history is now saved and active.\n\nYou can log in anytime using the **Login** button at the top with:\n• **Username:** Muhammed Jishan\n• **Password:** 9000000000\n\nYour conversations, recommended configurations, and quote references will be preserved for your next visit."
       },
       {
         "turn_number": 6,
@@ -22484,7 +22484,7 @@
       },
       {
         "turn_number": 4,
-        "user_question": "9495959099",
+        "user_question": "9000000000",
         "bot_response": "Thank you, **Jishan**! I have noted your contact details (949 ** *** 9099).\n\nWould you like to save this conversation so you can continue your chat history anytime?\n\n*(If enabled, you can easily log in whenever you return using your name and the phone number or email you shared).* Would you like to enable chat history?"
       },
       {
@@ -24032,7 +24032,7 @@
       {
         "turn_number": 6,
         "user_question": "can you provide delivery?",
-        "bot_response": "Of course! We can definitely handle the delivery for you. Here are our official showroom and contact details:\n\n**Kepler Tech LLC — Dubai Headquarters**\n\n📍 **Address:** D79, Khalid Bin Waleed Road, Office No. 1, Abdulla Al Awar Building, Dubai, UAE.\n🕒 **Working Hours:** Monday – Friday: 8:30 AM to 5:30 PM | Saturday: 8:30 AM to 1:00 PM | Sunday: Closed\n📞 **Phone:** +971 4 323 1008 | +971 55 835 8586\n✉️ **Email:** sales@keplertech.ae | info@keplertech.ae\n\nWe provide equipment demonstrations, delivery, and authorized technical support across the UAE and Middle East."
+        "bot_response": "Of course! We can definitely handle the delivery for you. Here are our official showroom and contact details:\n\n**Kepler Tech LLC — Dubai Headquarters**\n\n📍 **Address:** D79, Khalid Bin Waleed Road, Office No. 1, Abdulla Al Awar Building, Dubai, UAE.\n🕒 **Working Hours:** Monday – Friday: 8:30 AM to 5:30 PM | Saturday: 8:30 AM to 1:00 PM | Sunday: Closed\n📞 **Phone:** +971 4 323 1008 | +971 50 000 0000\n✉️ **Email:** sales@keplertech.ae | info@keplertech.ae\n\nWe provide equipment demonstrations, delivery, and authorized technical support across the UAE and Middle East."
       },
       {
         "turn_number": 7,
@@ -24364,7 +24364,7 @@
       },
       {
         "turn_number": 4,
-        "user_question": "+971555443378",
+        "user_question": "+971500000000",
         "bot_response": "🎉 Welcome, **Tharu**! You are now logged in and your chat history is saved.\n\nWhat printing equipment, technical specifications, or genuine consumables can I assist you with today?"
       },
       {
@@ -24420,7 +24420,7 @@
       {
         "turn_number": 15,
         "user_question": "Showroom Hours & Location",
-        "bot_response": "We would be delighted to assist you! Here are our official showroom and contact details:\n\n**Kepler Tech LLC — Dubai Headquarters**\n\n📍 **Address:** D79, Khalid Bin Waleed Road, Office No. 1, Abdulla Al Awar Building, Dubai, UAE.\n🕒 **Working Hours:** Monday – Friday: 8:30 AM to 5:30 PM | Saturday: 8:30 AM to 1:00 PM | Sunday: Closed\n📞 **Phone:** +971 4 323 1008 | +971 55 835 8586\n✉️ **Email:** sales@keplertech.ae | info@keplertech.ae\n\nWe provide equipment demonstrations, delivery, and authorized technical support across the UAE and Middle East."
+        "bot_response": "We would be delighted to assist you! Here are our official showroom and contact details:\n\n**Kepler Tech LLC — Dubai Headquarters**\n\n📍 **Address:** D79, Khalid Bin Waleed Road, Office No. 1, Abdulla Al Awar Building, Dubai, UAE.\n🕒 **Working Hours:** Monday – Friday: 8:30 AM to 5:30 PM | Saturday: 8:30 AM to 1:00 PM | Sunday: Closed\n📞 **Phone:** +971 4 323 1008 | +971 50 000 0000\n✉️ **Email:** sales@keplertech.ae | info@keplertech.ae\n\nWe provide equipment demonstrations, delivery, and authorized technical support across the UAE and Middle East."
       },
       {
         "turn_number": 16,
@@ -24782,8 +24782,8 @@
       },
       {
         "turn_number": 3,
-        "user_question": "9495959099  dubai",
-        "bot_response": "Got it! Here are our official showroom and contact details:\n\n**Kepler Tech LLC — Dubai Headquarters**\n\n📍 **Address:** D79, Khalid Bin Waleed Road, Office No. 1, Abdulla Al Awar Building, Dubai, UAE.\n🕒 **Working Hours:** Monday – Friday: 8:30 AM to 5:30 PM | Saturday: 8:30 AM to 1:00 PM | Sunday: Closed\n📞 **Phone:** +971 4 323 1008 | +971 55 835 8586\n✉️ **Email:** sales@keplertech.ae | info@keplertech.ae\n\nWe provide equipment demonstrations, delivery, and authorized technical support across the UAE and Middle East."
+        "user_question": "9000000000  dubai",
+        "bot_response": "Got it! Here are our official showroom and contact details:\n\n**Kepler Tech LLC — Dubai Headquarters**\n\n📍 **Address:** D79, Khalid Bin Waleed Road, Office No. 1, Abdulla Al Awar Building, Dubai, UAE.\n🕒 **Working Hours:** Monday – Friday: 8:30 AM to 5:30 PM | Saturday: 8:30 AM to 1:00 PM | Sunday: Closed\n📞 **Phone:** +971 4 323 1008 | +971 50 000 0000\n✉️ **Email:** sales@keplertech.ae | info@keplertech.ae\n\nWe provide equipment demonstrations, delivery, and authorized technical support across the UAE and Middle East."
       }
     ]
   },
@@ -31707,7 +31707,7 @@
       {
         "turn_number": 51,
         "user_question": "my name is Ahmed, address is Dubai Silicon Oasis Building B, phone +971501234567",
-        "bot_response": "Here are our official showroom and contact details:\n\nKepler Tech LLC — Dubai Headquarters\n\n📍 Address: D79, Khalid Bin Waleed Road, Office No. 1, Abdulla Al Awar Building, Dubai, UAE.\n🕒 Working Hours: Monday – Friday: 8:30 AM to 5:30 PM | Saturday: 8:30 AM to 1:00 PM | Sunday: Closed\n📞 Phone: +971 4 323 1008 | +971 55 835 8586\n✉️ Email: sales@keplertech.ae | info@keplertech.ae\n\nWe provide equipment demonstrations, delivery, and authorized technical support across the UAE and Middle East."
+        "bot_response": "Here are our official showroom and contact details:\n\nKepler Tech LLC — Dubai Headquarters\n\n📍 Address: D79, Khalid Bin Waleed Road, Office No. 1, Abdulla Al Awar Building, Dubai, UAE.\n🕒 Working Hours: Monday – Friday: 8:30 AM to 5:30 PM | Saturday: 8:30 AM to 1:00 PM | Sunday: Closed\n📞 Phone: +971 4 323 1008 | +971 50 000 0000\n✉️ Email: sales@keplertech.ae | info@keplertech.ae\n\nWe provide equipment demonstrations, delivery, and authorized technical support across the UAE and Middle East."
       },
       {
         "turn_number": 52,
@@ -33028,7 +33028,7 @@
       },
       {
         "turn_number": 4,
-        "user_question": "jishan 9495959099",
+        "user_question": "jishan 9000000000",
         "bot_response": "We don't have information about that in our catalogue, but we specialize in official Epson commercial printers, large-format plotters, and Citizen photo systems.\n\nWhich commercial printing or scanning application would you like to explore?"
       }
     ]
@@ -33050,8 +33050,8 @@
       },
       {
         "turn_number": 3,
-        "user_question": "jishan 9495959099",
-        "bot_response": "Thank you, Jishan! I have registered your inquiry (Reference #215) with phone: 9495959099. Our commercial sales team will reach out to you shortly with an official equipment quotation and tailored proposal.\n\nWould you like me to note any specific volume requirements or delivery preferences for the sales team?"
+        "user_question": "jishan 9000000000",
+        "bot_response": "Thank you, Jishan! I have registered your inquiry (Reference #215) with phone: 9000000000. Our commercial sales team will reach out to you shortly with an official equipment quotation and tailored proposal.\n\nWould you like me to note any specific volume requirements or delivery preferences for the sales team?"
       }
     ]
   },
@@ -33163,8 +33163,8 @@
       },
       {
         "turn_number": 8,
-        "user_question": "jishan 9495959099",
-        "bot_response": "Thank you, Jishan! I have registered your inquiry (Reference #216) with phone: 9495959099. Our commercial sales team will reach out to you shortly with an official equipment quotation and tailored proposal.\n\nWould you like me to note any specific volume requirements or delivery preferences for the sales team?"
+        "user_question": "jishan 9000000000",
+        "bot_response": "Thank you, Jishan! I have registered your inquiry (Reference #216) with phone: 9000000000. Our commercial sales team will reach out to you shortly with an official equipment quotation and tailored proposal.\n\nWould you like me to note any specific volume requirements or delivery preferences for the sales team?"
       },
       {
         "turn_number": 9,
@@ -33240,8 +33240,8 @@
       },
       {
         "turn_number": 3,
-        "user_question": "jishan 9495959099",
-        "bot_response": "Thank you, Jishan! I have registered your inquiry (Reference #217) with phone: 9495959099. Our commercial sales team will reach out to you shortly with an official equipment quotation and tailored proposal.\n\nWould you like me to note any specific volume requirements or delivery preferences for the sales team?"
+        "user_question": "jishan 9000000000",
+        "bot_response": "Thank you, Jishan! I have registered your inquiry (Reference #217) with phone: 9000000000. Our commercial sales team will reach out to you shortly with an official equipment quotation and tailored proposal.\n\nWould you like me to note any specific volume requirements or delivery preferences for the sales team?"
       },
       {
         "turn_number": 4,
@@ -33344,8 +33344,8 @@
       },
       {
         "turn_number": 3,
-        "user_question": "jishan 9495959099",
-        "bot_response": "Thank you, Jishan! I have registered your inquiry (Reference #218) with phone: 9495959099. Our commercial sales team will reach out to you shortly with an official equipment quotation and tailored proposal.\n\nWould you like me to note any specific volume requirements or delivery preferences for the sales team?"
+        "user_question": "jishan 9000000000",
+        "bot_response": "Thank you, Jishan! I have registered your inquiry (Reference #218) with phone: 9000000000. Our commercial sales team will reach out to you shortly with an official equipment quotation and tailored proposal.\n\nWould you like me to note any specific volume requirements or delivery preferences for the sales team?"
       },
       {
         "turn_number": 4,

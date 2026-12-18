@@ -234,7 +234,7 @@
 234. 40 per day
 235. 50 per day
 236. 7878787878
-237. 9495959099
+237. 9000000000
 238. a4 printer
 239. also CY-02
 240. black also
@@ -334,7 +334,7 @@
 334. Printer only
 335. u know tamil
 336. who are you?
-337. +971555443378
+337. +971500000000
 338. 13-inch (A3+)
 339. 44-inch Rolls
 340. A4 print only
@@ -498,7 +498,7 @@
 498. yes need scanner
 499. 'A3 papers I used
 500. 13″ Desktop (A3+)
-501. 9495959099  dubai
+501. 9000000000  dubai
 502. A3 office printer
 503. A4 office printer
 504. compare this fout
@@ -526,7 +526,7 @@
 526. Ink tank capacity
 527. is delivery free?
 528. it print t shirts
-529. jishan 9495959099
+529. jishan 9000000000
 530. My name is Jishan
 531. my name is jishan
 532. Order Consumables
@@ -1926,7 +1926,7 @@ Message 6: I need an office printer
 1924. I am interested in the CY-02, but I’m not sure whether it meets my print-size and workload requirements. Help me evaluate it.
 1925. I run a professional event-photography company. Ask me the necessary questions and identify the best-matching Citizen printer.
 1926. What is the printing speed, and which option would be better for me in terms of initial investment and ongoing printing costs?
-1927. Can you provide a discount on the SC-T3100? My company is Apex Studio and my email is procurement@apexstudio.ae, phone +971509998877
+1927. Can you provide a discount on the SC-T3100? My company is Apex Studio and my email is buyer@example.com, phone +971509998877
 1928. Now I want to look at dye sublimation printers for apparel and custom promotional items. What entry 24-inch dye-sub model do you have?
 1929. Summarize my current photo-booth requirement in one sentence, without mixing in my earlier office, CAD, or gallery-printing requirements.
 1930. Recommend one product for my requirements and explain the business benefit of each relevant feature without discussing price or discounts.
