@@ -61,7 +61,7 @@ class AliasIndex:
         }
         self.build_index()
 
-    def _generate_variants(self, raw_str: str) -> Set[str]:
+    def _generate_variants(self, raw_str: str, brand: str = "") -> Set[str]:
         """Generates morphological and punctuation variants of a model identifier."""
         if not raw_str:
             return set()
@@ -146,7 +146,11 @@ class AliasIndex:
                 variants.add(cit_match.group(0))
 
         # Add brand prefixed versions for core aliases (e.g. "epson c878", "epson c878r", "citizen cz01")
-        brand_name = "epson" if "epson" in clean or "wf" in clean or "sc" in clean or "am" in clean else "citizen"
+        # Brand comes from the catalogue record; the substring heuristic is only a fallback
+        # for records without a brand field.
+        brand_name = (brand or "").strip().lower()
+        if not brand_name:
+            brand_name = "citizen" if "citizen" in clean else "epson"
         final_set = set()
         for v in variants:
             if v and len(v) >= 2:
@@ -177,7 +181,7 @@ class AliasIndex:
 
             all_variants = set()
             for cand in candidates:
-                all_variants.update(self._generate_variants(cand))
+                all_variants.update(self._generate_variants(cand, p.get("brand", "")))
 
             for alias in all_variants:
                 # Do not let overly generic words be exact aliases (e.g. "printer", "epson")
@@ -336,10 +340,11 @@ class AliasIndex:
                         if d <= min_dist + 1 and p["id"] not in best_prods:
                             best_prods[p["id"]] = p
 
-                    if len(best_prods) == 1 and min_dist <= 1:
-                        # Close unique match
+                    if len(best_prods) == 1:
+                        # A typo'd model code is never auto-accepted (T5100 vs T5400 risk):
+                        # return the single closest product as a candidate so the bot confirms.
                         p = list(best_prods.values())[0]
-                        return AliasMatch(match_type="exact", product=p, alias_matched=token)
+                        return AliasMatch(match_type="candidates", candidates=[p], alias_matched=token)
                     elif len(best_prods) > 1:
                         top_candidates = list(best_prods.values())[:2]
                         return AliasMatch(

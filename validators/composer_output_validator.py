@@ -35,7 +35,7 @@ _PRICE_RE = re.compile(
 
 _NUMBER_UNIT_RE = re.compile(
     r"\b(\d+(?:,\d{3})*(?:\.\d+)?)\s*"
-    r"(?:kg|lbs?|g|seconds?|secs?|s|ms|minutes?|mins?|ml|l|prints?|pages?|sheets?|dpi|ppm|ipm|ips|mm|cm|m|inch(?:es)?|in|gsm|%)\b",
+    r"(?:kg|lbs?|g|seconds?|secs?|s|ms|minutes?|mins?|ml|l|prints?|pages?|sheets?|dpi|ppm|ipm|ips|mm|cm|m|inch(?:es)?|in|gsm|%|colou?rs?|inks?|nozzles?|channels?|cartridges?)\b",
     re.IGNORECASE,
 )
 
@@ -111,6 +111,68 @@ def _extract_all_numbers(text: str) -> Set[str]:
     return nums
 
 
+def _numbers_in(obj: Any) -> Set[str]:
+    """All normalized numbers appearing anywhere inside a JSON-serializable object."""
+    return _extract_all_numbers(json.dumps(obj, ensure_ascii=False, default=str))
+
+
+def _per_product_numbers(context: ResponseContext) -> Dict[str, Set[str]]:
+    """Maps product id -> numbers that belong to that product's own verified evidence."""
+    out: Dict[str, Set[str]] = {}
+    ev = context.verified_evidence
+    if ev is None:
+        return out
+    prods: List[Dict[str, Any]] = []
+    if ev.active_product:
+        prods.append(ev.active_product)
+    prods.extend(p for p in (ev.candidate_products or []) if isinstance(p, dict))
+    for p in prods:
+        pid = str(p.get("id") or "").strip()
+        if pid:
+            out.setdefault(pid, set()).update(_numbers_in(p))
+    for pid, facts in (ev.field_facts or {}).items():
+        out.setdefault(str(pid), set()).update(_numbers_in(facts))
+    plan = context.answer_plan or ev.answer_plan
+    if plan and plan.items:
+        for item in plan.items:
+            pid = (item.target_product_id or "").strip()
+            if pid:
+                out.setdefault(pid, set()).update(
+                    _numbers_in([item.evidence_value, item.factual_claim])
+                )
+    return out
+
+
+def _cross_product_errors(text: str, context: ResponseContext) -> List[str]:
+    """Flags a number that sits next to product A but only belongs to product B's evidence."""
+    per_product = _per_product_numbers(context)
+    if len(per_product) < 2:
+        return []
+    errors: List[str] = []
+    segments = [s for s in re.split(r"[\n]+|(?<=[.!?])\s+", text) if s.strip()]
+    for seg in segments:
+        seg_compact = re.sub(r"[\s\-]", "", seg.lower())
+        mentioned = [
+            pid for pid in per_product
+            if any(c.lower() in seg_compact for c in _extract_model_codes(pid))
+        ]
+        if len(mentioned) != 1:
+            continue  # ambiguous or no product named in this segment
+        pid = mentioned[0]
+        seg_nums: Set[str] = set()
+        for g1, g2 in _PRICE_RE.findall(seg):
+            if g1 or g2:
+                seg_nums.add(_normalize_number(g1 or g2))
+        seg_nums.update(_normalize_number(n) for n in _NUMBER_UNIT_RE.findall(seg))
+        seg_nums.update(_normalize_number(n) for n in _DECIMAL_RE.findall(seg))
+        own = per_product[pid]
+        others = set().union(*(v for k, v in per_product.items() if k != pid))
+        for n in sorted(seg_nums):
+            if n and n not in own and n in others:
+                errors.append(f"cross_product_number:{n}@{pid}")
+    return errors
+
+
 def validate_composer_output(output: str, context: ResponseContext) -> ValidationResult:
     """
     Validates LLM-composed output deterministically against ResponseContext.
@@ -157,6 +219,8 @@ def validate_composer_output(output: str, context: ResponseContext) -> Validatio
     ungrounded_nums = sorted(n for n in output_nums if n and n not in allowed_numbers)
     if ungrounded_nums:
         errors.append(f"ungrounded_numbers:{','.join(ungrounded_nums)}")
+
+    errors.extend(_cross_product_errors(text, context))
 
     # 5. Grounded model codes (derived dynamically at runtime)
     allowed_codes = _extract_model_codes(source_text)

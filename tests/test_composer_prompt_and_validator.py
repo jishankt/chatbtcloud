@@ -179,3 +179,53 @@ def test_regenerate_once_then_fallback_strips_asterisks():
     assert "*" not in out
     assert "Citizen CX-02" in out
     assert "12.0 kg" in out
+
+
+def _two_product_context() -> ResponseContext:
+    evidence = VerifiedEvidenceBundle(
+        active_product={"id": "citizen-cx-02", "display_name": "Citizen CX-02", "weight": "12.0 kg"},
+        candidate_products=[
+            {"id": "epson-sc-p900", "display_name": "Epson SC-P900", "weight": "19.5 kg"},
+        ],
+        answer_plan=AnswerPlan(
+            items=[
+                AnswerPlanItem(
+                    attribute="weight", target_product_id="citizen-cx-02",
+                    target_product_name="Citizen CX-02", evidence_value="12.0 kg",
+                    factual_claim="The Citizen CX-02 weighs 12.0 kg.",
+                ),
+                AnswerPlanItem(
+                    attribute="weight", target_product_id="epson-sc-p900",
+                    target_product_name="Epson SC-P900", evidence_value="19.5 kg",
+                    factual_claim="The Epson SC-P900 weighs 19.5 kg.",
+                ),
+            ]
+        ),
+    )
+    return ResponseContext(
+        original_message="weight of cx-02 and p900?", normalized_message="weight of cx-02 and p900?",
+        intent="comparison", verified_evidence=evidence, answer_plan=evidence.answer_plan,
+        deterministic_draft="", allowed_followup=None, requested_attributes=["weight"],
+        expected_length="dynamic",
+    )
+
+
+def test_validator_accepts_correct_per_product_numbers():
+    res = validate_composer_output(
+        "The Citizen CX-02 weighs 12.0 kg.\nThe Epson SC-P900 weighs 19.5 kg.", _two_product_context()
+    )
+    assert res.ok is True, res.errors
+
+
+def test_validator_flags_number_attributed_to_wrong_product():
+    res = validate_composer_output(
+        "The Citizen CX-02 weighs 19.5 kg.\nThe Epson SC-P900 weighs 12.0 kg.", _two_product_context()
+    )
+    assert res.ok is False
+    assert any(e.startswith("cross_product_number:") for e in res.errors)
+
+
+def test_validator_flags_ungrounded_colour_count():
+    res = validate_composer_output("The Citizen CX-02 weighs 12.0 kg and uses 9 colours.", _make_base_context())
+    assert res.ok is False
+    assert any(e.startswith("ungrounded_numbers:") for e in res.errors)
