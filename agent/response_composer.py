@@ -15,6 +15,7 @@ from domain.response_context import ResponseContext, AnswerPlan
 from ollama_client import OllamaClient
 from prompts.response_prompt import build_composer_messages
 from validation.deterministic_validator import deterministic_validator
+from validators.composer_output_validator import validate_composer_output
 from nlp.response_validator import validate_response
 
 logger = logging.getLogger("response_composer")
@@ -117,56 +118,55 @@ class ResponseComposer:
             if comp_res.get("success") and comp_res.get("response"):
                 composed_text = comp_res["response"].strip()
 
-                # Validate composed response against deterministic ground truth
+                # Validate composed response against deterministic ground truth & post-composer validator
+                post_val = validate_composer_output(composed_text, context)
                 is_valid, violations = self._validate_composed_text(
                     composed_text=composed_text,
                     context=context,
                     val_context=val_context,
                 )
+                combined_violations = list(dict.fromkeys(post_val.errors + violations))
+                is_valid = post_val.ok and is_valid
 
                 if is_valid:
                     self.last_composition_succeeded = True
                     logger.info(f"Grounded response composed successfully ({comp_res.get('latency_ms')}ms)")
                     return self._clean_unwanted_stars(composed_text)
 
-                # 6. Bounded Regeneration Loop (Up to 2 retry attempts)
+                # 6. Bounded Regeneration (Regenerate ONCE with validator errors appended)
+                logger.warning(f"Composer validation failed (initial): {combined_violations}. Regenerating once with correction note.")
                 retry_messages = list(messages)
+                retry_messages[-1] = {
+                    "role": "user",
+                    "content": (
+                        f"{messages[-1]['content']}\n\n"
+                        f"CORRECTION_NOTE (fix all listed issues): {'; '.join(combined_violations)}"
+                    ),
+                }
                 current_text = composed_text
-                current_violations = violations
+                current_violations = combined_violations
 
-                for attempt in range(1, 3):
-                    logger.warning(f"Composed reply failed validation (attempt {attempt}): {current_violations}. Regenerating with targeted feedback.")
-                    retry_messages.append({"role": "assistant", "content": current_text})
-                    retry_messages.append({
-                        "role": "user",
-                        "content": (
-                            f"Your previous answer had validation violations: {current_violations}. "
-                            f"Strictly adhere to VERIFIED_ANSWER_PLAN and VERIFIED_EVIDENCE. "
-                            f"Do NOT invent unlisted attributes, do not present unprompted prices/discounts/quotes, "
-                            f"and directly fix these issues immediately."
-                        ),
-                    })
-
-                    regen_res = self.ollama_client.compose(
-                        messages=retry_messages,
-                        model=model_name or getattr(self.ollama_client, "default_model", None),
-                        temperature=0.0,
+                regen_res = self.ollama_client.compose(
+                    messages=retry_messages,
+                    model=model_name or getattr(self.ollama_client, "default_model", None),
+                    temperature=0.0,
+                )
+                if regen_res.get("success") and regen_res.get("response"):
+                    regen_text = regen_res["response"].strip()
+                    post_val_r = validate_composer_output(regen_text, context)
+                    is_valid_r, violations_r = self._validate_composed_text(
+                        composed_text=regen_text,
+                        context=context,
+                        val_context=val_context,
                     )
-                    if regen_res.get("success") and regen_res.get("response"):
-                        regen_text = regen_res["response"].strip()
-                        is_valid_r, violations_r = self._validate_composed_text(
-                            composed_text=regen_text,
-                            context=context,
-                            val_context=val_context,
-                        )
-                        if is_valid_r:
-                            self.last_composition_succeeded = True
-                            logger.info(f"Regenerated response passed validation successfully on attempt {attempt}.")
-                            return self._clean_unwanted_stars(regen_text)
-                        current_text = regen_text
-                        current_violations = violations_r
-                    else:
-                        break
+                    combined_r = list(dict.fromkeys(post_val_r.errors + violations_r))
+                    if post_val_r.ok and is_valid_r:
+                        self.last_composition_succeeded = True
+                        logger.info("Regenerated response passed validation successfully.")
+                        return self._clean_unwanted_stars(regen_text)
+                    logger.warning(f"Composer validation failed after regeneration: {combined_r}. Falling back to deterministic draft.")
+                    current_text = regen_text
+                    current_violations = combined_r
 
                 # If only minor policy markers remain (e.g. quote offered), sanitize and accept
                 if current_text and all("prohibited_policy" in v for v in current_violations):
@@ -180,9 +180,10 @@ class ResponseComposer:
         except Exception as e:
             logger.warning(f"Error during response composition: {e}. Falling back to verified plan.")
 
-        # Safe Fallback directly from verified plan, cleaned of internal machine headers
+        # Safe Fallback directly from deterministic_draft / verified plan, stripped of asterisks
         self.last_composition_succeeded = False
-        return self._clean_fallback_text(fallback_text)
+        safe_fb = context.deterministic_draft or fallback_text
+        return self._clean_unwanted_stars(self._clean_fallback_text(safe_fb))
 
     @staticmethod
 

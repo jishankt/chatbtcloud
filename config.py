@@ -173,6 +173,10 @@ PARTNER_STATUS_TEXT = os.getenv(
 )
 
 # Business Hours & Timezone (Dubai GST UTC+4)
+KEPLER_BUSINESS_HOURS = os.getenv(
+    "KEPLER_BUSINESS_HOURS",
+    "Monday–Friday 8:30 AM–5:30 PM, Saturday 8:30 AM–1:00 PM (Sunday Closed, Dubai GST)",
+)
 BUSINESS_HOURS_TIMEZONE = os.getenv("BUSINESS_HOURS_TIMEZONE", "Asia/Dubai")
 BUSINESS_HOURS = {
     "timezone": "GST",
