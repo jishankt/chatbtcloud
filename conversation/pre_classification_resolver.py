@@ -168,7 +168,7 @@ class PreClassificationResolver:
         # ── (0.0030) CITIZEN MEDIA YIELD ("how many prints per roll/box") ──
         if (
             re.search(r"\b(?:how\s+many\s+prints?|prints?\s+per\s+(?:roll|box|pack|kit|set)|roll\s+yield|pack\s+yield|yield(?:s)?\s+per|media\s+yield|\byield\b)", msg_l)
-            and not re.search(r"\b(?:cost|price|how\s+much|compare|vs|versus|difference)\b", msg_l)
+            and not re.search(r"\b(?:cost|price|how\s+much|compare|vs|versus|difference|capacity)\b", msg_l)
         ):
             try:
                 from catalog.alias_index import alias_index as _ai_y
@@ -207,6 +207,9 @@ class PreClassificationResolver:
         # Deterministic, data-backed answer so the customer's actual question is answered.
         if re.search(r"\b(?:wi-?fi|wireless|bluetooth)\b", msg_l) and not re.search(
             r"\b(?:compare|vs|versus|difference|both|which\s+(?:one|model|printer))\b", msg_l
+        ) and not re.search(
+            # multi-part questions ("wifi and weight?") must reach the multi-attribute answerer
+            r"\b(?:and|also|plus|weight|speed|resolution|dimensions?|size|price|cost|width|colou?rs?|paper|media|battery|warranty)\b", msg_l
         ):
             try:
                 from catalog.alias_index import alias_index as _ai_c
