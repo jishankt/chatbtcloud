@@ -579,6 +579,13 @@ def _process_chat_turn(raw_message, session_id, model_name, request_id, session_
         logger.info(f"[{session_prefix}] req_id={request_id} incoming_chat intent={detected_intent} msg_len={len(raw_message)}")
 
     # Process conversational turn through new orchestrator pipeline
+    from rag.router import (
+        RetrievalResult as _RagRetrievalResult,
+        get_last_rag_result,
+        record_rag_turn,
+        reset_last_rag_result,
+    )
+    reset_last_rag_result()
     try:
         orchestrator_res = new_orchestrator.process_turn(
             raw_message=raw_message,
@@ -632,6 +639,17 @@ def _process_chat_turn(raw_message, session_id, model_name, request_id, session_
     nlp_result = orchestrator_res["nlp"]
     state = orchestrator_res["state"]
     retrieved_items = orchestrator_res.get("retrieved_items", [])
+
+    _rag_trace = get_last_rag_result()
+    if _rag_trace is None:
+        _rag_trace = _RagRetrievalResult(
+            tier="deterministic",
+            records=list(retrieved_items or []),
+            scores=[],
+            query=raw_message,
+            intent=str((nlp_result or {}).get("intent") or detected_intent or "other"),
+        )
+    record_rag_turn(_rag_trace, final_answer=assistant_reply)
 
     # Check if this turn was superseded by a newer user message batch
     if turn_token:
@@ -1061,6 +1079,29 @@ def get_customer_session_detail(session_id: str):
         "success": True,
         "session": data
     })
+
+
+@app.route("/debug/rag", methods=["GET", "POST"])
+def debug_rag():
+    """Localhost/token-gated RAG isolation endpoint returning RetrievalResult without calling LLM."""
+    import os
+    debug_token = os.getenv("RAG_DEBUG_TOKEN", "").strip()
+    remote_ip = (request.remote_addr or "").strip()
+    provided_token = (request.headers.get("X-Debug-Token") or request.args.get("token") or "").strip()
+    is_local = remote_ip in ("127.0.0.1", "::1", "localhost")
+    if not (is_local or (debug_token and provided_token == debug_token)):
+        return jsonify({"success": False, "error": "Forbidden: localhost or valid X-Debug-Token required."}), 403
+
+    payload = request.get_json(silent=True) or {}
+    query = (request.args.get("query") or payload.get("query") or "").strip()
+    raw_intent = (request.args.get("intent") or payload.get("intent") or "").strip()
+
+    from dataclasses import asdict
+    from rag.router import infer_rag_intent, route_and_retrieve
+
+    resolved_intent = infer_rag_intent(query, hint_intent=raw_intent)
+    res = route_and_retrieve(query, intent=resolved_intent)
+    return jsonify({"success": True, **asdict(res)})
 
 
 def _run_llm_startup_smoke_check() -> None:

@@ -12,7 +12,12 @@ without deleting records.
 """
 
 from dataclasses import dataclass, field
+import json
+import logging
+from pathlib import Path
 import re
+import threading
+import time
 from typing import Any, Dict, List, Optional
 
 from config import RERANK_ENABLED
@@ -43,6 +48,96 @@ class RetrievalResult:
     intent: str = ""
     sku: Optional[str] = None
     reranked: bool = False
+    elapsed_ms: float = 0.0
+
+
+_rag_logger = logging.getLogger(__name__)
+_last_rag_local = threading.local()
+_RAG_LOG_PATH = Path(__file__).resolve().parent.parent / "logs" / "rag_turns.jsonl"
+
+
+def reset_last_rag_result() -> None:
+    """Clears the thread-local last RetrievalResult at the start of a chat turn."""
+    _last_rag_local.result = None
+
+
+def get_last_rag_result() -> Optional[RetrievalResult]:
+    """Returns the last RetrievalResult produced on the current thread, if any."""
+    return getattr(_last_rag_local, "result", None)
+
+
+def infer_rag_intent(query: str, hint_intent: str = "") -> str:
+    """Maps empty/coarse intents to canonical router intents without calling the LLM."""
+    hint = (hint_intent or "").strip().lower()
+    explicit = {
+        "company_info", "warranty", "delivery", "showroom", "contact_showroom",
+        "shipping_or_delivery", "brand_info", "category_list", "category_info",
+        "product_specific", "product_info", "availability_or_price_policy",
+        "price_inquiry", "compare", "unknown_intent",
+    }
+    if hint in explicit:
+        return hint
+
+    ql = (query or "").strip().lower()
+    if not ql:
+        return "other"
+    if re.search(r"\b(?:warranty|guarantee|varsham|support|after.?sales|repair)\b", ql):
+        return "warranty"
+    if re.search(r"\b(?:showroom|location|address|where\s+are\s+you|evide|dubai\s+office|visit|directions)\b", ql):
+        return "showroom"
+    if re.search(r"\b(?:delivery|shipping|ship|deliver|courier|lead\s+time)\b", ql):
+        return "delivery"
+    if re.search(r"\b(?:company|kepler|about\s+you|hours|timing|open|contact|whatsapp|phone|email)\b", ql):
+        return "company_info"
+    if re.search(r"\b(?:categor|only\s+photo|photo\s+and\s+tech|what\s+(?:printers|products|types|lines)\s+do\s+you)\b", ql):
+        return "category_list"
+    if re.search(r"\b(?:epson|citizen|brands?)\b", ql) and not re.search(
+        r"\b(?:price|cost|speed|weight|spec|compare|best|recommend|for\s+office|under\s+\d|sc-|cx-|cy-|cz-|wf-|am-|em-|ds-)\b", ql
+    ):
+        return "brand_info"
+    if re.search(r"\b(?:best|recommend|suggest|printer\s+for|scanner\s+for|under\s+\d|price|cost|speed|spec|compare|office|photo|cad|booth)\b", ql):
+        return "product_specific"
+    return hint or "other"
+
+
+def record_rag_turn(result: RetrievalResult, final_answer: str = "") -> None:
+    """Logs structured [RAG] telemetry and appends the turn to logs/rag_turns.jsonl."""
+    top_sku = result.sku or ""
+    if not top_sku and result.records:
+        first = result.records[0]
+        top_sku = str(first.get("sku") or first.get("id") or first.get("name") or "")
+    top_score = max(result.scores) if result.scores else 0.0
+    _rag_logger.info(
+        f"[RAG] intent={result.intent} tier={result.tier} records={len(result.records)} "
+        f"top_sku={top_sku or 'none'} top_score={top_score:.3f} "
+        f"reranked={str(result.reranked).lower()} elapsed_ms={result.elapsed_ms:.1f}"
+    )
+    try:
+        _RAG_LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+        entry = {
+            "ts": round(time.time(), 3),
+            "query": result.query,
+            "intent": result.intent,
+            "tier": result.tier,
+            "sku": result.sku,
+            "reranked": result.reranked,
+            "elapsed_ms": round(result.elapsed_ms, 2),
+            "scores": [round(float(s), 4) for s in (result.scores or [])],
+            "records": [
+                {
+                    "sku": r.get("sku") or r.get("id"),
+                    "brand": r.get("brand"),
+                    "category": r.get("category"),
+                    "title": r.get("title") or r.get("name"),
+                }
+                for r in (result.records or [])
+            ],
+            "final_answer": (final_answer or "")[:1000],
+        }
+        with _RAG_LOG_PATH.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    except Exception as exc:
+        _rag_logger.debug(f"[RAG] failed writing rag_turns.jsonl: {exc}")
 
 
 def extract_sku(query: str) -> Optional[str]:
@@ -68,7 +163,7 @@ def _dense_search(
     return [h for h in hits if float(h.get("similarity_score", h.get("score", 0.0))) >= min_score]
 
 
-def route_and_retrieve(
+def _route_and_retrieve_inner(
     query: str,
     intent: str,
     metadata_filter: Optional[Dict[str, Any]] = None,
@@ -173,3 +268,16 @@ def route_and_retrieve(
         intent=intent_l,
         sku=sku,
     )
+
+
+def route_and_retrieve(
+    query: str,
+    intent: str,
+    metadata_filter: Optional[Dict[str, Any]] = None,
+) -> RetrievalResult:
+    """Routes a customer query to the right RAG tier and records timing/thread-local trace."""
+    t0 = time.perf_counter()
+    res = _route_and_retrieve_inner(query=query, intent=intent, metadata_filter=metadata_filter)
+    res.elapsed_ms = (time.perf_counter() - t0) * 1000.0
+    _last_rag_local.result = res
+    return res

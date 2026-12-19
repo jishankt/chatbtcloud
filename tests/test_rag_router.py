@@ -104,3 +104,23 @@ def test_router_reranks_when_4_or_more_dense_hits():
     assert res.reranked is True
 
 
+def test_infer_rag_intent_and_record_rag_turn(tmp_path):
+    from rag import router
+
+    assert router.infer_rag_intent("showroom evide?") == "showroom"
+    assert router.infer_rag_intent("Epson undo?") == "brand_info"
+    assert router.infer_rag_intent("only photo and technical?") == "category_list"
+    assert router.infer_rag_intent("Epson warranty ethra varsham?") == "warranty"
+    assert router.infer_rag_intent("best printer for office under 50k") == "product_specific"
+
+    log_file = tmp_path / "rag_turns.jsonl"
+    with mock.patch.object(router, "_RAG_LOG_PATH", log_file):
+        res = router.route_and_retrieve("showroom evide?", intent="showroom")
+        router.record_rag_turn(res, final_answer="Our Dubai showroom is in Al Quoz.")
+    assert log_file.exists()
+    content = log_file.read_text(encoding="utf-8")
+    assert '"tier": "tier1"' in content
+    assert '"final_answer": "Our Dubai showroom is in Al Quoz."' in content
+
+
+
