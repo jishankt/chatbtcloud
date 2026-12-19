@@ -74,3 +74,33 @@ def test_dense_cutoff_rejects_noise_and_filters_brand():
         assert h["score"] >= 0.60
         assert h["sku"]
 
+
+def test_rerank_hits_caps_and_logs(caplog):
+    from rag.reranker import rerank_hits
+
+    fake_hits = [
+        {"sku": "A1", "title": "Office Printer Basic", "text": "slow monochrome", "score": 0.62},
+        {"sku": "A2", "title": "Office Laser 50k", "text": "best printer for office under 50k fast", "score": 0.61},
+        {"sku": "A3", "title": "Photo Studio", "text": "fine art canvas", "score": 0.65},
+        {"sku": "A4", "title": "Event Booth", "text": "dye sub", "score": 0.63},
+    ]
+    with caplog.at_level("INFO"):
+        top = rerank_hits("best printer for office under 50k", fake_hits, top_k=2)
+    assert len(top) == 2
+    assert any("RERANK: in=4 out=2" in rec.message for rec in caplog.records)
+
+
+def test_router_reranks_when_4_or_more_dense_hits():
+    fake_hits = [
+        {"sku": f"S{i}", "title": f"Printer {i}", "text": "office printer", "score": 0.7 - i * 0.01}
+        for i in range(5)
+    ]
+    with mock.patch("rag.router.hierarchical_retriever.tier4", return_value=[]), \
+         mock.patch("rag.router._dense_search", return_value=fake_hits), \
+         mock.patch("rag.router.RERANK_ENABLED", True):
+        res = route_and_retrieve("best printer for office", intent="product_specific")
+    assert res.tier == "dense"
+    assert len(res.records) == 3
+    assert res.reranked is True
+
+

@@ -7,7 +7,9 @@ from dataclasses import dataclass, field
 import re
 from typing import Any, Dict, List, Optional
 
+from config import RERANK_ENABLED
 from rag.hierarchical_retriever import hierarchical_retriever
+from rag.reranker import rerank_hits
 from rag.retriever import rag_retriever
 
 # Empirical raw-cosine cutoff calibrated in RAG_DIAGNOSIS.md (STEP 1)
@@ -131,7 +133,14 @@ def route_and_retrieve(
                 intent=intent_l,
                 sku=sku,
             )
-        dense_hits = _dense_search(q, top_k=3, min_score=EMPIRICAL_CUTOFF, metadata_filter=metadata_filter)
+        fetch_k = 6 if RERANK_ENABLED else 3
+        dense_hits = _dense_search(q, top_k=fetch_k, min_score=EMPIRICAL_CUTOFF, metadata_filter=metadata_filter)
+        reranked = False
+        if RERANK_ENABLED and len(dense_hits) >= 4:
+            dense_hits = rerank_hits(q, dense_hits, top_k=3)
+            reranked = True
+        else:
+            dense_hits = dense_hits[:3]
         scores = [float(h.get("similarity_score", h.get("score", 0.0))) for h in dense_hits]
         return RetrievalResult(
             tier="dense",
@@ -140,6 +149,7 @@ def route_and_retrieve(
             query=q,
             intent=intent_l,
             sku=sku,
+            reranked=reranked,
         )
 
     # 6. Fallback: merge Tier 1 + top-2 dense hits

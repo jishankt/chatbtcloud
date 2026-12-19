@@ -105,3 +105,29 @@ class RequirementReranker:
 
 
 requirement_reranker = RequirementReranker()
+
+
+def rerank_hits(
+    query: str,
+    records: List[Dict[str, Any]],
+    top_k: int = 3,
+) -> List[Dict[str, Any]]:
+    """Reranks retrieval hits using dense similarity + lexical BM25-style token overlap."""
+    if not records:
+        return []
+    q_tokens = {t for t in re.findall(r"[a-z0-9]{2,}", (query or "").lower())}
+    scored = []
+    for rec in records:
+        dense_s = float(rec.get("similarity_score", rec.get("score", 0.5)))
+        doc_text = f"{rec.get('name', '')} {rec.get('display_name', '')} {rec.get('sku', '')} {rec.get('description', '')} {rec.get('category', '')}".lower()
+        doc_tokens = set(re.findall(r"[a-z0-9]{2,}", doc_text))
+        overlap = (len(q_tokens & doc_tokens) / max(1, len(q_tokens))) if q_tokens else 0.0
+        hybrid = round(0.65 * dense_s + 0.35 * overlap, 4)
+        rec_copy = dict(rec)
+        rec_copy["score"] = hybrid
+        scored.append((hybrid, rec_copy))
+    scored.sort(key=lambda x: x[0], reverse=True)
+    kept = [item[1] for item in scored[:top_k]]
+    dropped_skus = [str(item[1].get("sku") or item[1].get("id") or "?") for item in scored[top_k:]]
+    logger.info(f"RERANK: in={len(records)} out={len(kept)} dropped={dropped_skus}")
+    return kept

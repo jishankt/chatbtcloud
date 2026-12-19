@@ -138,6 +138,7 @@ QA_NATURALNESS_RUBRIC = (
 )
 USE_UNIFIED_UNDERSTANDING = os.getenv("USE_UNIFIED_UNDERSTANDING", "true").lower() == "true"
 FUZZY_MATCH_THRESHOLD = float(os.getenv("FUZZY_MATCH_THRESHOLD", "0.75"))
+RERANK_ENABLED = os.getenv("RERANK_ENABLED", "true").lower() == "true"
 
 
 # Verified Company Context from https://www.keplertechllc.com/
