@@ -89,7 +89,7 @@ def infer_rag_intent(query: str, hint_intent: str = "") -> str:
         return "delivery"
     if re.search(r"\b(?:company|kepler|about\s+you|hours|timing|open|contact|whatsapp|phone|email)\b", ql):
         return "company_info"
-    if re.search(r"\b(?:categor|only\s+photo|photo\s+and\s+tech|what\s+(?:printers|products|types|lines)\s+do\s+you)\b", ql):
+    if re.search(r"\b(?:categor(?:y|ies)|only\s+photo|photo\s+and\s+tech|what\s+(?:printers|products|types|lines)\s+do\s+you)\b", ql):
         return "category_list"
     if re.search(r"\b(?:epson|citizen|brands?)\b", ql) and not re.search(
         r"\b(?:price|cost|speed|weight|spec|compare|best|recommend|for\s+office|under\s+\d|sc-|cx-|cy-|cz-|wf-|am-|em-|ds-)\b", ql
