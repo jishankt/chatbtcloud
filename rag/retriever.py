@@ -22,7 +22,7 @@ COMPLETE_CORPUS_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "sh
 
 # Confidence thresholds for retrieval gating
 EXACT_MATCH_THRESHOLD = 0.95       # Treat as a definitive match
-PRODUCT_SEARCH_THRESHOLD = 0.35    # Minimum score for hardware product queries
+PRODUCT_SEARCH_THRESHOLD = 0.60    # Empirical cutoff from RAG_DIAGNOSIS.md (STEP 1)
 UNKNOWN_QUERY_THRESHOLD = 0.20     # Below this — return empty (unknown / off-topic)
 
 
@@ -719,7 +719,7 @@ class RagRetriever:
         if dense_scores.max() > 0:
             d_max = float(dense_scores.max())
             # Only stretch dense scores to 1.0 when the top semantic hit is genuinely strong
-            norm_dense = (dense_scores / d_max) if d_max >= 0.35 else dense_scores
+            norm_dense = (dense_scores / d_max) if d_max >= 0.60 else dense_scores
             scores = (0.55 * norm_dense) + (0.45 * tfidf_scores)
         else:
             scores = np.array(tfidf_scores, dtype=np.float32)
@@ -947,6 +947,63 @@ class RagRetriever:
                 lines.append(f"    Image: {img}")
 
         return "\n".join(lines)
+
+    @staticmethod
+    def _infer_brand(item: Dict[str, Any]) -> str:
+        """Returns explicit brand or infers it from product name/id."""
+        b = str(item.get("brand") or "").strip()
+        if b:
+            return b
+        text = f"{item.get('name', '')} {item.get('display_name', '')} {item.get('id', '')} {item.get('_id', '')}".lower()
+        for known in ("Epson", "Citizen", "Innova", "Olmec", "Korejet"):
+            if known.lower() in text:
+                return known
+        return "Unknown"
+
+    def search_with_filter(
+        self,
+        query: str,
+        top_k: int = 3,
+        min_score: float = PRODUCT_SEARCH_THRESHOLD,
+        metadata_filter: Optional[Dict[str, Any]] = None,
+    ) -> List[Dict[str, Any]]:
+        """Raw cosine dense retrieval with empirical cutoff, metadata filter, and source tracking."""
+        if not query or not query.strip():
+            return []
+        if not getattr(self, "embeddings_engine", None) or self.embeddings_engine.embeddings is None:
+            return []
+
+        sims = self.embeddings_engine.compute_similarity(query, top_k=len(self.products))
+        flt = {str(k).lower(): str(v).lower() for k, v in (metadata_filter or {}).items() if v}
+        hits: List[Dict[str, Any]] = []
+        for idx, raw_score in sims:
+            sc = float(raw_score)
+            if sc < min_score:
+                break
+            if idx < 0 or idx >= len(self.products):
+                continue
+            item = dict(self.products[idx])
+            brand = self._infer_brand(item)
+            cat = str(item.get("category") or "").strip() or "Unknown"
+            sku = str(item.get("sku") or item.get("_id") or item.get("id") or "").strip()
+
+            if flt:
+                if "brand" in flt and flt["brand"] not in brand.lower():
+                    continue
+                if "category" in flt and flt["category"] not in cat.lower():
+                    continue
+                if "model" in flt and flt["model"] not in f"{item.get('name', '')} {sku}".lower():
+                    continue
+
+            item["brand"] = brand
+            item["category"] = cat
+            item["sku"] = sku
+            item["score"] = round(sc, 4)
+            item["similarity_score"] = round(sc, 4)
+            hits.append(item)
+            if len(hits) >= top_k:
+                break
+        return hits
 
 
 # Global singleton instance

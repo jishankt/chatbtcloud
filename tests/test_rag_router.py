@@ -53,3 +53,24 @@ def test_fallback_merges_tier1_and_dense():
     res = route_and_retrieve("something vague", intent="unknown_intent")
     assert res.tier == "merged"
     assert res.records
+
+
+def test_dense_cutoff_rejects_noise_and_filters_brand():
+    from rag.retriever import rag_retriever
+    noise_hi = rag_retriever.search_with_filter("hi", top_k=3, min_score=0.60)
+    noise_wx = rag_retriever.search_with_filter("weather in Dubai", top_k=3, min_score=0.60)
+    assert noise_hi == []
+    assert noise_wx == []
+
+    epson_hits = rag_retriever.search_with_filter(
+        "36 inch CAD plotter for blueprints",
+        top_k=3,
+        min_score=0.60,
+        metadata_filter={"brand": "Epson"},
+    )
+    assert epson_hits
+    for h in epson_hits:
+        assert "epson" in h["brand"].lower()
+        assert h["score"] >= 0.60
+        assert h["sku"]
+
