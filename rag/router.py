@@ -1,6 +1,14 @@
 """
 Unified Intent-Driven RAG Router for Kepler Tech SalesAI.
 Routes queries deterministically across Hierarchical Tiers 1-4 and Dense Vector Search.
+
+Dataset Authority Rule (804 vs 72 reconciliation — see RAG_DIAGNOSIS.md):
+- `data/rag/tier4_products.json` (72 records): Authoritative for core hardware model specs
+  and product-specific hardware lookups (`tier4` / `tier4_lookup`).
+- `data/products.json` (804 records): Authoritative for consumables, media SKUs (e.g.
+  CZ-MS46, CX2.4X6), policies, FAQs, and dense semantic fallback (`dense` / `get_by_sku`).
+Both JSON datasets have distinct schemas/scopes and are intentionally kept separate
+without deleting records.
 """
 
 from dataclasses import dataclass, field
