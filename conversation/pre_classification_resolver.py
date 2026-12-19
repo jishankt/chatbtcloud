@@ -1033,6 +1033,61 @@ class PreClassificationResolver:
         last_bot_msg = (getattr(state, "last_assistant_response", None) or "").lower()
         is_slot_awaiting = state.awaiting_field in ("dual_roll", "scanner_required", "spectro", "ribbon_rewind", "auto_cutter")
 
+        _email_m = re.search(r"[\w.+-]+@[\w-]+\.[\w.-]+", raw_msg or "")
+        _phone_m = re.search(r"\b\+?\d[\d\s-]{6,15}\d\b", raw_msg or "")
+        if (getattr(state, "awaiting_field", None) == "contact_info" and (_email_m or _phone_m)) or (_email_m and _phone_m):
+            _email_val = _email_m.group(0).strip() if _email_m else None
+            _phone_val = re.sub(r"\s+", " ", _phone_m.group(0)).strip() if _phone_m else None
+            _loc_m = re.search(r"\b(dubai|abu\s*dhabi|sharjah|ajman|rak|ras\s*al\s*khaimah|fujairah|umm\s*al\s*quwain|al\s*ain|uae)\b", msg_l)
+            _loc_val = _loc_m.group(1).title() if _loc_m else "UAE"
+            _name_clean = re.sub(r"[\w.+-]+@[\w-]+\.[\w.-]+", " ", raw_msg or "")
+            _name_clean = re.sub(r"\b\+?\d[\d\s-]{6,15}\d\b", " ", _name_clean)
+            _name_clean = re.sub(r"\b(?:delivery|location|dubai|abu\s*dhabi|sharjah|ajman|fujairah|al\s*ain|uae|email|phone|whatsapp|company|name)\b", " ", _name_clean, flags=re.I)
+            _name_clean = re.sub(r"\s+", " ", _name_clean).strip(" ,.-:")
+            _cust_name = _name_clean or getattr(state, "customer_name", None) or "Valued Customer"
+
+            target_p = state.active_product
+            if not target_p and state.active_product_id:
+                target_p = catalogue_loader.get_by_id(state.active_product_id)
+            if not target_p and getattr(state, "candidate_products", []):
+                target_p = state.candidate_products[0]
+            p_name = (target_p.get("display_name") or target_p.get("name")) if target_p else "your selected equipment"
+
+            lead_ref = None
+            try:
+                from persistence.lead_repository import lead_repository
+                lead_ref = lead_repository.save_lead(
+                    session_id=getattr(state, "session_id", "unknown"),
+                    customer_name=_cust_name,
+                    email=_email_val,
+                    phone=_phone_val,
+                    product_interest=f"Official quotation request: {p_name}",
+                    notes=f"Delivery location: {_loc_val}",
+                )
+            except Exception:
+                lead_ref = None
+
+            state.awaiting_field = None
+            if lead_ref:
+                state.lead_id = lead_ref
+            state.customer_name = _cust_name
+            state.customer_phone_or_email = _email_val or _phone_val
+            state.customer_address = _loc_val
+
+            ref_txt = f" (Reference #{lead_ref})" if lead_ref else ""
+            details_parts = [p for p in [_cust_name, _email_val, _phone_val, f"Delivery: {_loc_val}"] if p]
+            reply = (
+                f"Thank you! I have recorded your official quotation request{ref_txt} for the **{p_name}**.\n\n"
+                f"• **Details Received:** {' | '.join(details_parts)}\n\n"
+                "Our Kepler Tech sales desk (`sales@keplertech.ae` / `+971 4 323 1008`) will prepare and send your official commercial proposal shortly."
+            )
+            return PreClassificationResult(
+                handled=True,
+                reply=reply,
+                suggested_chips=["Browse More Products", "Showroom Hours & Location"],
+                source="route:quote:lead_captured",
+            )
+
         if is_bare_affirmative and not is_slot_awaiting:
             if state.awaiting_field == "contact_info":
                 reply = (
@@ -1865,7 +1920,12 @@ class PreClassificationResolver:
             r"\bhow\s+(?:can|do)\s+i\s+contact\s+you\b", msg_l
         ))
 
-        is_showroom_query = (not is_user_declining_contact) and (bool(re.search(
+        _has_contact_payload = bool(
+            re.search(r"[\w.+-]+@[\w-]+\.[\w.-]+", msg_l)
+            or re.search(r"\b\+?\d[\d\s-]{6,15}\d\b", msg_l)
+        ) or getattr(state, "awaiting_field", None) == "contact_info"
+
+        is_showroom_query = (not is_user_declining_contact) and (not _has_contact_payload) and (bool(re.search(
             r"\b(?:showroom|location|address|office\s+location|dubai\s+office|pick\s*(?:it\s+|them\s+)?up|store\s+pickup|where\s+are\s+you|where\s+is\s+your\s+shop|where\s+is\s+your\s+office|opening\s+hours|business\s+hours|working\s+hours|kahan\s+hai|evide\s+aanu)\b",
             msg_l
         )) or is_kepler_contact_query or any(w in raw_l for w in ["معرض", "مكان", "عنوان", "موقع", "وين"]))
