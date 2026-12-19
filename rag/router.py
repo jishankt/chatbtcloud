@@ -100,6 +100,27 @@ def infer_rag_intent(query: str, hint_intent: str = "") -> str:
     return hint or "other"
 
 
+_RAG_LOG_MAX_BYTES = 5 * 1024 * 1024
+_PII_EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
+_PII_PHONE_RE = re.compile(r"(?<!\d)\+?\d[\d\s\-]{6,}\d(?!\d)")
+
+
+def _scrub_pii(text: str) -> str:
+    """Customers sometimes type contact details into chat; never persist them in telemetry."""
+    return _PII_PHONE_RE.sub("[phone]", _PII_EMAIL_RE.sub("[email]", text or ""))
+
+
+def _rotate_rag_log_if_needed() -> None:
+    try:
+        if _RAG_LOG_PATH.exists() and _RAG_LOG_PATH.stat().st_size > _RAG_LOG_MAX_BYTES:
+            backup = _RAG_LOG_PATH.with_suffix(".jsonl.1")
+            if backup.exists():
+                backup.unlink()
+            _RAG_LOG_PATH.rename(backup)
+    except OSError:
+        pass
+
+
 def record_rag_turn(result: RetrievalResult, final_answer: str = "") -> None:
     """Logs structured [RAG] telemetry and appends the turn to logs/rag_turns.jsonl."""
     top_sku = result.sku or ""
@@ -114,9 +135,10 @@ def record_rag_turn(result: RetrievalResult, final_answer: str = "") -> None:
     )
     try:
         _RAG_LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+        _rotate_rag_log_if_needed()
         entry = {
             "ts": round(time.time(), 3),
-            "query": result.query,
+            "query": _scrub_pii(result.query),
             "intent": result.intent,
             "tier": result.tier,
             "sku": result.sku,
@@ -132,7 +154,7 @@ def record_rag_turn(result: RetrievalResult, final_answer: str = "") -> None:
                 }
                 for r in (result.records or [])
             ],
-            "final_answer": (final_answer or "")[:1000],
+            "final_answer": _scrub_pii((final_answer or "")[:1000]),
         }
         with _RAG_LOG_PATH.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(entry, ensure_ascii=False) + "\n")

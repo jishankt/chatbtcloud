@@ -232,6 +232,120 @@ def _format_direct_sku_reply(
     return f"{p_name} (SKU: {direct_sku_code}) is listed in our catalogue as {cat}.{price_clause}{hw_clause} Current stock availability is not verified."
 
 
+
+_FAST_ATTR_RE = re.compile(
+    r"\b(?:price|cost|how\s+much|speed|weight|dimensions?|sizes?|resolution|wi-?fi|wireless|bluetooth|usb|connectivity|"
+    r"yield|prints?\s+per|warranty|stock|specs?|specifications?|features?|media|consumables?|ribbon|compare|vs|versus|"
+    r"difference|sku|datasheet|brochure)\b", re.I)
+_FAST_FAQ_RE = re.compile(
+    r"\b(?:hours?|open|location|located|address|showroom|contact|email|phone|whats\s*app|payment|pay|deliver\w*|shipping|"
+    r"order|invoice|training|instal+ments?|installation|return|refund|after\s*-?sales|thanks?|thank\s+you|bye)\b", re.I)
+_FACTUAL_OOS_RE = re.compile(
+    r"\b(?:who\s+(?:is|was)|weather|temperature|capital\s+of|population|president|prime\s+minister|how\s+tall|"
+    r"when\s+was|score|news|bitcoin|recipe|translate|define|meaning\s+of|what\s+is\s+ai|laptops?|iphone|samsung|dell|"
+    r"lenovo|buy\s+(?:a|an)\s+(?:phone|mobile|car|tv|watch))\b", re.I)
+_PRINT_WORDS_RE = re.compile(r"\b(?:print\w*|plotter|scanner|epson|citizen|kepler|ink|toner|cartridge|media|paper|ribbon)\b", re.I)
+OOS_FIXED_REPLY = (
+    "I can only help with Kepler Tech's printing equipment (Epson and Citizen printers, scanners and genuine consumables), "
+    "so I can't help with that one. Is there a printer, scanner or consumable I can help you with?"
+)
+UNGROUNDED_PRICE_REPLY = (
+    "I only share verified, published prices. You can see our official price list at https://www.keplertechllc.com/ "
+    "or ask me for a specific model and I'll give you its published price."
+)
+_TROUBLE_RE = re.compile(
+    r"\b(?:not\s+printing|won'?t\s+print|stopped\s+working|not\s+working|error|blinking|paper\s+jam|jammed|driver|"
+    r"firmware|streaks?|banding|offline|blank\s+prints?|faded)\b", re.I)
+_PLACEHOLDER_RE = re.compile(r"\[(?:insert|add|tbd|todo|placeholder)[^\]]*\]|\{\{[^}]*\}\}|<insert[^>]*>", re.I)
+_AED_RE = re.compile(r"\bAED\s*([\d,]+(?:\.\d+)?)", re.I)
+_KNOWN_AED: Optional[set] = None
+
+
+def _known_aed_amounts() -> set:
+    """Every price the business has published (catalogue, website cache, media kits)."""
+    global _KNOWN_AED
+    if _KNOWN_AED is not None:
+        return _KNOWN_AED
+    amounts: set = set()
+
+    def _add(v: Any) -> None:
+        m = re.search(r"[\d,]+(?:\.\d+)?", str(v))
+        if m:
+            try:
+                amounts.add(round(float(m.group(0).replace(",", "")), 2))
+            except ValueError:
+                pass
+
+    try:
+        from catalog.catalogue_loader import catalogue_loader
+        from catalog.price_resolver import price_resolver
+        for p in catalogue_loader.get_all():
+            info = price_resolver.get_price_info(p.get("id"), prod=p) or {}
+            if info.get("price"):
+                _add(info["price"])
+            if p.get("price"):
+                _add(p["price"])
+    except Exception:
+        pass
+    try:
+        from rag.retriever import rag_retriever
+        for p in rag_retriever.products:
+            if p.get("price"):
+                _add(p["price"])
+    except Exception:
+        pass
+    try:
+        from catalog.cost_per_print_calculator import CostPerPrintCalculator
+        for fmts in CostPerPrintCalculator.CITIZEN_MEDIA_DATA.values():
+            for m in fmts.values():
+                _add(m.get("price"))
+    except Exception:
+        pass
+    _KNOWN_AED = amounts
+    return amounts
+
+
+def _ungrounded_aed_amounts(reply: str) -> List[float]:
+    known = _known_aed_amounts()
+    if not known:
+        return []
+    bad = []
+    for m in _AED_RE.finditer(reply or ""):
+        try:
+            v = round(float(m.group(1).replace(",", "")), 2)
+        except ValueError:
+            continue
+        # Small amounts (delivery fee, cost per print) are computed values, not catalogue prices.
+        if v >= 100.0 and v not in known:
+            bad.append(v)
+    return bad
+
+
+def _llm_reader_needed(raw_message: str, normalized_msg: str) -> bool:
+    """False when deterministic routes will handle the turn, so no 8-10 s LLM read is needed."""
+    from config import LLM_TURN_READER_ALWAYS
+    if LLM_TURN_READER_ALWAYS:
+        return True
+    text = (raw_message or "").strip()
+    words = text.split()
+    if not words:
+        return False
+    if len(words) <= 3 and not re.search(r"\d", text) and not _FAST_ATTR_RE.search(text):
+        return False  # greetings, thanks, yes/no, short fragments
+    if _is_direct_consumable_sku(normalized_msg):
+        return False
+    if _TROUBLE_RE.search(text):
+        return False
+    if _FACTUAL_OOS_RE.search(text) and not _PRINT_WORDS_RE.search(text):
+        return False
+    if _FAST_FAQ_RE.search(text) and not _PRINT_WORDS_RE.search(text):
+        return False
+    try:
+        if _FAST_ATTR_RE.search(normalized_msg) and find_mentioned_catalogue_products(normalized_msg):
+            return False
+    except Exception:
+        pass
+    return True
 DECLARED_TOOLS = frozenset({
     "catalogue_lookup",
     "price_lookup",
@@ -285,7 +399,10 @@ def build_execution_plan(
     network round-trip; otherwise calls ollama_client once with 1 strict retry on
     invalid JSON and falls back to a safe no-tool plan.
     """
-    if pre_turn_und is not None and getattr(pre_turn_und, "used_llm", False):
+    # Derive the plan from the turn understanding whether or not the reader used the LLM:
+    # when the reader was skipped for a deterministic turn, a second planner call would add
+    # another 8-10 s of latency for no benefit.
+    if pre_turn_und is not None:
         intent_val = getattr(getattr(pre_turn_und, "intent", None), "value", "other")
         attrs = list(getattr(pre_turn_und, "requested_attributes", None) or [])
         tools: List[str] = []
@@ -456,7 +573,7 @@ class Orchestrator:
         pre_turn_und = None
         try:
             from conversation.understanding import understand_turn
-            pre_turn_und = understand_turn(raw_message, allow_llm=True, state=state)
+            pre_turn_und = understand_turn(raw_message, allow_llm=_llm_reader_needed(raw_message, normalized_msg), state=state)
             state._llm_turn_understanding = pre_turn_und
             if getattr(pre_turn_und, "intent", None):
                 nlp_result["intent"] = pre_turn_und.intent.value
@@ -850,7 +967,15 @@ class Orchestrator:
                         and not plan.consumable_cards
                         and bool(re.search(r"\b(?:distributor|distributors|supplier|suppliers|authorized|authorised|company|kepler|dubai|uae|canon|hp|brother|ricoh|xerox)\b", raw_message, re.I))
                     )
-                    if (
+                    _oos_factual = bool(
+                        plan.source == "unified:out_of_scope_redirect"
+                        and not is_company_or_market_rag
+                        and _FACTUAL_OOS_RE.search(raw_message)
+                        and not _PRINT_WORDS_RE.search(raw_message)
+                    )
+                    if _oos_factual:
+                        final_plan_reply = OOS_FIXED_REPLY
+                    if not _oos_factual and (
                         plan.source == "unified:out_of_scope_redirect"
                         or is_company_or_market_rag
                         or (plan.source == "qualification:category_prompt" and is_playful_offtopic)
@@ -1195,7 +1320,7 @@ class Orchestrator:
                 if has_warr_q:
                     ops_lines.append("• **Warranty**: Official manufacturer on-site warranty (24-Month on-site for SC-T5400M; 1-Year on-site for standard commercial models) covering genuine parts, electronic printheads, and labor.")
                 if has_disc_q:
-                    ops_lines.append("• **Volume / Multi-Unit Discount**: Yes, purchasing 2 or more units qualifies for corporate package savings and discounted starter ink bundles from our sales desk.")
+                    ops_lines.append("• **Pricing**: All equipment and consumables are sold at fixed official list prices; discounts are not offered.")
                 reply_text = f"{reply_text}\n\n" + "\n".join(ops_lines)
 
             state.last_assistant_response = reply_text
@@ -7936,6 +8061,16 @@ class Orchestrator:
         recommendation_audit: Optional[Dict[str, Any]] = None,
         comparison_data: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
+        if reply and _PLACEHOLDER_RE.search(reply):
+            # Never show template placeholders such as "[Insert dimensions if available]".
+            reply = "\n".join(l for l in reply.splitlines() if not _PLACEHOLDER_RE.search(l)).strip()
+        if reply and source.startswith("unified:") and _ungrounded_aed_amounts(reply):
+            logger.warning("Ungrounded AED amount in %s reply; removing it", source)
+            kept = "\n".join(l for l in reply.splitlines() if not _ungrounded_aed_amounts(l)).strip()
+            if len(kept) >= 20 and not _ungrounded_aed_amounts(kept):
+                reply = kept
+            else:
+                reply, source = UNGROUNDED_PRICE_REPLY, "guardrail:ungrounded_price"
         if source.startswith("guardrail:discount_refusal"):
             reply = DISCOUNT_REFUSAL
         elif not reply and source.startswith(("route:product_price_inquiry", "route:consumable_price_inquiry", "route:general_price_inquiry")):
@@ -8346,7 +8481,8 @@ class Orchestrator:
             and not source.startswith(("greeting:", "guardrail:", "security:", "handover:", "route:comparison", "route:unverified_product", "route:latency_checkin", "route:policy_", "route:sc_t5400m_", "route:declined_"))
             and source != "unified:out_of_scope_redirect"
         )
-        if not is_llm_generated_turn and reply and len(reply.strip()) > 30 and reply != STATIC_SAFE_REFUSAL and _allow_llm_polish:
+        from config import LLM_NATURALIZE_DETERMINISTIC
+        if LLM_NATURALIZE_DETERMINISTIC and not is_llm_generated_turn and reply and len(reply.strip()) > 30 and reply != STATIC_SAFE_REFUSAL and _allow_llm_polish:
             raw_in = nlp_result.get("raw_text") or nlp_result.get("clean_text") or ""
             from config import LLM_EXTENDED_TIMEOUT
             nat_reply, was_nat = self.response_composer.naturalize_deterministic_reply(
@@ -8373,16 +8509,16 @@ class Orchestrator:
 
         # Section 21: Clean internal database terms from customer-facing reply
         if reply:
-            if not source.startswith(("compound_request:", "recommendation:", "route:photo_", "route:cost_per_print", "route:product_price", "route:consumable_price", "route:consumables", "route:consumable", "route:product_or_consumable", "route:general_price", "route:purchase", "agent:purchase", "agent:price_objection", "agent:investment_cost_comparison", "agent:dye_sublimation_recommendation", "agent:direct_answer", "agent:delivery_policy", "agent:for_each_spec_query", "route:order_", "route:payment_", "unified:", "route:quote", "route:media", "route:ellipsis_spec", "route:latency_checkin", "route:cancel_continuation", "guardrail:commercial_policy", "route:product_spec_attribute", "tool:answer_product_attribute", "agent:pricing", "route:declined_", "route:sc_t5400m_", "route:indirect_", "route:policy_", "route:business_startup", "route:dedicated_", "route:specifications:")):
+            if not source.startswith(("compound_request:", "recommendation:", "route:photo_", "route:stock_availability", "route:order_", "route:faq:", "route:cost_per_print", "route:product_price", "route:consumable_price", "route:consumables", "route:consumable", "route:product_or_consumable", "route:general_price", "route:purchase", "agent:purchase", "agent:price_objection", "agent:investment_cost_comparison", "agent:dye_sublimation_recommendation", "agent:direct_answer", "agent:delivery_policy", "agent:for_each_spec_query", "route:order_", "route:payment_", "unified:", "route:quote", "route:media", "route:ellipsis_spec", "route:latency_checkin", "route:cancel_continuation", "guardrail:commercial_policy", "route:product_spec_attribute", "tool:answer_product_attribute", "agent:pricing", "route:declined_", "route:sc_t5400m_", "route:indirect_", "route:policy_", "route:business_startup", "route:dedicated_", "route:specifications:")):
                 reply = re.sub(r":\s*\*\*(?:AED\s*[\d,.]+(?:\s*\([^\n*)]+\))?|Price on Request)\*\*", "", reply, flags=re.I)
                 reply = re.sub(r"\*\*(?:AED\s*[\d,.]+(?:\s*\([^\n*)]+\))?|Price on Request)\*\*", "", reply, flags=re.I)
                 reply = re.sub(r"\bAED\s*[\d,.]+(?:\s*\(Excl\. VAT\))?\b", "", reply, flags=re.I)
                 reply = re.sub(r"\bPrice on Request\b", "", reply, flags=re.I)
-            if not source.startswith(("compound_request:", "route:photo_", "route:purchase", "agent:purchase", "route:support", "route:business_info", "route:contact", "guardrail:", "route:product_price", "route:consumable_price", "route:general_price", "agent:price_objection", "agent:delivery_policy", "route:order_", "route:payment_", "unified:", "route:quote", "route:media", "route:ellipsis_spec", "route:latency_checkin", "route:cancel_continuation", "route:declined_", "route:sc_t5400m_", "route:indirect_", "route:policy_", "route:business_startup", "route:dedicated_", "route:specifications:")):
+            if not source.startswith(("compound_request:", "route:photo_", "route:stock_availability", "route:order_", "route:faq:", "route:purchase", "agent:purchase", "route:support", "route:business_info", "route:contact", "guardrail:", "route:product_price", "route:consumable_price", "route:general_price", "agent:price_objection", "agent:delivery_policy", "route:order_", "route:payment_", "unified:", "route:quote", "route:media", "route:ellipsis_spec", "route:latency_checkin", "route:cancel_continuation", "route:declined_", "route:sc_t5400m_", "route:indirect_", "route:policy_", "route:business_startup", "route:dedicated_", "route:specifications:")):
                 reply = re.sub(r"\b[\w.+-]+@(?:keplertech\.ae|keplertechllc__.com)\b", "", reply, flags=re.I)
                 if not source.startswith(("customer_flow:", "route:customer_flow")):
                     reply = re.sub(r"\+971[\d\s-]{7,16}", "", reply)
-            if not source.startswith(("compound_request:", "route:photo_", "route:purchase", "agent:purchase", "guardrail:", "route:product_price", "route:consumable_price", "route:general_price", "route:support", "route:contact", "route:business_info", "agent:price_objection", "agent:delivery_policy", "route:order_", "route:payment_", "unified:", "route:product_spec_attribute", "interceptor:warranty_info", "route:warranty_info", "route:quote", "route:media", "route:ellipsis_spec", "route:latency_checkin", "route:cancel_continuation", "route:declined_", "route:sc_t5400m_", "route:indirect_", "route:policy_", "route:business_startup", "route:dedicated_", "route:specifications:")):
+            if not source.startswith(("compound_request:", "route:photo_", "route:stock_availability", "route:order_", "route:faq:", "route:purchase", "agent:purchase", "guardrail:", "route:product_price", "route:consumable_price", "route:general_price", "route:support", "route:contact", "route:business_info", "agent:price_objection", "agent:delivery_policy", "route:order_", "route:payment_", "unified:", "route:product_spec_attribute", "interceptor:warranty_info", "route:warranty_info", "route:quote", "route:media", "route:ellipsis_spec", "route:latency_checkin", "route:cancel_continuation", "route:declined_", "route:sc_t5400m_", "route:indirect_", "route:policy_", "route:business_startup", "route:dedicated_", "route:specifications:")):
                 filtered_reply = "\n".join(
                     line for line in reply.splitlines()
                     if not re.search(r"\b(?:contact (?:our|the) (?:sales|support)|sales desk|commercial quotation|bulk delivery quotes|ask for (?:a )?quote|commercial sales|corporate financing|verified pricing|phone:|email:)\b", line, re.I)

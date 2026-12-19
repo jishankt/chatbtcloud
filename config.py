@@ -111,6 +111,12 @@ OLLAMA_MANDATORY_FOR_READY = os.getenv("OLLAMA_MANDATORY_FOR_READY", "False").lo
 LLM_TIMEOUT_SECONDS = float(os.getenv("LLM_TIMEOUT_SECONDS", "120.0"))
 LLM_STANDARD_TIMEOUT = float(os.getenv("LLM_STANDARD_TIMEOUT", "14.0"))
 LLM_EXTENDED_TIMEOUT = float(os.getenv("LLM_EXTENDED_TIMEOUT", "30.0"))
+
+# Latency/accuracy switches (defaults favour speed and verified text).
+# LLM_TURN_READER_ALWAYS=1 restores the LLM turn reader on every message.
+LLM_TURN_READER_ALWAYS = os.getenv("LLM_TURN_READER_ALWAYS", "0").strip().lower() in ("1", "true", "yes")
+# LLM_NATURALIZE_DETERMINISTIC=1 lets the LLM rewrite deterministic route replies (slower; can alter facts).
+LLM_NATURALIZE_DETERMINISTIC = os.getenv("LLM_NATURALIZE_DETERMINISTIC", "0").strip().lower() in ("1", "true", "yes")
 LATENCY_CHECKIN_THRESHOLD_SECONDS = float(os.getenv("LATENCY_CHECKIN_THRESHOLD_SECONDS", "30.0"))
 OLLAMA_CONNECT_TIMEOUT = float(os.getenv("OLLAMA_CONNECT_TIMEOUT", "15.0"))
 OLLAMA_READ_TIMEOUT = float(os.getenv("OLLAMA_READ_TIMEOUT", str(LLM_TIMEOUT_SECONDS)))

@@ -154,7 +154,7 @@ class PolicyEngine:
         raw_l = und.raw_text.lower().strip()
 
         # 0.1 Frustration / Complaint Guard
-        if act == DialogueAct.COMPLAINT or any(w in raw_l for w in ["this is useless", "useless", "waste of time", "already said", "not listening"]):
+        if (act == DialogueAct.COMPLAINT and len(raw_l.split()) > 2) or any(w in raw_l for w in ["this is useless", "useless", "waste of time", "already said", "not listening"]):
             claim = (
                 "I sincerely apologize for the frustration. Let me connect you directly with a dedicated "
                 "Kepler Tech equipment specialist who can review your requirements and provide immediate answers."

@@ -1,0 +1,1010 @@
+{
+  "sessions_tested": 21,
+  "total_turns": 104,
+  "passed_turns": 104,
+  "failed_turns": 0,
+  "group_stats": {
+    "citizen_photo": {
+      "total": 15,
+      "passed": 15,
+      "failed": 0,
+      "fallbacks": []
+    },
+    "office_mfp": {
+      "total": 15,
+      "passed": 15,
+      "failed": 0,
+      "fallbacks": []
+    },
+    "technical_cad": {
+      "total": 15,
+      "passed": 15,
+      "failed": 0,
+      "fallbacks": []
+    },
+    "fine_art_photo": {
+      "total": 14,
+      "passed": 14,
+      "failed": 0,
+      "fallbacks": []
+    },
+    "scanners": {
+      "total": 15,
+      "passed": 15,
+      "failed": 0,
+      "fallbacks": []
+    },
+    "consumables": {
+      "total": 15,
+      "passed": 15,
+      "failed": 0,
+      "fallbacks": []
+    },
+    "general_inquiry": {
+      "total": 15,
+      "passed": 15,
+      "failed": 0,
+      "fallbacks": []
+    }
+  },
+  "sessions": [
+    {
+      "group": "citizen_photo",
+      "source_session_id": "d2c269ec-5f99-4b41-abcc-8e1948d0745e",
+      "turns": [
+        {
+          "turn": 1,
+          "q": "I want a photo printer",
+          "status": "PASS",
+          "source": "qualification:category_prompt",
+          "ms": 11390,
+          "reply_preview": "Looking to print photos? We've got two great options:\n\n• Instant Event & Photo Booth (Citizen Dye-Sublimation, 4″–8″): Compact and fast for quick prints at events and photo booths. Ideal for 4×6\", 6×8"
+        },
+        {
+          "turn": 2,
+          "q": "Epson",
+          "status": "PASS",
+          "source": "qualification:category_prompt",
+          "ms": 8204,
+          "reply_preview": "Looking for professional photo printing? We've got the official Epson SureColor SC-P Series with UltraChrome PRO pigment inksets.\n\n• 13\" Desktop (A3+): Epson SureColor SC-P700 (10-colour UltraChrome P"
+        },
+        {
+          "turn": 3,
+          "q": "34",
+          "status": "PASS",
+          "source": "unified:clarify",
+          "ms": 8432,
+          "reply_preview": "Which Epson SureColor photo printer size do you require: 13″, 17″, 24″, 44″, or 64″?"
+        },
+        {
+          "turn": 4,
+          "q": "10x10",
+          "status": "PASS",
+          "source": "unified:clarify",
+          "ms": 4888,
+          "reply_preview": "Which Epson SureColor photo printer size do you need: 13″, 17″, 24″, 44″, or 64″?"
+        },
+        {
+          "turn": 5,
+          "q": "What consumables and inks are compatible with Citizen CY02 Photo Printer?",
+          "status": "PASS",
+          "source": "route:consumables:verified_list",
+          "ms": 4865,
+          "reply_preview": "Here are the genuine compatible inks for the Citizen CY-02:"
+        }
+      ]
+    },
+    {
+      "group": "citizen_photo",
+      "source_session_id": "f4a41db7-b64d-4817-99a3-512724cb594e",
+      "turns": [
+        {
+          "turn": 1,
+          "q": "I want the Citizen CX-02",
+          "status": "PASS",
+          "source": "route:model_detail",
+          "ms": 5004,
+          "reply_preview": "Here are the verified specifications and key features for the Citizen CX-02 (Citizen Photo — Citizen 6 Inch):\n\n• Category: Citizen Photo (Citizen 6 Inch)\n• Functions: Print (Dedicated print-only)\n• Ma"
+        },
+        {
+          "turn": 2,
+          "q": "Give me the specifications of the CX-02S",
+          "status": "PASS",
+          "source": "unified:clarify",
+          "ms": 9406,
+          "reply_preview": "Did you mean Citizen CX-02 or Citizen CX-02W? Let me know which one you're looking for, and I can provide the details!"
+        },
+        {
+          "turn": 3,
+          "q": "i want magenta ink for f100",
+          "status": "PASS",
+          "source": "route:consumables:verified_list",
+          "ms": 4830,
+          "reply_preview": "Epson T49N Ink Bottles (140 ml): High-yield dye-sublimation ink bottles in Black, Cyan, Magenta, Yellow (AED 110.00 each). SC-F100 Maintenance Box: User-replaceable ink maintenance tank (AED 210.00).\n"
+        },
+        {
+          "turn": 4,
+          "q": "do you have green",
+          "status": "PASS",
+          "source": "unified:clarify",
+          "ms": 8903,
+          "reply_preview": "Please select your application.\n\nHow can I assist you with Kepler Tech commercial printing and scanning equipment?\n\n• Office & Multifunction\n• CAD / Blueprint / GIS\n• Photo & Fine Art\n• Photo Booth / "
+        },
+        {
+          "turn": 5,
+          "q": "what i asked what you giving",
+          "status": "PASS",
+          "source": "unified:answer",
+          "ms": 5444,
+          "reply_preview": "I sincerely apologize for the frustration. Let me connect you directly with a dedicated Kepler Tech equipment specialist who can review your requirements and provide immediate answers.\n\nYou can reach "
+        }
+      ]
+    },
+    {
+      "group": "citizen_photo",
+      "source_session_id": "a83ebb14-3c40-4c82-8e03-50528e40b019",
+      "turns": [
+        {
+          "turn": 1,
+          "q": "hello",
+          "status": "PASS",
+          "source": "greeting:instant_fastpath",
+          "ms": 3421,
+          "reply_preview": "Hello! I'm your Kepler Tech Assistant — how can I help you today?"
+        },
+        {
+          "turn": 2,
+          "q": "i need a printer",
+          "status": "PASS",
+          "source": "qualification:category_prompt",
+          "ms": 5272,
+          "reply_preview": "We offer a complete range of commercial Epson and Citizen printers. What will you primarily be printing—technical CAD drawings, professional photography & fine art, office & business documents, or sub"
+        },
+        {
+          "turn": 3,
+          "q": "photographs",
+          "status": "PASS",
+          "source": "unified:clarify",
+          "ms": 7780,
+          "reply_preview": "Hello! We offer a range of printers to suit your needs.\n\n• Technical CAD Plotters: Perfect for detailed technical drawings.\n• Professional Photo & Fine Art: Ideal for high-quality prints.\n• Citizen Ph"
+        },
+        {
+          "turn": 4,
+          "q": "compact",
+          "status": "PASS",
+          "source": "unified:clarify",
+          "ms": 9708,
+          "reply_preview": "To help guide you to the right system:\n\nHow can I best assist you with Kepler Tech printing equipment?\n\n• Technical CAD Plotters\n• Professional Photo & Fine Art\n• Citizen Photo Booth / Events\n• Dye-Su"
+        },
+        {
+          "turn": 5,
+          "q": "Citizen\\",
+          "status": "PASS",
+          "source": "unified:clarify",
+          "ms": 5028,
+          "reply_preview": "Citizen dye-sublimation printers are great for instant prints. What size photos do you need?\n\n• 4-inch Ultra-Compact (CZ-01)\n• 6-inch Event Photos (CX-02 / CY-02)\n• 8-inch Wide Event (CX-02W)"
+        }
+      ]
+    },
+    {
+      "group": "office_mfp",
+      "source_session_id": "7209ae51-3725-4b3d-8743-ae911b42de28",
+      "turns": [
+        {
+          "turn": 1,
+          "q": "hello",
+          "status": "PASS",
+          "source": "greeting:instant_fastpath",
+          "ms": 3486,
+          "reply_preview": "Hello! How can I assist you with commercial printing solutions?"
+        },
+        {
+          "turn": 2,
+          "q": "i want buy a scanner",
+          "status": "PASS",
+          "source": "unified:clarify",
+          "ms": 4672,
+          "reply_preview": "Hello! We specialize in Epson scanners across 5 categories:\n\n- Business Document Scanners\n- Photo & Artwork Scanners\n- Book & Large-Document Scanners\n- Portable & Mobile Scanners\n- Flatbed Document Sc"
+        },
+        {
+          "turn": 3,
+          "q": "just for office use",
+          "status": "PASS",
+          "source": "unified:clarify",
+          "ms": 4061,
+          "reply_preview": "Do you need standard A4 output or large-format A3 output for your office documents?"
+        },
+        {
+          "turn": 4,
+          "q": "documents",
+          "status": "PASS",
+          "source": "unified:clarify",
+          "ms": 7552,
+          "reply_preview": "Hi there! We have several options for office scanners to meet your needs:\n\n• Office & Multifunction: Ideal for everyday use, including copying and printing.\n\n• CAD / Blueprint / GIS: Perfect for detai"
+        },
+        {
+          "turn": 5,
+          "q": "What consumables and inks are compatible with Epson WorkForce WF DS-7500N Color Document Scanner?",
+          "status": "PASS",
+          "source": "route:dedicated_a3_document_scanners",
+          "ms": 8700,
+          "reply_preview": "Kepler Tech supplies official Epson dedicated professional document scanners in the UAE, engineered for high-volume document archiving, OCR digitization, and mixed A4/A3 office batches.\n\nHere are thre"
+        }
+      ]
+    },
+    {
+      "group": "office_mfp",
+      "source_session_id": "ee68f2ae-d6e0-4161-985b-daf13f861b8a",
+      "turns": [
+        {
+          "turn": 1,
+          "q": "hello",
+          "status": "PASS",
+          "source": "greeting:instant_fastpath",
+          "ms": 3349,
+          "reply_preview": "Hello! How can I assist you with commercial printing solutions?"
+        },
+        {
+          "turn": 2,
+          "q": "my name is jishan",
+          "status": "PASS",
+          "source": "unified:answer",
+          "ms": 4908,
+          "reply_preview": "Hello Jishan! Thank you for reaching out. To assist you better, could you please provide your contact phone number or email address?"
+        },
+        {
+          "turn": 3,
+          "q": "i want to buy aprinter",
+          "status": "PASS",
+          "source": "qualification:category_prompt",
+          "ms": 4297,
+          "reply_preview": "Hi Jishan! What type of printing solution are you looking for? Are you interested in Photo & Event, Technical CAD, or Office printers?\n\nWhich one fits your needs best?"
+        },
+        {
+          "turn": 4,
+          "q": "i want office type",
+          "status": "PASS",
+          "source": "unified:answer",
+          "ms": 3712,
+          "reply_preview": "Got it! What specific office printing solutions are you interested in? Are there any particular features or requirements you need?"
+        },
+        {
+          "turn": 5,
+          "q": "its 60000",
+          "status": "PASS",
+          "source": "route:comparison",
+          "ms": 2118,
+          "reply_preview": "Here is a side-by-side comparison of the Epson WorkForce WF DS-60000N Color Document Scanner and Epson WorkForce WF DS-60000 Color Document Scanner to help you select the ideal model for your workflow"
+        }
+      ]
+    },
+    {
+      "group": "office_mfp",
+      "source_session_id": "a009a033-7b61-4a25-9348-718940dafc8f",
+      "turns": [
+        {
+          "turn": 1,
+          "q": "I need a office printer",
+          "status": "PASS",
+          "source": "qualification:next_question",
+          "ms": 31219,
+          "reply_preview": "Kepler Tech provides Epson WorkForce Heat-Free printers in both compact A4 desktop workgroup and high-speed A3 departmental formats.\n\nDo you require standard A4 output or large-format A3 output for yo"
+        },
+        {
+          "turn": 2,
+          "q": "A3",
+          "status": "PASS",
+          "source": "unified:clarify",
+          "ms": 17604,
+          "reply_preview": "For A3 commercial printing, select your daily page volume to match duty cycle and finishing options.\n\nApproximately how many pages do you print per day for your A3 workgroup or department?\n\n• 100–500 "
+        },
+        {
+          "turn": 3,
+          "q": "300 per day",
+          "status": "PASS",
+          "source": "recommendation:catalogue_list",
+          "ms": 12633,
+          "reply_preview": "Understood, updated daily volume to 300 pages/day. Here are our recommended A4 Office Printer models:\n\n• Epson WorkForce Enterprise AM-C5000\n• Epson WorkForce Enterprise AM-C4000\n• Epson WorkForce Ent"
+        },
+        {
+          "turn": 4,
+          "q": "Compare Epson WorkForce Enterprise AM-C5000 and Epson WorkForce Enterprise AM-C4000",
+          "status": "PASS",
+          "source": "route:consumables:cost_per_print",
+          "ms": 8528,
+          "reply_preview": "Verified ISO document running costs for Epson WorkForce Enterprise AM-C5000:\n• Mono (Black) Ink Cost: AED 0.004 per page (Black pack `C13T08G100 (Black)`: AED 220.00 Excl. VAT ÷ 50,000 ISO pages)\n• Co"
+        },
+        {
+          "turn": 5,
+          "q": "If i need print cloud?",
+          "status": "PASS",
+          "source": "unified:clarify",
+          "ms": 5554,
+          "reply_preview": "If you need a print cloud solution, we can help you set up a scalable and efficient printing infrastructure. What specific requirements do you have in mind?"
+        }
+      ]
+    },
+    {
+      "group": "technical_cad",
+      "source_session_id": "2c238609-4294-4b5c-946d-2db5d76b71ad",
+      "turns": [
+        {
+          "turn": 1,
+          "q": "hello",
+          "status": "PASS",
+          "source": "greeting:instant_fastpath",
+          "ms": 3569,
+          "reply_preview": "Hello! How can I assist you with commercial printing solutions?"
+        },
+        {
+          "turn": 2,
+          "q": "i need a printer",
+          "status": "PASS",
+          "source": "qualification:category_prompt",
+          "ms": 5136,
+          "reply_preview": "We offer a complete range of commercial Epson and Citizen printers. What will you primarily be printing—technical CAD drawings, professional photography & fine art, office & business documents, or sub"
+        },
+        {
+          "turn": 3,
+          "q": "cad",
+          "status": "PASS",
+          "source": "qualification:category_prompt",
+          "ms": 6325,
+          "reply_preview": "For technical CAD, AEC plans, and GIS mapping, we recommend the Epson SureColor SC-T Series.\n\n• 24-inch (A1) — Compact desktop or single roll for small offices\n• 36-inch (A0) — Standard full-width con"
+        },
+        {
+          "turn": 4,
+          "q": "24",
+          "status": "PASS",
+          "source": "recommendation:catalogue_list",
+          "ms": 5134,
+          "reply_preview": "Understood, I've updated your requirement to 24-inch width. Here are our recommended Technical Large Format plotters:\n\n• Epson SureColor SC-T3100\n• Epson SureColor SC-T3700E\n• Epson SureColor SC-T3700"
+        },
+        {
+          "turn": 5,
+          "q": "yes",
+          "status": "PASS",
+          "source": "unified:answer",
+          "ms": 6934,
+          "reply_preview": "Epson SureColor SC-T3100 is a great choice for your CAD needs. It's designed for precise and reliable output, perfect for technical drawings.\n\nWould you like to see detailed specifications or compatib"
+        }
+      ]
+    },
+    {
+      "group": "technical_cad",
+      "source_session_id": "226db782-be1d-467a-b157-e1add8fde3a5",
+      "turns": [
+        {
+          "turn": 1,
+          "q": "i need office printer",
+          "status": "PASS",
+          "source": "qualification:next_question",
+          "ms": 4699,
+          "reply_preview": "Kepler Tech provides Epson WorkForce Heat-Free printers in both compact A4 desktop workgroup and high-speed A3 departmental formats.\n\nDo you require standard A4 output or large-format A3 output for yo"
+        },
+        {
+          "turn": 2,
+          "q": "no i need a cad plotter",
+          "status": "PASS",
+          "source": "unified:clarify",
+          "ms": 5764,
+          "reply_preview": "Kepler Tech supplies the Epson SureColor T-Series, engineered for line accuracy, AEC drawings, and water-resistant UltraChrome XD2/XD3 inks.\n\nWhich technical CAD category fits your architectural and e"
+        },
+        {
+          "turn": 3,
+          "q": "no i need professional photo printer",
+          "status": "PASS",
+          "source": "qualification:category_prompt",
+          "ms": 6761,
+          "reply_preview": "Hi there! We have two options for professional photo printers:\n\n• Instant Event & Photo Booth (Citizen Dye-Sublimation, 4″–8″): Compact and fast, great for weddings, events, photo booths, and retail k"
+        },
+        {
+          "turn": 4,
+          "q": "no i want t-shirt printer",
+          "status": "PASS",
+          "source": "unified:clarify",
+          "ms": 10240,
+          "reply_preview": "Please select your application.\n\nHow can I assist you with Kepler Tech commercial printing and scanning equipment?\n\n• Office & Multifunction\n• CAD / Blueprint / GIS\n• Photo & Fine Art\n• Photo Booth / "
+        },
+        {
+          "turn": 5,
+          "q": "no i need professional scanners",
+          "status": "PASS",
+          "source": "unified:clarify",
+          "ms": 13901,
+          "reply_preview": "Hi there! We have five types of professional scanners to choose from:\n\n• Business Document Scanners: For offices, businesses, and everyday document digitization (15 models).\n• Photo & Artwork Scanners"
+        }
+      ]
+    },
+    {
+      "group": "technical_cad",
+      "source_session_id": "8e6d7af0-b345-43cc-ba6d-4dd926376b0e",
+      "turns": [
+        {
+          "turn": 1,
+          "q": "hello",
+          "status": "PASS",
+          "source": "greeting:instant_fastpath",
+          "ms": 3310,
+          "reply_preview": "Hello! How can I assist you with commercial printing solutions?"
+        },
+        {
+          "turn": 2,
+          "q": "i need printer for my office",
+          "status": "PASS",
+          "source": "unified:clarify",
+          "ms": 3790,
+          "reply_preview": "Do you need a standard A4 printer or a larger format A3 printer for your office?"
+        },
+        {
+          "turn": 3,
+          "q": "i want a photo printer",
+          "status": "PASS",
+          "source": "qualification:category_prompt",
+          "ms": 6125,
+          "reply_preview": "Hi there! We have two great options for photo printers:\n\n• Instant Event & Photo Booth (Citizen Dye-Sublimation, 4″–8″): Compact and fast, perfect for weddings, events, photo booths, and retail kiosks"
+        },
+        {
+          "turn": 4,
+          "q": "24 inch",
+          "status": "PASS",
+          "source": "unified:answer",
+          "ms": 13763,
+          "reply_preview": "Format Notice: Citizen dye-sub photo printers are designed for portable events (up to 8×12″). For 24-inch gallery and studio production, we supply the Epson SureColor SC-P6500 Series and SC-P7500. Cit"
+        },
+        {
+          "turn": 5,
+          "q": "sorry i want citizon printer",
+          "status": "PASS",
+          "source": "qualification:category_prompt",
+          "ms": 6387,
+          "reply_preview": "Citizen dye-sublimation systems are perfect for instant event photography, photo booths, and kiosks.\n\n• 4×6″ Ultra-Compact — CZ-01 (lightweight portable event printer)\n• 6×8″ High-Speed — CX-02 (flags"
+        }
+      ]
+    },
+    {
+      "group": "fine_art_photo",
+      "source_session_id": "2a6ced77-f1bf-4df8-9bbb-64f47bf3567d",
+      "turns": [
+        {
+          "turn": 1,
+          "q": "i need a inkjet",
+          "status": "PASS",
+          "source": "unified:clarify",
+          "ms": 3882,
+          "reply_preview": "I need an inkjet? We offer Epson and Citizen commercial systems. What specifically are you looking for in terms of workflow, print speed, or other features?"
+        },
+        {
+          "turn": 2,
+          "q": "1",
+          "status": "PASS",
+          "source": "unified:clarify",
+          "ms": 5412,
+          "reply_preview": "Moving forward with your request:\n\nHow can I best assist you with Kepler Tech printing equipment?\n\n• Technical CAD Plotters\n• Professional Photo & Fine Art\n• Citizen Photo Booth / Events\n• Dye-Sublima"
+        },
+        {
+          "turn": 3,
+          "q": "Professional Photography & Fine Art",
+          "status": "PASS",
+          "source": "unified:answer",
+          "ms": 4625,
+          "reply_preview": "Got it! How can I assist you with professional photography and fine art printing? We have Epson models that are perfect for large-format photo printing. Let me know if you need any specific details or"
+        },
+        {
+          "turn": 4,
+          "q": "Fine Art Papers (Innova)",
+          "status": "PASS",
+          "source": "unified:clarify",
+          "ms": 11006,
+          "reply_preview": "Fine Art Papers (Innova) are great for professional photography and fine art printing! We have two models that stand out:\n\n• Epson SureColor P900: Perfect for 24\" professional studio prints.\n• Epson S"
+        },
+        {
+          "turn": 5,
+          "q": "i want to login",
+          "status": "PASS",
+          "source": "unified:out_of_scope_redirect",
+          "ms": 3704,
+          "reply_preview": "Hello! How can I assist you with logging in?"
+        }
+      ]
+    },
+    {
+      "group": "fine_art_photo",
+      "source_session_id": "034d317d-cfad-448a-a4b9-d8c03d584802",
+      "turns": [
+        {
+          "turn": 1,
+          "q": "hello",
+          "status": "PASS",
+          "source": "greeting:instant_fastpath",
+          "ms": 3468,
+          "reply_preview": "Hello! How can I assist you with commercial printing solutions today?"
+        },
+        {
+          "turn": 2,
+          "q": "Professional Photo & Fine Art",
+          "status": "PASS",
+          "source": "qualification:category_prompt",
+          "ms": 7004,
+          "reply_preview": "Hi there! For professional photography and fine art reproduction, we recommend our Epson SureColor SC-P Series with 10 to 12-color UltraChrome PRO inks. \n\n- 13\"–17\" Desktop (A3+/A2): Choose the SC-P70"
+        },
+        {
+          "turn": 3,
+          "q": "Compact (Desktop / Portable)",
+          "status": "PASS",
+          "source": "unified:clarify",
+          "ms": 14952,
+          "reply_preview": "Hi there! For professional photography and fine art reproduction, we recommend our Epson SureColor SC-P Series with 10 to 12-color UltraChrome PRO inks. Available models are:\n\n• 13\" Desktop (A3+)\n• 17"
+        },
+        {
+          "turn": 4,
+          "q": "Large Format (24″ to 64″)",
+          "status": "PASS",
+          "source": "recommendation:catalogue_list",
+          "ms": 14162,
+          "reply_preview": "Hi there! For 24-inch and 64-inch professional photo and fine art printing, we recommend:\n\n• Epson SureColor SC-P6500D (24-inch)\n• Epson SureColor SC-P7500 (24-inch)\n• Epson SureColor SC-P20500 (64-in"
+        },
+        {
+          "turn": 5,
+          "q": "64",
+          "status": "PASS",
+          "source": "unified:answer",
+          "ms": 14900,
+          "reply_preview": "Hi there! For 64-inch professional photo and fine art printing, we recommend:\n\n• Epson SureColor SC-P20500: Flagship model with 12-color inkset, 1.6L bulk ink packs, and PrecisionCore microTFP heads.\n"
+        }
+      ]
+    },
+    {
+      "group": "fine_art_photo",
+      "source_session_id": "d0cc9507-efb1-44ad-8780-9853be601337",
+      "turns": [
+        {
+          "turn": 1,
+          "q": "i nees a photo printer",
+          "status": "PASS",
+          "source": "qualification:category_prompt",
+          "ms": 5756,
+          "reply_preview": "Looking to print your photos? We've got you covered with two great options:\n\n• Instant Event & Photo Booth (Citizen Dye-Sublimation, 4″–8″): Compact and fast for quick prints at events. Ideal for 4×6″"
+        },
+        {
+          "turn": 2,
+          "q": "desktop",
+          "status": "PASS",
+          "source": "unified:clarify",
+          "ms": 21046,
+          "reply_preview": "Looking for photo printing equipment? We've got you covered with two great options:\n\n• Instant Event & Photo Booth (Citizen Dye-Sublimation, 4\"–8\"): Compact and fast for quick prints at events.\n• Prof"
+        },
+        {
+          "turn": 3,
+          "q": "epson",
+          "status": "PASS",
+          "source": "qualification:category_prompt",
+          "ms": 7903,
+          "reply_preview": "Epson sure has you covered with their high-quality printing options! For professional photography and fine art, we recommend:\n\n• 13\" Desktop (A3+): Epson SureColor SC-P700 with 10-colour UltraChrome P"
+        },
+        {
+          "turn": 4,
+          "q": "Compare Epson SureColor SC-P700 and Epson SureColor SC-P900",
+          "status": "PASS",
+          "source": "route:photo_p700_direct",
+          "ms": 7665,
+          "reply_preview": "For 13″ (A3+) professional desktop photo and fine art printing, the verified solution is the Epson SureColor SC-P700:\n\n• Official Catalogue Price: AED 3,400.00 (Excl. VAT)\n• 10-Colour UltraChrome PRO1"
+        }
+      ]
+    },
+    {
+      "group": "scanners",
+      "source_session_id": "2ccdb70c-30c9-465c-b3ac-a39075530afd",
+      "turns": [
+        {
+          "turn": 1,
+          "q": "Scanner",
+          "status": "PASS",
+          "source": "qualification:category_prompt",
+          "ms": 5008,
+          "reply_preview": "Hi there! We have a great selection of Epson WorkForce DS and Expression scanners to choose from. \n\n• Compact Desktop Sheet-Fed: Ideal for small businesses and individuals who need to scan documents q"
+        },
+        {
+          "turn": 2,
+          "q": "Business Documents",
+          "status": "PASS",
+          "source": "unified:clarify",
+          "ms": 9718,
+          "reply_preview": "Please select your application.\n\nHow can I assist you with Kepler Tech commercial printing and scanning equipment?\n\n• Office & Multifunction\n• CAD / Blueprint / GIS\n• Photo & Fine Art\n• Photo Booth / "
+        },
+        {
+          "turn": 3,
+          "q": "i need ink for f100",
+          "status": "PASS",
+          "source": "route:consumables:verified_list",
+          "ms": 5293,
+          "reply_preview": "Hi there! We have verified ink options for your Epson SureColor SC-F100:\n\n• Epson T49N Ink Bottles (140 ml): High-yield dye-sublimation ink bottles in Black, Cyan, Magenta, Yellow. Each costs AED 110."
+        },
+        {
+          "turn": 4,
+          "q": "i want yellow",
+          "status": "PASS",
+          "source": "route:consumables:specific_item",
+          "ms": 5520,
+          "reply_preview": "Here are the verified details for the Epson UltraChrome DS Yellow Ink Bottle (140 ml) for the Epson SureColor SC-F100:\n\n• SKU: `C13T49N400`\n• Price: AED 110.00 (Excl. VAT)\n• Volume: 140 ml dye-sublima"
+        },
+        {
+          "turn": 5,
+          "q": "this is sutable for f500",
+          "status": "PASS",
+          "source": "route:product_or_consumable:consumables",
+          "ms": 10229,
+          "reply_preview": "Certainly! Here are the official compatible inks and media for the Epson SureColor SC-F500 Sublimation Printer:\n\n• [Epson UltraChrome DS Dye-Sub Ink Bottle 140ml (Black)](https://www.keplertechllc.com"
+        }
+      ]
+    },
+    {
+      "group": "scanners",
+      "source_session_id": "533eda1b-5899-4f95-9cf7-49f2880482f3",
+      "turns": [
+        {
+          "turn": 1,
+          "q": "Hello",
+          "status": "PASS",
+          "source": "greeting:instant_fastpath",
+          "ms": 3463,
+          "reply_preview": "Hello! How can I assist you with commercial printing solutions?"
+        },
+        {
+          "turn": 2,
+          "q": "I want to buy a printer",
+          "status": "PASS",
+          "source": "qualification:category_prompt",
+          "ms": 4718,
+          "reply_preview": "What type of printing solution are you looking for (e.g. Photo & Event, Technical CAD, or Office)?"
+        },
+        {
+          "turn": 3,
+          "q": "I want buy scanner",
+          "status": "PASS",
+          "source": "unified:clarify",
+          "ms": 4792,
+          "reply_preview": "Kepler Tech supplies specialized Epson scanners across 5 distinct categories:\n\n- Business Document Scanners\n- Photo & Artwork Scanners\n- Book & Large-Document Scanners\n- Portable & Mobile Scanners\n- F"
+        },
+        {
+          "turn": 4,
+          "q": "My name is Jishan",
+          "status": "PASS",
+          "source": "unified:answer",
+          "ms": 5426,
+          "reply_preview": "Hi Jishan! Thank you for your inquiry. We specialize in Epson scanners across 5 categories:\n\n- Business Document Scanners\n- Photo & Artwork Scanners\n- Book & Large-Document Scanners\n- Portable & Mobil"
+        },
+        {
+          "turn": 5,
+          "q": "I want f100",
+          "status": "PASS",
+          "source": "route:model_detail",
+          "ms": 5611,
+          "reply_preview": "Here are the verified specifications and key features for the Epson SureColor SC-F100 Sublimation Printer (Dye Sublimation — Dye Sublimation Desktop):\n\n• Category: Dye Sublimation (Dye Sublimation Des"
+        },
+        {
+          "turn": 6,
+          "q": "What consumables and inks are compatible with Epson SureColor SC F100 Printer?",
+          "status": "PASS",
+          "source": "route:consumables:verified_list",
+          "ms": 6423,
+          "reply_preview": "Hi Jishan!\n\nHere are the verified compatible consumables for the Epson SureColor SC-F100:\n\n• Epson T49N Ink Bottles (140 ml): High-yield dye-sublimation ink bottles in Black, Cyan, Magenta, Yellow (AE"
+        }
+      ]
+    },
+    {
+      "group": "scanners",
+      "source_session_id": "eaa6671c-318a-4d0d-b126-4394922dc685",
+      "turns": [
+        {
+          "turn": 1,
+          "q": "i want document scanner",
+          "status": "PASS",
+          "source": "qualification:category_prompt",
+          "ms": 4920,
+          "reply_preview": "We offer the full Epson WorkForce DS and Expression scanner lineup! To narrow down the right model, what type of scanning will you do — compact desktop sheet-fed, high-volume A3/production, or large f"
+        },
+        {
+          "turn": 2,
+          "q": "do you have hybrid",
+          "status": "PASS",
+          "source": "unified:answer",
+          "ms": 8212,
+          "reply_preview": "We offer the Epson WorkForce DS-1660W and DS-1630 for hybrid scanning needs! The DS-1660W is great for compact desktop use, while the DS-1630 handles high-volume A3/production tasks. Which one fits yo"
+        },
+        {
+          "turn": 3,
+          "q": "no ineed professional scanneres",
+          "status": "PASS",
+          "source": "unified:answer",
+          "ms": 9754,
+          "reply_preview": "We offer the Epson WorkForce DS-1660W and DS-1630 for professional scanning needs! The DS-1660W is great for compact desktop use, while the DS-1630 handles high-volume A3/production tasks. Which one f"
+        },
+        {
+          "turn": 4,
+          "q": "Compact (Desktop / Portable)",
+          "status": "PASS",
+          "source": "unified:answer",
+          "ms": 19570,
+          "reply_preview": "Verified Compact Design: Weighs 1.3 kg (net weight) (dimensions: 288 × 89 × 67 mm (W × D × H)).\n\nPortable & Mobile Scanners (For mobile professionals, fieldwork and compact scanning requirements):\n• W"
+        }
+      ]
+    },
+    {
+      "group": "consumables",
+      "source_session_id": "2c34cf11-4669-4392-881f-0e900ebf7e6b",
+      "turns": [
+        {
+          "turn": 1,
+          "q": "i want to buy a ink",
+          "status": "PASS",
+          "source": "unified:clarify",
+          "ms": 5250,
+          "reply_preview": "I'm sorry, but we don't carry ink cartridges. We focus on commercial printing solutions like Epson and Citizen systems. How else can I help you with your printing needs?"
+        },
+        {
+          "turn": 2,
+          "q": "i need ink",
+          "status": "PASS",
+          "source": "route:consumables:ask_model",
+          "ms": 5062,
+          "reply_preview": "Kepler Tech supplies 100% genuine Epson and Citizen inks, ribbons, media rolls, and maintenance boxes with guaranteed printhead compatibility.\n\nWhich printer model do you need consumables for?"
+        },
+        {
+          "turn": 3,
+          "q": "for f1oo",
+          "status": "PASS",
+          "source": "route:product_or_consumable:consumables",
+          "ms": 8883,
+          "reply_preview": "Certainly! Here are the official compatible inks and media for the Epson SureColor SC-F100 Sublimation Printer:\n\n• [Epson UltraChrome DS Dye-Sub Ink Bottle 140ml (Black)](https://www.keplertechllc.com"
+        },
+        {
+          "turn": 4,
+          "q": "i want to buy a printer",
+          "status": "PASS",
+          "source": "unified:answer",
+          "ms": 5039,
+          "reply_preview": "Do you need standard A4 desktop output or high-capacity A3 departmental printing?"
+        },
+        {
+          "turn": 5,
+          "q": "i want to buy a ink",
+          "status": "PASS",
+          "source": "unified:answer_with_stated_assumption",
+          "ms": 16284,
+          "reply_preview": "For office document workloads, our top choices are:\n\n• Epson WorkForce Pro WF-C5890 (A4) - Fast and reliable for everyday printing.\n• Epson WorkForce Enterprise AM-C4000 (A3 high-speed) - Ideal for la"
+        }
+      ]
+    },
+    {
+      "group": "consumables",
+      "source_session_id": "f7e70410-ca6a-4811-b2b6-973ca124690c",
+      "turns": [
+        {
+          "turn": 1,
+          "q": "hello",
+          "status": "PASS",
+          "source": "greeting:instant_fastpath",
+          "ms": 4679,
+          "reply_preview": "Hello! How can I assist you with commercial printing solutions today?"
+        },
+        {
+          "turn": 2,
+          "q": "i need ink",
+          "status": "PASS",
+          "source": "route:consumables:ask_model",
+          "ms": 4679,
+          "reply_preview": "Kepler Tech supplies 100% genuine Epson and Citizen inks, ribbons, media rolls, and maintenance boxes with guaranteed printhead compatibility.\n\nWhich printer model do you need consumables for?"
+        },
+        {
+          "turn": 3,
+          "q": "f100",
+          "status": "PASS",
+          "source": "route:product_or_consumable:consumables",
+          "ms": 7464,
+          "reply_preview": "Epson UltraChrome DS Dye-Sub Inks for your SC-F100:\n\n• Black: AED 110.00 (C13T49N100)\n• Cyan: AED 110.00 (C13T49N200)\n• Magenta: AED 110.00 (C13T49N300)\n• Yellow: AED 110.00 (C13T49N400)\n\nMaintenance "
+        },
+        {
+          "turn": 4,
+          "q": "inks",
+          "status": "PASS",
+          "source": "unified:clarify",
+          "ms": 4730,
+          "reply_preview": "Sure, let's clarify what you need. Are you looking for inks specifically or something else?"
+        },
+        {
+          "turn": 5,
+          "q": "cyan",
+          "status": "PASS",
+          "source": "route:consumables:specific_item",
+          "ms": 5156,
+          "reply_preview": "Here are the verified details for the Epson UltraChrome DS Cyan Ink Bottle (140 ml) for the Epson SureColor SC-F100:\n\n• SKU: `C13T49N200`\n• Price: AED 110.00 (Excl. VAT)\n• Volume: 140 ml dye-sublimati"
+        }
+      ]
+    },
+    {
+      "group": "consumables",
+      "source_session_id": "c1822f5e-df12-463a-99f7-1f23a9a76249",
+      "turns": [
+        {
+          "turn": 1,
+          "q": "hello",
+          "status": "PASS",
+          "source": "greeting:instant_fastpath",
+          "ms": 3337,
+          "reply_preview": "Hello! How can I assist you with commercial printing solutions?"
+        },
+        {
+          "turn": 2,
+          "q": "i need ink",
+          "status": "PASS",
+          "source": "route:consumables:ask_model",
+          "ms": 4995,
+          "reply_preview": "Kepler Tech supplies 100% genuine Epson and Citizen inks, ribbons, media rolls, and maintenance boxes with guaranteed printhead compatibility.\n\nWhich printer model do you need consumables for?"
+        },
+        {
+          "turn": 3,
+          "q": "f100",
+          "status": "PASS",
+          "source": "route:product_or_consumable:consumables",
+          "ms": 8335,
+          "reply_preview": "Certainly! Here are the official compatible inks and media for the Epson SureColor SC-F100 Sublimation Printer:\n\n• [Epson UltraChrome DS Dye-Sub Ink Bottle 140ml (Black)](https://www.keplertechllc.com"
+        },
+        {
+          "turn": 4,
+          "q": "cyan",
+          "status": "PASS",
+          "source": "route:consumables:specific_item",
+          "ms": 5485,
+          "reply_preview": "Here are the verified details for the Epson UltraChrome DS Cyan Ink Bottle (140 ml) for the Epson SureColor SC-F100:\n\n• SKU: `C13T49N200`\n• Price: AED 110.00 (Excl. VAT)\n• Volume: 140 ml dye-sublimati"
+        },
+        {
+          "turn": 5,
+          "q": "why this?",
+          "status": "PASS",
+          "source": "route:product_justification",
+          "ms": 7663,
+          "reply_preview": "The Epson SureColor SC-F100 Sublimation Printer delivers turnkey sublimation transfer reliability:\n\n• Genuine Turnkey Solution: Printer, UltraChrome DS ink bottles, and software are all factory-matche"
+        }
+      ]
+    },
+    {
+      "group": "general_inquiry",
+      "source_session_id": "d643468a-644d-4618-8097-8cce03aebd3a",
+      "turns": [
+        {
+          "turn": 1,
+          "q": "hey",
+          "status": "PASS",
+          "source": "greeting:instant_fastpath",
+          "ms": 3345,
+          "reply_preview": "Hey there! How can I assist you with commercial printing solutions?"
+        },
+        {
+          "turn": 2,
+          "q": "i want to buy aprinter",
+          "status": "PASS",
+          "source": "qualification:category_prompt",
+          "ms": 4915,
+          "reply_preview": "What type of printing solution are you looking for (e.g. Photo & Event, Technical CAD, or Office)?"
+        },
+        {
+          "turn": 3,
+          "q": "printers",
+          "status": "PASS",
+          "source": "qualification:category_prompt",
+          "ms": 4904,
+          "reply_preview": "We offer a complete range of commercial Epson and Citizen printers. What will you primarily be printing—technical CAD drawings, professional photography & fine art, office & business documents, or sub"
+        },
+        {
+          "turn": 4,
+          "q": "what are the companiees printers are you provide",
+          "status": "PASS",
+          "source": "unified:not_verified_handoff",
+          "ms": 3912,
+          "reply_preview": "We offer a wide range of commercial printers from Epson and Citizen. If you need more details on specific models or types, feel free to let us know!"
+        },
+        {
+          "turn": 5,
+          "q": "my name is jishan",
+          "status": "PASS",
+          "source": "unified:answer",
+          "ms": 6404,
+          "reply_preview": "Hello Jishan! Thank you for reaching out. To assist you better, could you please provide your contact phone number or email address? Also, let us know the delivery city in UAE so we can  for you."
+        }
+      ]
+    },
+    {
+      "group": "general_inquiry",
+      "source_session_id": "648317c9-8e3e-4803-969b-a65517ffd939",
+      "turns": [
+        {
+          "turn": 1,
+          "q": "i need tecnical printer",
+          "status": "PASS",
+          "source": "qualification:category_prompt",
+          "ms": 4360,
+          "reply_preview": "Hi there! Are you looking for a printer for Photo & Event, Technical CAD, or Office use? Let me know which one fits your needs best, and I can provide more details on the options available."
+        },
+        {
+          "turn": 2,
+          "q": "technical",
+          "status": "PASS",
+          "source": "qualification:category_prompt",
+          "ms": 4983,
+          "reply_preview": "Hi there! For technical CAD, AEC plans, and GIS mapping, we recommend the Epson SureColor SC-T Series.\n\n• 24-inch (A1) - Compact desktop or single roll for small offices\n• 36-inch (A0) - Standard full"
+        },
+        {
+          "turn": 3,
+          "q": "24",
+          "status": "PASS",
+          "source": "recommendation:catalogue_list",
+          "ms": 5896,
+          "reply_preview": "Understood, I've updated your requirement to 24-inch width. Here are our recommended Technical Large Format plotters:\n\n• Epson SureColor SC-T3100\n• Epson SureColor SC-T3700E\n• Epson SureColor SC-T3700"
+        },
+        {
+          "turn": 4,
+          "q": "yes",
+          "status": "PASS",
+          "source": "unified:answer",
+          "ms": 45461,
+          "reply_preview": "Hi there! The Epson SureColor SC-T3100 is an approved official equipment model in our catalogue.\n\nWould you like to see detailed specifications or compatible consumables for the Epson SureColor SC-T31"
+        },
+        {
+          "turn": 5,
+          "q": "print only",
+          "status": "PASS",
+          "source": "qualification:attribute_update",
+          "ms": 30915,
+          "reply_preview": "Understood, print-only without scanner. For 24-inch technical CAD plans, here’s our recommended standalone plotter:\n\n• Epson SureColor SC-T3100: Clean, wireless 24″ desktop CAD plotter engineered for "
+        }
+      ]
+    },
+    {
+      "group": "general_inquiry",
+      "source_session_id": "5a0ee9f3-7f88-4f9c-9a82-dbd5594be188",
+      "turns": [
+        {
+          "turn": 1,
+          "q": "Hi",
+          "status": "PASS",
+          "source": "greeting:instant_fastpath",
+          "ms": 14723,
+          "reply_preview": "Hi! How can I assist you with commercial printing solutions?"
+        },
+        {
+          "turn": 2,
+          "q": "EPSON-C13T11D140 black - 1 PCS",
+          "status": "PASS",
+          "source": "route:consumables:direct_sku",
+          "ms": 4775,
+          "reply_preview": "Hi there! The C13T11D140 Epson WF-C53xx / WF-C58xx Series Black Ink (XL) costs AED 220.00 (excl. VAT). Current stock availability is not verified.\n\nDo you need any more information or assistance with "
+        },
+        {
+          "turn": 3,
+          "q": "consumables",
+          "status": "PASS",
+          "source": "route:consumables:ask_model",
+          "ms": 6237,
+          "reply_preview": "Kepler Tech supplies 100% genuine Epson and Citizen inks, ribbons, media rolls, and maintenance boxes with guaranteed printhead compatibility.\n\nWhich printer model do you need consumables for?"
+        },
+        {
+          "turn": 4,
+          "q": "789r",
+          "status": "PASS",
+          "source": "unified:clarify",
+          "ms": 34676,
+          "reply_preview": "Hi there! The Epson SureColor P-Series printers come with UltraChrome PRO pigment inksets, dedicated Photo/Matte Black nozzles, and museum-grade archival stability. \n\nHere are the photography and fine"
+        },
+        {
+          "turn": 5,
+          "q": "SC-F100",
+          "status": "PASS",
+          "source": "route:model_detail",
+          "ms": 16491,
+          "reply_preview": "Here are the verified specifications and key features for the Epson SureColor SC-F100 Sublimation Printer (Dye Sublimation — Dye Sublimation Desktop):\n\n• Category: Dye Sublimation (Dye Sublimation Des"
+        }
+      ]
+    }
+  ]
+}

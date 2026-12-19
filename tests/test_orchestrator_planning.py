@@ -58,3 +58,17 @@ def test_invalid_plan_twice_falls_back_to_no_tool_plan():
         "steps": ["direct_response"],
     }
     assert mock_client.compose.call_count == 2
+
+
+def test_plan_is_derived_without_llm_when_turn_reader_was_deterministic():
+    """A skipped LLM turn reader must not trigger a second LLM planner call."""
+    from agent.orchestrator import build_execution_plan
+    from conversation.understanding import understand_turn
+
+    class Boom:
+        def compose(self, *a, **k):
+            raise AssertionError("planner must not call the LLM when pre_turn_und exists")
+
+    und = understand_turn("price of CX-02", allow_llm=False)
+    plan = build_execution_plan("price of CX-02", ollama_client=Boom(), pre_turn_und=und)
+    assert plan["intent"] and isinstance(plan["tools"], list)

@@ -165,6 +165,51 @@ class PreClassificationResolver:
         if _has_multi_shown and _is_multi_ref_q and not _is_cpp_or_cmp:
             return PreClassificationResult(handled=False)
 
+        # ── (0.0025) CONFIRMED BUSINESS FAQ (contact, delivery, training, installments, ...) ──
+        # Answers only use facts confirmed by the client; anything unconfirmed is routed to the sales team.
+        if not getattr(state, "awaiting_field", None):
+            try:
+                from config import OFFICIAL_SUPPORT_EMAIL as _FE, OFFICIAL_SUPPORT_PHONE as _FP
+                _email = _FE or "sales@keplertech.ae"
+                _phone = _FP or "+971 4 323 1008"
+                _contact = f"Phone / WhatsApp: {_phone}\nEmail: {_email}"
+                _faq = None
+                if re.search(r"\bwhats\s*app\b|\bwa\s+number\b", msg_l):
+                    _faq = ("whatsapp", f"You can reach our sales team on WhatsApp or phone at {_phone}, or by email at {_email}.")
+                elif re.search(r"\b(?:contact|reach|speak\s+(?:to|with)|talk\s+to)\b.*\b(?:sales|team|someone|person|agent|specialist|you)\b|\bsales\s+(?:number|contact|email|phone)\b|\b(?:phone|contact)\s+(?:number|details|info)\b", msg_l):
+                    _faq = ("contact", f"You can contact our sales team here:\n{_contact}")
+                elif re.search(r"\btraining\b|\btrain\s+(?:my|our|the)\b", msg_l):
+                    _faq = ("training", f"Operator training is included with on-site plotter installation, and can also be arranged through our sales team ({_email}, {_phone}).")
+                elif re.search(r"\binstal+ments?\b|\bemi\b|\bpay\s+in\s+parts\b", msg_l):
+                    _faq = ("installments", f"Yes, installment options are available. Please confirm the terms for your order with our sales desk ({_email}, {_phone}).")
+                elif re.search(r"\binvoice\b|\btax\s+invoice\b", msg_l):
+                    _faq = ("invoice", f"Invoice details are handled by our sales team when your order is confirmed. Please share your requirements with them:\n{_contact}")
+                elif re.search(r"\b(?:installation|install)\s+(?:service|support)\b|\bon-?site\s+install\w*\b|\bwho\s+(?:will\s+)?install\b|\bdo\s+you\s+install\b", msg_l):
+                    _faq = ("installation", f"On-site installation is available for plotters, and operator training is included. Please confirm the details for your model with our sales team:\n{_contact}")
+                elif re.search(r"\bafter\s*-?sales\b|\bservice\s+cent(?:re|er)\b|\bspare\s+parts?\b|\brepair\w*\b", msg_l):
+                    _faq = ("aftersales", f"For after-sales support, service and spare parts, please contact our team:\n{_contact}")
+                elif re.search(r"\b(?:not\s+printing|won'?t\s+print|stopped\s+working|not\s+working|error|blinking|paper\s+jam|jammed|driver|firmware|streaks?|banding|offline|blank\s+prints?|faded)\b", msg_l) and not re.search(r"\b(?:price|cost|compare|vs)\b", msg_l):
+                    _tid = state.get_canonical_focus_id() or getattr(state, "active_product_id", None)
+                    try:
+                        from catalog.alias_index import alias_index as _ai_t
+                        _mt = _ai_t.resolve(msg_l)
+                        if getattr(_mt, "product", None):
+                            _tid = _mt.product["id"]
+                    except Exception:
+                        pass
+                    _tp = catalogue_loader.get_by_id(_tid) if _tid else None
+                    _tn = (_tp.get("display_name") or _tp.get("name")) if _tp else "your printer"
+                    _faq = ("troubleshooting", f"I don't have verified troubleshooting steps for {_tn} in this chat, and I don't want to guess. Our technical team can help you directly:\n{_contact}")
+                if _faq:
+                    return PreClassificationResult(
+                        handled=True,
+                        reply=_faq[1],
+                        suggested_chips=["Speak to Specialist", "Show Models", "Request Quotation"],
+                        source=f"route:faq:{_faq[0]}",
+                    )
+            except Exception:
+                pass
+
         # ── (0.0030) CITIZEN MEDIA YIELD ("how many prints per roll/box") ──
         if (
             re.search(r"\b(?:how\s+many\s+prints?|prints?\s+per\s+(?:roll|box|pack|kit|set)|roll\s+yield|pack\s+yield|yield(?:s)?\s+per|media\s+yield|\byield\b)", msg_l)
