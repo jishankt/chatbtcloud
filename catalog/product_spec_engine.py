@@ -95,7 +95,8 @@ class ProductSpecEngine:
         else:
             req_scan = any(w in msg_l for w in ["scanner", "scanning", "scan", "adf"])
         req_finish = any(w in msg_l for w in ["finish", "finishing", "glossy", "matte", "luster"])
-        req_capacity = any(w in msg_l for w in ["capacity", "sheets per roll", "prints per roll", "roll capacity", "yield"])
+        is_memory_q = any(w in msg_l for w in ["memory", "ram", "storage", "hdd", "ssd"])
+        req_capacity = (not is_memory_q) and any(w in msg_l for w in ["capacity", "sheets per roll", "prints per roll", "roll capacity", "yield"])
         req_duty = any(w in msg_l for w in ["duty cycle", "duty", "daily volume", "pages per day", "pages a day"])
         req_density = any(w in msg_l for w in ["density", "optical density", "dmax"])
         req_adf = any(w in msg_l for w in ["adf", "document feeder", "auto-document feeder"])
@@ -499,8 +500,33 @@ class ProductSpecEngine:
                 return RouteResult(reply=reply, product_cards=[card], source="catalog:single_attribute")
 
         # ── 7. Media & Ink Tank Capacity ───────────────────────────────────
+        if is_memory_q:
+            mem_val = getattr(product, "memory", None) or card.get("memory")
+            if not mem_val:
+                try:
+                    from rag.hierarchical_retriever import hierarchical_retriever
+                    _t4 = hierarchical_retriever.tier4_lookup(product.id)
+                    if _t4:
+                        mem_val = _t4.get("memory")
+                except Exception:
+                    pass
+            if mem_val and str(mem_val).strip().lower() not in ("none", "null", "n/a", ""):
+                return RouteResult(
+                    reply=f"The **[{p_name}]({p_url})** comes with **{mem_val}** memory.",
+                    product_cards=[card],
+                    source="catalog:single_attribute",
+                )
+            return RouteResult(
+                reply=(
+                    f"Memory or storage capacity is not specified in our official catalogue for the **[{p_name}]({p_url})**. "
+                    "Please contact our technical desk at `sales@keplertech.ae` or `+971 4 323 1008` if you need hardware buffer/memory specs."
+                ),
+                product_cards=[card],
+                source="catalog:single_attribute",
+            )
+
         is_ink_capacity = any(w in msg_l for w in ["ink capacity", "tank capacity", "ink tank", "tank size", "cartridge capacity", "bottle capacity", "how much ink", "ink volume", "tank volume"])
-        is_capacity = is_ink_capacity or any(w in msg_l for w in ["capacity", "sheets per roll", "prints per roll", "roll capacity", "how many"])
+        is_capacity = is_ink_capacity or ((not is_memory_q) and any(w in msg_l for w in ["capacity", "sheets per roll", "prints per roll", "roll capacity", "how many"]))
         if is_capacity:
             if is_ink_capacity or "tank" in msg_l or "ink" in msg_l or "cartridge" in msg_l:
                 if "f500" in product.id or "f100" in product.id:

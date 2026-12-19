@@ -8483,8 +8483,8 @@ class Orchestrator:
         )
         from config import LLM_NATURALIZE_DETERMINISTIC
         _rag_llm_route = (
-            source.startswith(("route:specifications", "route:product_spec_attribute", "route:product_or_consumable", "route:product_capability", "recommendation:"))
-            and "Here are the verified specifications" in (reply or "")
+            "Here are the verified specifications" in (reply or "")
+            and not source.startswith(("greeting:", "guardrail:", "security:", "handover:", "route:business_info:", "route:quote:"))
         ) or (
             LLM_NATURALIZE_DETERMINISTIC and _allow_llm_polish
         )
