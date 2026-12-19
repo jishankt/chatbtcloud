@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAG Knowledge Text Files — Kepler Tech Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #111622;
+      --surface2: #181f30;
+      --border: #232d42;
+      --text: #e2e8f0;
+      --muted: #8b9bb4;
+      --accent: #3b82f6;
+      --accent2: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .sidebar {
+      width: 310px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .sidebar-header {
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--accent);
+      text-decoration: none;
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+    .back-link:hover { text-decoration: underline; }
+    .sidebar-header h1 {
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .sidebar-header p {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .file-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .file-item {
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--text);
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .file-item:hover {
+      background: var(--surface2);
+      border-color: var(--border);
+    }
+    .file-item.active {
+      background: rgba(59, 130, 246, .14);
+      border-color: rgba(59, 130, 246, .45);
+    }
+    .file-item-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+    .file-item-meta {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .toolbar {
+      padding: 14px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .doc-title-wrap {
+      flex: 1;
+      min-width: 200px;
+    }
+    .doc-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .doc-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .search-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      color: var(--text);
+      font-size: 12.5px;
+      width: 240px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--accent); }
+    .btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn.active {
+      background: rgba(59, 130, 246, .2);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .viewer-wrap {
+      flex: 1;
+      overflow: auto;
+      padding: 18px 22px;
+    }
+    .text-viewer {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      color: #dbeafe;
+    }
+    .status-bar {
+      padding: 7px 20px;
+      font-size: 11.5px;
+      color: var(--muted);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a class="back-link" href="/admin">← Back to Admin Dashboard</a>
+      <h1>RAG Knowledge Text Files</h1>
+      <p>Inspect every RAG tier, catalogue, and telemetry log as readable plain text.</p>
+    </div>
+    <div class="file-list" id="file-list">
+      <div style="padding:12px;font-size:12px;color:var(--muted)">Loading RAG files…</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="toolbar">
+      <div class="doc-title-wrap">
+        <div class="doc-title" id="doc-title">Select a RAG file</div>
+        <div class="doc-sub" id="doc-sub">Loading…</div>
+      </div>
+      <input class="search-box" id="search-box" type="text" placeholder="Filter text lines (e.g. SC-T3700E, warranty)…" oninput="renderText()" />
+      <button class="btn active" id="btn-mode-text" onclick="setMode('text')">Formatted Text</button>
+      <button class="btn" id="btn-mode-raw" onclick="setMode('raw')">Raw Source</button>
+      <button class="btn" onclick="copyCurrentText()">Copy</button>
+      <a class="btn primary" id="btn-download" href="#" download>Download .txt</a>
+    </div>
+
+    <div class="viewer-wrap">
+      <pre class="text-viewer" id="text-viewer">Loading…</pre>
+    </div>
+
+    <div class="status-bar">
+      <span id="status-left">—</span>
+      <span id="status-right">Kepler Tech SalesAI</span>
+    </div>
+  </main>
+
+  <script>
+    let currentDoc = null;
+    let viewMode = 'text';
+
+    async function loadFileList() {
+      const res = await fetch('/api/admin/rag/files');
+      if (res.status === 401) {
+        window.location.href = '/admin';
+        return;
+      }
+      const data = await res.json();
+      const listEl = document.getElementById('file-list');
+      listEl.innerHTML = '';
+      (data.files || []).forEach((f, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'file-item';
+        btn.id = 'file-btn-' + f.id;
+        btn.onclick = () => selectFile(f.id);
+        btn.innerHTML = `
+          <div class="file-item-title">${escapeHtml(f.label)}</div>
+          <div class="file-item-meta">
+            <span>${escapeHtml(f.rel_path)}</span>
+            <span>${f.exists ? f.size_kb + ' KB' : 'missing'}</span>
+          </div>
+        `;
+        listEl.appendChild(btn);
+        if (idx === 0) {
+          selectFile(f.id);
+        }
+      });
+    }
+
+    async function selectFile(fileId) {
+      document.querySelectorAll('.file-item').forEach(el => el.classList.remove('active'));
+      const activeBtn = document.getElementById('file-btn-' + fileId);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      document.getElementById('text-viewer').textContent = 'Loading ' + fileId + '…';
+      const res = await fetch('/api/admin/rag/files/' + encodeURIComponent(fileId));
+      if (res.status === 401) {
+        window.location.href = '/admin';
+        return;
+      }
+      const data = await res.json();
+      if (!data.success) {
+        document.getElementById('text-viewer').textContent = 'Error: ' + (data.error || 'Failed to load');
+        return;
+      }
+      currentDoc = data.document;
+      document.getElementById('doc-title').textContent = currentDoc.label;
+      document.getElementById('doc-sub').textContent = `${currentDoc.rel_path} · ${currentDoc.record_count} entries/lines · ${Math.round(currentDoc.size_bytes / 1024)} KB`;
+      document.getElementById('btn-download').href = '/api/admin/rag/files/' + encodeURIComponent(fileId) + '?download=1';
+      document.getElementById('btn-download').setAttribute('download', currentDoc.filename || (fileId + '.txt'));
+      renderText();
+    }
+
+    function setMode(mode) {
+      viewMode = mode;
+      document.getElementById('btn-mode-text').classList.toggle('active', mode === 'text');
+      document.getElementById('btn-mode-raw').classList.toggle('active', mode === 'raw');
+      renderText();
+    }
+
+    function renderText() {
+      if (!currentDoc) return;
+      const full = viewMode === 'raw' ? (currentDoc.raw || '') : (currentDoc.text || '');
+      const q = (document.getElementById('search-box').value || '').trim().toLowerCase();
+      let shown = full;
+      let matchCount = 0;
+      if (q) {
+        const lines = full.split('\n').filter(line => line.toLowerCase().includes(q));
+        matchCount = lines.length;
+        shown = lines.length ? lines.join('\n') : '(No matching lines for "' + q + '")';
+      }
+      document.getElementById('text-viewer').textContent = shown;
+      document.getElementById('status-left').textContent = q
+        ? `Showing ${matchCount} matching lines for "${q}"`
+        : `Showing full ${viewMode === 'raw' ? 'raw source' : 'formatted text'} (${full.split('\n').length} lines)`;
+    }
+
+    async function copyCurrentText() {
+      const txt = document.getElementById('text-viewer').textContent || '';
+      await navigator.clipboard.writeText(txt);
+      document.getElementById('status-left').textContent = 'Copied to clipboard!';
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    loadFileList();
+  </script>
+</body>
+</html>

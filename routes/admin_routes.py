@@ -10,7 +10,7 @@ import time
 import queue
 import logging
 from typing import Dict, Any, List, Optional
-from flask import Blueprint, jsonify, request, render_template, session
+from flask import Blueprint, jsonify, request, render_template, session, redirect, Response
 from persistence.agent_repository import agent_repository
 from security.rate_limiter import rate_limiter, get_client_ip
 
@@ -53,6 +53,7 @@ def enforce_admin_agent_auth():
     exempt_paths = {
         "/admin",
         "/admin/",
+        "/admin/rag-files",
         "/api/admin/auth/login",
         "/api/admin/auth/me",
     }
@@ -69,6 +70,14 @@ def enforce_admin_agent_auth():
 @admin_bp.route("/admin/")
 def admin_dashboard():
     return render_template("admin.html")
+
+
+@admin_bp.route("/admin/rag-files")
+def admin_rag_files_page():
+    """Separate admin page displaying all RAG datasets as readable text files."""
+    if not _current_agent():
+        return redirect("/admin")
+    return render_template("admin_rag_files.html")
 
 
 # ── API: Stats ───────────────────────────────────────────────────────────────
@@ -1148,6 +1157,32 @@ def admin_rag_test_query():
     except Exception as e:
         logger.error(f"Error executing RAG query test: {e}", exc_info=True)
         return jsonify({"success": False, "error": str(e)}), 500
+
+
+@admin_bp.route("/api/admin/rag/files", methods=["GET"])
+def admin_rag_files_list():
+    """Lists all RAG knowledge files available for plain-text inspection."""
+    from rag.rag_text_viewer import list_rag_documents
+    return jsonify({"success": True, "files": list_rag_documents()})
+
+
+@admin_bp.route("/api/admin/rag/files/<file_id>", methods=["GET"])
+def admin_rag_file_detail(file_id: str):
+    """Returns a RAG knowledge file formatted as readable plain text (or raw download)."""
+    from rag.rag_text_viewer import get_rag_document_text
+    try:
+        doc = get_rag_document_text(file_id)
+    except KeyError:
+        return jsonify({"success": False, "error": "RAG file not found"}), 404
+
+    if request.args.get("download") == "1":
+        filename = doc.get("filename") or f"{file_id}.txt"
+        return Response(
+            doc.get("text", ""),
+            mimetype="text/plain; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    return jsonify({"success": True, "document": doc})
 
 
 # ── Agent Personas & Characters Studio API ───────────────────────────────────

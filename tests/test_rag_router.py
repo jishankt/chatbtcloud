@@ -123,4 +123,19 @@ def test_infer_rag_intent_and_record_rag_turn(tmp_path):
     assert '"final_answer": "Our Dubai showroom is in Al Quoz."' in content
 
 
+def test_rag_text_viewer_lists_and_formats():
+    from rag.rag_text_viewer import get_rag_document_text, list_rag_documents
+
+    docs = list_rag_documents()
+    ids = {d["id"] for d in docs}
+    assert {"tier1_company", "tier2_brands", "tier3_categories", "tier4_products", "products_dense"} <= ids
+
+    t4 = get_rag_document_text("tier4_products")
+    assert t4["exists"] is True
+    assert t4["record_count"] == 72
+    assert "SC-T3700E" in t4["text"]
+    assert "Warranty: 12-month on-site" in t4["text"]
+
+
+
 
