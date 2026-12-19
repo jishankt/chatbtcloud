@@ -44,7 +44,18 @@
         "C13T11D440",
         "C13T11E140"
       ],
-      "summary": "Epson WorkForce Pro WF-C5890 DWF Printer is the ultimate office printer engineered for businesses of all sizes. This business inkjet printer offers a cost-effective and eco-friendly alternative to traditional laser models, significantly reducing printing expenses and environmental impact while boosting efficiency with "
+      "summary": "Epson WorkForce Pro WF-C5890 DWF Printer is the ultimate office printer engineered for businesses of all sizes. This business inkjet printer offers a cost-effective and eco-friendly alternative to traditional laser models, significantly reducing printing expenses and environmental impact while boosting efficiency with ",
+      "connectivity": [
+        "Bluetooth",
+        "Ethernet",
+        "Wi-Fi",
+        "USB"
+      ],
+      "features": [
+        "Print, Copy, Scan and Fax (all-in-one)",
+        "Inkjet",
+        "25 ppm mono / 25 ppm color (ISO)"
+      ]
     },
     {
       "id": "epson-em-c800",
@@ -86,7 +97,13 @@
         "C13T11P340",
         "C13T11P440"
       ],
-      "summary": "The Epson WorkForce Pro EM-C800 is a high-performance A4 multifunction printer built for modern businesses that demand speed, efficiency, and reliability. With print speeds up to 25 ISO ppm (black/color), auto 2-sided printing, and a 50-page ADF, this compact device ensures maximum productivity. Powered by PrecisionCor"
+      "summary": "The Epson WorkForce Pro EM-C800 is a high-performance A4 multifunction printer built for modern businesses that demand speed, efficiency, and reliability. With print speeds up to 25 ISO ppm (black/color), auto 2-sided printing, and a 50-page ADF, this compact device ensures maximum productivity. Powered by PrecisionCor",
+      "ink_technology": "DURABrite Ultra fast-drying pigment ink (Replaceable Ink Pack System)",
+      "features": [
+        "Auto 2-sided printing, duplex scanning, and faxing",
+        "Up to 1,830 paper capacity",
+        "Recommended monthly volume: 2,500 - 10,000 pages"
+      ]
     },
     {
       "id": "epson-am-c400",
@@ -122,7 +139,14 @@
         "C13T08N340",
         "C13T08N440"
       ],
-      "summary": "The Epson WorkForce AM-C400 A4 Multifunctional Printer is a compact, energy-efficient A4 multifunction printer designed to boost workplace productivity. As an advanced Epson business printer, it delivers fast FPOT, high print speeds, and reliable performance, making it a fast office printer suited for demanding workflo"
+      "summary": "The Epson WorkForce AM-C400 A4 Multifunctional Printer is a compact, energy-efficient A4 multifunction printer designed to boost workplace productivity. As an advanced Epson business printer, it delivers fast FPOT, high print speeds, and reliable performance, making it a fast office printer suited for demanding workflo",
+      "ink_technology": "Epson DURABrite Pro Ink",
+      "features": [
+        "PrecisionCore Heat-Free Technology",
+        "First Page Out Time (FPOT) 6.4 sec",
+        "10.1-inch Color Touchscreen",
+        "ENERGY STAR qualified"
+      ]
     },
     {
       "id": "epson-am-c550",
@@ -158,7 +182,14 @@
         "C13T08Q340",
         "C13T08Q440"
       ],
-      "summary": "The Epson WorkForce AM-C550 A4 Color Multifunction Printer is a compact, energy-efficient MFP and photocopier designed to enhance productivity. With fast FPOT, high print speeds, and dependable performance, it delivers outstanding results for demanding workflows. Ideal for modern businesses, it seamlessly blends innova"
+      "summary": "The Epson WorkForce AM-C550 A4 Color Multifunction Printer is a compact, energy-efficient MFP and photocopier designed to enhance productivity. With fast FPOT, high print speeds, and dependable performance, it delivers outstanding results for demanding workflows. Ideal for modern businesses, it seamlessly blends innova",
+      "features": [
+        "Print Speed 55 ISO ppm",
+        "Scanning speed 50 ipm/100 ipm (simplex/duplex)",
+        "PrecisionCore Heat-Free Technology",
+        "10.1-inch Color Touchscreen",
+        "ENERGY STAR qualified"
+      ]
     },
     {
       "id": "epson-wf-c878r-dwf",
@@ -276,7 +307,13 @@
         "C13T08H300",
         "C13T08H400"
       ],
-      "summary": "The Epson WorkForce Enterprise AM C4000 is a powerful inkjet printer and photocopier machine built for high-speed, eco-friendly business printing. With PrecisionCore Heat-Free technology, advanced cloud and mobile connectivity, and robust finishing options, this enterprise printing solution is perfect for businesses th"
+      "summary": "The Epson WorkForce Enterprise AM C4000 is a powerful inkjet printer and photocopier machine built for high-speed, eco-friendly business printing. With PrecisionCore Heat-Free technology, advanced cloud and mobile connectivity, and robust finishing options, this enterprise printing solution is perfect for businesses th",
+      "features": [
+        "5,150-sheet paper capacity",
+        "Dual-head single-pass duplex scanning up to 120 IPM",
+        "Epson Print Admin security",
+        "Optional stapling & booklet making"
+      ]
     },
     {
       "id": "epson-am-c5000",
@@ -435,7 +472,22 @@
         "C13S041595",
         "C13S041387"
       ],
-      "summary": "Epson SureColor SC-T3100 – Wireless Printer is a professional technical large format printer designed to deliver precise and reliable output for detailed technical and CAD drawings. This Epson SureColor SC T3100 plotter printer empowers users to produce high-accuracy prints up to 24 inches, making it an ideal large-for"
+      "summary": "Epson SureColor SC-T3100 – Wireless Printer is a professional technical large format printer designed to deliver precise and reliable output for detailed technical and CAD drawings. This Epson SureColor SC T3100 plotter printer empowers users to produce high-accuracy prints up to 24 inches, making it an ideal large-for",
+      "warranty": "12-month on-site",
+      "colors": [
+        "Black",
+        "Cyan",
+        "Yellow",
+        "Magenta"
+      ],
+      "connectivity": [
+        "Wi-Fi",
+        "Wireless"
+      ],
+      "features": [
+        "24-inch Technical & CAD Printer",
+        "Wireless Large Format"
+      ]
     },
     {
       "id": "epson-sc-t3700e",
@@ -484,7 +536,8 @@
         "C13S041385",
         "C13S041595"
       ],
-      "summary": "Epson SureColor SC-T5700D Printer is a next-generation large format printer designed for speed, precision, and versatility. This advanced Epson SureColor SC T5700D combines the power of a technical printer with the reliability of an Epson plotter printer, delivering seamless output for drawings, schematics, posters, an"
+      "summary": "Epson SureColor SC-T3700E is a 24-inch fully integrated technical printer with 6-colour UltraChrome XD3 all-pigment ink (Photo Black, Matte Black, Cyan, Magenta, Yellow, Red), high levels of data and access security, and remote management. Supports 17-inch and 24-inch rolls, custom width/length, and A1/A2+/A3+/A4 media for technical drawings, temporary signage, and POP posters, backed by a 12-month on-site warranty.",
+      "warranty": "12-month on-site"
     },
     {
       "id": "epson-sc-t3700d",
@@ -533,7 +586,7 @@
         "C13S041385",
         "C13S041595"
       ],
-      "summary": "Epson SureColor SC-T5700D Printer is a next-generation large format printer designed for speed, precision, and versatility. This advanced Epson SureColor SC T5700D combines the power of a technical printer with the reliability of an Epson plotter printer, delivering seamless output for drawings, schematics, posters, an"
+      "summary": "Epson SureColor SC-T3700D is a 24-inch Adobe PostScript 3 enabled, fully integrated dual-roll technical printer featuring 6-colour UltraChrome XD3 all-pigment ink (Photo Black, Matte Black, Cyan, Magenta, Yellow, Red) and comprehensive data and access security. Ideal for CAD technical drawings, temporary signage, and POP posters."
     },
     {
       "id": "epson-sc-t3700de",
@@ -582,7 +635,8 @@
         "C13S041385",
         "C13S041595"
       ],
-      "summary": "Epson SureColor SC-T5700D Printer is a next-generation large format printer designed for speed, precision, and versatility. This advanced Epson SureColor SC T5700D combines the power of a technical printer with the reliability of an Epson plotter printer, delivering seamless output for drawings, schematics, posters, an"
+      "summary": "Epson SureColor SC-T3700DE is a 24-inch dual-roll professional plotter printer with PrecisionCore MicroTFP printhead, 6-colour UltraChrome XD3 all-pigment ink (Photo Black, Matte Black, Cyan, Magenta, Yellow, Red), 2,400 x 1,200 DPI resolution, and high levels of data and access security, backed by a 12-month on-site warranty.",
+      "warranty": "12-month on-site"
     },
     {
       "id": "epson-sc-t5100",
@@ -630,7 +684,17 @@
         "C13S041595",
         "C13S041597"
       ],
-      "summary": "Epson SureColor SC-T5100 Plotter Printer is a powerful large format printer engineered to deliver both performance and precision. Designed as a professional technical printer, the Epson SC-T5100 combines impressive speed with a sleek, space-saving design. Perfect for creating blueprints, line drawings, graphics, and po"
+      "summary": "Epson SureColor SC-T5100 Plotter Printer is a powerful large format printer engineered to deliver both performance and precision. Designed as a professional technical printer, the Epson SC-T5100 combines impressive speed with a sleek, space-saving design. Perfect for creating blueprints, line drawings, graphics, and po",
+      "warranty": "12-month on-site",
+      "connectivity": [
+        "Wi-Fi",
+        "Wireless"
+      ],
+      "features": [
+        "Advanced PrecisionCore printhead",
+        "Entry-level 36-inch CAD",
+        "Compact design"
+      ]
     },
     {
       "id": "epson-sc-t5405",
@@ -680,7 +744,13 @@
         "C13S041387",
         "C13S041597"
       ],
-      "summary": "Epson SureColor SC T5405 is a cutting-edge 36-inch wireless large format printer designed for professional use. As a high-precision technical printer, it is ideal for producing top-notch CAD designs, architectural and engineering drawings, as well as high-visibility posters. This versatile Epson plotter printer seamles"
+      "summary": "Epson SureColor SC T5405 is a cutting-edge 36-inch wireless large format printer designed for professional use. As a high-precision technical printer, it is ideal for producing top-notch CAD designs, architectural and engineering drawings, as well as high-visibility posters. This versatile Epson plotter printer seamles",
+      "ink_technology": "4-Colour Pigment UltraChrome XD2 Inks (110ml, 350ml, 700ml)",
+      "nozzle_configuration": "800 Nozzles Black, 800 Nozzles per Color",
+      "connectivity": [
+        "Wi-Fi",
+        "Wireless"
+      ]
     },
     {
       "id": "epson-sc-t5700d",
@@ -731,7 +801,14 @@
         "C13S041387",
         "C13S041597"
       ],
-      "summary": "Epson SureColor SC-T5700D Printer is a next-generation large format printer designed for speed, precision, and versatility. This advanced Epson SureColor SC T5700D combines the power of a technical printer with the reliability of an Epson plotter printer, delivering seamless output for drawings, schematics, posters, an"
+      "summary": "Epson SureColor SC-T5700D Printer is a next-generation large format printer designed for speed, precision, and versatility. This advanced Epson SureColor SC T5700D combines the power of a technical printer with the reliability of an Epson plotter printer, delivering seamless output for drawings, schematics, posters, an",
+      "warranty": "24-month on-site",
+      "ink_technology": "UltraChrome XD3 pigment ink (Pk, Mk, CMY, Red)",
+      "features": [
+        "Dual rolls",
+        "Adobe PostScript 3 enabled",
+        "Drawings, schematics, posters, POS, POP"
+      ]
     },
     {
       "id": "epson-sc-t5100m",
@@ -779,7 +856,14 @@
         "C13S041595",
         "C13S041597"
       ],
-      "summary": "The Epson SureColor SC-T5100M is a compact and affordable 36-inch large-format 3-in-1 printer (Print, Scan & Copy) designed for technical drawings, CAD, GIS, posters, and office documents. With an integrated 600 dpi scanner, pigment inks, and secure connectivity, it delivers accurate, reliable results in a space-saving"
+      "summary": "The Epson SureColor SC-T5100M is a compact and affordable 36-inch large-format 3-in-1 printer (Print, Scan & Copy) designed for technical drawings, CAD, GIS, posters, and office documents. With an integrated 600 dpi scanner, pigment inks, and secure connectivity, it delivers accurate, reliable results in a space-saving",
+      "warranty": "12-month on-site",
+      "features": [
+        "Integrated 600 dpi Scanner",
+        "Advanced PrecisionCore printhead",
+        "Flexible Media Support",
+        "Compact design"
+      ]
     },
     {
       "id": "epson-sc-t5400m",
@@ -829,7 +913,13 @@
         "C13S041387",
         "C13S041597"
       ],
-      "summary": "Epson SureColor SC T5400M printer is a powerful multifunction plotter printer designed for professionals who need precision and reliability. With its 36-inch wide format printing capabilities and integrated scanner, this Epson plotter printer is ideal for CAD, GIS, architectural, and engineering projects. Combining adv"
+      "summary": "Epson SureColor SC T5400M printer is a powerful multifunction plotter printer designed for professionals who need precision and reliability. With its 36-inch wide format printing capabilities and integrated scanner, this Epson plotter printer is ideal for CAD, GIS, architectural, and engineering projects. Combining adv",
+      "warranty": "24-month on-site",
+      "ink_technology": "UltraChrome XD2 (110/350 ml cartridges)",
+      "features": [
+        "Integrated 36-inch scanner",
+        "Unique Nozzle Verification Technology (NVT)"
+      ]
     },
     {
       "id": "epson-sc-t5700dm",
@@ -880,7 +970,14 @@
         "C13S041387",
         "C13S041597"
       ],
-      "summary": "Epson SureColor SC-T5700D Printer is a next-generation large format printer designed for speed, precision, and versatility. This advanced Epson SureColor SC T5700D combines the power of a technical printer with the reliability of an Epson plotter printer, delivering seamless output for drawings, schematics, posters, an"
+      "summary": "Epson SureColor SC-T5700DM is a sleek, compact 36-inch multi-function technical plotter printer with an integrated 36-inch dual-light CIS scanner and Adobe PostScript 3 enabled. Delivers 2,400 x 1,200 DPI printing for drawings, schematics, posters, POS, and POP, backed by a 24-month on-site warranty.",
+      "warranty": "24-month on-site",
+      "ink_technology": "6-Colour UltraChrome XD3",
+      "features": [
+        "Integrated dual-light CIS scanner",
+        "Adobe PostScript 3 enabled",
+        "Drawings, schematics, posters, POS, POP"
+      ]
     },
     {
       "id": "epson-sc-t7700d",
@@ -932,7 +1029,22 @@
         "C13S041597",
         "C13S042138"
       ],
-      "summary": "The Epson SureColor SC-T7700D Printer is a powerful and reliable Epson technical printer designed to meet the demands of modern professional workplaces. Engineered as a high-performance Epson plotter printer, the Epson SC T7700D features a sleek, compact design that fits seamlessly into offices, studios, and production"
+      "summary": "The Epson SureColor SC-T7700D Printer is a powerful and reliable Epson technical printer designed to meet the demands of modern professional workplaces. Engineered as a high-performance Epson plotter printer, the Epson SC T7700D features a sleek, compact design that fits seamlessly into offices, studios, and production",
+      "warranty": "24-month on-site",
+      "ink_technology": "6-colour UltraChrome XD3 (350ml/700ml ink cartridges)",
+      "colors": [
+        "Photo Black",
+        "Matte Black",
+        "Cyan",
+        "Yellow",
+        "Magenta",
+        "Red"
+      ],
+      "features": [
+        "AEC CAD & POS posters",
+        "Dual-roll",
+        "Document security"
+      ]
     },
     {
       "id": "epson-sc-t7700dl",
@@ -978,7 +1090,22 @@
         "C13S041597",
         "C13S042138"
       ],
-      "summary": "Introducing the Epson SC-T7700DL Printer, a cutting-edge large format 44-inch technical printer designed for high print volume commercial applications. Featuring a 6-color integrated ink pack system, this powerhouse delivers stunning precision. Its dual-roll capability ensures seamless productivity, automatically switc"
+      "summary": "Introducing the Epson SC-T7700DL Printer, a cutting-edge large format 44-inch technical printer designed for high print volume commercial applications. Featuring a 6-color integrated ink pack system, this powerhouse delivers stunning precision. Its dual-roll capability ensures seamless productivity, automatically switc",
+      "ink_technology": "1.6L UltraChrome XD3 Ink Packs (6-colour all-pigment)",
+      "colors": [
+        "Photo Black",
+        "Matte Black",
+        "Cyan",
+        "Yellow",
+        "Magenta",
+        "Red"
+      ],
+      "nozzle_configuration": "1,600 Nozzles per Color",
+      "features": [
+        "Integrated 1.6L Ink Pack System",
+        "Automatic Media Switching",
+        "Up to 130 m2/hr"
+      ]
     },
     {
       "id": "epson-sc-t7700dm",
@@ -1003,7 +1130,7 @@
       "media_thickness": null,
       "dimensions": "1,848 × 829 × 975 mm (W × D × H)",
       "weight": "164 kg (with stand and integrated 36″ scanner)",
-      "memory": "4,096 MB (4 GB) RAM + 960 GB SSD",
+      "memory": "8GB",
       "duty_cycle": null,
       "price_aed": null,
       "price_str": "Price on Request",
@@ -1030,7 +1157,22 @@
         "C13S041597",
         "C13S042138"
       ],
-      "summary": "The Epson SureColor SC-T7700DM Multifunction Printer is a cutting-edge 44-inch large-format technical printer designed for high-precision technical printing. This Epson SC T7700DM printer is a highly secure, compact multifunction printer that combines print, scan, and copy capabilities, making it an ideal technical pri"
+      "summary": "The Epson SureColor SC-T7700DM Multifunction Printer is a cutting-edge 44-inch large-format technical printer designed for high-precision technical printing. This Epson SC T7700DM printer is a highly secure, compact multifunction printer that combines print, scan, and copy capabilities, making it an ideal technical pri",
+      "ink_technology": "6-Color UltraChrome XD3 all-pigment inks",
+      "connectivity": [
+        "Bluetooth",
+        "Direct print from USB"
+      ],
+      "features": [
+        "All-in-One Print/Scan/Copy",
+        "36-inch Dual light CIS scanner",
+        "Automatic media loading & dual-roll",
+        "Touchscreen",
+        "Driver Preview",
+        "Scan Preview",
+        "Auto Take-Up Reel",
+        "Nozzle Verification Technology"
+      ]
     },
     {
       "id": "epson-sc-p700",
@@ -1078,7 +1220,21 @@
         "S042300"
       ],
       "summary": "Discover the Epson SureColor SC-P700 13″ Photo Printer, a high-performance photo printer crafted for professional, semi-professional, and amateur photographers. Recognized as one of the best photo printers in its class, the Epson SureColor P700 delivers gallery-quality results with precise color and deep blacks. Its ad",
-      "warranty": "12-month carry-in (not on-site)"
+      "warranty": "12-month carry-in (not on-site)",
+      "ink_technology": "UltraChrome Pro10",
+      "colors": [
+        "Photo Black",
+        "Matte Black",
+        "Cyan",
+        "Light Cyan",
+        "Yellow",
+        "Vivid Magenta",
+        "Vivid Light Magenta",
+        "Violet",
+        "Grey",
+        "Light Grey"
+      ],
+      "nozzle_configuration": "180 Nozzles Black, 180 Nozzles per Color"
     },
     {
       "id": "epson-sc-p900",
@@ -1273,7 +1429,7 @@
         "C13S041847",
         "C13S041385"
       ],
-      "summary": "Epson SureColor SC-P6500DE Printer is a premium solution built for demanding professional photo printing environments, delivering outstanding results with advanced high-resolution photo printing technology. Designed for photographers, artists, designers, and photo retail stores, this powerful Epson professional photo p"
+      "summary": "Epson SureColor SC-P6500E is a 24-inch compact and stylish single-roll commercial photo and poster printer powered by a PrecisionCore MicroTFP printhead and 6-colour UltraChrome Pro6 pigment ink set. Prints up to 18 m2/hr in photo quality with Epson Cloud Solutions PORT support."
     },
     {
       "id": "epson-sc-p6500d",
@@ -1793,7 +1949,13 @@
         "C13S045107"
       ],
       "summary": "The Epson SureColor SC P20500 Printer is a professional large-format printer built to handle demanding creative workflows. As an advanced fine art printer and Epson 64-inch printer, it excels in producing high-resolution posters, gallery-quality art prints, and indoor signage. With its high-capacity ink system and fast",
-      "warranty": "12-month on-site"
+      "warranty": "12-month on-site",
+      "ink_technology": "1600 ml (12 Colors)",
+      "nozzle_configuration": "800 Nozzles Black, 800 Nozzles per Color",
+      "features": [
+        "64-inch Large Format",
+        "4.3-inch LCD Touchscreen"
+      ]
     },
     {
       "id": "citizen-cz-01",
@@ -1830,7 +1992,18 @@
       ],
       "summary": "The Citizen CZ 01 printer is a lightweight, space-saving professional photo printer that introduces a new segment within Citizen’s product lineup. Engineered for both amateur photographers and professionals, this dye sublimation photo printer delivers stunning prints at an affordable cost. Thanks to its ultra-compact f",
       "prints_per_roll": "150 prints (4×6″)",
-      "typical_application": "Events, Photobooths, Retail"
+      "typical_application": "Events, Photobooths, Retail",
+      "connectivity": [
+        "USB"
+      ],
+      "features": [
+        "Compact and portable",
+        "Thermal dye-sublimation",
+        "High-Speed and High-Quality print modes",
+        "Glossy / Matte finish options",
+        "Supports Windows 10/11 and macOS",
+        "300x300 dpi high-speed / up to 600x300 dpi high-quality"
+      ]
     },
     {
       "id": "citizen-cx-02",
@@ -1868,7 +2041,16 @@
       ],
       "summary": "The Citizen CX02 photo printer is a compact, portable dye sublimation printer built for event photographers, photo booths, and retail kiosks. Lighter than previous CX models, it delivers fast, high-quality prints with excellent color depth. This digital photo printer uses heat-based sublimation to produce durable, lab-",
       "prints_per_roll": "400 prints (4×6″) / 200 prints (6×8″)",
-      "typical_application": "Cruise ships, Events, Photobooths, Photo studios, Theme parks, Retail"
+      "typical_application": "Cruise ships, Events, Photobooths, Photo studios, Theme parks, Retail",
+      "connectivity": [
+        "USB"
+      ],
+      "features": [
+        "High-Speed and High-Quality print modes",
+        "Glossy / Matte / Fine Lustre finish options",
+        "Supports Windows 10/11 and macOS",
+        "300x300 dpi high-speed / up to 600x300 dpi high-quality"
+      ]
     },
     {
       "id": "citizen-cy-02",
@@ -1903,7 +2085,17 @@
       ],
       "summary": "The Citizen CY-02 printer is a reliable dye sublimation printer designed for high-volume, vibrant photo printing with minimal downtime. This portable photo printer offers a large media capacity, reducing reloads and boosting productivity. User-friendly drivers and monitoring tools provide full control for consistent, p",
       "prints_per_roll": "700 prints (4×6″) / 350 prints (6×8″)",
-      "typical_application": "Cruise ships, Events, Photobooths, Photo studios, Theme parks, Retail"
+      "typical_application": "Cruise ships, Events, Photobooths, Photo studios, Theme parks, Retail",
+      "connectivity": [
+        "USB"
+      ],
+      "features": [
+        "Thermal dye-sublimation",
+        "High-Speed and High-Quality print modes",
+        "Glossy / Matte finish options",
+        "Supports Windows 10/11 and macOS",
+        "300x300 dpi high-speed / up to 600x300 dpi high-quality"
+      ]
     },
     {
       "id": "citizen-cx-02w",
@@ -1937,7 +2129,18 @@
       ],
       "summary": "The Citizen CX-02W printer is a wide-format dye-sub photo printer that delivers pro-quality prints using the same trusted engine as the CX-02. This dye sublimation photo printer supports 8×10 and 8×12-inch sizes, making it ideal for studios and event printing. Despite its wider format, it remains portable, only slightl",
       "prints_per_roll": "~130 prints (8×10″) / 110 prints (8×12″)",
-      "typical_application": "Events, Large format, Retail"
+      "typical_application": "Events, Large format, Retail",
+      "connectivity": [
+        "USB"
+      ],
+      "features": [
+        "Wide-format 8x10 and 8x12",
+        "Thermal dye-sublimation",
+        "High-Speed and High-Quality print modes",
+        "Glossy / Matte / Lustre finish options",
+        "Supports Windows 10/11 and macOS",
+        "300x300 dpi high-speed / up to 600x300 dpi high-quality"
+      ]
     },
     {
       "id": "epson-sc-f100",
@@ -2585,7 +2788,7 @@
       "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-530II-Scanner-Datasheet.pdf",
       "product_url": "https://www.keplertechllc.com/product/epson-workforce-ds-530ii-color-duplex-document-scanner/",
       "consumables": [],
-      "summary": "Epson WorkForce WF DS-530II Color Duplex Document Scanner is designed to deliver faster, smarter, and more reliable document processing for modern workplaces. This Epson DS-530II scanner features an intelligent sheetfed document scanner design that handles a wide range of media types with ease. As a powerful business d",
+      "summary": "Epson WorkForce DS-970 is a high-speed A4 sheet-fed color duplex document scanner engineered for heavy-duty enterprise document management, featuring fast duplex scanning, high daily duty cycle, and ultrasonic double-feed detection.",
       "warranty": "12 months On-site service"
     },
     {
@@ -2618,7 +2821,7 @@
       "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-530II-Scanner-Datasheet.pdf",
       "product_url": "https://www.keplertechllc.com/product/epson-workforce-ds-530ii-color-duplex-document-scanner/",
       "consumables": [],
-      "summary": "Epson WorkForce WF DS-530II Color Duplex Document Scanner is designed to deliver faster, smarter, and more reliable document processing for modern workplaces. This Epson DS-530II scanner features an intelligent sheetfed document scanner design that handles a wide range of media types with ease. As a powerful business d",
+      "summary": "Epson WorkForce DS-870 is a fast A4 sheet-fed color duplex document scanner built for busy offices and departmental workflows, offering reliable high-speed batch scanning, active separation roller system, and ultrasonic double-feed detection.",
       "warranty": "12 months On-site service"
     },
     {
@@ -2651,7 +2854,7 @@
       "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-7500N-Color-Document-Scanner-Datasheet.pdf",
       "product_url": "https://www.keplertechllc.com/product/epson-workforce-ds-7500n-color-document-scanner/",
       "consumables": [],
-      "summary": "Epson WorkForce WF DS-7500N Color Document Scanner is a reliable high-speed document scanner built to support busy office environments and streamlined document management. Designed for productivity, this Epson business scanner delivers fast A4 scanning speeds of up to 40 pages per minute, making it ideal for handling d",
+      "summary": "Epson WorkForce DS-790WN is a wireless network A4 color duplex document scanner with standalone scan-to-email/folder/cloud capabilities, built-in touchscreen, Wi-Fi, Ethernet, and USB connectivity for shared office document capture.",
       "warranty": "12 months On-site service"
     },
     {
@@ -2684,7 +2887,7 @@
       "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-530II-Scanner-Datasheet.pdf",
       "product_url": "https://www.keplertechllc.com/product/epson-workforce-ds-530ii-color-duplex-document-scanner/",
       "consumables": [],
-      "summary": "Epson WorkForce WF DS-530II Color Duplex Document Scanner is designed to deliver faster, smarter, and more reliable document processing for modern workplaces. This Epson DS-530II scanner features an intelligent sheetfed document scanner design that handles a wide range of media types with ease. As a powerful business d",
+      "summary": "Epson WorkForce DS-770 II is a reliable A4 sheet-fed color duplex document scanner with a 100-sheet ADF, fast duplex capture, slow mode for delicate documents, and ultrasonic double-feed detection.",
       "warranty": "12 months Carry in"
     },
     {
@@ -2853,7 +3056,7 @@
       "brochure_url": "https://www.keplertechllc.com/wp-content/uploads/2023/12/Epson-WorkForce-DS-30000-Large-format-Document-Scanner-Datasheet.pdf",
       "product_url": "https://www.keplertechllc.com/product/epson-workforce-ds-30000-large-format-document-scanner/",
       "consumables": [],
-      "summary": "Epson WorkForce WF DS-30000 Large-Format Document Scanner is a powerful large format scanner designed for high-speed A3 scanning in demanding business environments. Engineered for efficiency without compromising quality, this compact sheetfed document scanner delivers exceptional performance with scanning speeds of up ",
+      "summary": "Epson WorkForce DS-32000 is an ultra-high-volume A3 large-format sheet-fed color duplex document scanner designed for centralized production archiving, featuring an adjustable paper feed path for fragile or thick media and high daily duty cycle.",
       "warranty": "12 months On-site service"
     },
     {
