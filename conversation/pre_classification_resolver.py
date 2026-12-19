@@ -165,6 +165,78 @@ class PreClassificationResolver:
         if _has_multi_shown and _is_multi_ref_q and not _is_cpp_or_cmp:
             return PreClassificationResult(handled=False)
 
+        # ── (0.0030) CITIZEN MEDIA YIELD ("how many prints per roll/box") ──
+        if (
+            re.search(r"\b(?:how\s+many\s+prints?|prints?\s+per\s+(?:roll|box|pack|kit|set)|roll\s+yield|pack\s+yield|yield(?:s)?\s+per|media\s+yield|\byield\b)", msg_l)
+            and not re.search(r"\b(?:cost|price|how\s+much|compare|vs|versus|difference)\b", msg_l)
+        ):
+            try:
+                from catalog.alias_index import alias_index as _ai_y
+                from catalog.cost_per_print_calculator import CostPerPrintCalculator as _CPP
+                _my = _ai_y.resolve(msg_l)
+                _yprod = _my.product if getattr(_my, "product", None) else None
+                if _yprod is None and not getattr(_my, "candidates", None):
+                    _yfid = state.get_canonical_focus_id() or getattr(state, "active_product_id", None)
+                    _yprod = catalogue_loader.get_by_id(_yfid) if _yfid else None
+                _media = _CPP.CITIZEN_MEDIA_DATA.get(str((_yprod or {}).get("id", "")))
+                if _yprod and _media:
+                    _fmt_m = re.search(r"(\d(?:\.\d)?)\s*[x×]\s*(\d+)", msg_l)
+                    _want = f"{_fmt_m.group(1)}x{_fmt_m.group(2)}" if _fmt_m else None
+                    _rows, _seen = [], set()
+                    for _fk, _mi in _media.items():
+                        if _want and _fk != _want:
+                            continue
+                        if (_mi["sku"], _mi["total_yield"]) in _seen:
+                            continue
+                        _seen.add((_mi["sku"], _mi["total_yield"]))
+                        _rows.append(f"• {_mi['name']} ({_mi['sku']}): {_mi['total_yield']:,} prints per box")
+                    if _rows:
+                        _yname = _yprod.get("display_name") or _yprod.get("name") or _yprod["id"]
+                        state.set_canonical_focus(_yprod["id"])
+                        return PreClassificationResult(
+                            handled=True,
+                            reply=f"Verified media yield for the {_yname}:\n" + "\n".join(_rows),
+                            product_cards=[_yprod],
+                            suggested_chips=["Cost Per Print", "Compatible Media", "Official Quotation"],
+                            source="route:consumables:media_yield",
+                        )
+            except Exception:
+                pass
+
+        # ── (0.0035) CITIZEN CONNECTIVITY YES/NO (Wi-Fi / Bluetooth / wireless) ──
+        # Deterministic, data-backed answer so the customer's actual question is answered.
+        if re.search(r"\b(?:wi-?fi|wireless|bluetooth)\b", msg_l) and not re.search(
+            r"\b(?:compare|vs|versus|difference|both|which\s+(?:one|model|printer))\b", msg_l
+        ):
+            try:
+                from catalog.alias_index import alias_index as _ai_c
+                from agent.evidence_planner import EvidencePlanner as _EP
+                _m = _ai_c.resolve(msg_l)
+                _cprod = _m.product if getattr(_m, "product", None) else None
+                if _cprod is None and not getattr(_m, "candidates", None):
+                    _fid = state.get_canonical_focus_id() or getattr(state, "active_product_id", None)
+                    _cprod = catalogue_loader.get_by_id(_fid) if _fid else None
+                if _cprod and str(_cprod.get("id", "")).startswith("citizen-"):
+                    _fact = _EP._evaluate_wifi(_cprod)
+                    _pname = _cprod.get("display_name") or _cprod.get("name") or _cprod["id"]
+                    if re.search(r"\bbluetooth\b", msg_l) and not re.search(r"\b(?:wi-?fi|wireless)\b", msg_l):
+                        _reply = (
+                            f"Bluetooth is not listed in the verified specifications of the {_pname}. "
+                            f"Its verified connectivity is {_fact.value}."
+                        )
+                    else:
+                        _reply = _fact.display_claim
+                    state.set_canonical_focus(_cprod["id"])
+                    return PreClassificationResult(
+                        handled=True,
+                        reply=_reply,
+                        product_cards=[_cprod],
+                        suggested_chips=["Full Specs", "Compatible Media", "Official Quotation"],
+                        source="route:product_spec_attribute:connectivity",
+                    )
+            except Exception:
+                pass
+
         # ── (0.004) FOLLOW-UP "MORE FEATURES / MORE DETAILS / FULL SPECS" ─────
         _is_more_features_q = bool(re.search(
             r"\b(?:more\s+(?:features?|details?|info|information|specs?|specifications?)|full\s+(?:features?|specs?|specifications?|details?)|tell\s+me\s+more|show\s+(?:more\s+)?(?:features?|details?|specs?)|features?\s+of\s+(?:both|these|them|this|it)|(?:what\s+are\s+(?:the\s+)?)?(?:key\s+)?features?)\b",

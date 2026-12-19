@@ -811,6 +811,7 @@ class Orchestrator:
             and direct_sku_cand.get("id") not in ("citizen-cz-01", "citizen-cy-02", "citizen-cx-02", "citizen-cx-02w")
             and (
                 direct_sku_cand.get("category") in ("consumable", "ink", "ribbon", "media", "accessory")
+                or any(ck in str(direct_sku_cand.get("category", "")).lower() for ck in ("ink", "cartridge", "box", "tank", "media", "paper", "ribbon", "accessory"))
                 or "c13" in str(direct_sku_code).lower()
                 or "c12" in str(direct_sku_code).lower()
                 or "ms" in str(direct_sku_code).lower()
