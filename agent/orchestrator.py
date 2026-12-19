@@ -8482,7 +8482,13 @@ class Orchestrator:
             and source != "unified:out_of_scope_redirect"
         )
         from config import LLM_NATURALIZE_DETERMINISTIC
-        if LLM_NATURALIZE_DETERMINISTIC and not is_llm_generated_turn and reply and len(reply.strip()) > 30 and reply != STATIC_SAFE_REFUSAL and _allow_llm_polish:
+        _rag_llm_route = (
+            source.startswith(("route:specifications", "route:product_spec_attribute", "route:product_or_consumable", "route:product_capability", "recommendation:"))
+            and "Here are the verified specifications" in (reply or "")
+        ) or (
+            LLM_NATURALIZE_DETERMINISTIC and _allow_llm_polish
+        )
+        if _rag_llm_route and not is_llm_generated_turn and reply and len(reply.strip()) > 30 and reply != STATIC_SAFE_REFUSAL:
             raw_in = nlp_result.get("raw_text") or nlp_result.get("clean_text") or ""
             from config import LLM_EXTENDED_TIMEOUT
             nat_reply, was_nat = self.response_composer.naturalize_deterministic_reply(

@@ -85,6 +85,23 @@ class ResponseComposer:
 
         # 4. Build Grounded Messages
         messages = build_composer_messages(context)
+        try:
+            import json
+            from rag.router import infer_rag_intent, route_and_retrieve
+            _q_rag = (context.original_message or context.normalized_message or "").strip()
+            if _q_rag and messages:
+                _r_intent = infer_rag_intent(_q_rag, hint_intent=context.intent or "product_specific")
+                _r_res = route_and_retrieve(_q_rag, intent=_r_intent)
+                if _r_res.records:
+                    _rag_json = json.dumps(_r_res.records[:2], ensure_ascii=False, separators=(",", ":"), default=str)[:2400]
+                    messages[-1]["content"] = (
+                        messages[-1]["content"]
+                        + f"\n\nVERIFIED_RAG_FACTS:\n{_rag_json}\n"
+                        "Use VERIFIED_RAG_FACTS alongside VERIFIED_EVIDENCE to answer the customer's exact question accurately. "
+                        "If VERIFIED_RAG_FACTS explicitly lists an attribute/feature (e.g. Bluetooth, warranty, connectivity) that DETERMINISTIC_BASE_DRAFT omitted or negated, trust VERIFIED_RAG_FACTS."
+                    )
+        except Exception as _rag_exc:
+            logger.debug(f"Composer RAG enrichment skipped: {_rag_exc}")
 
         # 5. Execute LLM Composition with Fail-Closed Validation
         try:
@@ -699,18 +716,13 @@ class ResponseComposer:
             _u = getattr(state, "_llm_turn_understanding", None)
             if _u is not None and getattr(_u, "intent", None) is not None:
                 rag_intent = str(getattr(_u.intent, "value", "other")).lower()
-        _q_low = raw_clean.lower()
-        if rag_intent in ("other", "recommend"):
-            if re.search(r"\b(?:warranty|guarantee|coverplus)\b", _q_low):
-                rag_intent = "warranty"
-            elif re.search(r"\b(?:deliver|delivery|shipping|abu\s*dhabi|sharjah|gcc)\b", _q_low):
-                rag_intent = "delivery"
-            elif re.search(r"\b(?:showroom|location|address|hours|office|evide)\b", _q_low):
-                rag_intent = "showroom"
-            elif re.search(r"\b(?:categories|category|only\s+photo|what\s+printers\s+do\s+you)\b", _q_low):
-                rag_intent = "category_list"
-            elif re.search(r"\b(?:epson|citizen)\b", _q_low) and not re.search(r"\b(?:sc-?[tpf]\d|cx-?0|cy-?0|cz-?0|wf-|am-|ds-)\b", _q_low):
-                rag_intent = "brand_info"
+        from rag.router import infer_rag_intent
+        rag_intent = infer_rag_intent(raw_clean, hint_intent=rag_intent)
+        if rag_intent in ("other", "recommend") and source.startswith((
+            "route:specifications", "route:product_spec", "route:product_or_consumable",
+            "route:product_capability", "recommendation:",
+        )):
+            rag_intent = "product_specific"
 
         _rag_allowed_intents = {
             "company_info", "warranty", "delivery", "showroom",
@@ -723,7 +735,9 @@ class ResponseComposer:
                 from rag.router import route_and_retrieve
                 r_res = route_and_retrieve(raw_clean, intent=rag_intent)
                 raw_ctx = "\n\n".join(
-                    str(rec.get("text") or rec.get("description") or rec.get("name") or "")
+                    json.dumps(rec, ensure_ascii=False)
+                    if not (rec.get("text") or rec.get("description"))
+                    else str(rec.get("text") or rec.get("description"))
                     for rec in r_res.records
                     if rec
                 )
@@ -744,9 +758,9 @@ class ResponseComposer:
             f"{context_block}"
             f"Verified Information to Communicate:\n\"\"\"\n{reply}\n\"\"\"\n\n"
             f"Rewrite the Verified Information above into a crisp, natural, engaging live-chat reply:\n"
-            f"1. Keep it concise and conversational (1 short warm intro line, clean scannable '•' bullets if listing specs/models, and 1 short engaging consultative follow-up question). If 2+ models appear in Verified Information, clearly contrast BOTH models so the customer can choose.\n"
+            f"1. Answer what the customer ACTUALLY asked directly and concisely using the Verified Business & Product Intelligence and Verified Information. If they asked for a specific attribute (e.g. print speed, cartridge size, resolution, warranty, weight, connectivity), answer that specific point clearly instead of dumping unrelated specs. Keep it conversational with clean '•' bullets when listing multiple items, and if 2+ models appear, clearly contrast BOTH models.\n"
             f"2. NEVER use stiff corporate filler like 'Thank you for reaching out', 'It sounds like you're interested in', 'Here are the verified specifications', 'Kindly be informed', or 'Do you have any specific questions or need further assistance?'.\n"
-            f"3. STRICT ACCURACY: Preserve EVERY model code (e.g. CX-02, CY-02, CZ-01, SC-P900, WF-C5890), EVERY price (AED ...), EVERY exact number/measurement (speeds, weights, capacities, dimensions), and any product links from the Verified Information.\n"
+            f"3. STRICT ACCURACY: Every model code, price (AED ...), number/measurement (speeds, weights, capacities, dimensions, warranties), and product link you state MUST come verbatim from the Verified Business & Product Intelligence or Verified Information.\n"
             f"4. NEVER invent new models, prices, discounts, or specifications not in the Verified Information, and NEVER mention printer models from earlier turns unless they appear in the Verified Information above.\n"
             f"5. End with ONE natural, specific follow-up question that helps the customer take the next step.\n"
             f"6. Reply in the same language/style the customer used (English, Arabic, Hindi/Urdu, Malayalam/Manglish, etc.).\n"
