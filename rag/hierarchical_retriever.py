@@ -409,5 +409,61 @@ class HierarchicalRagRetriever:
             product_cards=cards
         )
 
+    def tier1(self, query: str) -> List[Dict[str, Any]]:
+        """Returns Tier 1 (company, showroom, delivery, warranty) records."""
+        txt = self.get_company_context(query)
+        if not txt:
+            return []
+        return [{"id": "tier1-company", "sku": "TIER1-COMPANY", "brand": "Kepler Tech", "category": "company_info", "text": txt, "tier": "tier1"}]
+
+    def tier2(self, query: str) -> List[Dict[str, Any]]:
+        """Returns Tier 2 (brand technology & distributor) records."""
+        q_l = (query or "").lower()
+        hint = "citizen" if "citizen" in q_l else ("epson" if "epson" in q_l else None)
+        txt = self.get_brand_context(query, brand_hint=hint)
+        if not txt:
+            return []
+        return [{"id": f"tier2-{hint or 'brands'}", "sku": f"TIER2-{(hint or 'BRANDS').upper()}", "brand": (hint or "Epson & Citizen").title(), "category": "brand_info", "text": txt, "tier": "tier2"}]
+
+    def tier3(self, query: str) -> List[Dict[str, Any]]:
+        """Returns Tier 3 (category taxonomy & options) records."""
+        if not self.tier3_data:
+            return []
+        q_l = (query or "").lower()
+        matched_key = None
+        for k in self.tier3_data.keys():
+            if k.replace("_", " ") in q_l:
+                matched_key = k
+                break
+        if matched_key:
+            txt = self.get_category_context(matched_key, query)
+            return [{"id": f"tier3-{matched_key}", "sku": f"TIER3-{matched_key.upper()}", "brand": "Kepler Tech", "category": matched_key, "text": txt, "tier": "tier3"}]
+        summary = "\n".join(f"• {k.replace('_', ' ').title()}" for k in self.tier3_data.keys())
+        return [{"id": "tier3-all-categories", "sku": "TIER3-CATEGORIES", "brand": "Kepler Tech", "category": "category_list", "text": f"Kepler Tech equipment categories:\n{summary}", "tier": "tier3"}]
+
+    def tier4_lookup(self, sku_or_id: str) -> Optional[Dict[str, Any]]:
+        """Exact SKU, ID, or display-name lookup in Tier 4 (72 hardware models)."""
+        key = (sku_or_id or "").strip().lower()
+        if not key:
+            return None
+        if key in self.products_by_id:
+            return dict(self.products_by_id[key])
+        if key in self.products_by_name:
+            return dict(self.products_by_name[key])
+        for p in self.products_by_id.values():
+            if str(p.get("sku", "")).strip().lower() == key:
+                return dict(p)
+        return None
+
+    def tier4(self, query: str) -> List[Dict[str, Any]]:
+        """Returns Tier 4 hardware model match(es) for a product query."""
+        prod, ctx = self.get_product_context(query)
+        if not prod:
+            return []
+        rec = dict(prod)
+        rec.setdefault("text", ctx)
+        rec.setdefault("tier", "tier4")
+        return [rec]
+
 
 hierarchical_retriever = HierarchicalRagRetriever()

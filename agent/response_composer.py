@@ -694,21 +694,42 @@ class ResponseComposer:
             if ctx_lines:
                 recent_context = "Recent conversation:\n" + "\n".join(ctx_lines) + "\n\n"
 
-        is_explanation_q = bool(re.search(
-            r"\b(?:why|how\s+does|how\s+do|how\s+it|match|difference|compare|suitable|enough|fit|suggest|recommend|business|start|startup)\b",
-            raw_clean.lower(),
-        ))
+        rag_intent = "other"
+        if state is not None:
+            _u = getattr(state, "_llm_turn_understanding", None)
+            if _u is not None and getattr(_u, "intent", None) is not None:
+                rag_intent = str(getattr(_u.intent, "value", "other")).lower()
+        _q_low = raw_clean.lower()
+        if rag_intent in ("other", "recommend"):
+            if re.search(r"\b(?:warranty|guarantee|coverplus)\b", _q_low):
+                rag_intent = "warranty"
+            elif re.search(r"\b(?:deliver|delivery|shipping|abu\s*dhabi|sharjah|gcc)\b", _q_low):
+                rag_intent = "delivery"
+            elif re.search(r"\b(?:showroom|location|address|hours|office|evide)\b", _q_low):
+                rag_intent = "showroom"
+            elif re.search(r"\b(?:categories|category|only\s+photo|what\s+printers\s+do\s+you)\b", _q_low):
+                rag_intent = "category_list"
+            elif re.search(r"\b(?:epson|citizen)\b", _q_low) and not re.search(r"\b(?:sc-?[tpf]\d|cx-?0|cy-?0|cz-?0|wf-|am-|ds-)\b", _q_low):
+                rag_intent = "brand_info"
 
+        _rag_allowed_intents = {
+            "company_info", "warranty", "delivery", "showroom",
+            "brand_info", "category_list", "category_info",
+            "product_specific", "product_info", "compare",
+        }
         funnel_context = ""
-        if is_explanation_q:
+        if rag_intent in _rag_allowed_intents:
             try:
-                from rag.hierarchical_retriever import hierarchical_retriever
-                h_payload = hierarchical_retriever.retrieve_hierarchical_context(raw_clean, state=state)
-                raw_ctx = h_payload.assembled_prompt_context or ""
-                # Cap RAG context to <= 4800 chars (~1200 tokens: 3 chunks x 400 tokens)
+                from rag.router import route_and_retrieve
+                r_res = route_and_retrieve(raw_clean, intent=rag_intent)
+                raw_ctx = "\n\n".join(
+                    str(rec.get("text") or rec.get("description") or rec.get("name") or "")
+                    for rec in r_res.records
+                    if rec
+                )
                 funnel_context = raw_ctx[:4800]
             except Exception as e:
-                logger.debug(f"Hierarchical context retrieval skipped: {e}")
+                logger.debug(f"Unified RAG retrieval skipped: {e}")
 
         context_block = f"Verified Business & Product Intelligence:\n{funnel_context}\n\n" if funnel_context else ""
         _cust_name = getattr(state, "customer_name", None) if state else None

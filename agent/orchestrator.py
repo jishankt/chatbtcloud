@@ -858,9 +858,12 @@ class Orchestrator:
                         try:
                             oc = getattr(self.response_composer, "ollama_client", None)
                             if oc:
-                                from rag.hierarchical_retriever import hierarchical_retriever
-                                h_payload = hierarchical_retriever.retrieve_hierarchical_context(raw_message, state=state)
-                                rag_ctx = (h_payload.assembled_prompt_context or "")[:2500]
+                                from rag.router import route_and_retrieve
+                                _rag_res = route_and_retrieve(raw_message, intent=exec_plan.get("intent", "company_info"))
+                                rag_ctx = "\n\n".join(
+                                    str(rec.get("text") or rec.get("description") or rec.get("name") or "")
+                                    for rec in _rag_res.records
+                                )[:2500]
                                 chat_res = oc.compose(
                                     messages=[
                                         {
