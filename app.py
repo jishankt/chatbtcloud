@@ -1063,6 +1063,27 @@ def get_customer_session_detail(session_id: str):
     })
 
 
+def _run_llm_startup_smoke_check() -> None:
+    """Runs a tiny startup smoke test against the configured Ollama model."""
+    try:
+        res = ollama_client.compose(
+            messages=[
+                {"role": "system", "content": "Return a JSON object {\"ok\": true}."},
+                {"role": "user", "content": "smoke check"},
+            ],
+            temperature=0.0,
+            timeout_seconds=10.0,
+        )
+        txt = (res.get("response") or "").strip() if isinstance(res, dict) else ""
+        if not res or not res.get("success") or not txt:
+            logger.warning(f"[STARTUP] LLM smoke check returned empty/failed response: {res}")
+        else:
+            logger.info(f"[STARTUP] LLM smoke check passed ({len(txt)} chars).")
+    except Exception as exc:
+        logger.warning(f"[STARTUP] LLM smoke check error: {exc}")
+
+
 if __name__ == "__main__":
+    _run_llm_startup_smoke_check()
     logger.info(f"Starting Customer Relations Assistant on http://127.0.0.1:{PORT}")
     app.run(host="0.0.0.0", port=PORT, debug=DEBUG)
