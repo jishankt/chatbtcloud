@@ -18,6 +18,7 @@ validation, and product-card selection.
 The local LLM is used strictly for natural-language understanding and response composition.
 """
 
+import json
 import re
 import logging
 import time
@@ -231,6 +232,114 @@ def _format_direct_sku_reply(
     return f"{p_name} (SKU: {direct_sku_code}) is listed in our catalogue as {cat}.{price_clause}{hw_clause} Current stock availability is not verified."
 
 
+DECLARED_TOOLS = frozenset({
+    "catalogue_lookup",
+    "price_lookup",
+    "spec_lookup",
+    "cost_per_print",
+    "comparison",
+    "rag_search",
+    "showroom_info",
+})
+
+
+def _parse_and_validate_plan(raw_text: str) -> Optional[Dict[str, Any]]:
+    """Parses and validates an explicit JSON execution plan; returns None if invalid."""
+    if not raw_text or not isinstance(raw_text, str):
+        return None
+    cleaned = raw_text.strip()
+    if cleaned.startswith("```"):
+        cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", cleaned, flags=re.IGNORECASE | re.DOTALL).strip()
+    try:
+        obj = json.loads(cleaned)
+    except (json.JSONDecodeError, TypeError, ValueError):
+        return None
+    if not isinstance(obj, dict):
+        return None
+    intent = obj.get("intent")
+    needs_tools = obj.get("needs_tools")
+    tools = obj.get("tools")
+    steps = obj.get("steps")
+    if not isinstance(intent, str) or not isinstance(needs_tools, bool):
+        return None
+    if not isinstance(tools, list) or not isinstance(steps, list):
+        return None
+    # Filter to declared tools only (never allow improvised tool names)
+    valid_tools = [str(t) for t in tools if str(t) in DECLARED_TOOLS]
+    return {
+        "intent": intent.strip() or "other",
+        "needs_tools": bool(needs_tools and valid_tools),
+        "tools": valid_tools,
+        "steps": [str(s) for s in steps if str(s).strip()][:5] or ["answer_customer"],
+    }
+
+
+def build_execution_plan(
+    raw_message: str,
+    ollama_client: Any = None,
+    pre_turn_und: Any = None,
+) -> Dict[str, Any]:
+    """Produces a validated JSON execution plan before routing/tool execution.
+
+    If pre_turn_und already used the LLM, derives the plan from it without an extra
+    network round-trip; otherwise calls ollama_client once with 1 strict retry on
+    invalid JSON and falls back to a safe no-tool plan.
+    """
+    if pre_turn_und is not None and getattr(pre_turn_und, "used_llm", False):
+        intent_val = getattr(getattr(pre_turn_und, "intent", None), "value", "other")
+        attrs = list(getattr(pre_turn_und, "requested_attributes", None) or [])
+        tools: List[str] = []
+        if "print_cost" in attrs:
+            tools.append("cost_per_print")
+        if "price" in attrs or intent_val == "price_inquiry":
+            tools.append("price_lookup")
+        if intent_val == "compare":
+            tools.append("comparison")
+        if any(a in attrs for a in ("print_speed", "resolution", "weight", "dimensions", "media", "consumables")):
+            tools.append("spec_lookup")
+        if intent_val in ("recommend", "product_info") and not tools:
+            tools.append("catalogue_lookup")
+        return {
+            "intent": intent_val,
+            "needs_tools": bool(tools),
+            "tools": [t for t in tools if t in DECLARED_TOOLS],
+            "steps": [f"resolve_{intent_val}", "ground_facts", "compose_reply"],
+        }
+
+    fallback_plan = {
+        "intent": "other",
+        "needs_tools": False,
+        "tools": [],
+        "steps": ["direct_response"],
+    }
+    if ollama_client is None or not (raw_message or "").strip():
+        return fallback_plan
+
+    sys_prompt = (
+        "Output ONLY valid JSON matching: "
+        '{"intent":"<string>","needs_tools":<bool>,"tools":[<declared_tool>],"steps":["<step>"]}. '
+        f"Allowed tools: {sorted(DECLARED_TOOLS)}."
+    )
+    for attempt in range(2):
+        user_msg = (
+            raw_message
+            if attempt == 0
+            else f"{raw_message}\n\nSTRICT: Return ONLY raw JSON with keys intent, needs_tools, tools, steps."
+        )
+        try:
+            res = ollama_client.compose(
+                messages=[{"role": "system", "content": sys_prompt}, {"role": "user", "content": user_msg}],
+                temperature=0.0,
+                timeout_seconds=10.0,
+            )
+            plan = _parse_and_validate_plan((res or {}).get("response", ""))
+            if plan is not None:
+                return plan
+        except Exception as exc:
+            logger.debug(f"[PLAN] Attempt {attempt + 1} failed: {exc}")
+    return fallback_plan
+
+
 class Orchestrator:
     def __init__(self, ollama_client: OllamaClient = None):
         if ollama_client is None:
@@ -369,6 +478,17 @@ class Orchestrator:
         except Exception as _llm_read_e:
             logger.debug(f"LLM-first turn reader skipped: {_llm_read_e}")
             state._llm_turn_understanding = None
+
+        exec_plan = build_execution_plan(
+            raw_message,
+            ollama_client=self.ollama_client,
+            pre_turn_und=pre_turn_und,
+        )
+        state._execution_plan = exec_plan
+        logger.info(
+            f"[PLAN] intent={exec_plan['intent']} needs_tools={exec_plan['needs_tools']} "
+            f"tools={exec_plan['tools']} steps={exec_plan['steps']}"
+        )
 
         msg_l = normalized_msg.lower()
         if not re.search(r"\b(?:what did i|what i asked|last printer|previous printer|last model)\b", msg_l):
