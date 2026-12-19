@@ -745,6 +745,19 @@ class ResponseComposer:
                 temperature=0.2,
                 timeout_seconds=timeout_seconds,
             )
+            if res.get("success") and not (res.get("response") or "").strip():
+                logger.warning("[QUALITY] Empty LLM response in naturalize_deterministic_reply; retrying once.")
+                res = self.ollama_client.compose(
+                    messages=[
+                        {
+                            "role": "system",
+                            "content": "You are a warm, helpful sales specialist at Kepler Tech Dubai. You must answer the user using the verified facts.",
+                        },
+                        {"role": "user", "content": prompt + "\n\nIMPORTANT: You must answer the user."},
+                    ],
+                    temperature=0.2,
+                    timeout_seconds=timeout_seconds,
+                )
             if res.get("success") and res.get("response"):
                 comp = res["response"].strip('\" \n')
                 comp = re.sub(

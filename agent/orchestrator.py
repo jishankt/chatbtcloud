@@ -8358,6 +8358,16 @@ class Orchestrator:
                 is_llm_generated_turn = True
                 state.last_assistant_response = reply
 
+        # [QUALITY] Response Guardrails: strip leaked tool_call tags, reject undeclared tools, guarantee non-empty reply
+        if reply and "<tool_call>" in reply:
+            for _tc_m in re.findall(r'"name"\s*:\s*"([^"]+)"', reply):
+                if _tc_m not in DECLARED_TOOLS:
+                    logger.warning(f"[QUALITY] Undeclared tool_call name detected in reply: {_tc_m}")
+            reply = re.sub(r"<tool_call>.*?</tool_call>", "", reply, flags=re.DOTALL).strip()
+        if not (reply or "").strip():
+            logger.error(f"[QUALITY] Empty reply detected (source={source}); using safe fallback.")
+            reply = "I'm here to help with Kepler Tech commercial printers, plotters, scanners, and genuine supplies. Could you share a bit more detail on what you need?"
+
         # Section 21: Clean internal database terms from customer-facing reply
         if reply:
             if not source.startswith(("compound_request:", "recommendation:", "route:photo_", "route:cost_per_print", "route:product_price", "route:consumable_price", "route:consumables", "route:consumable", "route:product_or_consumable", "route:general_price", "route:purchase", "agent:purchase", "agent:price_objection", "agent:investment_cost_comparison", "agent:dye_sublimation_recommendation", "agent:direct_answer", "agent:delivery_policy", "agent:for_each_spec_query", "route:order_", "route:payment_", "unified:", "route:quote", "route:media", "route:ellipsis_spec", "route:latency_checkin", "route:cancel_continuation", "guardrail:commercial_policy", "route:product_spec_attribute", "tool:answer_product_attribute", "agent:pricing", "route:declined_", "route:sc_t5400m_", "route:indirect_", "route:policy_", "route:business_startup", "route:dedicated_", "route:specifications:")):
