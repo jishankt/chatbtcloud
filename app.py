@@ -764,10 +764,18 @@ def run_workflow_api():
     Executes a customer message directly through the deterministic 12-node workflow layer.
     Returns the grounded answer, product/consumable cards, and full execution trace.
     """
+    # Internal/debug endpoint: unauthenticated callers could trigger unlimited LLM work and pick
+    # arbitrary model names, so it requires an authenticated sales agent like /api/leads.
+    from routes.admin_routes import _current_agent
+    if not _current_agent():
+        return jsonify({"error": "Authentication required"}), 401
+
     data = request.get_json(silent=True) or {}
     message = data.get("message") or data.get("raw_message") or ""
     session_id = data.get("session_id") or "workflow-session"
     model_name = data.get("model_name")
+    if model_name and model_name not in ALLOWED_MODELS:
+        return jsonify({"error": "Model not allowed"}), 400
 
     if not message.strip():
         return jsonify({"error": "message is required"}), 400

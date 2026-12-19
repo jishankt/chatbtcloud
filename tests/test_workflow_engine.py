@@ -111,7 +111,14 @@ class TestWorkflowEngine(unittest.TestCase):
         """Flask endpoint /api/workflow/run must return status 200 and full trace."""
         from app import app
         with app.test_client() as client:
+            # Internal endpoint: anonymous callers must be rejected (no unmetered LLM access).
             resp = client.post("/api/workflow/run", json={"message": "I need a 24 inch CAD plotter", "session_id": "test-api-wf"})
+            self.assertEqual(resp.status_code, 401)
+            # Authenticated agents get the full trace.
+            import routes.admin_routes as admin_routes
+            from unittest import mock
+            with mock.patch.object(admin_routes, "_current_agent", return_value={"id": 1, "email": "agent@test"}):
+                resp = client.post("/api/workflow/run", json={"message": "I need a 24 inch CAD plotter", "session_id": "test-api-wf"})
             self.assertEqual(resp.status_code, 200)
             data = resp.get_json()
             self.assertIn("execution_trace", data)

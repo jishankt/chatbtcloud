@@ -6701,7 +6701,7 @@ class Orchestrator:
                         prod_data = res_sku.get("product", sku_cand) if res_sku.get("success") else sku_cand
                         c_cards = [catalog_tool_executor.format_card(prod_data, card_type="consumable")]
                         state.awaiting_field = None
-                        reply_text = f"Yes, we have that in stock! Here is the verified genuine consumable for **{prod_data.get('name', sku_cand.get('sku'))}** (SKU: `{sku_cand.get('sku')}`):"
+                        reply_text = f"That part is in our catalogue. Here is the verified genuine consumable for **{prod_data.get('name', sku_cand.get('sku'))}** (SKU: `{sku_cand.get('sku')}`):"
                         chips_to_return = ["Order Consumables", "View Compatible Printers", "Consumable Specifications"]
 
             if c_cards:
