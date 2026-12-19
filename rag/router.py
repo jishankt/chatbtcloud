@@ -196,10 +196,10 @@ def _route_and_retrieve_inner(
     if not q:
         return RetrievalResult(tier="tier1", records=[], scores=[], query=q, intent=intent_l, sku=None)
 
-    # 1. Exact SKU / model code lookup first
+    # 1. Exact SKU / model code lookup first (Tier 4 authoritative for hardware; dense for consumables/media)
     sku = extract_sku(q)
     if sku:
-        rec = rag_retriever.get_by_sku(sku) or hierarchical_retriever.tier4_lookup(sku)
+        rec = hierarchical_retriever.tier4_lookup(sku) or rag_retriever.get_by_sku(sku)
         if rec:
             return RetrievalResult(
                 tier="tier4",

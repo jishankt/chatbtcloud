@@ -93,7 +93,24 @@ class ResponseComposer:
                 _r_intent = infer_rag_intent(_q_rag, hint_intent=context.intent or "product_specific")
                 _r_res = route_and_retrieve(_q_rag, intent=_r_intent)
                 if _r_res.records:
-                    _rag_json = json.dumps(_r_res.records[:2], ensure_ascii=False, separators=(",", ":"), default=str)[:2400]
+                    _compact = []
+                    for _rec in _r_res.records[:2]:
+                        _ordered = {
+                            k: _rec[k]
+                            for k in (
+                                "id", "display_name", "name", "sku", "brand", "category",
+                                "warranty", "memory", "connectivity", "features",
+                                "ink_technology", "colors", "nozzle_configuration",
+                                "print_speed", "optical_resolution", "cartridge_sizes",
+                                "supported_formats", "duty_cycle", "dimensions", "weight", "summary",
+                            )
+                            if _rec.get(k) not in (None, "", [])
+                        }
+                        for _k, _v in _rec.items():
+                            if _k not in _ordered and _k not in ("brochure_url", "product_url", "vat_note") and _v not in (None, "", []):
+                                _ordered[_k] = _v
+                        _compact.append(_ordered)
+                    _rag_json = json.dumps(_compact, ensure_ascii=False, separators=(",", ":"), default=str)[:3200]
                     messages[-1]["content"] = (
                         messages[-1]["content"]
                         + f"\n\nVERIFIED_RAG_FACTS:\n{_rag_json}\n"
