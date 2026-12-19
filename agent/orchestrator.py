@@ -8503,6 +8503,29 @@ class Orchestrator:
                 is_llm_generated_turn = True
                 state.last_assistant_response = reply
 
+        # [CROSS-CHECK] Verify reply actually answers what the customer asked; if not, reconcile via RAG+LLM
+        if reply and not is_llm_generated_turn:
+            try:
+                from validators.relevance_cross_check import check_query_reply_alignment, reconcile_with_rag_llm
+                _q_raw = nlp_result.get("raw_text") or nlp_result.get("clean_text") or ""
+                _chk = check_query_reply_alignment(_q_raw, reply, source=source)
+                if not _chk.ok:
+                    logger.info(f"[CROSS-CHECK] Mismatch detected on source={source}: {_chk.reason}")
+                    _oc = getattr(self.response_composer, "ollama_client", None)
+                    _fixed_reply, _was_fixed = reconcile_with_rag_llm(
+                        query=_q_raw,
+                        draft_reply=reply,
+                        source=source,
+                        ollama_client=_oc,
+                        reason=_chk.reason,
+                    )
+                    if _was_fixed:
+                        reply = _fixed_reply
+                        is_llm_generated_turn = True
+                        state.last_assistant_response = reply
+            except Exception as _cc_exc:
+                logger.debug(f"[CROSS-CHECK] skipped: {_cc_exc}")
+
         # [QUALITY] Response Guardrails: strip leaked tool_call tags, reject undeclared tools, guarantee non-empty reply
         if reply and "<tool_call>" in reply:
             for _tc_m in re.findall(r'"name"\s*:\s*"([^"]+)"', reply):

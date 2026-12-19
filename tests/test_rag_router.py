@@ -137,5 +137,59 @@ def test_rag_text_viewer_lists_and_formats():
     assert "Warranty: 12-month on-site" in t4["text"]
 
 
+def test_relevance_cross_check_catches_mismatches_and_validates():
+    from validators.relevance_cross_check import check_query_reply_alignment, reconcile_with_rag_llm
+
+    r1 = check_query_reply_alignment(
+        "what is the memory capacity of cx 02",
+        "Verified print roll capacities: 400 prints per roll.",
+        source="route:product_spec_attribute",
+    )
+    assert not r1.ok
+    assert r1.reason == "missing_requested_concept:memory_storage"
+
+    r2 = check_query_reply_alignment(
+        "does Citizen CX-02 support macOS?",
+        "Here are the verified specifications and key features for the Citizen CX-02...",
+        source="route:model_detail",
+    )
+    assert not r2.ok
+    assert r2.reason == "generic_spec_dump_for_specific_question"
+
+    r_ok = check_query_reply_alignment(
+        "does Citizen CX-02 support macOS?",
+        "Yes, the Citizen CX-02 supports Windows 10/11 and macOS.",
+        source="route:product_spec_attribute",
+    )
+    assert r_ok.ok
+
+    class _FakeOllama:
+        def __init__(self, reply_text):
+            self._reply = reply_text
+
+        def compose(self, **kwargs):
+            return {"success": True, "response": self._reply}
+
+    bad_txt, bad_ok = reconcile_with_rag_llm(
+        "how many nozzles does SC-T7700DL have?",
+        "Here are the verified specifications...",
+        source="route:model_detail",
+        ollama_client=_FakeOllama("It costs AED 999999 and has 9999 nozzles."),
+        reason="generic_spec_dump_for_specific_question",
+    )
+    assert not bad_ok
+
+    good_txt, good_ok = reconcile_with_rag_llm(
+        "how many nozzles does SC-T7700DL have?",
+        "Here are the verified specifications...",
+        source="route:model_detail",
+        ollama_client=_FakeOllama("The Epson SC-T7700DL has 1,600 Nozzles per Color."),
+        reason="generic_spec_dump_for_specific_question",
+    )
+    assert good_ok
+    assert "1,600" in good_txt
+
+
+
 
 

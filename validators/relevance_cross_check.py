@@ -1,0 +1,187 @@
+"""
+Universal Query-vs-Reply Cross-Checker.
+Detects when a deterministic route produced a generic spec dump or answered the
+wrong attribute, and re-answers directly from verified RAG facts via LLM + grounding check.
+"""
+
+from dataclasses import dataclass
+import json
+import logging
+import re
+from typing import Any, List, Tuple
+
+logger = logging.getLogger(__name__)
+
+_SKIP_PREFIXES = (
+    "greeting:",
+    "guardrail:",
+    "security:",
+    "handover:",
+    "route:quote:",
+    "route:business_info:",
+    "route:unverified_product",
+    "route:comparison",
+    "route:latency_checkin",
+    "fallback:",
+)
+
+_SPECIFIC_ASK_RE = re.compile(
+    r"\b(?:memory|ram|storage|buffer|speed|fast|weight|heavy|dimensions?|size|sizes|"
+    r"warranty|guarantee|bluetooth|wi-?fi|wireless|usb|ethernet|connectivity|"
+    r"postscript|scanner|duplex|nozzles?|cartridges?|ink|finish|matte|glossy|"
+    r"luster|lustre|resolution|dpi|mac(?:os)?|windows|driver|voltage|power|watt)\b",
+    re.IGNORECASE,
+)
+
+_CONCEPT_GROUPS: List[Tuple[str, re.Pattern, re.Pattern]] = [
+    (
+        "memory_storage",
+        re.compile(r"\b(?:memory|ram|storage|buffer|hdd|ssd)\b", re.I),
+        re.compile(r"\b(?:memory|ram|storage|buffer|gb|mb|not\s+specified)\b", re.I),
+    ),
+    (
+        "warranty",
+        re.compile(r"\b(?:warranty|guarantee|coverplus)\b", re.I),
+        re.compile(r"\b(?:warranty|guarantee|on-?site|carry-?in|months?|years?)\b", re.I),
+    ),
+    (
+        "connectivity",
+        re.compile(r"\b(?:bluetooth|wi-?fi|wireless|ethernet|usb|lan|connectivity)\b", re.I),
+        re.compile(r"\b(?:bluetooth|wi-?fi|wireless|ethernet|usb|lan|interface|connectivity|does\s+not|not\s+listed)\b", re.I),
+    ),
+    (
+        "os_support",
+        re.compile(r"\b(?:macos|mac\s*os|windows\s*1[01]|operating\s+system)\b", re.I),
+        re.compile(r"\b(?:macos|mac|windows|operating\s+system|driver|not\s+specified)\b", re.I),
+    ),
+    (
+        "nozzles",
+        re.compile(r"\b(?:nozzle|nozzles)\b", re.I),
+        re.compile(r"\b(?:nozzle|nozzles|not\s+specified)\b", re.I),
+    ),
+]
+
+_PRICE_NUM_RE = re.compile(r"\bAED\s*([\d,]+(?:\.\d+)?)", re.I)
+_UNIT_NUM_RE = re.compile(
+    r"\b(\d+(?:,\d{3})*(?:\.\d+)?)\s*(?:kg|g|ml|l|gb|mb|dpi|ppm|ipm|ips|mm|cm|m|inch(?:es)?|secs?|seconds?|months?|years?)\b",
+    re.I,
+)
+
+
+@dataclass
+class CrossCheckResult:
+    ok: bool
+    reason: str = ""
+    expected_focus: str = ""
+
+
+def check_query_reply_alignment(query: str, reply: str, source: str = "") -> CrossCheckResult:
+    """Checks whether `reply` actually addresses what `query` asked."""
+    q = (query or "").strip()
+    r = (reply or "").strip()
+    src = (source or "").strip()
+    if not q or not r or src.startswith(_SKIP_PREFIXES):
+        return CrossCheckResult(ok=True)
+
+    # 1. Generic spec dump returned for a specific attribute question
+    if "Here are the verified specifications" in r and _SPECIFIC_ASK_RE.search(q):
+        m = _SPECIFIC_ASK_RE.search(q)
+        return CrossCheckResult(
+            ok=False,
+            reason="generic_spec_dump_for_specific_question",
+            expected_focus=m.group(0) if m else "",
+        )
+
+    # 2. Specific concept asked by customer is absent from reply (keyword collision)
+    for cname, q_pat, r_pat in _CONCEPT_GROUPS:
+        if q_pat.search(q) and not r_pat.search(r):
+            return CrossCheckResult(
+                ok=False,
+                reason=f"missing_requested_concept:{cname}",
+                expected_focus=cname,
+            )
+
+    return CrossCheckResult(ok=True)
+
+
+def _numbers_grounded(candidate: str, ground_text: str) -> bool:
+    """Ensures any AED price or unit-bearing measurement in candidate exists in ground_text."""
+    norm_ground = re.sub(r"[\s,]+", "", ground_text).lower()
+    for m in _PRICE_NUM_RE.finditer(candidate):
+        num = m.group(1).replace(",", "")
+        if num not in norm_ground:
+            return False
+    for m in _UNIT_NUM_RE.finditer(candidate):
+        num = m.group(1).replace(",", "")
+        if num not in norm_ground:
+            return False
+    return True
+
+
+def reconcile_with_rag_llm(
+    query: str,
+    draft_reply: str,
+    source: str,
+    ollama_client: Any,
+    reason: str = "",
+    timeout_seconds: float = 12.0,
+) -> Tuple[str, bool]:
+    """
+    Re-answers `query` using verified RAG facts + LLM when cross-check detects a mismatch,
+    and validates the generated output against RAG facts before returning.
+    """
+    if not ollama_client:
+        return draft_reply, False
+
+    try:
+        from rag.router import infer_rag_intent, route_and_retrieve
+        r_intent = infer_rag_intent(query, hint_intent="product_specific")
+        r_res = route_and_retrieve(query, intent=r_intent)
+        rag_json = json.dumps(
+            r_res.records[:3], ensure_ascii=False, separators=(",", ":"), default=str
+        )[:3200]
+    except Exception as exc:
+        logger.debug(f"[CROSS-CHECK] RAG retrieval failed: {exc}")
+        return draft_reply, False
+
+    if not r_res.records:
+        return draft_reply, False
+
+    prompt = (
+        f"Customer question: \"{query}\"\n"
+        f"Cross-check note: The previous draft did not directly answer what the customer asked ({reason}).\n\n"
+        f"VERIFIED_RAG_FACTS:\n{rag_json}\n\n"
+        f"PREVIOUS_DRAFT:\n{draft_reply[:1000]}\n\n"
+        "Instructions:\n"
+        "1. Answer ONLY what the customer actually asked, in 1 to 3 clear, natural sentences (plain text, no markdown asterisks).\n"
+        "2. Use ONLY facts, model codes, prices, and measurements present in VERIFIED_RAG_FACTS or PREVIOUS_DRAFT.\n"
+        "3. If the specific detail the customer asked for is NOT in VERIFIED_RAG_FACTS, state plainly that it is not specified in our official catalogue and invite them to contact sales@keplertech.ae or +971 4 323 1008.\n"
+        "4. Return ONLY the customer-facing reply."
+    )
+
+    try:
+        res = ollama_client.compose(
+            messages=[
+                {
+                    "role": "system",
+                    "content": "You are a precise, helpful Kepler Tech Dubai sales specialist. Answer the customer's exact question strictly from verified facts.",
+                },
+                {"role": "user", "content": prompt},
+            ],
+            temperature=0.1,
+            timeout_seconds=timeout_seconds,
+        )
+        cand = (res.get("response") or "").strip() if isinstance(res, dict) else ""
+        if not res or not res.get("success") or len(cand) < 12:
+            return draft_reply, False
+
+        cand = re.sub(r"\*\*([^*]+)\*\*", r"\1", cand).strip()
+        if not _numbers_grounded(cand, rag_json + "\n" + (draft_reply or "")):
+            logger.warning("[CROSS-CHECK] LLM candidate failed numeric grounding check; keeping safe draft.")
+            return draft_reply, False
+
+        logger.info(f"[CROSS-CHECK] Reconciled mismatch ({reason}) via RAG+LLM.")
+        return cand, True
+    except Exception as exc:
+        logger.warning(f"[CROSS-CHECK] LLM reconcile failed: {exc}")
+        return draft_reply, False
