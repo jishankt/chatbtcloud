@@ -108,6 +108,13 @@ class ResponsePlanBuilder:
         state: DialogueState,
     ) -> ResponsePlan:
         und = resolved.understanding
+        _raw_msg_l = (getattr(und, "raw_text", "") or "").lower()
+        _wants_full_list = bool(re.search(
+            r"\b(?:show|list|give|display|see)\s+(?:me\s+)?(?:all|every|each)\b"
+            r"|\ball\s+(?:the\s+)?(?:matching|suitable|available|compatible)\b"
+            r"|\bevery\s+(?:matching|suitable|available|compatible)\b",
+            _raw_msg_l,
+        ))
         cards: List[Dict[str, Any]] = []
         c_cards: List[Dict[str, Any]] = []
         confirm_buttons: List[Dict[str, str]] = []
@@ -204,7 +211,7 @@ class ResponsePlanBuilder:
                 if spid not in all_target_ids:
                     all_target_ids.append(spid)
 
-        for pid in all_target_ids[:3]:
+        for pid in all_target_ids[:(6 if _wants_full_list else 3)]:
             if not any(c.get("id") == pid for c in cards):
                 t_node = knowledge_graph.nodes.get(pid.lower())
                 name_str = t_node.name if t_node else pid
@@ -267,8 +274,50 @@ class ResponsePlanBuilder:
                     "is_request": True,
                 })
 
-        # Cap hardware cards to 1 primary + up to 2 verified alternatives (max 3 cards)
-        cards = cards[:3]
+        # Cap hardware cards to 1 primary + up to 2 verified alternatives (max 3 cards),
+        # unless the customer explicitly asks for the full list ("show all", "list every
+        # matching model"), in which case every verified match is shown (max 6).
+        # Same rule as CatalogueFilter (high_capacity_required): among Citizen printers only
+        # the high-capacity CY-02 qualifies when the customer prioritises media capacity.
+        if re.search(r"\bhigh\s+(?:media\s+)?capacity\b|\bfixed\s+kiosk\b|\bmore\s+than\s+700\b|\b700\+?\s+prints\b", _raw_msg_l):
+            _non_citizen_or_cy = [c for c in cards if not str(c.get("id", "")).startswith("citizen-") or c.get("id") == "citizen-cy-02"]
+            if any(c.get("id") == "citizen-cy-02" for c in _non_citizen_or_cy):
+                cards = _non_citizen_or_cy
+        # Customer explicitly needs scanning/copying (and has not ruled it out): list only
+        # models that really have an integrated scanner.
+        from conversation.negation import scanner_negated as _scanner_negated
+        if (not _scanner_negated(_raw_msg_l)) and re.search(
+            r"\bmulti-?function\b|\bintegrated\s+scann\w+\b|\bscanning\s+and\s+copying\b|\bprint(?:ing)?,\s*scann\w+\s*(?:and|&)\s*cop\w+\b|\bmust\s+(?:support|include|have)\s+(?:printing,\s*)?scann\w+\b|\b(?:need|want)\s+to\s+scan\b|\bmake\s+copies\b",
+            _raw_msg_l,
+        ):
+            try:
+                from catalog.catalogue_loader import catalogue_loader as _cl
+                _with_scanner = [c for c in cards if (_cl.get_by_id(str(c.get("id", "")).lower()) or {}).get("scanner_integrated")]
+                if _with_scanner:
+                    cards = _with_scanner
+            except Exception:
+                pass
+        # Group base model + its configuration variant (P900 / P7500 / P9500) into one card
+        # that lists the available configurations, unless the customer asked for the variant.
+        try:
+            from catalog.catalogue_filter import CONFIG_GROUPS as _CG
+            _want = {
+                "roll_printing_required": bool(re.search(r"roll\s*adapter|roll\s*media|panoramic|roll\s*printing", _raw_msg_l)),
+                "spectro_required": bool(re.search(r"spectro|colou?r\s*calibration", _raw_msg_l)),
+            }
+            for _g in _CG.values():
+                _ids = [str(c.get("id", "")).lower() for c in cards]
+                if _g["base_id"] in _ids and _g["variant_id"] in _ids:
+                    if _want.get(_g["trigger"]):
+                        cards = [c for c in cards if str(c.get("id", "")).lower() != _g["base_id"]]
+                    else:
+                        cards = [c for c in cards if str(c.get("id", "")).lower() != _g["variant_id"]]
+                for c in cards:
+                    if str(c.get("id", "")).lower() == _g["base_id"] and not _want.get(_g["trigger"]):
+                        c["available_configurations"] = list(_g["all_configs"])
+        except Exception:
+            pass
+        cards = cards[:6] if _wants_full_list else cards[:3]
 
         # Ensure consumable cards are attached whenever active_item_id is present
         if decision.active_item_id and not c_cards:

@@ -3,6 +3,7 @@ Requirement Extractor & Python-Grounded Validator.
 Extracts explicit facts without allowing the model to hallucinate missing values.
 """
 import re
+from conversation.negation import scanner_negated
 from typing import Dict, Any, Tuple, Optional
 from domain.conversation_state import ConversationState
 
@@ -300,7 +301,7 @@ def classify_category(text: str) -> Optional[str]:
     msg_lower = (text or "").lower()
 
     # Check negative scanner context first
-    has_no_scanner = any(neg in msg_lower for neg in ["no scanner", "without scanner", "not scanner", "don't need scanner", "dont need scanner"])
+    has_no_scanner = any(neg in msg_lower for neg in ["no scanner", "without scanner", "not scanner", "don't need scanner", "dont need scanner"]) or scanner_negated(msg_lower)
     has_large_format = bool(re.search(r"\b(?:24|36|44|64)\s*(?:inch|in|\"|'')\b", msg_lower) or any(p in msg_lower for p in ["plotter", "plotters", "large format", "wide format"]))
 
     for cat, phrases in CATEGORY_RULES.items():

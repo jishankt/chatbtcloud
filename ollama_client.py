@@ -164,6 +164,27 @@ class OllamaClient:
         result["latency_ms"] = int((time.time() - start_time) * 1000)
         return result
 
+    def is_reachable(self, ttl: float = 5.0) -> bool:
+        """Cheap, cached reachability probe used to gate chat when the LLM server is down.
+
+        GET /api/tags with a short timeout (no inference). The result is cached for
+        `ttl` seconds so a busy chat endpoint does not hammer Ollama. An OPEN circuit
+        breaker also counts as unreachable.
+        """
+        now = time.time()
+        cached = getattr(self, "_reach_cache", None)
+        if cached and now - cached[0] < ttl:
+            return cached[1]
+        ok = False
+        try:
+            if self.circuit_breaker.is_available():
+                resp = self.session.get(f"{self.base_url}/api/tags", timeout=(2.0, 3.0))
+                ok = resp.status_code == 200
+        except Exception:
+            ok = False
+        self._reach_cache = (now, ok)
+        return ok
+
     def check_health(self) -> dict:
         """Checks if Ollama is running and retrieves list of installed models."""
         shc = self.startup_health_check()

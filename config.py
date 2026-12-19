@@ -102,6 +102,8 @@ EXPOSE_DEBUG_STATE = os.getenv("EXPOSE_DEBUG_STATE", "False").lower() == "true" 
 # Ollama Readiness Policy
 # If True: /health/ready returns 503 when Ollama is offline.
 # If False: /health/ready returns 200 with status="degraded" when Ollama is offline but catalogue & persistence are ok.
+# When True, /api/chat answers 503 "server down" if the LLM server is unreachable.
+LLM_REQUIRED_FOR_CHAT = os.getenv("LLM_REQUIRED_FOR_CHAT", "True").lower() == "true"
 OLLAMA_MANDATORY_FOR_READY = os.getenv("OLLAMA_MANDATORY_FOR_READY", "False").lower() == "true"
 
 

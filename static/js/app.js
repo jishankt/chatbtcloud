@@ -735,6 +735,13 @@ document.addEventListener('DOMContentLoaded', () => {
       } else if (response.status === 409) {
         // Superseded by newer turn, ignore silently
         return;
+      } else if (response.status === 503) {
+        // LLM server down: show the server's plain message
+        let downMsg = "Our assistant is temporarily unavailable (server down). Please try again in a few minutes.";
+        try { const j = await response.json(); if (j && j.reply) downMsg = j.reply; } catch (e) {}
+        removeTypingIndicator();
+        appendMessage('bot', downMsg, "Server Down", [], null, null, [], [], [], DEFAULT_AGENT);
+        return;
       } else if (response.status === 429) {
         // Server lock or rate limit momentary wait, retry once after 1.5s
         await new Promise(r => setTimeout(r, 1500));

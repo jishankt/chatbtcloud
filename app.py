@@ -32,6 +32,7 @@ from config import (
     LOG_SENSITIVE_DATA,
     EXPOSE_DEBUG_STATE,
     OLLAMA_MANDATORY_FOR_READY,
+    LLM_REQUIRED_FOR_CHAT,
     RATE_LIMIT_ENABLED,
     TRUSTED_PROXY_COUNT,
     LLM_TIMEOUT_SECONDS,
@@ -82,6 +83,10 @@ app.register_blueprint(admin_bp)
 # Security: enforce maximum request payload size
 app.config["MAX_CONTENT_LENGTH"] = MAX_REQUEST_BYTES
 
+SERVER_DOWN_MESSAGE = (
+    "Our assistant is temporarily unavailable (server down). "
+    "Please try again in a few minutes."
+)
 ollama_client = OllamaClient(base_url=OLLAMA_BASE_URL, default_model=DEFAULT_MODEL)
 
 # Inject Ollama client into new orchestrator
@@ -379,6 +384,23 @@ def chat():
         resp.headers["Retry-After"] = str(retry_after)
         return resp, 429
 
+    # LLM server down: say so plainly instead of returning degraded guesses.
+    # (A live human-agent handover does not need the LLM, so it is exempt.)
+    if LLM_REQUIRED_FOR_CHAT and not _is_human_escalation(raw_message) and not ollama_client.is_reachable():
+        _st = state_manager.get_or_create(session_id)
+        if not getattr(_st, "human_agent_active", False):
+            logger.warning(f"[{session_id[:8]}] Chat refused: LLM server unreachable.")
+            return jsonify({
+                "success": False,
+                "error": "server_down",
+                "reply": SERVER_DOWN_MESSAGE,
+                "message": SERVER_DOWN_MESSAGE,
+                "session_id": session_id,
+                "cards": [],
+                "chips": [],
+                "suggested_chips": ["Try again"],
+            }), 503
+
     model_name = data.get("model") or DEFAULT_MODEL
     request_id = str(uuid.uuid4())[:8]
     session_prefix = session_id[:8] if session_id else "unknown"
@@ -406,6 +428,31 @@ def chat():
         session_lock_manager.release(session_id)
 
 
+def _is_human_escalation(raw_message: str) -> bool:
+    """True when the customer asks for a live human (typo tolerant)."""
+    pattern = re.compile(
+        r"\b(?:"
+        r"real\s*hu+m[ae]n|talk\s*(?:in|to|with)\s*(?:a\s*)?hu+m[ae]n|"
+        r"speak\s*(?:to|with)\s*(?:a\s*)?hu+m[ae]n|chat\s*with\s*(?:a\s*)?hu+m[ae]n|"
+        r"need\s*(?:a\s*)?hu+m[ae]n|connect\s*(?:me\s*)?(?:to|with)\s*(?:a\s*)?hu+m[ae]n|"
+        r"hu+m[ae]n\s*(?:agent|assistant|person|representative|help|support|desk)|"
+        r"live\s*(?:agent|person|human|sales|chat|support)|"
+        r"real\s*(?:person|salesman|representative)|"
+        r"sales\s*(?:representative|agent|specialist|rep)|"
+        r"speak\s*to\s*(?:someone|a\s*person)|talk\s*to\s*(?:someone|a\s*person|sales)|"
+        r"call\s*me\s*back|operator"
+        r")\b",
+        re.IGNORECASE
+    )
+    lower_raw = (raw_message or '').lower()
+    return bool(pattern.search(lower_raw)) or any(p in lower_raw for p in [
+        "human agent", "talk to human", "speak to human", "talk to a person", "speak to a person",
+        "human representative", "sales representative", "speak to someone", "call me back",
+        "talk to sales", "connect me to sales", "live agent", "real person", "operator", "real humen",
+        "talk in real human", "talk in real humen"
+    ])
+
+
 def _process_chat_turn(raw_message, session_id, model_name, request_id, session_prefix, turn_start_time, turn_token=None, input_messages=None):
     # 1. NLP Analysis: Normalization, Intent Classification, Entity Extraction
     nlp_result = analyze_input(raw_message)
@@ -426,27 +473,7 @@ def _process_chat_turn(raw_message, session_id, model_name, request_id, session_
             customer_repository.link_session(session_id, cust_id, state.customer_name)
 
     # Detect customer request for live human sales assistance (typo-tolerant and phrase-flexible)
-    escalation_pattern = re.compile(
-        r"\b(?:"
-        r"real\s*hu+m[ae]n|talk\s*(?:in|to|with)\s*(?:a\s*)?hu+m[ae]n|"
-        r"speak\s*(?:to|with)\s*(?:a\s*)?hu+m[ae]n|chat\s*with\s*(?:a\s*)?hu+m[ae]n|"
-        r"need\s*(?:a\s*)?hu+m[ae]n|connect\s*(?:me\s*)?(?:to|with)\s*(?:a\s*)?hu+m[ae]n|"
-        r"hu+m[ae]n\s*(?:agent|assistant|person|representative|help|support|desk)|"
-        r"live\s*(?:agent|person|human|sales|chat|support)|"
-        r"real\s*(?:person|salesman|representative)|"
-        r"sales\s*(?:representative|agent|specialist|rep)|"
-        r"speak\s*to\s*(?:someone|a\s*person)|talk\s*to\s*(?:someone|a\s*person|sales)|"
-        r"call\s*me\s*back|operator"
-        r")\b",
-        re.IGNORECASE
-    )
-    lower_raw = raw_message.lower()
-    is_escalation = bool(escalation_pattern.search(lower_raw)) or any(p in lower_raw for p in [
-        "human agent", "talk to human", "speak to human", "talk to a person", "speak to a person",
-        "human representative", "sales representative", "speak to someone", "call me back",
-        "talk to sales", "connect me to sales", "live agent", "real person", "operator", "real humen",
-        "talk in real human", "talk in real humen"
-    ])
+    is_escalation = _is_human_escalation(raw_message)
     if is_escalation and not state.human_agent_active:
         state.handover_triggered = True
         state.handover_reason = "customer_requested_human"

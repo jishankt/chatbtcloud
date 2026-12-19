@@ -204,7 +204,11 @@ def extract_canonical_turn(
     sw_clause = re.search(r"\b(?:forget|never\s*mind|instead\s*of)\s+[^,.]+[,\s]+(.*)", msg_l)
     target_text = sw_clause.group(1).strip() if sw_clause else msg_l
 
-    if re.search(r"\b(?:scanners?|document\s*scanners?|flatbed\s*scanners?|photo\s*scanners?|film\s*scanners?|hybrid\s*scanners?)\b", target_text) and has_switch_cue and not re.search(r"\b(?:with\s+a?\s*scanner|scanner\s+built\s*in|integrated\s*scanner|printer\s+with\s+scanner)\b", target_text):
+    from conversation.negation import scanner_negated as _scanner_negated
+    _scan_ruled_out = _scanner_negated(target_text)
+    _scan_mentioned = bool(re.search(r"\b(?:scann?er(?:s|es)?|scanning|scan)\b", target_text)) and not _scan_ruled_out
+
+    if (not _scan_ruled_out) and re.search(r"\b(?:scanners?|document\s*scanners?|flatbed\s*scanners?|photo\s*scanners?|film\s*scanners?|hybrid\s*scanners?)\b", target_text) and has_switch_cue and not re.search(r"\b(?:with\s+a?\s*scanner|scanner\s+built\s*in|integrated\s*scanner|printer\s+with\s+scanner)\b", target_text):
         corrections["category"] = "scanners"
         if state and getattr(state, "category", None) not in ("scanners", "scanner"):
             corrections["reset_requirements"] = True
@@ -213,12 +217,12 @@ def extract_canonical_turn(
         corrections["application"] = "cad_drawings"
         if state and getattr(state, "category", None) and state.category not in ("technical_large_format", "technical_cad"):
             corrections["reset_requirements"] = True
-    elif re.search(r"\b(?:citizen|photo\s*booth|party\s*booth|event\s*photos?|instant\s*photos?)\b", target_text) and has_switch_cue and not re.search(r"\b(?:scann?er(?:s|es)?|scanning|scan)\b", target_text):
+    elif re.search(r"\b(?:citizen|photo\s*booth|party\s*booth|event\s*photos?|instant\s*photos?|direct\s*dye[-\s]*sub\w*|kiosk)\b", target_text) and has_switch_cue and not _scan_mentioned:
         corrections["category"] = "citizen_photo"
         corrections["application"] = "wedding"
         if state and getattr(state, "category", None) and state.category != "citizen_photo":
             corrections["reset_requirements"] = True
-    elif re.search(r"\b(?:photo\s*printers?|fine\s*art|gallery|photography)\b", target_text) and has_switch_cue and not re.search(r"\b(?:scann?er(?:s|es)?|scanning|scan)\b", target_text):
+    elif re.search(r"\b(?:photo\s*printers?|photo\s*(?:and|&|/)\s*poster\s*printers?|poster\s*printers?|professional\s*(?:printer\s*for\s*)?photos?|printer\s*for\s*photos?|fine\s*art|gallery|photography)\b", target_text) and has_switch_cue and not _scan_mentioned:
         corrections["category"] = "photography_large_format"
         corrections["application"] = "photo"
         if state and getattr(state, "category", None) and state.category != "photography_large_format":

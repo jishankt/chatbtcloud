@@ -7,6 +7,7 @@ Unit and Integration Tests for Session 99e948f8 Fixes:
 5. Conversational memory recall ('the last time I told one printer which one?').
 """
 import unittest
+import unittest.mock
 from app import app
 from domain.state_store import state_manager
 from domain.conversation_state import ConversationState
@@ -70,7 +71,8 @@ class TestLiveChatSessionFixes(unittest.TestCase):
         self.assertNotIn("Not verified in the approved catalogue.", table)
         self.assertIn("Commercial Photo", table)
 
-    def test_03_human_handover_with_typo(self):
+    @unittest.mock.patch("app.is_within_business_hours", return_value=True)
+    def test_03_human_handover_with_typo(self, _hours):
         """Verify 'I need talk in real humen' triggers handover and returns alert message."""
         session_id = "test-humen-handover"
         res = self.client.post("/api/chat", json={

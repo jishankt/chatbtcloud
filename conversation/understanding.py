@@ -761,7 +761,7 @@ class TurnUnderstandingExtractor:
                 "مخططات", "طابعة مخططات", "طابعة كاد", "طابعة هندسية", "بلوتر", "بلاتر", "رسومات هندسية", "naksha"
             ],
             "photo_fine_art": [
-                "fine art", "photo printer", "photo printers", "gallery", "photography", "photo printing", "photo studio",
+                "fine art", "photos and posters", "photo and poster", "professional printer for photos", "photo printer", "photo printers", "gallery", "photography", "photo printing", "photo studio",
                 "photo machine", "photo machines", "master studio", "spectro", "pro10", "pro12", "fine art gallery",
                 "photography printer", "photography printers", "fine art printer", "fine art printers", "professional photo", "photo & fine art",
                 "framed prints", "framed print", "big prints", "big framed prints", "photo prints", "photo print",
@@ -773,7 +773,7 @@ class TurnUnderstandingExtractor:
                 "photo booth", "photo booth printer", "photo booth printers", "event photography", "event photo", "event photos",
                 "event photo printer", "event photo printers", "instant prints", "passport photos", "citizen photo booth / events", "citizen photo booth",
                 "citizen", "citizon", "citzen", "ciyizon", "ctizen", "citizn",
-                "citizen printer", "citizen printers", "citizon printer", "ciyizon printer", "instant photo", "instant photo printer", "instant photo printers", "dye-sub photo", "cz-01", "cx-02", "cy-02", "cx-02w",
+                "citizen printer", "citizen printers", "citizon printer", "ciyizon printer", "instant photo", "instant photo printer", "instant photo printers", "dye-sub photo", "direct dye-sublimation", "direct dye sublimation", "direct dye-sub", "photo kiosk", "kiosk", "cz-01", "cx-02", "cy-02", "cx-02w",
                 "طابعة كشك صور", "طابعة كشك", "طابعة مناسبات", "سيتيزن", "طابعة حفلات"
             ],
             "dye_sublimation": [
@@ -801,7 +801,8 @@ class TurnUnderstandingExtractor:
         has_specific_app_match = any(e.entity_type == "category" and e.normalised_id != "category:office_workforce" for e in entities)
         for cat_id, cat_keywords in categories.items():
             if cat_id == "scanners":
-                if re.search(r"\b(?:no|without|dont\s+need|don't\s+need|not\s+needed)\s+(?:a\s+)?(?:scanner|scan|scanning)\b", text_l):
+                from conversation.negation import scanner_negated
+                if scanner_negated(text_l) or re.search(r"\b(?:no|without|dont\s+need|don't\s+need|not\s+needed)\s+(?:a\s+)?(?:scanner|scan|scanning)\b", text_l):
                     continue
                 if any(w in text_l for w in ["print only", "print-only"]):
                     continue

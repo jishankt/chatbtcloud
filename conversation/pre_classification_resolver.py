@@ -49,6 +49,15 @@ def _extract_number(text: str) -> Optional[int]:
 
 
 class PreClassificationResolver:
+    @staticmethod
+    def _support_reply(text: str, source: str):
+        return PreClassificationResult(
+            handled=True,
+            reply=text,
+            suggested_chips=["Connect with Sales Specialist", "Request Official Quotation", "Leave Contact Details"],
+            source=source,
+        )
+
     @classmethod
     def resolve(
         cls,
@@ -104,6 +113,43 @@ class PreClassificationResolver:
                 ),
                 suggested_chips=["Find Model Within Budget", "Request Official Quotation", "View Official Catalogue"],
                 source="guardrail:discount_refusal",
+            )
+
+        # ── (0.0025) WARRANTY / ORDER-INTENT FOLLOW-UPS (deterministic, no invented terms) ──
+        from config import OFFICIAL_SUPPORT_EMAIL as _SUP_EMAIL
+        if re.search(r"\bwarr?anty\b|\bguarant(?:ee|y)\b", msg_l) and not is_t5400_compound and not re.search(r"\b(?:price|prices|cost|vat|delivery|installation|discount|quote|quotation|spec|specs|compare|difference)\b", msg_l):
+            _tp = getattr(state, "active_product", None)
+            if not _tp and getattr(state, "active_product_id", None):
+                try:
+                    from catalog.catalogue_loader import catalogue_loader as _cl
+                    _tp = _cl.get_by_id(state.active_product_id)
+                except Exception:
+                    _tp = None
+            _title = (_tp.get("display_name") or _tp.get("name")) if isinstance(_tp, dict) else None
+            _subject = f"Every **{_title}** supplied by Kepler Tech LLC" if _title else "Every new printer supplied by Kepler Tech LLC"
+            return PreClassificationResolver._support_reply(
+                f"{_subject} includes official manufacturer warranty and local UAE support:\n\n"
+                "• **Standard Manufacturer Warranty:** 1-Year On-Site Warranty covering genuine parts, printheads, and certified technician labor across the UAE.\n"
+                "• **CoverPlus Service Extension:** Optional 3-year or 5-year extended on-site warranty packages.\n"
+                "• **Annual Maintenance Contracts (AMC):** Scheduled preventive servicing, priority call-outs, and genuine spare parts.\n\n"
+                "Would you like our team to include extended CoverPlus warranty options in an official quotation?",
+                "route:warranty_followup",
+            )
+        _active_pid = getattr(state, "active_product_id", None)
+        if re.search(
+            r"\b(?:can|could|may)\s+(?:i|we)\s+(?:order|buy|purchase)\b|\bplace\s+(?:an?\s+)?order\b|\bhow\s+(?:do|can|to)\s+(?:i|we)?\s*(?:order|buy|purchase)\b|"
+            r"\b(?:order|buy|purchase)\s+(?:\d+|two|three|four|five|ten|them|it|this|that|these|those)\b",
+            msg_l,
+        ) and not re.search(r"\b(?:printer|plotter|scanner|ink|paper|ribbon)s?\b", msg_l) and not re.search(
+            r"\b(?:price|prices|cost|vat|delivery|installation|discount|warranty|spec|specs|compare|difference)\b", msg_l
+        ) and (
+            _active_pid or getattr(state, "category", None) or getattr(state, "turn_count", 0) > 1
+        ):
+            return PreClassificationResolver._support_reply(
+                "Happy to help you order. I can't take payment or place orders inside this chat. Our sales team prepares an official quotation (with VAT and delivery) "
+                "and confirms the order with you, quantity included.\n\n"
+                "Shall I connect you with a Kepler Tech sales specialist, or would you like to leave your contact details so they can prepare the quotation?",
+                "route:order_intent",
             )
 
         # ── (0.003) UNIVERSAL MULTI-PRODUCT FOLLOW-UP BYPASS ──────────────────
@@ -744,7 +790,14 @@ class PreClassificationResolver:
             )
 
         # 3. Architectural CAD Schematics + Blueprint Scanning
-        if (any(w in msg_l for w in ["architect", "architecture", "consultancy", "engineering", "construction site", "cad schematics", "site plans"]) and any(w in msg_l for w in ["scan", "scanner", "blueprints", "hand-drawn", "plotter"])) or ("36-inch" in msg_l and "multifunction" in msg_l and "scan" in msg_l):
+        # Skip when the customer explicitly rules scanning out ("no scanner",
+        # "do not need an integrated scanner", "without scanning", "print-only").
+        from conversation.negation import scanner_negated as _scanner_negated
+        # An explicit "show all / list every matching model" request wants the catalogue
+        # list, not the single hand-written consultative recommendation below.
+        _scan_negated = _scanner_negated(msg_l) or bool(re.search(
+            r"\b(?:show|list|give|display)\s+(?:me\s+)?(?:all|every)\b|\b(?:all|every)\s+(?:the\s+)?matching\b", msg_l))
+        if not _scan_negated and ((any(w in msg_l for w in ["architect", "architecture", "consultancy", "engineering", "construction site", "cad schematics", "site plans"]) and any(w in msg_l for w in ["scan", "scanner", "blueprints", "hand-drawn", "plotter"])) or ("36-inch" in msg_l and "multifunction" in msg_l and "scan" in msg_l)):
             has_budget_or_price = any(k in msg_l for k in ["budget", "price", "prices", "cost", "15000", "15,000", "how much", "choose", "actual prices"])
             if has_budget_or_price:
                 reply_text = (
@@ -2846,7 +2899,12 @@ class PreClassificationResolver:
             or (getattr(state, "active_product_id", None) and "citizen" in str(state.active_product_id).lower())
             or any(w in msg_l for w in ["citizen", "cz-01", "cx-02", "cy-02", "cx-02w", "photo booth", "event photo"])
         ) and not any(w in msg_l for w in ["t-shirt", "mug", "apparel", "textile", "f100", "f500", "soft signage"])
-        if is_citizen_sub and bool(re.search(r"\b(?:dye[-\s]*sub(?:limation)?|is\s+this|called|technology)\b", msg_l)):
+        # The technology FAQ answers *questions* about the technology; a customer stating
+        # requirements ("I need... must print... show every matching model") wants the catalogue.
+        _is_requirement_request = bool(re.search(
+            r"\b(?:show|list|give|display)\s+(?:me\s+)?(?:all|every)\b|\b(?:i|we)\s+(?:need|want|require)\b|\bmust\s+print\b|\bprints?\s+(?:per|a|each)\s+(?:day|event|month)\b|\bper\s+day\b",
+            msg_l))
+        if is_citizen_sub and not _is_requirement_request and bool(re.search(r"\b(?:dye[-\s]*sub(?:limation)?|is\s+this|called|technology)\b", msg_l)):
             reply_text = (
                 "Yes, absolutely! Citizen event photo printers (CZ-01, CX-02, CY-02, CX-02W) use **thermal dye-sublimation transfer technology**.\n\n"
                 "Unlike liquid inkjet plotters, they use dry ribbon rolls and receiver paper to produce smudge-proof, water-resistant, lab-quality instant prints with both gloss and matte finishes without changing paper.\n\n"
@@ -2952,9 +3010,14 @@ class PreClassificationResolver:
                 source="qualification:category_prompt",
             )
 
-        # Handle reply to photo_branch ("i want citizen" / "epson" / "event" / "studio")
+        # Handle reply to photo_branch ("i want citizen" / "instant vent" / "6 inch" / "epson")
         if getattr(state, "awaiting_field", None) == "photo_branch":
-            if re.search(r"\b(?:citizen|event|booth|kiosk|4x6|6x8|8x12|dye[- ]?sub)\b", msg_l) and "epson" not in msg_l:
+            if re.search(r"\b(?:4x6|6x8|8x10|8x12|4\.5x8|[468]\s*(?:inch|in|\"))\b", msg_l) or msg_l in ("4 inch", "6 inch", "8 inch", "4", "6", "8"):
+                state.awaiting_field = "citizen_format"
+                state.category = "citizen_photo"
+                state.requirements["category"] = "citizen_photo"
+                state.consume_pending_question()
+            elif re.search(r"\b(?:citizen|instant|event|vent|evnt|booth|kiosk|dye[- ]?sub)\b", msg_l) and "epson" not in msg_l:
                 state.awaiting_field = "citizen_format"
                 state.category = "citizen_photo"
                 state.requirements["category"] = "citizen_photo"
