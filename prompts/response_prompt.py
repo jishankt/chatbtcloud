@@ -6,10 +6,13 @@ Grounded LLM Response Composer using Ollama.
 
 from typing import Dict, Any, List, Optional
 import json
+import logging
 import re
 
-from config import KEPLER_BUSINESS_HOURS
+from config import KEPLER_BUSINESS_HOURS, OLLAMA_NUM_CTX
 from domain.response_context import ResponseContext
+
+logger = logging.getLogger("prompts.response_prompt")
 
 
 GROUNDED_COMPOSER_SYSTEM_PROMPT = f"""You are the Senior Sales Consultant at Kepler Tech LLC in Dubai, UAE (authorized partner for Epson, Citizen, Innova Art, Olmec, Korejet, Mirage RIP, and AirCastPro).
@@ -146,13 +149,33 @@ def build_composer_messages(context: ResponseContext) -> List[Dict[str, str]]:
         {"role": "system", "content": GROUNDED_COMPOSER_SYSTEM_PROMPT},
     ]
 
-    for turn in _dedupe_recent_history(
+    history_turns = _dedupe_recent_history(
         context.recent_history,
         context.original_message,
         context.normalized_message,
-        limit=4,
-    ):
+        limit=6,
+    )
+    if context.recent_history and len(context.recent_history) > 6:
+        older_count = len(context.recent_history) - 6
+        context_block.insert(2, f"EARLIER_CONTEXT_SUMMARY:\n({older_count} earlier turns occurred in this session.)")
+        user_content = "\n\n".join(context_block)
+
+    for turn in history_turns:
         messages.append(turn)
 
     messages.append({"role": "user", "content": user_content})
+
+    # Hard token budget guard: drop oldest history first, then trim evidence if > 85% of OLLAMA_NUM_CTX
+    max_tokens = int(OLLAMA_NUM_CTX * 0.85)
+    est_tokens = sum(len(m.get("content", "")) for m in messages) // 4
+    if est_tokens > max_tokens:
+        logger.warning(f"Prompt token estimate ({est_tokens}) exceeds 85% of OLLAMA_NUM_CTX ({max_tokens}); trimming.")
+        # 1. Drop oldest history turns (indices 1..-2)
+        while est_tokens > max_tokens and len(messages) > 2:
+            messages.pop(1)
+            est_tokens = sum(len(m.get("content", "")) for m in messages) // 4
+        # 2. Trim final user message if still over budget
+        if est_tokens > max_tokens and messages:
+            max_last_chars = max(1000, max_tokens * 4 - len(messages[0]["content"]))
+            messages[-1]["content"] = messages[-1]["content"][:max_last_chars]
     return messages

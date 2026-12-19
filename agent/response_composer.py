@@ -704,7 +704,9 @@ class ResponseComposer:
             try:
                 from rag.hierarchical_retriever import hierarchical_retriever
                 h_payload = hierarchical_retriever.retrieve_hierarchical_context(raw_clean, state=state)
-                funnel_context = h_payload.assembled_prompt_context
+                raw_ctx = h_payload.assembled_prompt_context or ""
+                # Cap RAG context to <= 4800 chars (~1200 tokens: 3 chunks x 400 tokens)
+                funnel_context = raw_ctx[:4800]
             except Exception as e:
                 logger.debug(f"Hierarchical context retrieval skipped: {e}")
 
