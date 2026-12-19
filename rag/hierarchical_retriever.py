@@ -448,6 +448,9 @@ class HierarchicalRagRetriever:
             return None
         if key in self.products_by_id:
             return dict(self.products_by_id[key])
+        for prefix in ("epson-", "citizen-", "epson-workforce-"):
+            if (prefix + key) in self.products_by_id:
+                return dict(self.products_by_id[prefix + key])
         if key in self.products_by_name:
             return dict(self.products_by_name[key])
         for p in self.products_by_id.values():

@@ -31,7 +31,7 @@ EMPIRICAL_CUTOFF = 0.60
 _SKU_PAT = re.compile(
     r"\b(c1[123][a-z0-9]{5,9}|c13s\d+|c12c\d+|ifa\s*\d+|olm\s*\d+|"
     r"cx2\.(?:4x6|6x8)|cy-ms[a-z0-9.\-]*|cz-ms[a-z0-9.\-]*|cx2w\s*812|"
-    r"sc-[tpf]\d{3,5}[a-z]?|wf-[cm]\d{3,5}[a-z]*|am-c\d{3,5}|em-c\d{3,5}|"
+    r"sc-[tpf]\d{3,5}[a-z]{0,2}|wf-[cm]\d{3,5}[a-z]*|am-c\d{3,5}|em-c\d{3,5}|"
     r"ds-\d{3,5}[a-z]*|cx-?02w?|cy-?02|cz-?01)\b",
     re.IGNORECASE,
 )
