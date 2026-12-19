@@ -1391,8 +1391,12 @@ class PreClassificationResolver:
                     source=super_res.source or "route:product_spec_attribute",
                 )
 
-        # ── (0C) DIRECT INK COUNT / COLOUR SPECIFICATION QUERY ────────────────
-        is_ink_count_inquiry = bool(re.search(
+        # ── (0C) DIRECT INK COUNT / COLOUR / CARTRIDGE SIZE QUERY ───────────
+        is_cartridge_size_inquiry = bool(re.search(
+            r"\b(?:cartridge\s+sizes?|cartridge\s+capacit(?:y|ies)|ink\s+(?:tank|pack|cartridge)\s+(?:sizes?|capacit(?:y|ies)|volumes?)|what\s+size\s+cartridges?)\b",
+            msg_l
+        ))
+        is_ink_count_inquiry = is_cartridge_size_inquiry or bool(re.search(
             r"\b(?:how\s+many\s+(?:inks?|colours?|colors?|cartridges?)|number\s+of\s+(?:inks?|colours?|colors?)|ink\s+numbers?|how\s+many\s+colour|how\s+many\s+color|total\s+colours?|total\s+colors?|simply\s+says?\s+that\s+\d+\s+colors?)\b",
             msg_l
         ))
@@ -1415,7 +1419,19 @@ class PreClassificationResolver:
                 disp_name = target_prod.get("display_name") or target_prod.get("name") or "this printer"
                 tot_col = target_prod.get("total_colours") or "6 Colours (Photo Black, Matte Black, Cyan, Magenta, Yellow, Gray)"
                 col_spec = target_prod.get("colour_specification") or "UltraChrome PRO aqueous pigment ink"
-                cart_size = target_prod.get("cartridge_sizes") or "350ml and 700ml Tanks"
+                cart_size = target_prod.get("cartridge_sizes") or target_prod.get("consumable_volume") or "350ml and 700ml Tanks"
+
+                if is_cartridge_size_inquiry:
+                    reply = (
+                        f"The **{disp_name}** uses **{cart_size}** ({tot_col}, {col_spec}).\n\n"
+                        "Would you like to check compatible ink SKUs and pricing or request an official quotation?"
+                    )
+                    return PreClassificationResult(
+                        handled=True,
+                        reply=reply,
+                        suggested_chips=["Compatible Consumables", "View Technical Specifications", "Official Quotation"],
+                        source="route:product_spec:cartridge_size",
+                    )
 
                 reply = (
                     f"The **{disp_name}** uses **{tot_col}** with {col_spec}.\n\n"
