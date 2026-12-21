@@ -8503,7 +8503,7 @@ class Orchestrator:
         # while keeping product_cards/consumable_cards intact and preserving all verified model codes, prices, and specs.
         _allow_llm_polish = self._should_naturalize_response(source, reply) or (
             source.startswith(("qualification:", "recommendation:", "route:"))
-            and not source.startswith(("greeting:", "guardrail:", "security:", "handover:", "route:comparison", "route:unverified_product", "route:latency_checkin", "route:policy_", "route:sc_t5400m_", "route:declined_"))
+            and not source.startswith(("greeting:", "guardrail:", "security:", "handover:", "route:comparison", "route:unverified_product", "route:latency_checkin", "route:policy_", "route:sc_t5400m_", "route:declined_", "route:faq:"))
             and source != "unified:out_of_scope_redirect"
         )
         from config import LLM_NATURALIZE_DETERMINISTIC

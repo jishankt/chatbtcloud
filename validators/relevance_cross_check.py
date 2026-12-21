@@ -19,6 +19,7 @@ _SKIP_PREFIXES = (
     "handover:",
     "route:quote:",
     "route:business_info:",
+    "route:faq:",
     "route:unverified_product",
     "route:comparison",
     "route:latency_checkin",
@@ -213,7 +214,10 @@ def reconcile_with_rag_llm(
         from rag.router import extract_sku, infer_rag_intent, route_and_retrieve
         r_intent = "product_specific" if (_SPECIFIC_ASK_RE.search(query or "") or reason in ("unexpected_category_reset", "comparison_needs_both_models")) else infer_rag_intent(query, hint_intent="product_specific")
         _rag_q = query
-        if reason in ("unexpected_category_reset", "comparison_needs_both_models", "repeated_previous_reply") and recent_history:
+        if reason == "misrouted_negated_category":
+            _rag_q = re.sub(r"\b(?:falling\s+in\s+cad|cad|cat[ae]gor\w*)\b", " ", query or "", flags=re.IGNORECASE).strip() or "photo printer"
+            r_intent = "product_specific"
+        elif reason in ("unexpected_category_reset", "comparison_needs_both_models", "repeated_previous_reply") and recent_history:
             _prev_ctx = " ".join(str(t.get("content") or "")[:120] for t in recent_history[-2:])
             _rag_q = f"{query} {_prev_ctx}".strip()
         r_res = route_and_retrieve(_rag_q, intent=r_intent)
@@ -254,10 +258,16 @@ def reconcile_with_rag_llm(
 
     _bad_draft_reasons = ("model_mismatch", "brand_mismatch", "unexpected_category_reset", "misrouted_negated_category", "comparison_needs_both_models", "repeated_previous_reply")
     _prev_txt = "(omitted due to mismatch)" if reason.startswith(_bad_draft_reasons) else draft_reply[:1000]
+    _extra_note = (
+        "Clarify clearly that passport/photo printing belongs to Photo & Instant Print (e.g. Citizen dye-sub or Epson Photo), NOT CAD/Technical (T-Series), and answer with the relevant photo printer from VERIFIED_RAG_FACTS.\n"
+        if reason == "misrouted_negated_category"
+        else ""
+    )
     prompt = (
         f"{_hist_block}"
         f"Customer question: \"{query}\"\n"
-        f"Cross-check note: The previous draft did not directly answer what the customer asked ({reason}).\n\n"
+        f"Cross-check note: The previous draft did not directly answer what the customer asked ({reason}).\n"
+        f"{_extra_note}\n"
         f"VERIFIED_RAG_FACTS:\n{rag_json}\n\n"
         f"PREVIOUS_DRAFT:\n{_prev_txt}\n\n"
         "Instructions:\n"
