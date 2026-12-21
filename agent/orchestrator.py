@@ -229,7 +229,13 @@ def _format_direct_sku_reply(
             hw_name = explicit_hw_model.get("display_name") or explicit_hw_model.get("name") or explicit_hw_model.get("id")
             hw_clause = f" {hw_name} official printer price: {hw_published}."
 
-    return f"{p_name} (SKU: {direct_sku_code}) is listed in our catalogue as {cat}.{price_clause}{hw_clause} Current stock availability is not verified."
+    stock_clause = " Current stock availability is not verified." if re.search(r"\b(?:stock|in\s+stock|available|availability)\b", msg_l) else ""
+    if published:
+        return f"The {p_name} (SKU: {direct_sku_code}) is priced at {published}.{hw_clause}{stock_clause}"
+    return (
+        f"The {p_name} (SKU: {direct_sku_code}) is available in our catalogue on official quotation "
+        f"(contact sales@keplertech.ae or +971 4 323 1008).{hw_clause}{stock_clause}"
+    )
 
 
 

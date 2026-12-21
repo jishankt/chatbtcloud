@@ -30,7 +30,7 @@ _SPECIFIC_ASK_RE = re.compile(
     r"warranty|guarantee|bluetooth|wi-?fi|wireless|usb|ethernet|connectivity|"
     r"postscript|scanner|duplex|nozzles?|cartridges?|ink|finish|matte|glossy|"
     r"luster|lustre|resolution|dpi|mac(?:os)?|windows|driver|voltage|power|watt|"
-    r"cheapest|lowest\s+price|price|cost|how\s+much)\b",
+    r"cheapest|lowest\s+price|price|cost|rate|how\s+much)\b",
     re.IGNORECASE,
 )
 
@@ -67,7 +67,7 @@ _CONCEPT_GROUPS: List[Tuple[str, re.Pattern, re.Pattern]] = [
     ),
     (
         "price_cheapest",
-        re.compile(r"\b(?:cheapest|lowest\s+price|how\s+much|what\s+is\s+the\s+price)\b", re.I),
+        re.compile(r"\b(?:cheapest|lowest\s+price|how\s+much|what\s+is\s+the\s+(?:price|rate)|price|rate)\b", re.I),
         re.compile(r"\b(?:AED\s*[\d,]+|price\s+on\s+request|sales@keplertech\.ae|official\s+(?:commercial\s+)?quot(?:e|ation))\b", re.I),
     ),
     (
@@ -182,9 +182,13 @@ def reconcile_with_rag_llm(
         return draft_reply, False
 
     try:
-        from rag.router import infer_rag_intent, route_and_retrieve
+        from rag.router import extract_sku, infer_rag_intent, route_and_retrieve
         r_intent = "product_specific" if _SPECIFIC_ASK_RE.search(query or "") else infer_rag_intent(query, hint_intent="product_specific")
         r_res = route_and_retrieve(query, intent=r_intent)
+        if not r_res.records and draft_reply:
+            _draft_sku = extract_sku(draft_reply)
+            if _draft_sku:
+                r_res = route_and_retrieve(_draft_sku, intent="product_specific")
         rag_json = json.dumps(
             r_res.records[:3], ensure_ascii=False, separators=(",", ":"), default=str
         )[:3200]
