@@ -26,10 +26,11 @@ _SKIP_PREFIXES = (
 )
 
 _SPECIFIC_ASK_RE = re.compile(
-    r"\b(?:memory|ram|storage|buffer|speed|fast|weight|heavy|dimensions?|size|sizes|"
+    r"\b(?:memory|ram|storage|buffer|speed|fast|fastest|weight|heavy|heaviest|lightest|dimensions?|size|sizes|"
     r"warranty|guarantee|bluetooth|wi-?fi|wireless|usb|ethernet|connectivity|"
     r"postscript|scanner|duplex|nozzles?|cartridges?|ink|finish|matte|glossy|"
-    r"luster|lustre|resolution|dpi|mac(?:os)?|windows|driver|voltage|power|watt)\b",
+    r"luster|lustre|resolution|dpi|mac(?:os)?|windows|driver|voltage|power|watt|"
+    r"cheapest|lowest\s+price|price|cost|how\s+much)\b",
     re.IGNORECASE,
 )
 
@@ -63,6 +64,21 @@ _CONCEPT_GROUPS: List[Tuple[str, re.Pattern, re.Pattern]] = [
         "speed_fastest",
         re.compile(r"\b(?:fastest|high\s*speed|print\s*speed|how\s+fast)\b", re.I),
         re.compile(r"\b(?:\d+(?:\.\d+)?\s*(?:s|secs?|seconds?|ppm|ipm|ips|m²/hr|m2/hr)|prints/hour)\b", re.I),
+    ),
+    (
+        "price_cheapest",
+        re.compile(r"\b(?:cheapest|lowest\s+price|how\s+much|what\s+is\s+the\s+price)\b", re.I),
+        re.compile(r"\b(?:AED\s*[\d,]+|price\s+on\s+request|sales@keplertech\.ae|official\s+(?:commercial\s+)?quot(?:e|ation))\b", re.I),
+    ),
+    (
+        "weight_lightest",
+        re.compile(r"\b(?:weight|lightest|heaviest|how\s+heavy|kg|kilograms?)\b", re.I),
+        re.compile(r"\b(?:\d+(?:\.\d+)?\s*(?:kg|g|lbs?)|weight\s+is\s+not\s+specified|not\s+specified)\b", re.I),
+    ),
+    (
+        "resolution_dpi",
+        re.compile(r"\b(?:dpi|resolution|print\s+resolution)\b", re.I),
+        re.compile(r"\b(?:\d[\d,]*\s*[x×]\s*\d[\d,]*|\d+\s*dpi|not\s+specified)\b", re.I),
     ),
 ]
 

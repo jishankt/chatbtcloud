@@ -8503,8 +8503,8 @@ class Orchestrator:
                 is_llm_generated_turn = True
                 state.last_assistant_response = reply
 
-        # [CROSS-CHECK] Verify reply actually answers what the customer asked; if not, reconcile via RAG+LLM
-        if reply and not is_llm_generated_turn:
+        # [CROSS-CHECK] Verify every non-skip reply actually answers what the customer asked before sending
+        if reply:
             try:
                 from validators.relevance_cross_check import check_query_reply_alignment, reconcile_with_rag_llm
                 _q_raw = nlp_result.get("raw_text") or nlp_result.get("clean_text") or ""

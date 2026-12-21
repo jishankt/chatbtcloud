@@ -189,6 +189,30 @@ def test_relevance_cross_check_catches_mismatches_and_validates():
     assert good_ok
     assert "1,600" in good_txt
 
+    r_price = check_query_reply_alignment(
+        "cheapest citizen photo printer",
+        "We carry Citizen dye-sublimation printers: CZ-01, CX-02, CY-02, CX-02W.",
+        source="qualification:category_prompt",
+    )
+    assert not r_price.ok
+    assert r_price.reason == "missing_requested_concept:price_cheapest"
+
+    r_weight = check_query_reply_alignment(
+        "weight of citizen cz-01",
+        "Citizen CZ-01 prints 4x6 in 18.8 seconds.",
+        source="route:product_spec_attribute",
+    )
+    assert not r_weight.ok
+    assert r_weight.reason == "missing_requested_concept:weight_lightest"
+
+    r_dpi = check_query_reply_alignment(
+        "resolution of sc-t3700e",
+        "Epson SC-T3700E is a 24-inch technical printer.",
+        source="route:model_detail",
+    )
+    assert not r_dpi.ok
+    assert r_dpi.reason == "missing_requested_concept:resolution_dpi"
+
 
 
 
