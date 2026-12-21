@@ -96,6 +96,13 @@ class CrossCheckResult:
     expected_focus: str = ""
 
 
+_MODEL_EXTRACT_RE = re.compile(
+    r"\b(sc-[tpf]\d{3,5}[a-z]{0,2}|wf-[cm]\d{3,5}[a-z]*|am-c\d{3,5}|em-c\d{3,5}|"
+    r"ds-\d{3,5}[a-z]*|cx-?02w?|cy-?02|cz-?01)\b",
+    re.IGNORECASE,
+)
+
+
 def check_query_reply_alignment(query: str, reply: str, source: str = "") -> CrossCheckResult:
     """Checks whether `reply` actually addresses what `query` asked."""
     q = (query or "").strip()
@@ -103,6 +110,26 @@ def check_query_reply_alignment(query: str, reply: str, source: str = "") -> Cro
     src = (source or "").strip()
     if not q or not r or src.startswith(_SKIP_PREFIXES):
         return CrossCheckResult(ok=True)
+
+    ql = q.lower()
+    rl = r.lower()
+
+    # 0a. Explicit brand mismatch (e.g. asked "cheapest citizen..." -> replied with Epson only)
+    if "citizen" in ql and "epson" not in ql and "epson" in rl and "citizen" not in rl:
+        return CrossCheckResult(ok=False, reason="brand_mismatch:expected_citizen", expected_focus="citizen")
+    if "epson" in ql and "citizen" not in ql and "citizen" in rl and "epson" not in rl:
+        return CrossCheckResult(ok=False, reason="brand_mismatch:expected_epson", expected_focus="epson")
+
+    # 0b. Explicit model-code mismatch (e.g. asked "SC-T3700E" -> replied with "SC-T5700D" only)
+    q_models = {m.upper().replace(" ", "") for m in _MODEL_EXTRACT_RE.findall(q)}
+    if q_models:
+        r_models = {m.upper().replace(" ", "") for m in _MODEL_EXTRACT_RE.findall(r)}
+        if r_models and not (q_models & r_models):
+            return CrossCheckResult(
+                ok=False,
+                reason=f"model_mismatch:expected_{','.join(sorted(q_models))}",
+                expected_focus=",".join(sorted(q_models)),
+            )
 
     # 1. Generic spec dump returned for a specific attribute question
     if "Here are the verified specifications" in r and _SPECIFIC_ASK_RE.search(q):
@@ -168,11 +195,12 @@ def reconcile_with_rag_llm(
     if not r_res.records:
         return draft_reply, False
 
+    _prev_txt = "(omitted due to brand/model mismatch)" if reason.startswith(("model_mismatch", "brand_mismatch")) else draft_reply[:1000]
     prompt = (
         f"Customer question: \"{query}\"\n"
         f"Cross-check note: The previous draft did not directly answer what the customer asked ({reason}).\n\n"
         f"VERIFIED_RAG_FACTS:\n{rag_json}\n\n"
-        f"PREVIOUS_DRAFT:\n{draft_reply[:1000]}\n\n"
+        f"PREVIOUS_DRAFT:\n{_prev_txt}\n\n"
         "Instructions:\n"
         "1. Answer ONLY what the customer actually asked, in 1 to 3 clear, natural sentences (plain text, no markdown asterisks).\n"
         "2. Use ONLY facts, model codes, prices, and measurements present in VERIFIED_RAG_FACTS or PREVIOUS_DRAFT.\n"
