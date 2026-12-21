@@ -279,12 +279,14 @@ body {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 16px;
+  padding: 20px 22px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
   scroll-behavior: smooth;
-  background: #ffffff;
+  background-color: #f4f7fb;
+  background-image: radial-gradient(rgba(15, 23, 42, .04) 1px, transparent 1px);
+  background-size: 18px 18px;
 }
 
 .message-row {
@@ -347,12 +349,12 @@ body {
 }
 
 .message-row.bot .message-bubble {
-  background: #f8fafc;
+  background: #ffffff;
   color: #0f172a;
   border: 1px solid #e2e8f0;
   border-top-left-radius: 4px;
   border-left: 3px solid var(--bubble-accent, #10b981);
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
   transition: border-color 0.25s ease, box-shadow 0.2s ease;
 }
 
