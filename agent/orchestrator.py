@@ -7025,7 +7025,8 @@ class Orchestrator:
                     )
                     chips_to_return = ["Epson SC-T3100 Inks", "Citizen CX-02 Media", "Epson SC-P900 Inks", "View Approved Printers"]
                 else:
-                    state.awaiting_field = "printer_model"
+                    state.awaiting_field = "consumable_model"
+                    state.active_route = "consumables"
                     reply_text = "I'd be glad to help check consumable availability and pricing! Which printer or scanner model do you need consumables for?"
                     chips_to_return = ["Epson SC-T3100 Inks", "Citizen CX-02 Media", "Epson SC-P900 Inks"]
 

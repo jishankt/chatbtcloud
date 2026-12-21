@@ -4994,8 +4994,10 @@ class PreClassificationResolver:
                 or getattr(state, "awaiting_field", None) in ("consumables", "consumables_printer", "consumable_model", "printer_for_consumables")
                 or (state.history_turns and any(
                     "need ink" in t.get("content", "").lower()
-                    or "which printer or plotter model do you need consumables" in t.get("content", "").lower()
-                    or "which printer or scanner do you need supplies" in t.get("content", "").lower()
+                    or "need consumables for" in t.get("content", "").lower()
+                    or "need supplies for" in t.get("content", "").lower()
+                    or "genuine inks" in t.get("content", "").lower()
+                    or "maintenance box" in t.get("content", "").lower()
                     for t in state.history_turns[-3:]
                 ))
             )
