@@ -2400,21 +2400,39 @@ class Orchestrator:
                 latency_ms=int((time.time() - start_time) * 1000),
             )
 
-        # ── Citizen 6-inch / Ribbon Rewind Direct Match ──
+        # ── Citizen 6-inch / Ribbon Rewind / Instant Photo Direct Match ──
         is_citizen_6_inch = (
-            bool(re.search(r"\b(?:6\s*inch|6-inch|6\"|6x8|6x4|single\s*roll|single\s*paper\s*roll|ribbon\s*rewind)\b", msg_l))
-            and (state.category == "citizen_photo" or any(k in msg_l for k in ["photo", "printer", "citizen", "citizon"]))
+            bool(re.search(r"\b(?:6\s*inch|6-inch|6\"|6\s*(?:\"|''|″)?\s*[x×]\s*8\s*(?:\"|''|″)?|6\s*(?:\"|''|″)?\s*[x×]\s*4\s*(?:\"|''|″)?|4\s*(?:\"|''|″)?\s*[x×]\s*6\s*(?:\"|''|″)?|single\s*roll|single\s*paper\s*roll|ribbon\s*rewind)\b", msg_l))
+            and (
+                state.category in ("citizen_photo", "photography_large_format", "photo", "photo_printer")
+                or any(k in msg_l for k in ["photo", "printer", "citizen", "citizon", "6x8", "6\"x8", "4x6"])
+            )
         )
-        if is_citizen_6_inch:
+        is_citizen_instant = (
+            bool(re.search(r"\b(?:instant\s+(?:photo\s+)?printer|instent\s+(?:photo\s+)?printer|best\s+instant|photo\s+booth)\b", msg_l))
+            and not re.search(r"\b(?:24|36|44|64)\s*(?:\"|inch|in\b)", msg_l)
+            and not find_mentioned_catalogue_products(normalized_msg)
+        )
+        if is_citizen_6_inch or is_citizen_instant:
             cx02 = catalogue_loader.get_by_id("citizen-cx-02")
+            cy02 = catalogue_loader.get_by_id("citizen-cy-02")
             card = catalogue_filter._format_card(cx02, "citizen_6_inch", state.requirements)
             card["price"] = None
             card["price_formatted"] = None
             card["price_str"] = None
-            reply_text = (
-                "For 6-inch photo printing and single-roll multi-format jobs (6×4″ and 6×8″ without media waste), the **Citizen CX-02** is the premier dye-sublimation photo printer. "
-                "It features unique ribbon rewind technology and compact high-speed operation for event and studio printing."
-            )
+            if is_citizen_instant and not is_citizen_6_inch:
+                reply_text = (
+                    "For instant photo printing, we recommend our **Citizen dye-sublimation photo printers**:\n\n"
+                    "• **Citizen CX-02:** Compact 6-inch printer (4×6″, 5×7″, 6×8″, 6×9″) with ribbon rewind and fast 8.4s 4×6″ output.\n"
+                    "• **Citizen CY-02:** High-capacity 6-inch event printer (up to 700 prints per roll).\n"
+                    "• **Citizen CZ-01:** Ultra-compact 4-inch portable printer (5.8 kg) for 4×4″, 4×6″, and 4.5×8″ prints.\n\n"
+                    "Which print size (4×6″, 6×8″, or 8×12″) do you need?"
+                )
+            else:
+                reply_text = (
+                    "For 6×8″ and 4×6″ photo printing, the **Citizen CX-02** is our premier dye-sublimation photo printer (with **Citizen CY-02** as our high-capacity 700-print/roll alternative). "
+                    "The CX-02 features unique ribbon rewind technology for 6×4″ and 6×8″ from a single roll without media waste, 300 × 600 DPI resolution, and 15.6s speed for 6×8″ prints."
+                )
             state.category = "citizen_photo"
             state.active_product = cx02
             state.active_product_id = "citizen-cx-02"
@@ -2897,6 +2915,30 @@ class Orchestrator:
         # ── EARLY INTERCEPT: Frustration / Negative Feedback ─────────────────
         # When user expresses frustration (e.g. "you are not reading carefully"),
         # acknowledge genuinely, apologise and directly resolve their last question.
+        is_repeat_complaint = bool(re.search(
+            r"\b(?:same\s+answer|sending\s+the\s+same|stop\s+repeating|multiple\s+time)\b",
+            msg_l,
+        ))
+        if is_repeat_complaint:
+            state.active_product = None
+            state.active_product_id = None
+            reply_text = (
+                "I sincerely apologize for repeating the same response. Let me reset and help you directly — "
+                "please share the exact print size or model you're looking for (for example, 4×6″/6×8″ instant event photos or 13″/24″ studio fine art), "
+                "or reach our specialist team at sales@keplertech.ae or +971 4 323 1008."
+            )
+            state.last_assistant_response = reply_text
+            state.increment_turn()
+            return self._build_response(
+                reply=reply_text,
+                source="interceptor:frustration_recovery",
+                product_cards=[],
+                consumable_cards=[],
+                suggested_chips=["4×6″ / 6×8″ Instant Photo", "24″ Studio & Canvas", "Contact Sales Team"],
+                nlp_result=nlp_result, state=state,
+                latency_ms=int((time.time() - start_time) * 1000),
+            )
+
         is_frustration = bool(re.search(
             r"\b(?:you\s+(?:are\s+)?not\s+(?:reading|listening|understanding|paying\s+attention)|"
             r"not\s+(?:reading|listening|answering)|"
@@ -8564,6 +8606,7 @@ class Orchestrator:
                                         product_cards = _ccards
                         except Exception as _sync_exc:
                             logger.debug(f"[CROSS-CHECK] active_product sync skipped: {_sync_exc}")
+                reply = sanitize_llm_reply(reply)
             except Exception as _cc_exc:
                 logger.debug(f"[CROSS-CHECK] skipped: {_cc_exc}")
 

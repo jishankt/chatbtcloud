@@ -259,6 +259,25 @@ def test_relevance_cross_check_catches_mismatches_and_validates():
     assert not r_comp.ok
     assert r_comp.reason == "comparison_needs_both_models"
 
+    from validators.relevance_cross_check import sanitize_llm_reply
+    assert sanitize_llm_reply("This printer offers high quality at an affordable price of .") == "This printer offers high quality."
+
+    r_canon = check_query_reply_alignment(
+        "Which one is better?",
+        "You might want to consider the Canon PIXMA Pro-10S Mark II and Epson SC-P700.",
+        source="recommendation:catalogue_list",
+    )
+    assert not r_canon.ok
+    assert r_canon.reason == "unverified_brand_hallucination"
+
+    r_rep = check_query_reply_alignment(
+        "Why you sending the same answer in mutiple time",
+        "The Epson SureColor SC-P8500D is not suitable for 6x8 photos.",
+        source="unified:answer",
+    )
+    assert not r_rep.ok
+    assert r_rep.reason == "repetition_complaint_needs_apology"
+
 
 
 

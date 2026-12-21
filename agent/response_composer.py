@@ -643,7 +643,7 @@ class ResponseComposer:
             return False
 
         # 1. Competitor brand guard (allow only if already present in original_reply)
-        for brand in ("hp", "canon", "xerox", "brother", "kyocera", "ricoh"):
+        for brand in ("hp", "canon", "pixma", "designjet", "xerox", "brother", "kyocera", "ricoh", "fujifilm", "konica", "lexmark"):
             if re.search(rf"\b{brand}\b", cand_l) and not re.search(rf"\b{brand}\b", orig_l):
                 return False
 
@@ -819,6 +819,8 @@ class ResponseComposer:
                     flags=re.IGNORECASE,
                 ).strip()
                 comp = re.sub(r"^\s*---+\s*\n+", "", comp).strip()
+                from validators.relevance_cross_check import sanitize_llm_reply
+                comp = sanitize_llm_reply(comp)
                 if comp and self._preserves_verified_facts(reply, comp):
                     return comp, True
                 logger.info("Naturalized reply failed fact-preservation check; falling back to verified draft.")

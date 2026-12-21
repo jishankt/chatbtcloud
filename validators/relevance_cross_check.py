@@ -103,6 +103,26 @@ _MODEL_EXTRACT_RE = re.compile(
     re.IGNORECASE,
 )
 
+_UNVERIFIED_BRAND_RE = re.compile(
+    r"\b(?:canon|pixma|hp|hewlett[\s\-]packard|designjet|brother|xerox|ricoh|kyocera|fujifilm|konica|lexmark)\b",
+    re.IGNORECASE,
+)
+
+_DANGLING_PRICE_RE = re.compile(
+    r"(?:,\s*|\s+)(?:at\s+an\s+affordable\s+price\s+of|for\s+a\s+price\s+of|priced\s+at|for\s+AED|starting\s+at)\s*(?=[.,;:]|$)",
+    re.IGNORECASE,
+)
+
+
+def sanitize_llm_reply(text: str) -> str:
+    """Removes empty-price dangling fragments and excess punctuation from LLM replies."""
+    if not text:
+        return text
+    cleaned = _DANGLING_PRICE_RE.sub("", text)
+    cleaned = re.sub(r"\s+([.,;:])", r"\1", cleaned)
+    cleaned = re.sub(r"\.\s*\.", ".", cleaned)
+    return cleaned.strip()
+
 
 def check_query_reply_alignment(
     query: str,
@@ -141,6 +161,20 @@ def check_query_reply_alignment(
             return CrossCheckResult(ok=False, reason="comparison_needs_both_models", expected_focus="comparison")
     if prev_bot_reply and r == prev_bot_reply.strip() and len(r) > 40:
         return CrossCheckResult(ok=False, reason="repeated_previous_reply", expected_focus="followup")
+
+    # -1d. Repetition complaint ("Why you sending the same answer in mutiple time")
+    if re.search(r"\b(?:same\s+answer|sending\s+the\s+same|stop\s+repeating|multiple\s+time)\b", ql):
+        if "apologize" not in rl and "sorry" not in rl and "sales@keplertech.ae" not in rl:
+            return CrossCheckResult(ok=False, reason="repetition_complaint_needs_apology", expected_focus="apology_and_clarify")
+        return CrossCheckResult(ok=True)
+
+    # -1e. Off-catalogue competitor brand hallucination (e.g. Canon, HP, Brother, Xerox)
+    if (
+        _UNVERIFIED_BRAND_RE.search(r)
+        and not _UNVERIFIED_BRAND_RE.search(q)
+        and not src.startswith(("route:competitor_refusal", "guardrail:"))
+    ):
+        return CrossCheckResult(ok=False, reason="unverified_brand_hallucination", expected_focus="kepler_catalogue_only")
 
     # 0a. Explicit brand mismatch (e.g. asked "cheapest citizen..." -> replied with Epson only)
     if "citizen" in ql and "epson" not in ql and "epson" in rl and "citizen" not in rl:
@@ -207,6 +241,14 @@ def reconcile_with_rag_llm(
     Re-answers `query` using verified RAG facts + LLM when cross-check detects a mismatch,
     and validates the generated output against RAG facts before returning.
     """
+    if reason == "repetition_complaint_needs_apology":
+        return (
+            "I sincerely apologize for repeating the same response. Let me reset and help you directly — "
+            "please share the exact print size or model you're looking for (for example, 4×6″/6×8″ instant event photos or 13″/24″ studio fine art), "
+            "or reach our specialist team at sales@keplertech.ae or +971 4 323 1008.",
+            True,
+        )
+
     if not ollama_client:
         return draft_reply, False
 
@@ -272,7 +314,7 @@ def reconcile_with_rag_llm(
         f"PREVIOUS_DRAFT:\n{_prev_txt}\n\n"
         "Instructions:\n"
         "1. Answer ONLY what the customer actually asked, in 1 to 3 clear, natural sentences (plain text, no markdown asterisks).\n"
-        "2. Use ONLY facts, model codes, prices, and measurements present in VERIFIED_RAG_FACTS or PREVIOUS_DRAFT.\n"
+        "2. Use ONLY facts, model codes, prices, and measurements present in VERIFIED_RAG_FACTS or PREVIOUS_DRAFT. Never mention non-Kepler brands (such as Canon, HP, Brother, Xerox, or Ricoh), and never mention a price if price is null or missing.\n"
         "3. If the specific detail the customer asked for is missing from VERIFIED_RAG_FACTS, state plainly that it is not specified in our official catalogue. Do NOT add generic 'feel free to contact us at sales@keplertech.ae' lines when you already answered the question.\n"
         "4. When comparing models for speed/price/weight, pick the true best match (e.g. fastest print speed in seconds) from VERIFIED_RAG_FACTS.\n"
         "5. Return ONLY the customer-facing reply."
@@ -295,6 +337,10 @@ def reconcile_with_rag_llm(
             return draft_reply, False
 
         cand = re.sub(r"\*\*([^*]+)\*\*", r"\1", cand).strip()
+        cand = sanitize_llm_reply(cand)
+        if _UNVERIFIED_BRAND_RE.search(cand) and not _UNVERIFIED_BRAND_RE.search(rag_json):
+            logger.warning("[CROSS-CHECK] LLM candidate mentioned unverified competitor brand; rejecting.")
+            return draft_reply, False
         if not _numbers_grounded(cand, rag_json + "\n" + (draft_reply or "")):
             logger.warning("[CROSS-CHECK] LLM candidate failed numeric grounding check; keeping safe draft.")
             return draft_reply, False
