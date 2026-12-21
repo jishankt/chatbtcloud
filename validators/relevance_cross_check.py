@@ -189,9 +189,15 @@ def reconcile_with_rag_llm(
             _draft_sku = extract_sku(draft_reply)
             if _draft_sku:
                 r_res = route_and_retrieve(_draft_sku, intent="product_specific")
+        records_for_prompt = list(r_res.records[:3])
+        if not extract_sku(query or "") and any(b in (query or "").lower() for b in ("citizen", "epson")):
+            from rag.hierarchical_retriever import hierarchical_retriever
+            t2 = hierarchical_retriever.tier2(query)
+            if t2:
+                records_for_prompt = list(t2[:1]) + records_for_prompt[:2]
         rag_json = json.dumps(
-            r_res.records[:3], ensure_ascii=False, separators=(",", ":"), default=str
-        )[:3200]
+            records_for_prompt, ensure_ascii=False, separators=(",", ":"), default=str
+        )[:3400]
     except Exception as exc:
         logger.debug(f"[CROSS-CHECK] RAG retrieval failed: {exc}")
         return draft_reply, False
@@ -208,7 +214,7 @@ def reconcile_with_rag_llm(
         "Instructions:\n"
         "1. Answer ONLY what the customer actually asked, in 1 to 3 clear, natural sentences (plain text, no markdown asterisks).\n"
         "2. Use ONLY facts, model codes, prices, and measurements present in VERIFIED_RAG_FACTS or PREVIOUS_DRAFT.\n"
-        "3. If the specific detail the customer asked for is NOT in VERIFIED_RAG_FACTS, state plainly that it is not specified in our official catalogue and invite them to contact sales@keplertech.ae or +971 4 323 1008.\n"
+        "3. ONLY if the specific detail the customer asked for is completely missing from VERIFIED_RAG_FACTS, state plainly that it is not specified in our official catalogue and invite them to contact sales@keplertech.ae or +971 4 323 1008. When you CAN answer from VERIFIED_RAG_FACTS, do NOT tell them to contact sales@keplertech.ae.\n"
         "4. Return ONLY the customer-facing reply."
     )
 
