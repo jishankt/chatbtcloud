@@ -532,7 +532,7 @@ class Orchestrator:
                 history = state_manager.get_history(session_id)
             except Exception:
                 history = state.history_turns if hasattr(state, "history_turns") else []
-        _turn_start_prev_bot_reply = getattr(state, "last_assistant_response", "") or ""
+        state._turn_start_prev_bot_reply = getattr(state, "last_assistant_response", "") or ""
         start_time = time.time()
         if not getattr(state, "customer_name", None) and raw_message:
             _nm = re.search(r"\b(?:my\s+name\s+is|i\s+am|i'm|im|this\s+is)\s+([A-Za-z]{2,20})\b", raw_message, re.I)
@@ -8574,9 +8574,10 @@ class Orchestrator:
         # [CROSS-CHECK] Verify every non-skip reply actually answers what the customer asked before sending
         if reply:
             try:
-                from validators.relevance_cross_check import check_query_reply_alignment, reconcile_with_rag_llm
+                from validators.relevance_cross_check import check_query_reply_alignment, reconcile_with_rag_llm, sanitize_llm_reply
                 _q_raw = nlp_result.get("raw_text") or nlp_result.get("clean_text") or ""
-                _chk = check_query_reply_alignment(_q_raw, reply, source=source, prev_bot_reply=_turn_start_prev_bot_reply)
+                _prev_bot_for_cc = getattr(state, "_turn_start_prev_bot_reply", "") or ""
+                _chk = check_query_reply_alignment(_q_raw, reply, source=source, prev_bot_reply=_prev_bot_for_cc)
                 if not _chk.ok:
                     logger.info(f"[CROSS-CHECK] Mismatch detected on source={source}: {_chk.reason}")
                     _oc = getattr(self.response_composer, "ollama_client", None)
@@ -8608,7 +8609,7 @@ class Orchestrator:
                             logger.debug(f"[CROSS-CHECK] active_product sync skipped: {_sync_exc}")
                 reply = sanitize_llm_reply(reply)
             except Exception as _cc_exc:
-                logger.debug(f"[CROSS-CHECK] skipped: {_cc_exc}")
+                logger.warning(f"[CROSS-CHECK] skipped: {_cc_exc}")
 
         # [QUALITY] Response Guardrails: strip leaked tool_call tags, reject undeclared tools, guarantee non-empty reply
         if reply and "<tool_call>" in reply:
