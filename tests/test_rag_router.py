@@ -235,6 +235,30 @@ def test_relevance_cross_check_catches_mismatches_and_validates():
     assert "RECENT_CONVERSATION:" in captured_prompts[0]
     assert "tell me about SC-T7700DL" in captured_prompts[0]
 
+    r_reset = check_query_reply_alignment(
+        'But i need mazimum width of 24"',
+        "Please select your application. Office, CAD, Photo...",
+        source="unified:clarify",
+    )
+    assert not r_reset.ok
+    assert r_reset.reason == "unexpected_category_reset"
+
+    r_neg = check_query_reply_alignment(
+        "What do you feel, the passports size photos falling in cad catagory??",
+        "Kepler Tech supplies the Epson SureColor T-Series for CAD.",
+        source="route:cad",
+    )
+    assert not r_neg.ok
+    assert r_neg.reason == "misrouted_negated_category"
+
+    r_comp = check_query_reply_alignment(
+        "Which one is better?",
+        "The Citizen CX-02 features verified print speeds: 8.4s.",
+        source="route:product_spec_attribute",
+    )
+    assert not r_comp.ok
+    assert r_comp.reason == "comparison_needs_both_models"
+
 
 
 

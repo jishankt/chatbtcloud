@@ -103,7 +103,12 @@ _MODEL_EXTRACT_RE = re.compile(
 )
 
 
-def check_query_reply_alignment(query: str, reply: str, source: str = "") -> CrossCheckResult:
+def check_query_reply_alignment(
+    query: str,
+    reply: str,
+    source: str = "",
+    prev_bot_reply: str = "",
+) -> CrossCheckResult:
     """Checks whether `reply` actually addresses what `query` asked."""
     q = (query or "").strip()
     r = (reply or "").strip()
@@ -113,6 +118,28 @@ def check_query_reply_alignment(query: str, reply: str, source: str = "") -> Cro
 
     ql = q.lower()
     rl = r.lower()
+
+    # -1a. Unexpected application/category reset on a constraint or photo follow-up
+    if (
+        ("please select your application" in rl or "what type of printing solution are you looking for" in rl)
+        and re.search(r"\b(?:width|inch|canvas|studio|passport|headshot|photo|better|which\s+one)\b|\d+\s*(?:\"|in\b|inch)", ql)
+    ):
+        return CrossCheckResult(ok=False, reason="unexpected_category_reset", expected_focus="context_followup")
+
+    # -1b. Questioned / negated CAD keyword hijacked into CAD T-Series answer
+    if (
+        re.search(r"\b(?:falling\s+in\s+cad|why\s+cad|not\s+cad|in\s+cad\s+cat[ae]gor)\b", ql)
+        and "t-series" in rl
+    ):
+        return CrossCheckResult(ok=False, reason="misrouted_negated_category", expected_focus="photo_clarification")
+
+    # -1c. "Which one is better?" / repeat-reply check
+    if re.search(r"\b(?:which\s+(?:one\s+)?is\s+better|which\s+should\s+i\s+(?:choose|pick|buy)|why\s+(?:did\s+you|you)\s+suggest)\b", ql):
+        r_models = {m.upper().replace(" ", "") for m in _MODEL_EXTRACT_RE.findall(r)}
+        if len(r_models) < 2:
+            return CrossCheckResult(ok=False, reason="comparison_needs_both_models", expected_focus="comparison")
+    if prev_bot_reply and r == prev_bot_reply.strip() and len(r) > 40:
+        return CrossCheckResult(ok=False, reason="repeated_previous_reply", expected_focus="followup")
 
     # 0a. Explicit brand mismatch (e.g. asked "cheapest citizen..." -> replied with Epson only)
     if "citizen" in ql and "epson" not in ql and "epson" in rl and "citizen" not in rl:
@@ -184,8 +211,12 @@ def reconcile_with_rag_llm(
 
     try:
         from rag.router import extract_sku, infer_rag_intent, route_and_retrieve
-        r_intent = "product_specific" if _SPECIFIC_ASK_RE.search(query or "") else infer_rag_intent(query, hint_intent="product_specific")
-        r_res = route_and_retrieve(query, intent=r_intent)
+        r_intent = "product_specific" if (_SPECIFIC_ASK_RE.search(query or "") or reason in ("unexpected_category_reset", "comparison_needs_both_models")) else infer_rag_intent(query, hint_intent="product_specific")
+        _rag_q = query
+        if reason in ("unexpected_category_reset", "comparison_needs_both_models", "repeated_previous_reply") and recent_history:
+            _prev_ctx = " ".join(str(t.get("content") or "")[:120] for t in recent_history[-2:])
+            _rag_q = f"{query} {_prev_ctx}".strip()
+        r_res = route_and_retrieve(_rag_q, intent=r_intent)
         if not r_res.records and draft_reply:
             _draft_sku = extract_sku(draft_reply)
             if _draft_sku:
@@ -221,7 +252,8 @@ def reconcile_with_rag_llm(
             _hist_lines.append(f"{_role}: {_txt}")
     _hist_block = ("RECENT_CONVERSATION:\n" + "\n".join(_hist_lines) + "\n\n") if _hist_lines else ""
 
-    _prev_txt = "(omitted due to brand/model mismatch)" if reason.startswith(("model_mismatch", "brand_mismatch")) else draft_reply[:1000]
+    _bad_draft_reasons = ("model_mismatch", "brand_mismatch", "unexpected_category_reset", "misrouted_negated_category", "comparison_needs_both_models", "repeated_previous_reply")
+    _prev_txt = "(omitted due to mismatch)" if reason.startswith(_bad_draft_reasons) else draft_reply[:1000]
     prompt = (
         f"{_hist_block}"
         f"Customer question: \"{query}\"\n"

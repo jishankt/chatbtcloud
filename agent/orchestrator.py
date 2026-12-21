@@ -535,8 +535,18 @@ class Orchestrator:
         start_time = time.time()
         if not getattr(state, "customer_name", None) and raw_message:
             _nm = re.search(r"\b(?:my\s+name\s+is|i\s+am|i'm|im|this\s+is)\s+([A-Za-z]{2,20})\b", raw_message, re.I)
-            if _nm and _nm.group(1).lower() not in {"looking", "interested", "starting", "running", "planning", "printing", "asking", "here", "back", "good", "fine", "sure", "ready", "a", "an", "the", "just", "trying"}:
-                state.customer_name = _nm.group(1).title()
+            _non_names = {
+                "looking", "seeking", "searching", "wondering", "interested", "starting", "running",
+                "planning", "printing", "asking", "trying", "buying", "needing", "wanting",
+                "checking", "using", "working", "opening", "starting", "here", "back", "good",
+                "fine", "sure", "ready", "curious", "confused", "sorry", "glad", "happy",
+                "new", "from", "not", "also", "only", "still", "actually", "a", "an", "the", "just",
+            }
+            if _nm:
+                _cand_n = _nm.group(1).lower()
+                _is_explicit_name = bool(re.search(r"\b(?:my\s+name\s+is|this\s+is)\b", _nm.group(0), re.I))
+                if _cand_n not in _non_names and (_is_explicit_name or not _cand_n.endswith("ing")):
+                    state.customer_name = _nm.group(1).title()
 
         # ── Execution Trace Initialization (n8n-style Observability) ──────
         from persistence.trace_repository import trace_repository
@@ -844,7 +854,15 @@ class Orchestrator:
                 }
                 _raw_tcat = getattr(turn_und, "target_category", None)
                 _norm_tcat = _cat_alias.get(str(_raw_tcat), _raw_tcat) if _raw_tcat and _raw_tcat != "none" else None
-                if _norm_tcat and state.category and _norm_tcat != state.category and not getattr(turn_und, "entity_mentions", None):
+                _has_explicit_new_domain = bool(re.search(
+                    r"\b(?:office|cad|autocad|blueprint|gis|scanner|sublimation|t-?shirt|mug|apparel|photo\s*booth|switch\s+to|instead)\b",
+                    raw_message, re.I,
+                ))
+                _is_constraint_followup = bool(re.search(
+                    r"\b(?:width|size|inch(?:es)?|mm|cm|smaller|larger|wider|cheaper|faster|max(?:imum)?|mazimum|min(?:imum)?|upto|up\s+to)\b|\d+\s*(?:\"|in\b|inch)",
+                    raw_message, re.I,
+                )) and not _has_explicit_new_domain
+                if _norm_tcat and state.category and _norm_tcat != state.category and not getattr(turn_und, "entity_mentions", None) and not _is_constraint_followup:
                     state.reset_category(_norm_tcat)
                     state.active_product = None
                     state.active_product_id = None
@@ -8515,7 +8533,8 @@ class Orchestrator:
             try:
                 from validators.relevance_cross_check import check_query_reply_alignment, reconcile_with_rag_llm
                 _q_raw = nlp_result.get("raw_text") or nlp_result.get("clean_text") or ""
-                _chk = check_query_reply_alignment(_q_raw, reply, source=source)
+                _prev_bot = getattr(state, "last_assistant_response", "") or ""
+                _chk = check_query_reply_alignment(_q_raw, reply, source=source, prev_bot_reply=_prev_bot)
                 if not _chk.ok:
                     logger.info(f"[CROSS-CHECK] Mismatch detected on source={source}: {_chk.reason}")
                     _oc = getattr(self.response_composer, "ollama_client", None)
