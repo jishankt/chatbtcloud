@@ -365,9 +365,16 @@ def live_desk_sessions():
                 (limit,)
             ).fetchall()
 
+        _TEST_PREFIXES = (
+            "scen-", "dbreplay-", "cont-", "e2e-", "chk", "cc-", "cit-",
+            "mem-", "cart-", "rag-", "fix-", "dbg-", "give-", "rate-",
+            "f100-", "jishan-", "r4_", "r4-",
+        )
         queue = []
         for r in rows:
             sid = r["session_id"]
+            if sid.startswith(_TEST_PREFIXES):
+                continue
             try:
                 state_dict = json.loads(r["state_json"])
                 history = json.loads(r["history_json"])
@@ -428,11 +435,12 @@ def live_desk_sessions():
                 "last_sender": last_sender,
                 "turns": len(history),
                 "updated": r["updated"],
+                "updated_ts": float(r["updated_ts"] or 0),
                 "active_product": state_dict.get("active_product_id") or (state_dict.get("active_product") or {}).get("display_name"),
             })
 
-        # Sort by priority (1=attention, 2=agent, 3=ai) then most recent
-        queue.sort(key=lambda x: (x["priority"], -(time.time())))
+        # Sort by attention first (priority==1), then most recently active (updated_ts DESC)
+        queue.sort(key=lambda x: (0 if x["priority"] == 1 else 1, -x["updated_ts"]))
 
         return jsonify({
             "success": True,
