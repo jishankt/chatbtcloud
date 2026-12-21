@@ -504,26 +504,35 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Progressive typing status updates
   let typingProgressTimer = null;
+  function isProductFetchingQuery(text) {
+    return /\b(?:printer|printers|plotter|plotters|scanner|scanners|epson|citizen|model|models|product|products|recommend|suggest|which|compare|difference|best|price|cost|spec|specs|speed|memory|cartridge|ink|toner|ribbon|media|paper|roll|booth|photo|cad|office|a3|a4|sc-|wf-|am-|em-|ds-|cx-|cy-|cz-)\b/i.test(text || '');
+  }
+
   function startTypingProgressUpdates() {
     if (typingProgressTimer) clearInterval(typingProgressTimer);
+    const combinedText = (unansweredUserMessages || []).join(' ');
+    const isProduct = isProductFetchingQuery(combinedText);
+    const initialText = isProduct ? 'Identifying product...' : 'Sales agent is typing...';
+
+    const statusEl = document.getElementById('typingStatusText');
+    if (statusEl) {
+      statusEl.style.display = 'block';
+      statusEl.textContent = initialText;
+      scrollToBottom();
+    }
+
     let elapsed = 0;
     typingProgressTimer = setInterval(() => {
       elapsed += 1;
-      const statusEl = document.getElementById('typingStatusText');
-      if (statusEl) {
-        if (elapsed >= 2 && elapsed < 7) {
-          statusEl.style.display = 'block';
-          statusEl.textContent = 'Sales agent is typing...';
-          scrollToBottom();
-        } else if (elapsed >= 7 && elapsed < 15) {
-          statusEl.style.display = 'block';
-          statusEl.textContent = 'Identifying best product for you...';
-          scrollToBottom();
-        } else if (elapsed >= 15) {
-          statusEl.style.display = 'block';
-          statusEl.textContent = 'Preparing your answer...';
-          scrollToBottom();
+      const el = document.getElementById('typingStatusText');
+      if (el) {
+        el.style.display = 'block';
+        if (isProduct && elapsed >= 12) {
+          el.textContent = 'Sales agent is typing...';
+        } else {
+          el.textContent = initialText;
         }
+        scrollToBottom();
       }
     }, 1000);
   }
