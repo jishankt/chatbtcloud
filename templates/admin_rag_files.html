@@ -7,14 +7,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f4f7fb;
+      --bg: #f5f6fa;
       --surface: #ffffff;
-      --surface2: #f1f5f9;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
-      --accent: #2563eb;
-      --accent2: #059669;
+      --surface2: #f3f4f6;
+      --border: #eaecef;
+      --text: #111827;
+      --muted: #6b7280;
+      --accent: #1d63ed;
+      --accent2: #10b981;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -80,10 +80,10 @@
       border-color: var(--border);
     }
     .file-item.active {
-      background: linear-gradient(135deg, #2563eb, #4f46e5);
-      border-color: transparent;
+      background: #1d63ed;
+      border-color: #1d63ed;
       color: #ffffff;
-      box-shadow: 0 6px 16px rgba(37, 99, 235, .25);
+      box-shadow: 0 4px 12px rgba(29, 99, 237, .24);
     }
     .file-item.active .file-item-meta { color: rgba(255, 255, 255, .82); }
     .file-item-title {
@@ -194,6 +194,13 @@
 <body>
   <aside class="sidebar">
     <div class="sidebar-header">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+        <img src="/static/images/kepler_logo.png" alt="Kepler Tech" style="width:32px;height:32px;object-fit:contain;border-radius:8px;background:#fff;padding:2px;border:1px solid var(--border);" />
+        <div>
+          <div style="font-weight:800;font-size:15px;color:var(--accent);line-height:1.1;">Kepler Tech</div>
+          <div style="font-size:11px;color:var(--muted);">RAG Knowledge Viewer</div>
+        </div>
+      </div>
       <a class="back-link" href="/admin">← Back to Admin Dashboard</a>
       <h1>RAG Knowledge Text Files</h1>
       <p>Inspect every RAG tier, catalogue, and telemetry log as readable plain text.</p>
