@@ -8532,18 +8532,19 @@ class Orchestrator:
                         is_llm_generated_turn = True
                         state.last_assistant_response = reply
                         try:
+                            from catalog.alias_index import alias_index
                             _m = alias_index.resolve(_fixed_reply)
                             _cand = _m.product if (_m and _m.is_exact and _m.product) else (_m.candidates[0] if (_m and _m.candidates) else None)
                             if _cand and isinstance(_cand, dict):
                                 state.active_product = _cand
                                 state.active_product_id = _cand.get("id")
                                 if not product_cards:
-                                    from catalog.catalogue_filter import catalogue_filter
-                                    _card = catalogue_filter._format_card(_cand, _cand.get("subcategory"), {})
-                                    if _card:
-                                        product_cards = [_card]
-                        except Exception:
-                            pass
+                                    from catalog.catalogue_resolver import build_model_detail_response
+                                    _, _ccards = build_model_detail_response(_cand)
+                                    if _ccards:
+                                        product_cards = _ccards
+                        except Exception as _sync_exc:
+                            logger.debug(f"[CROSS-CHECK] active_product sync skipped: {_sync_exc}")
             except Exception as _cc_exc:
                 logger.debug(f"[CROSS-CHECK] skipped: {_cc_exc}")
 
