@@ -343,6 +343,13 @@ def reconcile_with_rag_llm(
             return draft_reply, False
         if not _numbers_grounded(cand, rag_json + "\n" + (draft_reply or "")):
             logger.warning("[CROSS-CHECK] LLM candidate failed numeric grounding check; keeping safe draft.")
+            if reason == "misrouted_negated_category":
+                return (
+                    "Passport and studio photo printing belongs to our Photo & Instant Print category "
+                    "(such as Citizen CZ-01 / CX-02 for instant prints or Epson SureColor SC-P700 for studio A3+ prints), "
+                    "not Technical CAD (T-Series). Which print size do you need?",
+                    True,
+                )
             return draft_reply, False
 
         logger.info(f"[CROSS-CHECK] Reconciled mismatch ({reason}) via RAG+LLM.")

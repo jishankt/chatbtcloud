@@ -532,6 +532,7 @@ class Orchestrator:
                 history = state_manager.get_history(session_id)
             except Exception:
                 history = state.history_turns if hasattr(state, "history_turns") else []
+        _turn_start_prev_bot_reply = getattr(state, "last_assistant_response", "") or ""
         start_time = time.time()
         if not getattr(state, "customer_name", None) and raw_message:
             _nm = re.search(r"\b(?:my\s+name\s+is|i\s+am|i'm|im|this\s+is)\s+([A-Za-z]{2,20})\b", raw_message, re.I)
@@ -8555,7 +8556,6 @@ class Orchestrator:
         ) or (
             LLM_NATURALIZE_DETERMINISTIC and _allow_llm_polish
         )
-        _prev_bot_before_nat = getattr(state, "last_assistant_response", "") or ""
         if _rag_llm_route and not is_llm_generated_turn and reply and len(reply.strip()) > 30 and reply != STATIC_SAFE_REFUSAL:
             raw_in = nlp_result.get("raw_text") or nlp_result.get("clean_text") or ""
             from config import LLM_EXTENDED_TIMEOUT
@@ -8576,7 +8576,7 @@ class Orchestrator:
             try:
                 from validators.relevance_cross_check import check_query_reply_alignment, reconcile_with_rag_llm
                 _q_raw = nlp_result.get("raw_text") or nlp_result.get("clean_text") or ""
-                _chk = check_query_reply_alignment(_q_raw, reply, source=source, prev_bot_reply=_prev_bot_before_nat)
+                _chk = check_query_reply_alignment(_q_raw, reply, source=source, prev_bot_reply=_turn_start_prev_bot_reply)
                 if not _chk.ok:
                     logger.info(f"[CROSS-CHECK] Mismatch detected on source={source}: {_chk.reason}")
                     _oc = getattr(self.response_composer, "ollama_client", None)
