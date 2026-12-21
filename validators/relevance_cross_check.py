@@ -59,6 +59,11 @@ _CONCEPT_GROUPS: List[Tuple[str, re.Pattern, re.Pattern]] = [
         re.compile(r"\b(?:nozzle|nozzles)\b", re.I),
         re.compile(r"\b(?:nozzle|nozzles|not\s+specified)\b", re.I),
     ),
+    (
+        "speed_fastest",
+        re.compile(r"\b(?:fastest|high\s*speed|print\s*speed|how\s+fast)\b", re.I),
+        re.compile(r"\b(?:\d+(?:\.\d+)?\s*(?:s|secs?|seconds?|ppm|ipm|ips|m²/hr|m2/hr)|prints/hour)\b", re.I),
+    ),
 ]
 
 _PRICE_NUM_RE = re.compile(r"\bAED\s*([\d,]+(?:\.\d+)?)", re.I)
@@ -135,7 +140,7 @@ def reconcile_with_rag_llm(
 
     try:
         from rag.router import infer_rag_intent, route_and_retrieve
-        r_intent = infer_rag_intent(query, hint_intent="product_specific")
+        r_intent = "product_specific" if _SPECIFIC_ASK_RE.search(query or "") else infer_rag_intent(query, hint_intent="product_specific")
         r_res = route_and_retrieve(query, intent=r_intent)
         rag_json = json.dumps(
             r_res.records[:3], ensure_ascii=False, separators=(",", ":"), default=str

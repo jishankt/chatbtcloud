@@ -2882,7 +2882,11 @@ class PreClassificationResolver:
             r"\b(?:4[\s-]*(?:inch|in|\")|4x6|4\s*x\s*6|6[\s-]*(?:inch|in|\")|6x8|6\s*x\s*8|8[\s-]*(?:inch|in|\")|8x10|8\s*x\s*10|8x12|8\s*x\s*12|cz01|cz-01|cx02|cx-02|cy02|cy-02|cx02w|cx-02w)\b",
             msg_l
         ))
-        if not has_specific_cit_format_or_model and (
+        _is_specific_cit_q = bool(re.search(
+            r"\b(?:fastest|high\s*speed|speed|cheapest|lowest|price|cost|lightest|weight|heaviest|compare|difference|specs?|resolution|dpi|memory|warranty|capacity|which)\b",
+            msg_l,
+        ))
+        if not has_specific_cit_format_or_model and not _is_specific_cit_q and (
             re.search(r"\b(?:do\s+you\s+(?:have|sell|carry|deal\s+in)\s+)?(?:citizen\s*(?:photo\s*booth|event\s*photo|dye\s*sublimation|photo)?\s*printers?)\b", msg_l)
             or re.search(r"^\s*(?:(?:citizen\s+)?photo\s*booth(?:\s*/\s*events)?|events?|instant\s*photo|citizen)\s*$", msg_l)
         ):
@@ -3207,7 +3211,11 @@ class PreClassificationResolver:
             )
 
         # Handle reply to photo_branch ("i want citizen" / "instant vent" / "6 inch" / "epson")
-        if getattr(state, "awaiting_field", None) == "photo_branch":
+        _is_specific_photo_q = bool(re.search(
+            r"\b(?:fastest|high\s*speed|speed|cheapest|lowest|price|cost|lightest|weight|heaviest|compare|difference|specs?|resolution|dpi|memory|warranty|capacity)\b",
+            msg_l,
+        ))
+        if getattr(state, "awaiting_field", None) == "photo_branch" and not _is_specific_photo_q:
             if re.search(r"\b(?:4x6|6x8|8x10|8x12|4\.5x8|[468]\s*(?:inch|in|\"))\b", msg_l) or msg_l in ("4 inch", "6 inch", "8 inch", "4", "6", "8"):
                 state.awaiting_field = "citizen_format"
                 state.category = "citizen_photo"
@@ -4446,7 +4454,7 @@ class PreClassificationResolver:
             )
 
         # ── (b.4a) BROAD CITIZEN PRINTER INQUIRY ──────────────────────────────
-        if re.search(r"\b(?:i\s+(?:need|want|look(?:ing)?\s+for)\s+(?:a\s+)?citizen\s+printers?|citizen\s+printers?|citizen\s+photo\s+printers?|citizen\s+photo\s+booth|do\s+you\s+(?:have|sell)\s+citizen)\b", msg_l) and not any(w in msg_l for w in ["ribbon", "paper", "ink", "roll", "media", "clean", "bag"]):
+        if not _is_specific_cit_q and re.search(r"\b(?:i\s+(?:need|want|look(?:ing)?\s+for)\s+(?:a\s+)?citizen\s+printers?|citizen\s+printers?|citizen\s+photo\s+printers?|citizen\s+photo\s+booth|do\s+you\s+(?:have|sell)\s+citizen)\b", msg_l) and not any(w in msg_l for w in ["ribbon", "paper", "ink", "roll", "media", "clean", "bag"]):
             reply_text = (
                 "Kepler Tech is the authorized distributor for **Citizen dye-sublimation photo printers**, "
                 "the global standard for instant event photography, photo booths, and retail kiosks:\n\n"
