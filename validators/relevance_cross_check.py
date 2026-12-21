@@ -154,6 +154,14 @@ def check_query_reply_alignment(
     ):
         return CrossCheckResult(ok=False, reason="misrouted_negated_category", expected_focus="photo_clarification")
 
+    # -1e. Off-catalogue competitor brand hallucination (e.g. Canon, HP, Brother, Xerox)
+    if (
+        _UNVERIFIED_BRAND_RE.search(r)
+        and not _UNVERIFIED_BRAND_RE.search(q)
+        and not src.startswith(("route:competitor_refusal", "guardrail:"))
+    ):
+        return CrossCheckResult(ok=False, reason="unverified_brand_hallucination", expected_focus="kepler_catalogue_only")
+
     # -1c. "Which one is better?" / repeat-reply check
     if re.search(r"\b(?:which\s+(?:one\s+)?is\s+better|which\s+should\s+i\s+(?:choose|pick|buy)|why\s+(?:did\s+you|you)\s+suggest)\b", ql):
         r_models = {m.upper().replace(" ", "") for m in _MODEL_EXTRACT_RE.findall(r)}
@@ -167,14 +175,6 @@ def check_query_reply_alignment(
         if "apologize" not in rl and "sorry" not in rl and "sales@keplertech.ae" not in rl:
             return CrossCheckResult(ok=False, reason="repetition_complaint_needs_apology", expected_focus="apology_and_clarify")
         return CrossCheckResult(ok=True)
-
-    # -1e. Off-catalogue competitor brand hallucination (e.g. Canon, HP, Brother, Xerox)
-    if (
-        _UNVERIFIED_BRAND_RE.search(r)
-        and not _UNVERIFIED_BRAND_RE.search(q)
-        and not src.startswith(("route:competitor_refusal", "guardrail:"))
-    ):
-        return CrossCheckResult(ok=False, reason="unverified_brand_hallucination", expected_focus="kepler_catalogue_only")
 
     # 0a. Explicit brand mismatch (e.g. asked "cheapest citizen..." -> replied with Epson only)
     if "citizen" in ql and "epson" not in ql and "epson" in rl and "citizen" not in rl:
