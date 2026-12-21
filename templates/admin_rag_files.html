@@ -7,14 +7,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b0e14;
-      --surface: #111622;
-      --surface2: #181f30;
-      --border: #232d42;
-      --text: #e2e8f0;
-      --muted: #8b9bb4;
-      --accent: #3b82f6;
-      --accent2: #10b981;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent2: #059669;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -80,8 +80,9 @@
       border-color: var(--border);
     }
     .file-item.active {
-      background: rgba(59, 130, 246, .14);
-      border-color: rgba(59, 130, 246, .45);
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: var(--accent);
     }
     .file-item-title {
       font-size: 13px;
@@ -167,14 +168,15 @@
     .text-viewer {
       font-family: 'JetBrains Mono', monospace;
       font-size: 12.5px;
-      line-height: 1.6;
+      line-height: 1.65;
       white-space: pre-wrap;
       word-break: break-word;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 18px 20px;
-      color: #dbeafe;
+      border-radius: 12px;
+      padding: 20px 22px;
+      color: #1e293b;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
     }
     .status-bar {
       padding: 7px 20px;

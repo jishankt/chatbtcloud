@@ -10,18 +10,20 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg:       #0d0f14;
-      --surface:  #141720;
-      --surface2: #1c2030;
-      --border:   #252a3a;
-      --accent:   #3b82f6;
-      --accent2:  #6366f1;
-      --green:    #10b981;
-      --amber:    #f59e0b;
-      --red:      #ef4444;
-      --text:     #e2e8f0;
+      --bg:       #f4f7fb;
+      --surface:  #ffffff;
+      --surface2: #f1f5f9;
+      --border:   #e2e8f0;
+      --accent:   #2563eb;
+      --accent2:  #4f46e5;
+      --green:    #059669;
+      --amber:    #d97706;
+      --red:      #dc2626;
+      --text:     #0f172a;
       --muted:    #64748b;
-      --radius:   12px;
+      --radius:   14px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, .06), 0 1px 2px rgba(15, 23, 42, .04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, .07);
     }
 
     body {
@@ -34,10 +36,11 @@
 
     /* ── Sidebar ── */
     .sidebar {
-      width: 240px;
+      width: 248px;
       min-height: 100vh;
       background: var(--surface);
       border-right: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
@@ -70,7 +73,7 @@
       transition: all .15s; margin-bottom: 2px; border: none; background: none; width: 100%; text-align: left;
     }
     .nav-item:hover { background: var(--surface2); color: var(--text); }
-    .nav-item.active { background: rgba(59,130,246,.15); color: var(--accent); }
+    .nav-item.active { background: #eff6ff; color: var(--accent); font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
     .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
 
     .sidebar-footer {
@@ -81,7 +84,7 @@
 
     /* ── Main ── */
     .main {
-      margin-left: 240px;
+      margin-left: 248px;
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -91,7 +94,8 @@
       padding: 16px 28px;
       border-bottom: 1px solid var(--border);
       display: flex; align-items: center; justify-content: space-between;
-      background: var(--surface);
+      background: rgba(255, 255, 255, .92);
+      backdrop-filter: blur(8px);
       position: sticky; top: 0; z-index: 50;
     }
     .topbar-title { font-size: 17px; font-weight: 700; }
@@ -195,7 +199,7 @@
     .badge-cyan   { background: rgba(6,182,212,.15); color: #22d3ee; }
     .badge-orange { background: rgba(249,115,22,.15); color: #fb923c; }
     .badge-indigo { background: rgba(99,102,241,.15); color: #818cf8; }
-    .badge-turns  { background: rgba(255,255,255,.05); border: 1px solid var(--border); color: var(--text); font-family: monospace; font-size: 11px; border-radius: 6px; padding: 2px 8px; }
+    .badge-turns  { background: #f1f5f9; border: 1px solid var(--border); color: var(--text); font-family: monospace; font-size: 11px; border-radius: 6px; padding: 2px 8px; }
 
     /* Time formatting cell */
     .time-cell { display: flex; flex-direction: column; gap: 2px; }
@@ -819,7 +823,7 @@
       overflow: auto;
       position: relative;
       background-color: #0b0d13;
-      background-image: radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1px);
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
       background-size: 24px 24px;
       cursor: grab;
       user-select: none;
@@ -4432,7 +4436,7 @@
 
             <p style="font-size:12px;color:var(--text);margin:0;line-height:1.5;">${escapeHtml(p.description || '')}</p>
 
-            <div style="background:rgba(0,0,0,0.2);padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);">
+            <div style="background:#f8fafc;padding:10px;border-radius:8px;border:1px solid var(--border);">
               <div style="font-size:11px;font-weight:600;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;">Activation Triggers</div>
               <div style="font-size:12px;color:#93c5fd;line-height:1.4;">
                 ${escapeHtml(p.trigger_conditions || '')}
