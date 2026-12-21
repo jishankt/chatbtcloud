@@ -11,6 +11,7 @@ Rules:
 - Never ask again for already-answered requirements.
 - Extract all provided requirements in a turn.
 """
+import re
 from typing import Dict, List, Any, Optional
 
 ALLOWED_PRODUCT_LINES = {
