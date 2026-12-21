@@ -213,6 +213,28 @@ def test_relevance_cross_check_catches_mismatches_and_validates():
     assert not r_dpi.ok
     assert r_dpi.reason == "missing_requested_concept:resolution_dpi"
 
+    captured_prompts = []
+
+    class _HistOllama:
+        def compose(self, **kwargs):
+            captured_prompts.append(kwargs["messages"][-1]["content"])
+            return {"success": True, "response": "The Epson SC-T7700DL has 1,600 Nozzles per Color."}
+
+    _, hist_ok = reconcile_with_rag_llm(
+        "how many nozzles does it have?",
+        "Here are the verified specifications for SC-T7700DL...",
+        source="route:model_detail",
+        ollama_client=_HistOllama(),
+        reason="generic_spec_dump_for_specific_question",
+        recent_history=[
+            {"role": "user", "content": "tell me about SC-T7700DL"},
+            {"role": "assistant", "content": "SC-T7700DL is a 44-inch technical printer."},
+        ],
+    )
+    assert hist_ok
+    assert "RECENT_CONVERSATION:" in captured_prompts[0]
+    assert "tell me about SC-T7700DL" in captured_prompts[0]
+
 
 
 

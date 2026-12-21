@@ -8525,6 +8525,7 @@ class Orchestrator:
                         source=source,
                         ollama_client=_oc,
                         reason=_chk.reason,
+                        recent_history=getattr(state, "history_turns", None),
                     )
                     if _was_fixed:
                         reply = _fixed_reply

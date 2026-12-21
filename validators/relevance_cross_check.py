@@ -8,7 +8,7 @@ from dataclasses import dataclass
 import json
 import logging
 import re
-from typing import Any, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
 
@@ -173,6 +173,7 @@ def reconcile_with_rag_llm(
     ollama_client: Any,
     reason: str = "",
     timeout_seconds: float = 12.0,
+    recent_history: Optional[List[Dict[str, Any]]] = None,
 ) -> Tuple[str, bool]:
     """
     Re-answers `query` using verified RAG facts + LLM when cross-check detects a mismatch,
@@ -212,8 +213,17 @@ def reconcile_with_rag_llm(
     if not r_res.records:
         return draft_reply, False
 
+    _hist_lines = []
+    for _t in (recent_history or [])[-4:]:
+        _role = "Customer" if _t.get("role") == "user" else "Assistant"
+        _txt = str(_t.get("content") or "").strip().replace("\n", " ")[:180]
+        if _txt:
+            _hist_lines.append(f"{_role}: {_txt}")
+    _hist_block = ("RECENT_CONVERSATION:\n" + "\n".join(_hist_lines) + "\n\n") if _hist_lines else ""
+
     _prev_txt = "(omitted due to brand/model mismatch)" if reason.startswith(("model_mismatch", "brand_mismatch")) else draft_reply[:1000]
     prompt = (
+        f"{_hist_block}"
         f"Customer question: \"{query}\"\n"
         f"Cross-check note: The previous draft did not directly answer what the customer asked ({reason}).\n\n"
         f"VERIFIED_RAG_FACTS:\n{rag_json}\n\n"
