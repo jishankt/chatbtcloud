@@ -276,6 +276,60 @@ class PreClassificationResolver:
                     source="route:cad_mfp_scanner",
                 )
 
+        # ── (0.0028) CITIZEN 4-INCH PORTABLE & EVENT / WEDDING PHOTO ROUTING ──
+        _not_spec_or_price = not re.search(
+            r"\b(?:cheapest|lowest|price|cost|compare|vs|versus|difference|paper|roll|ribbon|yield|error|blinking|24|36|44|64|canvas|fine\s*art)\b",
+            msg_l,
+        )
+        if _not_spec_or_price and not re.search(r"\b(?:cz-?01|cx-?02w?|cy-?02|sc-[tpf]\d+)\b", msg_l):
+            if (
+                re.search(r"\b(?:4\s*(?:\"|-?inch|in\b)|4\s*[x×]\s*4|4\.5\s*[x×]\s*8|ultra[-\s]*compact|portable|protable)\b", msg_l)
+                and re.search(r"\b(?:photo|printer|citizen)\b", msg_l)
+            ):
+                cz01 = catalogue_loader.get_by_id("citizen-cz-01")
+                if cz01:
+                    state.category = "citizen_photo"
+                    state.active_product = cz01
+                    state.active_product_id = "citizen-cz-01"
+                    state.active_printer_for_consumables = "Citizen CZ-01"
+                    state.shown_entities = ["citizen-cz-01"]
+                    return PreClassificationResult(
+                        handled=True,
+                        reply=(
+                            "For an ultra-compact 4-inch portable photo printer, we recommend the Citizen CZ-01. "
+                            "It weighs just 5.8 kg and produces instant smudge-proof dye-sublimation prints in 4×4″, 4×6″, and 4.5×8″ formats "
+                            "(16.3 to 23.1 seconds per print) with selectable gloss or matte finish."
+                        ),
+                        product_cards=[cz01],
+                        suggested_chips=["Citizen CZ-01 Price", "Citizen CZ-01 Consumables", "Compare CZ-01 vs CX-02"],
+                        source="recommendation:citizen_cz01_direct",
+                    )
+            if (
+                re.search(r"\b(?:event|events|wedding|weddings|marriage|kiosk|photo\s*booth|booth|party)\b", msg_l)
+                and re.search(r"\b(?:photo|printer|citizen)\b", msg_l)
+            ):
+                cx02 = catalogue_loader.get_by_id("citizen-cx-02")
+                cy02 = catalogue_loader.get_by_id("citizen-cy-02")
+                cz01 = catalogue_loader.get_by_id("citizen-cz-01")
+                cx02w = catalogue_loader.get_by_id("citizen-cx-02w")
+                _ev_cards = [c for c in [cx02, cy02, cz01, cx02w] if c]
+                state.category = "citizen_photo"
+                state.shown_entities = [c["id"] for c in _ev_cards]
+                return PreClassificationResult(
+                    handled=True,
+                    reply=(
+                        "For event photography, weddings, and photo booths, we recommend our Citizen dye-sublimation instant photo printers:\n\n"
+                        "• Citizen CX-02: High-speed 6-inch printer (4×6″ in 8.4s, 6×8″ in 15.6s) with ribbon rewind.\n"
+                        "• Citizen CY-02: High-capacity 6-inch event printer (up to 700 4×6″ or 350 6×8″ prints per roll).\n"
+                        "• Citizen CZ-01: Ultra-compact 4-inch portable printer (5.8 kg).\n"
+                        "• Citizen CX-02W: Wide 8-inch event & portrait printer (up to 8×12″).\n\n"
+                        "Which print size (4×6″, 6×8″, or 8×12″) do you need?"
+                    ),
+                    product_cards=_ev_cards,
+                    suggested_chips=["Citizen CX-02 (6×8″)", "Citizen CY-02 (High Capacity)", "Citizen CZ-01 (Portable 4″)"],
+                    source="recommendation:citizen_event_direct",
+                )
+
         # ── (0.0030) CITIZEN MEDIA YIELD ("how many prints per roll/box") ──
         if (
             re.search(r"\b(?:how\s+many\s+prints?|prints?\s+per\s+(?:roll|box|pack|kit|set)|roll\s+yield|pack\s+yield|yield(?:s)?\s+per|media\s+yield|\byield\b)", msg_l)
