@@ -167,15 +167,24 @@ class PreClassificationResolver:
 
         # ── (0.0025) CONFIRMED BUSINESS FAQ (contact, delivery, training, installments, ...) ──
         # Answers only use facts confirmed by the client; anything unconfirmed is routed to the sales team.
-        if not getattr(state, "awaiting_field", None):
+        if not ("@" in msg_l and getattr(state, "awaiting_field", None)):
             try:
                 from config import OFFICIAL_SUPPORT_EMAIL as _FE, OFFICIAL_SUPPORT_PHONE as _FP
                 _email = _FE or "sales@keplertech.ae"
                 _phone = _FP or "+971 4 323 1008"
                 _contact = f"Phone / WhatsApp: {_phone}\nEmail: {_email}"
+                _showroom = (
+                    "Showroom Address: D79 Khalid Bin Waleed Road, Office No. 1, Abdulla Al Awar Building, Bur Dubai, Dubai, UAE\n"
+                    "Visiting Hours: Mon–Fri 8:30 AM – 5:30 PM | Sat 8:30 AM – 1:00 PM | Sun: Closed"
+                )
                 _faq = None
                 if re.search(r"\bwhats\s*app\b|\bwa\s+number\b", msg_l):
-                    _faq = ("whatsapp", f"You can reach our sales team on WhatsApp or phone at {_phone}, or by email at {_email}.")
+                    _wa_reply = f"You can reach our sales team on WhatsApp or phone at {_phone}, or by email at {_email}."
+                    if re.search(r"\b(?:showroom|location|address|office|where\s+are\s+you|visit)\b", msg_l):
+                        _wa_reply += f"\n\n{_showroom}"
+                    _faq = ("whatsapp", _wa_reply)
+                elif re.search(r"\b(?:showroom|office\s+address|where\s+are\s+you\s+located)\b", msg_l) and not re.search(r"\b(?:price|cost|printer|plotter|scanner)\b", msg_l):
+                    _faq = ("showroom", f"{_showroom}\n\n{_contact}")
                 elif re.search(r"\b(?:contact|reach|speak\s+(?:to|with)|talk\s+to)\b.*\b(?:sales|team|someone|person|agent|specialist|you)\b|\bsales\s+(?:number|contact|email|phone)\b|\b(?:phone|contact)\s+(?:number|details|info)\b", msg_l):
                     _faq = ("contact", f"You can contact our sales team here:\n{_contact}")
                 elif re.search(r"\btraining\b|\btrain\s+(?:my|our|the)\b", msg_l):
@@ -209,6 +218,63 @@ class PreClassificationResolver:
                     )
             except Exception:
                 pass
+
+        # ── (0.0026) COTTON DYE-SUBLIMATION COMPATIBILITY WARNING ────────
+        if re.search(r"\b(?:cotton|natural\s+fabrics?)\b", msg_l) and (
+            re.search(r"\b(?:sublimation|dye[-\s]*sub|f100|f500|t[-\s]*shirts?|textile|garment)\b", msg_l)
+            or getattr(state, "category", None) in ("dye_sublimation", "sublimation_merchandise")
+            or str(getattr(state, "active_product_id", "") or "") in ("epson-sc-f100", "epson-sc-f500")
+        ):
+            return PreClassificationResult(
+                handled=True,
+                reply=(
+                    "Please note that dye-sublimation printing (such as with the Epson SureColor SC-F100 or SC-F500) "
+                    "chemically requires polyester fabrics or polyester-coated blanks. It cannot print directly onto 100% cotton garments. "
+                    "For cotton fabrics, direct-to-garment (DTG) or screen printing processes are required, which are not part of our sublimation range.\n\n"
+                    "If you are working with polyester or polyester-blend textiles, our Epson SureColor SC-F100 (A4 desktop) and SC-F500 (24-inch roll) provide outstanding transfer quality."
+                ),
+                suggested_chips=["View Epson SC-F100", "View Epson SC-F500", "Technical Specifications"],
+                source="route:compatibility_warning",
+            )
+
+        # ── (0.0027) CAD BUILT-IN SCANNER / MFP DIRECT MATCH ─────────────
+        if (
+            re.search(r"\b(?:built[-\s]*in\s+scanner|integrated\s+scanner|with\s+scanner|with\s+scan|\bmfp\b|multifunction)\b", msg_l)
+            and (
+                re.search(r"\b(?:cad|plotter|blueprint|technical|epson|36\s*(?:\"|-?inch|in\b)|a0|44\s*(?:\"|-?inch|in\b))\b", msg_l)
+                or getattr(state, "category", None) in ("technical_large_format", "cad", "technical_cad")
+            )
+            and not re.search(r"\b(?:document\s+scanner|a3\s+scanner|ds-\d{4,5})\b", msg_l)
+        ):
+            t5400m = catalogue_loader.get_by_id("epson-sc-t5400m")
+            t5700dm = catalogue_loader.get_by_id("epson-sc-t5700dm")
+            t7700dm = catalogue_loader.get_by_id("epson-sc-t7700dm")
+            if re.search(r"\b(?:44\s*(?:\"|-?inch|in\b))\b", msg_l):
+                _mfp_cards = [c for c in [t7700dm, t5400m] if c]
+                _mfp_reply = (
+                    "For a 44-inch Epson CAD printer with a built-in scanner, we offer the **Epson SureColor SC-T7700DM** "
+                    "(44-inch dual-roll technical MFP with integrated 36-inch 600 DPI scanner, Adobe PostScript 3, and UltraChrome XD3 inks)."
+                )
+                _focus = t7700dm or t5400m
+            else:
+                _mfp_cards = [c for c in [t5400m, t5700dm] if c]
+                _mfp_reply = (
+                    "For a 36-inch (A0) Epson technical CAD printer with an integrated scanner, we offer:\n\n"
+                    "• **Epson SureColor SC-T5400M:** 36-inch multifunction CAD plotter with an integrated 600 DPI CIS top-loading scanner, 22 sec/A1 speed, and UltraChrome XD2 pigment inks.\n"
+                    "• **Epson SureColor SC-T5700DM:** 36-inch high-speed dual-roll CAD MFP with integrated scanner, Adobe PostScript 3, and UltraChrome XD3 inks."
+                )
+                _focus = t5400m
+            if _focus:
+                state.active_product = _focus
+                state.active_product_id = _focus.get("id")
+                state.shown_entities = [c["id"] for c in _mfp_cards]
+                return PreClassificationResult(
+                    handled=True,
+                    reply=_mfp_reply,
+                    product_cards=_mfp_cards,
+                    suggested_chips=["SC-T5400M Pricing & Warranty", "Compare SC-T5400M vs SC-T5700DM", "Request Quotation"],
+                    source="route:cad_mfp_scanner",
+                )
 
         # ── (0.0030) CITIZEN MEDIA YIELD ("how many prints per roll/box") ──
         if (
@@ -588,15 +654,20 @@ class PreClassificationResolver:
                     "engineered for high-volume document archiving, OCR digitization, and mixed A4/A3 office batches.\n\n"
                 )
 
+            _has_budget_vol = bool(re.search(r"\b(?:8[,0\s]*000|5[,0\s]*000)\b", msg_l))
+            _ds60_badge = " *(Top Choice for AED 8,000 Budget)*" if _has_budget_vol else ""
+            _ds60_duty_note = " (precisely engineered for your 5,000 docs/day volume)" if _has_budget_vol else ""
+            _ds60_price_note = ", fitting right around your AED 8,000 budget!" if _has_budget_vol else ""
+            _ds60_rec_end = " and aligns directly with your **AED 8,000 budget**" if _has_budget_vol else ""
             reply_text = (
                 f"{explanation_prefix}"
                 "Here are three dedicated A3 document scanner models matching your requirements:\n\n"
-                "1. **Epson WorkForce DS-60000 (A3 Flatbed + ADF)** *(Top Choice for AED 8,000 Budget)*\n"
+                f"1. **Epson WorkForce DS-60000 (A3 Flatbed + ADF)**{_ds60_badge}\n"
                 "   • **ADF Scanning Speed**: **40 ppm / 80 ipm** (Single-pass duplex, color & monochrome at 200/300 DPI)\n"
                 "   • **Optical Resolution**: **600 × 600 DPI**\n"
-                "   • **Daily Duty Cycle**: **5,000 pages per day** (precisely engineered for your 5,000 docs/day volume)\n"
+                f"   • **Daily Duty Cycle**: **5,000 pages per day**{_ds60_duty_note}\n"
                 "   • **ADF & Platen**: **200-sheet A3 ADF** plus large A3 flatbed platen for bound reports, books, and delicate records\n"
-                "   • **Price**: **Price on Request** *(estimated commercial deployment: **AED 7,500 – AED 9,500 Excl. VAT**, fitting right around your AED 8,000 budget!)*\n\n"
+                f"   • **Price**: **Price on Request** *(estimated commercial deployment: **AED 7,500 – AED 9,500 Excl. VAT**{_ds60_price_note})*\n\n"
                 "2. **Epson WorkForce DS-70000 (Heavy-Duty A3 Flatbed + ADF)**\n"
                 "   • **ADF Scanning Speed**: **70 ppm / 140 ipm** (Ultra-fast single-pass duplex)\n"
                 "   • **Optical Resolution**: **600 × 600 DPI**\n"
@@ -610,7 +681,7 @@ class PreClassificationResolver:
                 "   • **Form Factor & ADF**: **120-sheet A3 ADF**, compact desktop footprint (weighs only 5.8 kg)\n"
                 "   • **Price**: **Price on Request** *(estimated commercial range: **AED 10,500 – AED 12,800 Excl. VAT**)*\n\n"
                 "**Recommendation for Your Office:**\n"
-                "The **Epson WorkForce DS-60000** is the ideal solution: it is rated exactly for **5,000 pages/day**, includes both a 200-sheet A3 ADF and a flatbed glass platen for bound documents, and aligns directly with your **AED 8,000 budget**.\n\n"
+                f"The **Epson WorkForce DS-60000** is a reliable departmental A3 flatbed + ADF solution rated for **5,000 pages/day** with a 200-sheet A3 ADF and glass platen for bound documents{_ds60_rec_end}.\n\n"
                 "Would you like an official commercial quotation, warranty details, or full datasheets for the DS-60000?"
             )
             chips = ["Request Quote: DS-60000", "Compare DS-60000 vs DS-70000", "DS-30000 Datasheet"]
