@@ -167,7 +167,7 @@ def check_query_reply_alignment(
         r_models = {m.upper().replace(" ", "") for m in _MODEL_EXTRACT_RE.findall(r)}
         if len(r_models) < 2 and not re.search(r"\b(?:recommend|choose|pick|best\s+for|better\s+for)\b", rl):
             return CrossCheckResult(ok=False, reason="comparison_needs_both_models", expected_focus="comparison")
-        if ("| :--- |" in r or "side-by-side comparison" in rl) and not re.search(r"\b(?:i\s+(?:would\s+)?recommend|we\s+recommend|best\s+choice|better\s+(?:choice|option|fit)|for\s+low[-\s]*volume.*choose|choose\s+the)\b", rl):
+        if not re.search(r"\b(?:i\s+(?:would\s+)?recommend|we\s+recommend|best\s+choice|better\s+(?:choice|option|fit)|for\s+low[-\s]*volume.*choose|choose\s+the)\b", rl):
             return CrossCheckResult(ok=False, reason="comparison_needs_choice_rationale", expected_focus="choice_rationale")
     if prev_bot_reply and r == prev_bot_reply.strip() and len(r) > 40:
         return CrossCheckResult(ok=False, reason="repeated_previous_reply", expected_focus="followup")
