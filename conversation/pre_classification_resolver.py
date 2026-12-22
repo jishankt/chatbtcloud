@@ -330,6 +330,45 @@ class PreClassificationResolver:
                     source="recommendation:citizen_event_direct",
                 )
 
+        # ── (0.0029) UNKNOWN / FICTIONAL MODEL NOT-FOUND GUARD & BROAD TYPES LIST ──
+        if re.search(r"\b(?:what\s+(?:types|kinds|categories)\s+of\s+printers|what\s+printers\s+do\s+you\s+(?:offer|sell|have|carry))\b", msg_l) and not re.search(r"\b(?:cad|photo|office|sublimation|scanner|epson|citizen)\b", msg_l):
+            return PreClassificationResult(
+                handled=True,
+                reply=(
+                    "Kepler Tech LLC supplies commercial Epson and Citizen printing & scanning solutions across 6 categories:\n\n"
+                    "• Technical CAD / Blueprint / GIS Plotters (Epson SureColor T-Series, 24″–44″)\n"
+                    "• Photo & Fine Art Printers (Epson SureColor P-Series, 13″–64″)\n"
+                    "• Event & Photo Booth Instant Printers (Citizen Dye-Sublimation CZ-01, CX-02, CY-02, CX-02W)\n"
+                    "• Apparel / Textile Dye-Sublimation (Epson SureColor F-Series)\n"
+                    "• Office & Enterprise Multifunction Printers (Epson WorkForce Pro / Enterprise)\n"
+                    "• Professional Document Scanners (Epson WorkForce DS-Series)\n\n"
+                    "Which category or application are you looking for?"
+                ),
+                suggested_chips=["Technical CAD", "Photo & Fine Art", "Event Photo Booth", "Office Printers"],
+                source="route:catalog_overview",
+            )
+
+        _unk_model_m = re.search(r"\b([a-z]{2,6}-\d{2,5}[a-z0-9]*)\b", msg_l)
+        if _unk_model_m and not re.search(r"\b(?:4x6|6x8|8x12|4x4|5x7|24-inch|36-inch|44-inch|64-inch|4-inch|6-inch|8-inch|13-inch|17-inch)\b", _unk_model_m.group(1)):
+            _cand_tok = _unk_model_m.group(1).upper()
+            try:
+                from catalog.alias_index import alias_index as _ai_u
+                _ur = _ai_u.resolve(msg_l)
+                _has_known = bool(getattr(_ur, "product", None) or getattr(_ur, "candidates", None))
+            except Exception:
+                _has_known = True
+            if not _has_known and not re.search(r"\b(?:hp|canon|brother|xerox|ricoh|kyocera)\b", msg_l):
+                return PreClassificationResult(
+                    handled=True,
+                    reply=(
+                        f"I couldn't find **{_cand_tok}** in our Kepler Tech catalog. "
+                        "We supply genuine Epson commercial printers/scanners and Citizen Photo dye-sublimation printers.\n\n"
+                        "Please share the exact Epson or Citizen model code—or tell me your printing application—and I'll help you right away."
+                    ),
+                    suggested_chips=["Show Printer Categories", "Technical CAD", "Photo & Event"],
+                    source="route:unverified_product",
+                )
+
         # ── (0.0030) CITIZEN MEDIA YIELD ("how many prints per roll/box") ──
         if (
             re.search(r"\b(?:how\s+many\s+prints?|prints?\s+per\s+(?:roll|box|pack|kit|set)|roll\s+yield|pack\s+yield|yield(?:s)?\s+per|media\s+yield|\byield\b)", msg_l)

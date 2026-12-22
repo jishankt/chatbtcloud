@@ -962,8 +962,9 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    // Sanitize raw text before markdown formatting to prevent XSS
+    // Sanitize raw text before markdown formatting to prevent XSS (normalize pre-escaped &amp; first)
     const sanitizedRaw = (text || "")
+      .replace(/&amp;/g, '&')
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;');

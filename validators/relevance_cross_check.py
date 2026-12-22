@@ -21,7 +21,6 @@ _SKIP_PREFIXES = (
     "route:business_info:",
     "route:faq:",
     "route:unverified_product",
-    "route:comparison",
     "route:latency_checkin",
     "fallback:",
 )
@@ -142,8 +141,8 @@ def check_query_reply_alignment(
 
     # -1a. Unexpected application/category reset on a constraint or photo follow-up
     if (
-        ("please select your application" in rl or "what type of printing solution are you looking for" in rl)
-        and re.search(r"\b(?:width|inch|canvas|studio|passport|headshot|photo|better|which\s+one|rate|price|cost|much|quote|quotation|available|stock)\b|\d+\s*(?:\"|in\b|inch)", ql)
+        ("please select your application" in rl or "what type of printing solution are you looking for" in rl or "which technical cad category fits" in rl)
+        and re.search(r"\b(?:width|inch|canvas|studio|passport|headshot|photo|better|which\s+one|choose|low[-\s]*volume|high[-\s]*volume|rate|price|cost|much|quote|quotation|available|stock)\b|\d+\s*(?:\"|in\b|inch)", ql)
     ):
         return CrossCheckResult(ok=False, reason="unexpected_category_reset", expected_focus="context_followup")
 
@@ -162,11 +161,14 @@ def check_query_reply_alignment(
     ):
         return CrossCheckResult(ok=False, reason="unverified_brand_hallucination", expected_focus="kepler_catalogue_only")
 
-    # -1c. "Which one is better?" / repeat-reply check
-    if re.search(r"\b(?:which\s+(?:one\s+)?is\s+better|which\s+should\s+i\s+(?:choose|pick|buy)|why\s+(?:did\s+you|you)\s+suggest)\b", ql):
+    # -1c. "Which one is better / would you choose?" / repeat-reply check
+    _asks_choice = bool(re.search(r"\b(?:which\s+(?:one\s+|of\s+these\s+)?(?:is\s+better|would\s+you\s+(?:choose|recommend|pick))|which\s+should\s+i\s+(?:choose|pick|buy)|choose\s+(?:either|one|between)|why\s+(?:did\s+you|you)\s+suggest)\b", ql))
+    if _asks_choice:
         r_models = {m.upper().replace(" ", "") for m in _MODEL_EXTRACT_RE.findall(r)}
-        if len(r_models) < 2:
+        if len(r_models) < 2 and not re.search(r"\b(?:recommend|choose|pick|best\s+for|better\s+for)\b", rl):
             return CrossCheckResult(ok=False, reason="comparison_needs_both_models", expected_focus="comparison")
+        if ("| :--- |" in r or "side-by-side comparison" in rl) and not re.search(r"\b(?:i\s+(?:would\s+)?recommend|we\s+recommend|best\s+choice|better\s+(?:choice|option|fit)|for\s+low[-\s]*volume.*choose|choose\s+the)\b", rl):
+            return CrossCheckResult(ok=False, reason="comparison_needs_choice_rationale", expected_focus="choice_rationale")
     if prev_bot_reply and r == prev_bot_reply.strip() and len(r) > 40:
         return CrossCheckResult(ok=False, reason="repeated_previous_reply", expected_focus="followup")
 
@@ -254,13 +256,13 @@ def reconcile_with_rag_llm(
 
     try:
         from rag.router import extract_sku, infer_rag_intent, route_and_retrieve
-        r_intent = "product_specific" if (_SPECIFIC_ASK_RE.search(query or "") or reason in ("unexpected_category_reset", "comparison_needs_both_models")) else infer_rag_intent(query, hint_intent="product_specific")
+        r_intent = "product_specific" if (_SPECIFIC_ASK_RE.search(query or "") or reason in ("unexpected_category_reset", "comparison_needs_both_models", "comparison_needs_choice_rationale")) else infer_rag_intent(query, hint_intent="product_specific")
         _rag_q = query
         if reason == "misrouted_negated_category":
             _rag_q = re.sub(r"\b(?:falling\s+in\s+cad|cad|cat[ae]gor\w*)\b", " ", query or "", flags=re.IGNORECASE).strip() or "photo printer"
             r_intent = "product_specific"
-        elif reason in ("unexpected_category_reset", "comparison_needs_both_models", "repeated_previous_reply") and recent_history:
-            _prev_ctx = " ".join(str(t.get("content") or "")[:120] for t in recent_history[-2:])
+        elif reason in ("unexpected_category_reset", "comparison_needs_both_models", "comparison_needs_choice_rationale", "repeated_previous_reply") and recent_history:
+            _prev_ctx = " ".join(str(t.get("content") or "")[:160] for t in recent_history[-4:])
             _rag_q = f"{query} {_prev_ctx}".strip()
         r_res = route_and_retrieve(_rag_q, intent=r_intent)
         if not r_res.records and draft_reply:
@@ -298,13 +300,13 @@ def reconcile_with_rag_llm(
             _hist_lines.append(f"{_role}: {_txt}")
     _hist_block = ("RECENT_CONVERSATION:\n" + "\n".join(_hist_lines) + "\n\n") if _hist_lines else ""
 
-    _bad_draft_reasons = ("model_mismatch", "brand_mismatch", "unexpected_category_reset", "misrouted_negated_category", "comparison_needs_both_models", "repeated_previous_reply")
+    _bad_draft_reasons = ("model_mismatch", "brand_mismatch", "unexpected_category_reset", "misrouted_negated_category", "comparison_needs_both_models", "comparison_needs_choice_rationale", "repeated_previous_reply")
     _prev_txt = "(omitted due to mismatch)" if reason.startswith(_bad_draft_reasons) else draft_reply[:1000]
-    _extra_note = (
-        "Clarify clearly that passport/photo printing belongs to Photo & Instant Print (e.g. Citizen dye-sub or Epson Photo), NOT CAD/Technical (T-Series), and answer with the relevant photo printer from VERIFIED_RAG_FACTS.\n"
-        if reason == "misrouted_negated_category"
-        else ""
-    )
+    _extra_note = ""
+    if reason == "misrouted_negated_category":
+        _extra_note = "Clarify clearly that passport/photo printing belongs to Photo & Instant Print (e.g. Citizen dye-sub or Epson Photo), NOT CAD/Technical (T-Series), and answer with the relevant photo printer from VERIFIED_RAG_FACTS.\n"
+    elif reason in ("comparison_needs_choice_rationale", "comparison_needs_both_models"):
+        _extra_note = "The customer explicitly asked you to CHOOSE the best option for their stated workload (e.g., low-volume vs high-volume) and explain WHY. Pick ONE recommended model from VERIFIED_RAG_FACTS (never output just a neutral table) and give 2-3 concrete reasons from verified specs (e.g., ink tank/cartridge capacity, price, footprint, speed).\n"
     prompt = (
         f"{_hist_block}"
         f"Customer question: \"{query}\"\n"
