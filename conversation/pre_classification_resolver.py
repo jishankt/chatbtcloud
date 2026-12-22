@@ -4828,6 +4828,21 @@ class PreClassificationResolver:
 
         # ── (b.4m) MOST AFFORDABLE PROFESSIONAL PHOTO PRINTER ─────────────────
         if any(w in msg_l for w in ["most affordable", "cheapest", "lowest price", "budget friendly"]) and any(w in msg_l for w in ["photo printer", "professional photo", "fine art printer", "surecolor"]):
+            if "citizen" in msg_l and "epson" not in msg_l:
+                cz01 = catalogue_loader.get_by_id("citizen-cz-01")
+                reply_text = (
+                    "Our most affordable Citizen dye-sublimation photo printer is the **Citizen CZ-01 (4-inch / Ultra-Compact)**:\n\n"
+                    "• **Price**: **AED 3,200.00 (Excl. VAT)**\n"
+                    "• **Print Formats**: 4×4″, 4×6″, 4.5×4.5″, and 4.5×8″ instant smudge-proof prints\n"
+                    "• **Weight & Speed**: Lightweight 5.8 kg portable design, 16.3 to 23.1 seconds per print."
+                )
+                return PreClassificationResult(
+                    handled=True,
+                    reply=reply_text,
+                    product_cards=[cz01] if cz01 else [],
+                    suggested_chips=["Citizen CZ-01 Specifications", "Citizen CZ-01 Consumables", "Request Official Quote"],
+                    source="route:affordable_photo_printer",
+                )
             reply_text = (
                 "Our most affordable professional fine art and photo printer is the **Epson SureColor SC-P700 (13″ / A3+)**:\n\n"
                 "• **Price**: **AED 3,400.00 (Excl. VAT)**\n"

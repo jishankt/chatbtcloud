@@ -143,7 +143,7 @@ def check_query_reply_alignment(
     # -1a. Unexpected application/category reset on a constraint or photo follow-up
     if (
         ("please select your application" in rl or "what type of printing solution are you looking for" in rl)
-        and re.search(r"\b(?:width|inch|canvas|studio|passport|headshot|photo|better|which\s+one)\b|\d+\s*(?:\"|in\b|inch)", ql)
+        and re.search(r"\b(?:width|inch|canvas|studio|passport|headshot|photo|better|which\s+one|rate|price|cost|much|quote|quotation|available|stock)\b|\d+\s*(?:\"|in\b|inch)", ql)
     ):
         return CrossCheckResult(ok=False, reason="unexpected_category_reset", expected_focus="context_followup")
 
