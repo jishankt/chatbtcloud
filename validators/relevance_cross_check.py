@@ -141,7 +141,12 @@ def check_query_reply_alignment(
 
     # -1a. Unexpected application/category reset on a constraint or photo follow-up
     if (
-        ("please select your application" in rl or "what type of printing solution are you looking for" in rl or "which technical cad category fits" in rl)
+        (
+            "please select your application" in rl
+            or "what type of printing solution are you looking for" in rl
+            or "which technical cad category fits" in rl
+            or "how can i best assist you with kepler tech printing equipment" in rl
+        )
         and re.search(r"\b(?:width|inch|canvas|studio|passport|headshot|photo|better|which\s+one|choose|low[-\s]*volume|high[-\s]*volume|rate|price|cost|much|quote|quotation|available|stock)\b|\d+\s*(?:\"|in\b|inch)", ql)
     ):
         return CrossCheckResult(ok=False, reason="unexpected_category_reset", expected_focus="context_followup")
@@ -275,7 +280,47 @@ def reconcile_with_rag_llm(
             _draft_sku = extract_sku(draft_reply)
             if _draft_sku:
                 r_res = route_and_retrieve(_draft_sku, intent="product_specific")
-        records_for_prompt = list(r_res.records[:3])
+        records_for_prompt = list(r_res.records[:4])
+
+        # Ensure all explicitly mentioned/compared models are included in records_for_prompt
+        _mentioned_models = list(dict.fromkeys(m.upper().replace(" ", "") for m in _MODEL_EXTRACT_RE.findall(query or "")))
+        if len(_mentioned_models) < 2 and recent_history:
+            _hist_txt = " ".join(str(t.get("content") or "") for t in recent_history[-2:])
+            for _hm in _MODEL_EXTRACT_RE.findall(_hist_txt):
+                _nu = _hm.upper().replace(" ", "")
+                if _nu not in _mentioned_models:
+                    _mentioned_models.append(_nu)
+        if _mentioned_models and reason in ("comparison_needs_choice_rationale", "comparison_needs_both_models", "unexpected_category_reset"):
+            _exact_recs = []
+            _seen_ids = set()
+            for _mm in _mentioned_models[:3]:
+                _mr = route_and_retrieve(_mm, intent="product_specific")
+                if _mr.records:
+                    _r0 = _mr.records[0]
+                    _rid = _r0.get("id") if isinstance(_r0, dict) else str(_r0)
+                    if _rid not in _seen_ids:
+                        _seen_ids.add(_rid)
+                        _exact_recs.append(_r0)
+            if _exact_recs:
+                records_for_prompt = _exact_recs + [r for r in records_for_prompt if (r.get("id") if isinstance(r, dict) else None) not in _seen_ids]
+
+        # Enforce explicit width filter (e.g., 36-inch should not return 24-inch SC-T3100)
+        _w_match = re.search(r"\b(24|36|44|64)\s*(?:\"|''|″|-?inch(?:es)?|in\b)", query or "", re.I)
+        if _w_match and records_for_prompt:
+            _want_w = _w_match.group(1)
+            _w_filtered = [
+                r for r in records_for_prompt
+                if isinstance(r, dict) and (
+                    _want_w in str(r.get("max_print_width", ""))
+                    or _want_w in str(r.get("paper_format", ""))
+                    or _want_w in str(r.get("supported_sizes", ""))
+                    or f"{_want_w}-inch" in json.dumps(r, default=str).lower()
+                    or f"{_want_w}\"" in json.dumps(r, default=str).lower()
+                )
+            ]
+            if _w_filtered:
+                records_for_prompt = _w_filtered
+        records_for_prompt = records_for_prompt[:3]
         if not extract_sku(query or "") and any(b in (query or "").lower() for b in ("citizen", "epson")):
             from rag.hierarchical_retriever import hierarchical_retriever
             t2 = hierarchical_retriever.tier2(query)
@@ -314,7 +359,7 @@ def reconcile_with_rag_llm(
     elif reason in ("comparison_needs_choice_rationale", "comparison_needs_both_models"):
         _extra_note = "The customer explicitly asked you to CHOOSE the best option for their stated workload (e.g., low-volume vs high-volume) and explain WHY. Pick ONE recommended model from VERIFIED_RAG_FACTS (never output just a neutral table) and give 2-3 concrete reasons from verified specs. If the customer also asked for ink/supplies, include the compatible ink/consumables for the chosen model from VERIFIED_RAG_FACTS or PREVIOUS_DRAFT.\n"
     elif reason == "recommendation_missing_rationale":
-        _extra_note = "The customer asked which models you recommend AND WHY. List the relevant matching models from VERIFIED_RAG_FACTS (up to 3) with a short, specific reason for each based on verified specs (speed, ink capacity, dual-roll, footprint).\n"
+        _extra_note = "The customer asked which models you recommend AND WHY. List the relevant matching models from VERIFIED_RAG_FACTS (up to 3) with a short, specific reason for each based on verified specs (speed, ink capacity, dual-roll, footprint). Respect the customer's exact width requirement (e.g. 36-inch); never recommend a smaller width model.\n"
     prompt = (
         f"{_hist_block}"
         f"Customer question: \"{query}\"\n"
