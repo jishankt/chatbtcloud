@@ -300,7 +300,7 @@ class PreClassificationResolver:
                 reply=(
                     "I sincerely apologize for repeating the same response. Let me reset and help you directly — "
                     "please share the exact model, print size, or application you're looking for, "
-                    "or reach our specialist team at sales@keplertech.ae or +971 4 323 1008."
+                    "or ask to speak with a Kepler Tech sales specialist."
                 ),
                 suggested_chips=["Show Printer Categories", "Technical CAD", "Photo & Event", "Contact Sales"],
                 source="interceptor:frustration_recovery",
