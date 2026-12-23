@@ -468,7 +468,7 @@ class ConsumableRegistry:
         ))
         self._add(ConsumableItem(
             sku="C13T699700",
-            name="Epson Maintenance Box (SC-P7500 / SC-P9500 / SC-T5400 / SC-T5405)",
+            name="Epson Maintenance Box - C13T699700 (SC-T5400 / SC-T5405 / SC-P7500 / SC-P9500)",
             consumable_type="maintenance",
             compatible_printers=p7500_p9500_printers + ["epson-sc-t5400m", "epson-sc-t5405"],
             pack_quantity="1 unit",

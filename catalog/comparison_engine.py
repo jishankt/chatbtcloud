@@ -570,7 +570,7 @@ def build_comparison(
     # Resolve values for each criterion
     criteria_rows = []
     for ck, label in criteria_keys:
-        values = {p["id"]: _resolve_field(p, ck) for p in products}
+        values = {p["id"]: html.unescape(str(_resolve_field(p, ck))) for p in products}
         if all(v == NOT_VERIFIED for v in values.values()):
             continue
         criteria_rows.append({

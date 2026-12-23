@@ -16,6 +16,15 @@
   const NOT_VERIFIED = 'Not verified in the approved catalogue.';
   const PLACEHOLDER = '/static/images/printer-placeholder.svg';
 
+  function _decodeEntities(str) {
+    return String(str || '')
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'");
+  }
+
   /**
    * Render a comparison_data JSON object into targetEl.
    * @param {Object} data  - comparison_data from /api/chat response
@@ -144,7 +153,7 @@
         if (row.highlight) {
           td.className += ' comparison-value-diff';
         }
-        const val = (row.values && row.values[prod.id]) || NOT_VERIFIED;
+        const val = _decodeEntities((row.values && row.values[prod.id]) || NOT_VERIFIED);
         td.textContent = val;
         if (val === NOT_VERIFIED) {
           td.classList.add('comparison-not-verified');

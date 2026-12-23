@@ -278,6 +278,37 @@ def test_relevance_cross_check_catches_mismatches_and_validates():
     assert not r_rep.ok
     assert r_rep.reason == "repetition_complaint_needs_apology"
 
+    r_why = check_query_reply_alignment(
+        "Technical CAD. I need to print 36-inch architectural drawings. Which models would you recommend and why?",
+        "The Epson SureColor SC-T5405 provides a maximum print resolution of 2,400 x 1,200 DPI.",
+        source="unified:answer",
+    )
+    assert not r_why.ok
+    assert r_why.reason == "recommendation_missing_rationale"
+
+    r_tbl_choice = check_query_reply_alignment(
+        "For low-volume 36-inch architectural drawings, choose either the SC-T5100 or SC-T5405 and explain why.",
+        "Here is a side-by-side comparison of Epson SureColor SC-T5100 and Epson SureColor SC-T5405.\n| Specification | SC-T5100 | SC-T5405 |\n| :--- | :--- | :--- |",
+        source="route:comparison",
+    )
+    assert not r_tbl_choice.ok
+    assert r_tbl_choice.reason == "comparison_needs_choice_rationale"
+
+
+def test_comparison_sc_t5100_ink_row_has_no_html_amp():
+    from catalog.catalogue_loader import catalogue_loader
+    from catalog.comparison_engine import build_comparison_data, format_comparison_markdown_table
+
+    p1 = catalogue_loader.get_by_id("epson-sc-t5100")
+    p2 = catalogue_loader.get_by_id("epson-sc-t5405")
+    assert p1 and p2
+    cdata = build_comparison_data([p1, p2])
+    md = format_comparison_markdown_table([p1, p2], cdata)
+    assert "&amp;" not in md
+    for row in cdata.get("criteria", []):
+        for v in (row.get("values") or {}).values():
+            assert "&amp;" not in str(v)
+
 
 
 
