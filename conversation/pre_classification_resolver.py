@@ -221,7 +221,7 @@ class PreClassificationResolver:
 
         # ── (0.0026) COTTON DYE-SUBLIMATION COMPATIBILITY WARNING ────────
         if re.search(r"\b(?:cotton|natural\s+fabrics?)\b", msg_l) and (
-            re.search(r"\b(?:sublimation|dye[-\s]*sub|f100|f500|t[-\s]*shirts?|textile|garment)\b", msg_l)
+            re.search(r"\b(?:sublimation|dye[-\s]*sub|f100|f500|t[-\s]*shirts?|textile|garment|transfer|print\s+directly)\b", msg_l)
             or getattr(state, "category", None) in ("dye_sublimation", "sublimation_merchandise")
             or str(getattr(state, "active_product_id", "") or "") in ("epson-sc-f100", "epson-sc-f500")
         ):
@@ -235,6 +235,83 @@ class PreClassificationResolver:
                 ),
                 suggested_chips=["View Epson SC-F100", "View Epson SC-F500", "Technical Specifications"],
                 source="route:compatibility_warning",
+            )
+
+        # ── (0.0026b) NON-CARRIED EQUIPMENT (3D, LASER, DTG, ETC.) ─────
+        if re.search(r"\b(?:3d\s+printers?|laser\s+printers?|dtg\s+printers?|direct\s+to\s+garment|uv\s+flatbed)\b", msg_l) and not re.search(r"\b(?:epson|citizen|workforce|surecolor)\b", msg_l):
+            _item_m = re.search(r"\b(3d\s+printers?|laser\s+printers?|dtg\s+printers?|direct\s+to\s+garment|uv\s+flatbed)\b", msg_l)
+            _item_lbl = _item_m.group(1) if _item_m else "that equipment type"
+            return PreClassificationResult(
+                handled=True,
+                reply=(
+                    f"We do not carry {_item_lbl} at Kepler Tech LLC. We specialize exclusively in genuine Epson commercial inkjet, "
+                    "large-format CAD/photo, dye-sublimation, and document scanner systems, as well as Citizen Photo dye-sublimation printers.\n\n"
+                    "If you'd like recommendations within our Epson or Citizen lineup, just let me know your application!"
+                ),
+                suggested_chips=["Technical CAD", "Photo & Fine Art", "Office Printers", "Event Photo Booth"],
+                source="route:unverified_product",
+            )
+
+        # ── (0.0026c) OFFICE MONTHLY / DAILY PAGE VOLUME ──────────────────
+        _vol_m = re.search(r"\b(\d[\d,]*)\s*pages?\s*(?:per|a|\/)\s*(month|mo|day)\b", msg_l)
+        if _vol_m and not re.search(r"\b(?:cad|blueprint|photo|canvas|scanner|scan)\b", msg_l):
+            _raw_v = int(_vol_m.group(1).replace(",", ""))
+            _monthly_v = _raw_v * 22 if _vol_m.group(2) == "day" else _raw_v
+            state.category = "office_printer"
+            if _monthly_v <= 10000:
+                _vol_reply = (
+                    f"For around {_vol_m.group(1)} pages per {_vol_m.group(2)}, our Epson WorkForce Pro Heat-Free office printers are an ideal fit:\n\n"
+                    "• Epson WorkForce Pro WF-C5890 DWF (A4, 25 ppm): Compact workgroup MFP ideal for 500–5,000 pages/month.\n"
+                    "• Epson WorkForce Pro EM-C800 (A4, 25 ppm): High-yield RIPS ink packs up to 50,000 pages black / 20,000 colour, built for 1,000–10,000 pages/month.\n"
+                    "• Epson WorkForce Pro WF-C878R DWF (A3, 25 ppm): Supports A3 & A4 with up to 86,000-page ink bags for 1,500–10,000 pages/month.\n\n"
+                    "Do you need A4 only or A3 output as well?"
+                )
+            else:
+                _vol_reply = (
+                    f"For high-volume office printing around {_vol_m.group(1)} pages per {_vol_m.group(2)}, we recommend our A3 Epson WorkForce Enterprise & Pro systems:\n\n"
+                    "• Epson WorkForce Pro WF-C879R DWF (26 ppm, A3): High-yield RIPS ink bags (86,000 black / 50,000 colour) for 2,000–15,000 pages/month.\n"
+                    "• Epson WorkForce Enterprise AM-C4000 / AM-C5000 / AM-C6000 (40–60 ppm, A3): Departmental Heat-Free line-head MFPs for 10,000–60,000+ pages/month.\n\n"
+                    "What print speed (ppm) or A3/A4 requirement do you have?"
+                )
+            return PreClassificationResult(
+                handled=True,
+                reply=_vol_reply,
+                suggested_chips=["A4 Office (EM-C800)", "A3 Office (WF-C878R)", "Enterprise 60 ppm (AM-C6000)"],
+                source="recommendation:office_volume",
+            )
+
+        # ── (0.0026d) MEDIA EFFICIENCY & REPEAT / THANKS HANDLING ─────────
+        if re.search(r"\b(?:efficient\s+media|media\s+efficiency|less\s+media\s+waste|zero\s+media\s+waste|save\s+media)\b", msg_l):
+            return PreClassificationResult(
+                handled=True,
+                reply=(
+                    "For efficient media usage with minimal waste, we offer dedicated solutions depending on your application:\n\n"
+                    "• Event & Photo Printing: Citizen CX-02 features ribbon-rewind technology to print both 4×6″ and 6×8″ from a single media roll with zero waste.\n"
+                    "• Large-Format CAD & Fine Art: Dual-roll systems like the Epson SC-T5700D (36″ CAD) and SC-P6500D (24″) / SC-P8500D (44″) automatically switch between loaded media rolls.\n\n"
+                    "Which printing application are you looking for?"
+                ),
+                suggested_chips=["Event Photo (Citizen CX-02)", "36″ CAD (SC-T5700D)", "24″ Photo (SC-P6500D)"],
+                source="recommendation:media_efficiency",
+            )
+
+        if re.search(r"\b(?:same\s+answer|sending\s+the\s+same|stop\s+repeating|multiple\s+time)\b", msg_l):
+            return PreClassificationResult(
+                handled=True,
+                reply=(
+                    "I sincerely apologize for repeating the same response. Let me reset and help you directly — "
+                    "please share the exact model, print size, or application you're looking for, "
+                    "or reach our specialist team at sales@keplertech.ae or +971 4 323 1008."
+                ),
+                suggested_chips=["Show Printer Categories", "Technical CAD", "Photo & Event", "Contact Sales"],
+                source="interceptor:frustration_recovery",
+            )
+
+        if re.search(r"\b(?:thank\s+you|thanks\s+so\s+much|that\s+explains\s+it|appreciate\s+(?:it|your\s+help))\b", msg_l) and not re.search(r"\b(?:price|quote|printer|plotter|scanner|model|how|what|which)\b", msg_l):
+            return PreClassificationResult(
+                handled=True,
+                reply="You're very welcome! Please let me know anytime if you need specifications, pricing, or an official quotation.",
+                suggested_chips=["Show Printer Categories", "Request Quotation", "Contact Sales"],
+                source="greeting:acknowledgment",
             )
 
         # ── (0.0027) CAD BUILT-IN SCANNER / MFP DIRECT MATCH ─────────────
