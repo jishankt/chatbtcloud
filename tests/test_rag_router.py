@@ -297,12 +297,12 @@ def test_relevance_cross_check_catches_mismatches_and_validates():
 
 def test_comparison_sc_t5100_ink_row_has_no_html_amp():
     from catalog.catalogue_loader import catalogue_loader
-    from catalog.comparison_engine import build_comparison_data, format_comparison_markdown_table
+    from catalog.comparison_engine import build_comparison, format_comparison_markdown_table
 
     p1 = catalogue_loader.get_by_id("epson-sc-t5100")
     p2 = catalogue_loader.get_by_id("epson-sc-t5405")
     assert p1 and p2
-    cdata = build_comparison_data([p1, p2])
+    cdata = build_comparison([p1, p2])
     md = format_comparison_markdown_table([p1, p2], cdata)
     assert "&amp;" not in md
     for row in cdata.get("criteria", []):
