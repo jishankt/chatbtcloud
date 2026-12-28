@@ -360,6 +360,29 @@ class PreClassificationResolver:
         )
         if _not_spec_or_price and not re.search(r"\b(?:cz-?01|cx-?02w?|cy-?02|sc-[tpf]\d+)\b", msg_l):
             if (
+                re.search(r"\b(?:passport|id\s*photo|visa\s*photo)\b", msg_l)
+                and re.search(r"\b(?:studio|headshot|portrait)\b", msg_l)
+            ):
+                cz01 = catalogue_loader.get_by_id("citizen-cz-01")
+                cx02 = catalogue_loader.get_by_id("citizen-cx-02")
+                p700 = catalogue_loader.get_by_id("epson-sc-p700")
+                _st_cards = [c for c in [cx02, cz01, p700] if c]
+                state.category = "citizen_photo"
+                state.shown_entities = [c["id"] for c in _st_cards]
+                return PreClassificationResult(
+                    handled=True,
+                    reply=(
+                        "For a studio handling both passport/ID photos and portraits/headshots, we offer two ideal options depending on your print sizes:\n\n"
+                        "• Instant Passport & 4×6″/6×8″ Studio Prints: Citizen CX-02 (6-inch, fast 8.4s 4×6″) or Citizen CZ-01 (4-inch compact, 5.8 kg) — instant dry, smudge-proof dye-sublimation prints with glossy/matte finish.\n"
+                        "• Large Studio Portraits & Fine Art Headshots (up to A3+/A2+): Epson SureColor SC-P700 (13″) or SC-P900 (17″) with 10-colour UltraChrome PRO10 archival pigment inks.\n\n"
+                        "Do you want fast instant passport/4×6″–6×8″ output (Citizen) or larger 13″–17″ archival studio portraits (Epson P-Series)?"
+                    ),
+                    product_cards=_st_cards,
+                    suggested_chips=["Citizen CX-02 (Instant 4×6/6×8)", "Citizen CZ-01 (Compact 4″)", "Epson SC-P700 (13″ Studio)"],
+                    source="recommendation:studio_passport_headshots",
+                )
+
+            if (
                 re.search(r"\b(?:4\s*(?:\"|-?inch|in\b)|4\s*[x×]\s*4|4\.5\s*[x×]\s*8|ultra[-\s]*compact|portable|protable)\b", msg_l)
                 and re.search(r"\b(?:photo|printer|citizen)\b", msg_l)
             ):
